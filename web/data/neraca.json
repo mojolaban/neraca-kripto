@@ -1,0 +1,413 @@
+{
+ "versi": 1,
+ "dibuat": "2026-12-02T08:04:13.545Z",
+ "status": "kosong",
+ "satuan": "USD nominal pada tanggal transfer; IDR memakai kurs harian Frankfurter (ECB)",
+ "kumulatif": {
+  "A": {
+   "masuk": {
+    "rendah": 0,
+    "tengah": 0,
+    "tinggi": 0
+   },
+   "keluar": {
+    "rendah": 0,
+    "tengah": 0,
+    "tinggi": 0
+   },
+   "bruto": {
+    "rendah": 0,
+    "tengah": 0,
+    "tinggi": 0
+   }
+  },
+  "B": {
+   "masuk": {
+    "rendah": 0,
+    "tengah": 0,
+    "tinggi": 0
+   },
+   "keluar": {
+    "rendah": 0,
+    "tengah": 0,
+    "tinggi": 0
+   },
+   "bruto": {
+    "rendah": 0,
+    "tengah": 0,
+    "tinggi": 0
+   }
+  }
+ },
+ "kumulatif_idr": {
+  "A": {
+   "masuk": {
+    "rendah": 0,
+    "tengah": 0,
+    "tinggi": 0
+   },
+   "keluar": {
+    "rendah": 0,
+    "tengah": 0,
+    "tinggi": 0
+   },
+   "bruto": {
+    "rendah": 0,
+    "tengah": 0,
+    "tinggi": 0
+   }
+  },
+  "B": {
+   "masuk": {
+    "rendah": 0,
+    "tengah": 0,
+    "tinggi": 0
+   },
+   "keluar": {
+    "rendah": 0,
+    "tengah": 0,
+    "tinggi": 0
+   },
+   "bruto": {
+    "rendah": 0,
+    "tengah": 0,
+    "tinggi": 0
+   }
+  }
+ },
+ "tahunan": [],
+ "bulanan": [],
+ "lawan_terbesar": [],
+ "per_rantai": {},
+ "per_entitas_id": [],
+ "per_aset": [],
+ "cakupan": {
+  "transfer_dicatat": 0,
+  "transfer_tak_bernilai": 0,
+  "label_total": null,
+  "label_dibuat": null,
+  "dompet_id": [],
+  "jalan_terakhir": null,
+  "sampel": null
+ },
+ "pembanding": [
+  {
+   "id": "ojk-transaksi",
+   "nama": "Nilai transaksi perdagangan aset kripto di pedagang berizin",
+   "satuan": "IDR",
+   "sumber": "Bappebti (2020–2023), OJK (2024–2025)",
+   "nilai": [
+    {
+     "periode": "2020",
+     "nilai": 64900000000000,
+     "url": "https://ekonomi.bisnis.com/read/20220324/12/1514587/transaksi-aset-kripto-tembus-rp859-triliun-bappebti-naik-1200-persen"
+    },
+    {
+     "periode": "2021",
+     "nilai": 859400000000000,
+     "url": "https://ekonomi.bisnis.com/read/20220324/12/1514587/transaksi-aset-kripto-tembus-rp859-triliun-bappebti-naik-1200-persen"
+    },
+    {
+     "periode": "2022",
+     "nilai": 306400000000000,
+     "url": "https://market.bisnis.com/read/20241014/94/1807297/crypto-winter-perdangangan-aset-kripto-melandai"
+    },
+    {
+     "periode": "2023",
+     "nilai": 149250000000000,
+     "url": "https://investortrust.id/market/33793/per-juni-jumlah-transaksi-kripto-melesat-354-dan-investor-tembus-20-24-juta"
+    },
+    {
+     "periode": "2024",
+     "nilai": 650610000000000,
+     "url": "https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Documents/Pages/Pembukaan-Bulan-Literasi-Kripto-%28BLK%29-2026/SP%2067-%20OJK%20Minta%20Masyarakat%20Pahami%20Fundamental%20Data%20Sebelum%20Investasi%20Kripto%2c%20Pembukaan%20Bulan%20Literasi%20Kripto%20%28BLK%29%202026.pdf"
+    },
+    {
+     "periode": "2025",
+     "nilai": 482230000000000,
+     "url": "https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Documents/Pages/Pembukaan-Bulan-Literasi-Kripto-%28BLK%29-2026/SP%2067-%20OJK%20Minta%20Masyarakat%20Pahami%20Fundamental%20Data%20Sebelum%20Investasi%20Kripto%2c%20Pembukaan%20Bulan%20Literasi%20Kripto%20%28BLK%29%202026.pdf"
+    }
+   ]
+  },
+  {
+   "id": "chainalysis-diterima",
+   "nama": "Nilai aset kripto yang diterima on-chain oleh Indonesia (metode pembagian lalu lintas web)",
+   "satuan": "USD",
+   "sumber": "Chainalysis, Geography of Cryptocurrency",
+   "nilai": [
+    {
+     "periode": "Jul 2023–Jun 2024",
+     "nilai": 157100000000,
+     "url": "https://www.chainalysis.com/?p=16697"
+    },
+    {
+     "periode": "Jul 2024–Jun 2025",
+     "nilai": null,
+     "catatan": "naik 103% dibanding periode sebelumnya; angka absolut tidak dipublikasikan dalam ringkasan terbuka",
+     "url": "https://investortrust.id/market/80162/indonesia-jadi-pasar-kripto-terbesar-kedua-di-asia-pasifik-adopsi-melonjak-103"
+    }
+   ]
+  },
+  {
+   "id": "ppatk-judol",
+   "nama": "Dana judi daring yang dialihkan ke aset kripto",
+   "satuan": "IDR",
+   "sumber": "PPATK",
+   "nilai": [
+    {
+     "periode": "2024",
+     "nilai": 28480000000000,
+     "url": "https://investortrust.id/national/55938/ppatk-ungkap-rp-28-48-triliun-hasil-judi-online-dialihkan-jadi-aset-kripto"
+    }
+   ]
+  }
+ ],
+ "parameter": {
+  "p_nasabah": {
+   "rendah": 0.8,
+   "tengah": 0.9,
+   "tinggi": 0.97,
+   "dasar": "dompet pribadi yang menarik dari atau menyetor ke pedagang berizin; ASUMSI sebelum dikoreksi zona waktu"
+  },
+  "p_tak_berlabel": {
+   "rendah": 0.01,
+   "tengah": 0.03,
+   "tinggi": 0.06,
+   "dasar": "ASUMSI: 20,19 juta konsumen aset kripto Indonesia (OJK, Desember 2025) dibagi perkiraan pemilik aset kripto dunia"
+  },
+  "rasio_prior": {
+   "dasar": "Dipakai untuk tahun yang belum memiliki sampel lapisan 2. Porsi nilai arus dengan pihak tak berlabel menurut asal atau tujuan akhirnya. ASUMSI.",
+   "masuk": {
+    "layanan_asing": 0.15,
+    "layanan_id": 0.05,
+    "protokol": 0.02,
+    "pribadi": 0.78
+   },
+   "keluar": {
+    "layanan_asing": 0.15,
+    "layanan_id": 0.05,
+    "protokol": 0.02,
+    "pribadi": 0.78
+   }
+  },
+  "p_id_layanan": [
+   {
+    "id": "zipmex",
+    "nama": "Zipmex (grup)",
+    "p_id": {
+     "rendah": 0.1,
+     "tengah": 0.2,
+     "tinggi": 0.35
+    }
+   },
+   {
+    "id": "luno",
+    "nama": "Luno",
+    "p_id": {
+     "rendah": 0.01,
+     "tengah": 0.04,
+     "tinggi": 0.1
+    }
+   },
+   {
+    "id": "btse",
+    "nama": "BTSE",
+    "p_id": {
+     "rendah": 0.005,
+     "tengah": 0.02,
+     "tinggi": 0.05
+    }
+   },
+   {
+    "id": "binance",
+    "nama": "Binance",
+    "p_id": {
+     "rendah": 0.01,
+     "tengah": 0.025,
+     "tinggi": 0.05
+    }
+   },
+   {
+    "id": "okx",
+    "nama": "OKX",
+    "p_id": {
+     "rendah": 0.005,
+     "tengah": 0.015,
+     "tinggi": 0.03
+    }
+   },
+   {
+    "id": "bybit",
+    "nama": "Bybit",
+    "p_id": {
+     "rendah": 0.01,
+     "tengah": 0.03,
+     "tinggi": 0.06
+    }
+   },
+   {
+    "id": "kucoin",
+    "nama": "KuCoin",
+    "p_id": {
+     "rendah": 0.01,
+     "tengah": 0.025,
+     "tinggi": 0.05
+    }
+   },
+   {
+    "id": "gate",
+    "nama": "Gate",
+    "p_id": {
+     "rendah": 0.005,
+     "tengah": 0.015,
+     "tinggi": 0.03
+    }
+   },
+   {
+    "id": "htx",
+    "nama": "HTX (Huobi)",
+    "p_id": {
+     "rendah": 0.003,
+     "tengah": 0.01,
+     "tinggi": 0.02
+    }
+   },
+   {
+    "id": "bitget",
+    "nama": "Bitget",
+    "p_id": {
+     "rendah": 0.01,
+     "tengah": 0.03,
+     "tinggi": 0.06
+    }
+   },
+   {
+    "id": "mexc",
+    "nama": "MEXC",
+    "p_id": {
+     "rendah": 0.01,
+     "tengah": 0.03,
+     "tinggi": 0.06
+    }
+   },
+   {
+    "id": "coinex",
+    "nama": "CoinEx",
+    "p_id": {
+     "rendah": 0.003,
+     "tengah": 0.01,
+     "tinggi": 0.02
+    }
+   },
+   {
+    "id": "phemex",
+    "nama": "Phemex",
+    "p_id": {
+     "rendah": 0.003,
+     "tengah": 0.01,
+     "tinggi": 0.02
+    }
+   },
+   {
+    "id": "cryptocom",
+    "nama": "Crypto.com",
+    "p_id": {
+     "rendah": 0.002,
+     "tengah": 0.008,
+     "tinggi": 0.02
+    }
+   },
+   {
+    "id": "coinbase",
+    "nama": "Coinbase",
+    "p_id": {
+     "rendah": 0,
+     "tengah": 0.001,
+     "tinggi": 0.003
+    }
+   },
+   {
+    "id": "kraken",
+    "nama": "Kraken",
+    "p_id": {
+     "rendah": 0,
+     "tengah": 0.001,
+     "tinggi": 0.003
+    }
+   },
+   {
+    "id": "bitfinex",
+    "nama": "Bitfinex",
+    "p_id": {
+     "rendah": 0.001,
+     "tengah": 0.005,
+     "tinggi": 0.01
+    }
+   },
+   {
+    "id": "bitstamp",
+    "nama": "Bitstamp",
+    "p_id": {
+     "rendah": 0,
+     "tengah": 0.001,
+     "tinggi": 0.003
+    }
+   },
+   {
+    "id": "gemini",
+    "nama": "Gemini",
+    "p_id": {
+     "rendah": 0,
+     "tengah": 0.0005,
+     "tinggi": 0.002
+    }
+   },
+   {
+    "id": "upbit",
+    "nama": "Upbit (Korea)",
+    "p_id": {
+     "rendah": 0,
+     "tengah": 0.001,
+     "tinggi": 0.005
+    }
+   },
+   {
+    "id": "bithumb",
+    "nama": "Bithumb",
+    "p_id": {
+     "rendah": 0,
+     "tengah": 0.0005,
+     "tinggi": 0.002
+    }
+   },
+   {
+    "id": "bitkub",
+    "nama": "Bitkub",
+    "p_id": {
+     "rendah": 0,
+     "tengah": 0.001,
+     "tinggi": 0.005
+    }
+   },
+   {
+    "id": "coindcx",
+    "nama": "CoinDCX",
+    "p_id": {
+     "rendah": 0,
+     "tengah": 0,
+     "tinggi": 0.001
+    }
+   },
+   {
+    "id": "osl",
+    "nama": "OSL",
+    "p_id": {
+     "rendah": 0,
+     "tengah": 0.001,
+     "tinggi": 0.003
+    }
+   }
+  ]
+ },
+ "bukti_sha256": "059f8303e6c304871c18bcf00f9b6c9990a0785ba9529024d35ddfe8020c8b45"
+}
