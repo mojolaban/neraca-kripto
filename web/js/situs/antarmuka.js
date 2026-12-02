@@ -1,0 +1,290 @@
+// Kerangka antarmuka bersama: kepala, laci seluler, kaki, efek, dan status jalan data.
+// Dipanggil sekali per halaman: pasang({ halaman: "ringkasan" | "metodologi" | "jelajah" }).
+import { el } from "./umum.js";
+
+export const REPO = (() => {
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+  const repo = location.pathname.split("/").filter(Boolean)[0];
+  return m && repo ? `${m[1]}/${repo}` : "mojolaban/neraca-kripto";
+})();
+const GITHUB = `https://github.com/${REPO}`;
+const kurangiGerak = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---------------------------------------------------------------------------
+// Ikon (garis 1,75 px, 24×24)
+const JALUR = {
+  menu: "M4 7h16M4 12h16M4 17h16",
+  tutup: "M6 6l12 12M18 6L6 18",
+  atas: "M12 19V5M5 12l7-7 7 7",
+  github: "M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21",
+  centang: "M5 12.5l4.5 4.5L19 7.5",
+  salin: "M9 9h10v10H9zM5 15V5h10",
+  tautan: "M10 14a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1 1M14 10a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1-1",
+  panah: "M6 9l6 6 6-6",
+  urut: "M12 5v14M7 14l5 5 5-5",
+  cari: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
+  perisai: "M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z",
+  rantai: "M10 14a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1 1M14 10a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1-1",
+  kode: "M8 7l-5 5 5 5M16 7l5 5-5 5",
+  roda: "M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1",
+  jam: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
+  buku: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7",
+  mata: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  tempel: "M9 4h6v3H9zM8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2",
+  target: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01",
+  dompet: "M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14.5h.01",
+  unduh: "M12 4v11M7 10l5 5 5-5M5 20h14",
+};
+export function ikon(nama, ukuran = 18) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("width", ukuran); s.setAttribute("height", ukuran);
+  s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "1.75");
+  s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); s.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  p.setAttribute("d", JALUR[nama] || "");
+  s.append(p);
+  return s;
+}
+
+/** Lambang: garis batas, arus masuk (biru) dan keluar (jingga). */
+export function lambang() {
+  const t = document.createElement("template");
+  t.innerHTML = `<svg class="lambang" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#10253D"/><rect x=".5" y=".5" width="31" height="31" rx="8.5" fill="none" stroke="rgba(255,255,255,.14)"/><path d="M16 6v20" stroke="#fff" stroke-width="1.6" stroke-dasharray="2.2 2.4"/><path d="M6 12h14m-3.5-3.5L20 12l-3.5 3.5" fill="none" stroke="#4C9BFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 20H12m3.5-3.5L12 20l3.5 3.5" fill="none" stroke="#E46A2E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return t.content.firstChild;
+}
+
+const MENU = [
+  ["ringkasan", "./", "Ringkasan"],
+  ["estimasi", "./#estimasi", "Estimasi"],
+  ["metodologi", "metodologi.html", "Metodologi"],
+  ["jelajah", "jelajah.html", "Jelajah alamat"],
+  ["data", "./#data", "Data"],
+];
+
+function kepala(halaman) {
+  const nav = el("nav", { class: "utama", "aria-label": "Halaman" },
+    MENU.map(([id, href, teks]) => el("a", { href, "aria-current": id === halaman ? "page" : null }, teks)));
+  const status = el("a", { class: "pil-status", id: "pil-status", href: `${GITHUB}/actions`, rel: "noopener", "data-s": "netral", title: "Status alur kerja data di GitHub Actions" },
+    el("span", { class: "titik" }), el("span", { class: "teks" }, "Memeriksa status data"));
+  const tombolMenu = el("button", { class: "tombol-ikon tombol-menu", type: "button", "aria-label": "Buka menu", "aria-expanded": "false", "aria-controls": "laci" }, ikon("menu", 20));
+  const h = el("header", { class: "kepala-situs", "data-gaya": "gelap" },
+    el("div", { class: "wadah" },
+      el("a", { class: "merek", href: "./" }, lambang(), el("span", {}, "Neraca Kripto", el("small", {}, "Indonesia"))),
+      nav,
+      el("div", { class: "kanan-kepala" }, status,
+        el("a", { class: "tombol-ikon tombol-github", href: GITHUB, rel: "noopener", "aria-label": "Kode sumber di GitHub" }, ikon("github", 19)),
+        tombolMenu)));
+  const laci = el("div", { class: "laci", id: "laci", "aria-hidden": "true" },
+    el("div", { class: "tirai" }),
+    el("div", { class: "panel-laci", role: "dialog", "aria-modal": "true", "aria-label": "Menu" },
+      el("button", { class: "tombol-ikon tutup", type: "button", "aria-label": "Tutup menu" }, ikon("tutup", 20)),
+      MENU.map(([id, href, teks]) => el("a", { href, "aria-current": id === halaman ? "page" : null }, teks)),
+      el("a", { href: GITHUB, rel: "noopener" }, "Kode sumber")));
+  const buka = (ya) => {
+    laci.classList.toggle("buka", ya);
+    laci.setAttribute("aria-hidden", String(!ya));
+    tombolMenu.setAttribute("aria-expanded", String(ya));
+    document.body.style.overflow = ya ? "hidden" : "";
+    if (ya) laci.querySelector(".tutup").focus(); else tombolMenu.focus({ preventScroll: true });
+  };
+  tombolMenu.addEventListener("click", () => buka(true));
+  laci.querySelector(".tirai").addEventListener("click", () => buka(false));
+  laci.querySelector(".tutup").addEventListener("click", () => buka(false));
+  laci.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => buka(false)));
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && laci.classList.contains("buka")) buka(false); });
+  return [h, laci];
+}
+
+function kaki() {
+  const kol = (judul, tautan) => el("div", {}, el("h4", {}, judul), el("ul", {}, tautan.map(([t, h]) => el("li", {}, el("a", { href: h, rel: h.startsWith("http") ? "noopener" : null }, t)))));
+  return el("footer", { class: "kaki" },
+    el("div", { class: "wadah" },
+      el("div", { class: "kisi-kaki" },
+        el("div", {}, el("a", { class: "merek", href: "./" }, lambang(), el("span", {}, "Neraca Kripto", el("small", {}, "Indonesia"))),
+          el("p", {}, "Alat kajian terbuka untuk mendukung analisis Direktorat Jenderal Pajak. Bukan publikasi resmi pemerintah. Seluruh data berasal dari blockchain publik dan sumber terbit; tidak ada data wajib pajak.")),
+        kol("Situs", [["Ringkasan", "./"], ["Estimasi", "./#estimasi"], ["Metodologi", "metodologi.html"], ["Jelajah alamat", "jelajah.html"]]),
+        kol("Data", [["neraca.json", "data/neraca.json"], ["Estimasi tahunan (CSV)", "data/unduh/neraca-tahunan.csv"], ["Registri label", "data/label/alamat.json"], ["Parameter model", "data/konfigurasi/parameter.json"]]),
+        kol("Proyek", [["Kode sumber", GITHUB], ["Status alur kerja", `${GITHUB}/actions`], ["Tambah label dompet", `${GITHUB}/blob/main/web/data/konfigurasi/alamat-manual.csv`], ["Lisensi MIT", `${GITHUB}/blob/main/LICENSE`]])),
+      el("div", { class: "bawah-kaki" },
+        el("span", {}, "Estimasi dan indikasi, bukan temuan pasti."),
+        el("span", {}, "Huruf Plus Jakarta Sans oleh Tokotype dan IBM Plex Mono, lisensi SIL OFL."))));
+}
+
+// ---------------------------------------------------------------------------
+// Efek
+
+/** Riak pada tombol. */
+function riak(e) {
+  const b = e.target.closest(".tombol");
+  if (!b || kurangiGerak || b.disabled) return;
+  const r = b.getBoundingClientRect();
+  const d = Math.max(r.width, r.height);
+  const s = el("span", { class: "riak", style: `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px` });
+  b.append(s);
+  s.addEventListener("animationend", () => s.remove());
+}
+
+/** Bagian muncul saat digulir. */
+export function pasangUngkap(akar = document) {
+  const daftar = akar.querySelectorAll(".ungkap:not(.terlihat)");
+  if (kurangiGerak || !("IntersectionObserver" in window)) { daftar.forEach((x) => x.classList.add("terlihat")); return; }
+  const io = new IntersectionObserver((ent) => ent.forEach((x) => {
+    if (x.isIntersecting) { x.target.classList.add("terlihat"); io.unobserve(x.target); }
+  }), { rootMargin: "0px 0px -8% 0px", threshold: 0.06 });
+  daftar.forEach((x) => io.observe(x));
+}
+
+/** Panggil f sekali saat elemen masuk layar. */
+export function saatTerlihat(elemen, f) {
+  if (!("IntersectionObserver" in window)) return f();
+  const io = new IntersectionObserver((ent) => { if (ent.some((x) => x.isIntersecting)) { io.disconnect(); f(); } }, { threshold: 0.15 });
+  io.observe(elemen);
+}
+
+/** Hitung naik untuk angka. */
+export function hitungNaik(elemen, akhir, format, durasi = 1400) {
+  if (kurangiGerak || !Number.isFinite(akhir)) { elemen.textContent = format(akhir); return; }
+  const awal = performance.now();
+  const dari = Number(elemen.dataset.nilai || 0);
+  elemen.dataset.nilai = String(akhir);
+  const langkah = (t) => {
+    const p = Math.min(1, (t - awal) / durasi);
+    const e = 1 - Math.pow(1 - p, 4);
+    elemen.textContent = format(dari + (akhir - dari) * e);
+    if (p < 1) requestAnimationFrame(langkah);
+  };
+  requestAnimationFrame(langkah);
+}
+
+/** Kontrol segmen dengan penanda geser. */
+export function pasangSegmen(segmen, ubah) {
+  const ibu = el("span", { class: "ibu", "aria-hidden": "true" });
+  segmen.prepend(ibu);
+  const tombol = [...segmen.querySelectorAll("button")];
+  const letakkan = () => {
+    const a = tombol.find((b) => b.getAttribute("aria-pressed") === "true") || tombol[0];
+    ibu.style.width = `${a.offsetWidth}px`;
+    ibu.style.transform = `translateX(${a.offsetLeft}px)`;
+  };
+  tombol.forEach((b) => b.addEventListener("click", () => {
+    tombol.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    letakkan();
+    ubah(b);
+  }));
+  requestAnimationFrame(letakkan);
+  addEventListener("resize", letakkan);
+  document.fonts?.ready.then(letakkan);
+}
+
+/** Tab dengan garis penanda geser dan navigasi panah. */
+export function pasangTab(daftarTab, ubah = () => {}) {
+  const garis = el("span", { class: "garis-tab", "aria-hidden": "true" });
+  daftarTab.append(garis);
+  const tombol = [...daftarTab.querySelectorAll('[role="tab"]')];
+  const letakkan = () => {
+    const a = tombol.find((b) => b.getAttribute("aria-selected") === "true");
+    garis.style.width = `${a.offsetWidth}px`;
+    garis.style.transform = `translateX(${a.offsetLeft}px)`;
+  };
+  const pilih = (b, fokus) => {
+    tombol.forEach((x) => {
+      const ya = x === b;
+      x.setAttribute("aria-selected", String(ya));
+      x.tabIndex = ya ? 0 : -1;
+      const p = document.getElementById(x.getAttribute("aria-controls"));
+      p.hidden = !ya;
+      p.classList.toggle("aktif", ya);
+    });
+    if (fokus) b.focus();
+    letakkan();
+    ubah(b.id);
+  };
+  tombol.forEach((b, i) => {
+    b.addEventListener("click", () => pilih(b));
+    b.addEventListener("keydown", (e) => {
+      const j = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : null;
+      if (j != null) { e.preventDefault(); pilih(tombol[(j + tombol.length) % tombol.length], true); }
+    });
+  });
+  requestAnimationFrame(letakkan);
+  addEventListener("resize", letakkan);
+  document.fonts?.ready.then(letakkan);
+}
+
+let waktuRoti;
+export function roti(teks) {
+  let r = document.getElementById("roti");
+  if (!r) { r = el("div", { id: "roti", role: "status", "aria-live": "polite" }); document.body.append(r); }
+  r.replaceChildren(ikon("centang", 18), el("span", {}, teks));
+  requestAnimationFrame(() => r.classList.add("tampil"));
+  clearTimeout(waktuRoti);
+  waktuRoti = setTimeout(() => r.classList.remove("tampil"), 2200);
+}
+
+export async function salin(teks, pesan = "Disalin ke papan klip") {
+  try { await navigator.clipboard.writeText(teks); roti(pesan); }
+  catch { roti("Tidak dapat menyalin; pilih teks secara manual"); }
+}
+
+/** Bilah muat tipis di atas halaman. */
+export const muat = (() => {
+  let b;
+  return {
+    mulai() { b = el("div", { id: "muat" }, el("i")); document.body.prepend(b); requestAnimationFrame(() => (b.firstChild.style.width = "65%")); },
+    selesai() { if (!b) return; b.classList.add("selesai"); setTimeout(() => b?.remove(), 900); },
+  };
+})();
+
+// ---------------------------------------------------------------------------
+// Status alur kerja data (API publik GitHub, tanpa kunci)
+
+function relatif(iso) {
+  const d = (Date.now() - Date.parse(iso)) / 1000;
+  if (d < 90) return "baru saja";
+  if (d < 3600) return `${Math.round(d / 60)} menit lalu`;
+  if (d < 86400) return `${Math.round(d / 3600)} jam lalu`;
+  return `${Math.round(d / 86400)} hari lalu`;
+}
+
+export async function statusData(cadanganIso) {
+  const pil = document.getElementById("pil-status");
+  const atur = (s, teks) => { pil.dataset.s = s; pil.querySelector(".teks").textContent = teks; };
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/data.yml/runs?per_page=1`, { headers: { Accept: "application/vnd.github+json" } });
+    if (!r.ok) throw new Error(r.status);
+    const jalan = (await r.json()).workflow_runs?.[0];
+    if (!jalan) throw new Error("kosong");
+    if (jalan.status !== "completed") { atur("berjalan", `Pengambilan data berjalan, mulai ${relatif(jalan.run_started_at || jalan.created_at)}`); return { berjalan: true, jalan }; }
+    if (jalan.conclusion === "success") { atur("segar", `Diperbarui ${relatif(jalan.updated_at)}`); return { berjalan: false, jalan }; }
+    atur("gagal", "Jalan data terakhir gagal"); return { berjalan: false, jalan };
+  } catch {
+    if (cadanganIso) atur("segar", `Diperbarui ${relatif(cadanganIso)}`); else atur("netral", "Status data tidak tersedia");
+    return { berjalan: false };
+  }
+}
+
+// ---------------------------------------------------------------------------
+
+export function pasang({ halaman }) {
+  const [h, laci] = kepala(halaman);
+  document.body.prepend(h, laci);
+  document.body.append(kaki());
+  const keAtas = el("button", { id: "ke-atas", type: "button", "aria-label": "Kembali ke atas" }, ikon("atas", 20));
+  keAtas.addEventListener("click", () => scrollTo({ top: 0, behavior: kurangiGerak ? "auto" : "smooth" }));
+  document.body.append(keAtas);
+  let tunda = false;
+  const gulir = () => {
+    tunda = false;
+    const y = scrollY;
+    h.classList.toggle("tergulir", y > 24);
+    keAtas.classList.toggle("tampil", y > 900);
+  };
+  addEventListener("scroll", () => { if (!tunda) { tunda = true; requestAnimationFrame(gulir); } }, { passive: true });
+  gulir();
+  document.addEventListener("pointerdown", riak);
+  // urutan masuk pahlawan
+  const p = document.querySelector(".pahlawan");
+  if (p) { p.classList.add("siap"); requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add("jalan"))); }
+  pasangUngkap();
+  if (halaman !== "ringkasan") statusData();
+}
