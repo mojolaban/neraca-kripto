@@ -1,19 +1,1772 @@
 {
- "dibuat": "2026-12-02T09:44:39.883Z",
+ "dibuat": "2026-12-02T12:20:56.589Z",
  "metode": "Horvitz–Thompson berstrata; rasio dengan galat baku linearisasi",
  "ringkas": {
-  "baru": 52,
-  "tersimpan": 0,
-  "gagal": 39,
+  "baru": 2477,
+  "tersimpan": 112,
+  "gagal": 283,
   "berhenti": null,
-  "strata": 2,
+  "rantai_dilewati": [
+   "bitcoin"
+  ],
+  "strata": 49,
   "panggilan": {
-   "etherscan": 0,
-   "trongrid": 0,
-   "mempool": 340
+   "etherscan": 4043,
+   "trongrid": 2066,
+   "mempool": 18
   }
  },
  "taksiran": {
+  "2025|ethereum|masuk": {
+   "total": 9309900000000000000,
+   "kelas": {
+    "layanan_asing": {
+     "total": 5792261507897185000,
+     "rasio": 0.6221615170836621,
+     "se": 0
+    },
+    "pribadi": {
+     "total": 3517629890556758000,
+     "rasio": 0.37783755900243376,
+     "se": 0
+    },
+    "protokol": {
+     "total": 8601546019385.69,
+     "rasio": 9.239139001907315e-7,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 1472629687570779000,
+     "rasio": 0.1581788942492163,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 2175152468551162600,
+     "rasio": 0.23363865009840734,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 3001916990792650000,
+     "rasio": 0.3224435268684573,
+     "se": 0
+    },
+    "tak_diketahui": {
+     "total": 0.0019083984651424506,
+     "rasio": 2.049859252132086e-22,
+     "se": 0
+    }
+   },
+   "n": 38,
+   "n_rencana": 38,
+   "n_pasti": 30,
+   "n_acak": 8,
+   "N_acak": 8,
+   "lengkap": true,
+   "N": 38,
+   "nilai_kerangka": 9309900000000000000
+  },
+  "2026|ethereum|masuk": {
+   "total": 53698658016777960,
+   "kelas": {
+    "pribadi": {
+     "total": 53698658016777960,
+     "rasio": 1,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 16735557195221.879,
+     "rasio": 0.00031165689820391625,
+     "se": 2.893605274835111e-20
+    },
+    "pribadi_id:tengah": {
+     "total": 33440377293165.39,
+     "rasio": 0.0006227413966791696,
+     "se": 3.25414002249683e-20
+    },
+    "pribadi_id:tinggi": {
+     "total": 78917069714255.36,
+     "rasio": 0.0014696283413562774,
+     "se": 3.504190432765703e-20
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 312,
+   "lengkap": true,
+   "N": 342,
+   "nilai_kerangka": 53698658016777960
+  },
+  "2018|ethereum|keluar": {
+   "total": 7250020667255823000,
+   "kelas": {
+    "pribadi": {
+     "total": 1159253368360686600,
+     "rasio": 0.15989656051552623,
+     "se": 0.04190706821392754
+    },
+    "pribadi_id:rendah": {
+     "total": 927402694688549200,
+     "rasio": 0.12791724841242097,
+     "se": 0.03352565457114202
+    },
+    "pribadi_id:tengah": {
+     "total": 1043328031524617900,
+     "rasio": 0.14390690446397358,
+     "se": 0.037716361392534786
+    },
+    "pribadi_id:tinggi": {
+     "total": 1124475767309865900,
+     "rasio": 0.15509966370006043,
+     "se": 0.040649856167509706
+    },
+    "internal": {
+     "total": 6090767298895137000,
+     "rasio": 0.8401034394844737,
+     "se": 0.04190706821392754
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 1150,
+   "lengkap": true,
+   "N": 1180,
+   "nilai_kerangka": 7115317774714464000
+  },
+  "2016|ethereum|masuk": {
+   "total": 8823361903120763000,
+   "kelas": {
+    "pribadi": {
+     "total": 8686637224016648000,
+     "rasio": 0.9845042421918843,
+     "se": 0.0049799626662493995
+    },
+    "pribadi_id:rendah": {
+     "total": 3469644019105724000,
+     "rasio": 0.3932337874386105,
+     "se": 0.027217638590440123
+    },
+    "pribadi_id:tengah": {
+     "total": 3961867172063646000,
+     "rasio": 0.4490201371726984,
+     "se": 0.0293875727289204
+    },
+    "pribadi_id:tinggi": {
+     "total": 4472451484654841000,
+     "rasio": 0.506887457837694,
+     "se": 0.03060606043520266
+    },
+    "layanan_asing": {
+     "total": 81835125597351340,
+     "rasio": 0.00927482364385471,
+     "se": 0.0005492035478167408
+    },
+    "internal": {
+     "total": 54889553506764220,
+     "rasio": 0.006220934164261149,
+     "se": 0.005138965900338152
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 290,
+   "lengkap": true,
+   "N": 320,
+   "nilai_kerangka": 9734106857696950000
+  },
+  "2021|ethereum|keluar": {
+   "total": 278381373066723560000,
+   "kelas": {
+    "internal": {
+     "total": 254933633795700900000,
+     "rasio": 0.9157711630892682,
+     "se": 0.012326624408512175
+    },
+    "pribadi_id:rendah": {
+     "total": 12776837309991170000,
+     "rasio": 0.04589688300347871,
+     "se": 0.009728430397270445
+    },
+    "pribadi_id:tengah": {
+     "total": 14362718646959421000,
+     "rasio": 0.0515936770076815,
+     "se": 0.010937749575040755
+    },
+    "pribadi_id:tinggi": {
+     "total": 15616972373685717000,
+     "rasio": 0.05609920017867926,
+     "se": 0.011781981654746808
+    },
+    "layanan_asing": {
+     "total": 6922065962534217000,
+     "rasio": 0.024865406353445595,
+     "se": 0.0009897874064164328
+    },
+    "pribadi": {
+     "total": 16525673308488421000,
+     "rasio": 0.05936343055728618,
+     "se": 0.012156620378116958
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 551,
+   "lengkap": true,
+   "N": 581,
+   "nilai_kerangka": 290365552880781950000
+  },
+  "2016|ethereum|keluar": {
+   "total": 2137266717334419700,
+   "kelas": {
+    "pribadi": {
+     "total": 2137266717334375400,
+     "rasio": 0.9999999999999792,
+     "se": 1.9559040923331915e-14
+    },
+    "pribadi_id:rendah": {
+     "total": 1721067498434624500,
+     "rasio": 0.8052656622010774,
+     "se": 0.0008227759903987009
+    },
+    "pribadi_id:tengah": {
+     "total": 1926131314906570800,
+     "rasio": 0.9012124220550372,
+     "se": 0.0004781268103289315
+    },
+    "pribadi_id:tinggi": {
+     "total": 2072871078283368200,
+     "rasio": 0.9698700969192253,
+     "se": 0.00018948148642126755
+    },
+    "internal": {
+     "total": 305.9033828989862,
+     "rasio": 1.4312831450466145e-16,
+     "se": 9.580218214924631e-17
+    },
+    "layanan_asing": {
+     "total": 44158.46051508371,
+     "rasio": 2.066118381806729e-14,
+     "se": 1.955953479181662e-14
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 506,
+   "lengkap": true,
+   "N": 536,
+   "nilai_kerangka": 1977057792166206700
+  },
+  "2023|ethereum|masuk": {
+   "total": 25859538142645567000,
+   "kelas": {
+    "pribadi": {
+     "total": 25859538142645567000,
+     "rasio": 1,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 22860397223826895000,
+     "rasio": 0.8840218683614957,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 24409756546659970000,
+     "rasio": 0.9439362919790618,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 25433867190564086000,
+     "rasio": 0.9835391123486658,
+     "se": 0
+    }
+   },
+   "n": 8,
+   "n_rencana": 8,
+   "n_pasti": 8,
+   "n_acak": 0,
+   "N_acak": 0,
+   "lengkap": true,
+   "N": 8,
+   "nilai_kerangka": 25859538142645576000
+  },
+  "2024|ethereum|masuk": {
+   "total": 146493000000382240,
+   "kelas": {
+    "pribadi": {
+     "total": 146493000000382240,
+     "rasio": 1,
+     "se": 7.883239999559088e-20
+    },
+    "pribadi_id:rendah": {
+     "total": 127630199304436380,
+     "rasio": 0.8712375287836508,
+     "se": 7.078494662833826e-20
+    },
+    "pribadi_id:tengah": {
+     "total": 137463618899935070,
+     "rasio": 0.9383630542044766,
+     "se": 7.3896515623487e-20
+    },
+    "pribadi_id:tinggi": {
+     "total": 143862669296425870,
+     "rasio": 0.982044666271088,
+     "se": 7.711458173499532e-20
+    },
+    "tak_diketahui": {
+     "total": 0.051355399406666676,
+     "rasio": 3.50565551982229e-19,
+     "se": 7.883239999559088e-20
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 91,
+   "lengkap": true,
+   "N": 121,
+   "nilai_kerangka": 146493000000382240
+  },
+  "2024|ethereum|keluar": {
+   "total": 3.452043226774793e+21,
+   "kelas": {
+    "pribadi": {
+     "total": 2.850674954177994e+21,
+     "rasio": 0.8257935277483038,
+     "se": 0.08096425913579051
+    },
+    "pribadi_id:rendah": {
+     "total": 2.3155310077052414e+21,
+     "rasio": 0.6707711507623899,
+     "se": 0.06913649132830776
+    },
+    "pribadi_id:tengah": {
+     "total": 2.565488161687407e+21,
+     "rasio": 0.7431796165786474,
+     "se": 0.07483712397523655
+    },
+    "pribadi_id:tinggi": {
+     "total": 2.7483283040468887e+21,
+     "rasio": 0.79614539086019,
+     "se": 0.07898572161037759
+    },
+    "layanan_asing": {
+     "total": 286235439965342530000,
+     "rasio": 0.0829176870513204,
+     "se": 0.02382861598773133
+    },
+    "protokol": {
+     "total": 315132832631456000000,
+     "rasio": 0.09128878520037574,
+     "se": 0.0824266655454441
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 967,
+   "lengkap": true,
+   "N": 997,
+   "nilai_kerangka": 2.990888212241763e+21
+  },
+  "2019|ethereum|masuk": {
+   "total": 981538932218095000,
+   "kelas": {
+    "pribadi": {
+     "total": 981538932218095000,
+     "rasio": 1,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 909187159841134700,
+     "rasio": 0.9262874145873575,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 948002685387307300,
+     "rasio": 0.9658329937509437,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 971966719055691900,
+     "rasio": 0.9902477498872392,
+     "se": 0
+    },
+    "internal": {
+     "total": 1,
+     "rasio": 1.0188082888777385e-18,
+     "se": 0
+    }
+   },
+   "n": 30,
+   "n_rencana": 30,
+   "n_pasti": 30,
+   "n_acak": 0,
+   "N_acak": 0,
+   "lengkap": true,
+   "N": 30,
+   "nilai_kerangka": 981538932218094800
+  },
+  "2019|ethereum|keluar": {
+   "total": 961491624105251800,
+   "kelas": {
+    "pribadi": {
+     "total": 961491624105028700,
+     "rasio": 0.999999999999768,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 500299174723893250,
+     "rasio": 0.520336487787362,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 663004566053684200,
+     "rasio": 0.6895583377241224,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 846967935980863200,
+     "rasio": 0.8808895623703821,
+     "se": 0
+    },
+    "layanan_asing": {
+     "total": 203285.82780729744,
+     "rasio": 2.114275597527663e-13,
+     "se": 0
+    },
+    "layanan_id": {
+     "total": 20091.960000000003,
+     "rasio": 2.0896656295573295e-14,
+     "se": 0
+    },
+    "internal": {
+     "total": 1,
+     "rasio": 1.0400506618355447e-18,
+     "se": 0
+    }
+   },
+   "n": 36,
+   "n_rencana": 36,
+   "n_pasti": 30,
+   "n_acak": 6,
+   "N_acak": 6,
+   "lengkap": true,
+   "N": 36,
+   "nilai_kerangka": 961491624105252000
+  },
+  "2020|ethereum|keluar": {
+   "total": 1583552061813573600,
+   "kelas": {
+    "pribadi": {
+     "total": 1583552061804906000,
+     "rasio": 0.9999999999945265,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 1434429369364662300,
+     "rasio": 0.905830255888065,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 1511072595400487000,
+     "rasio": 0.954229817786932,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 1562183130976362800,
+     "rasio": 0.9865056973164886,
+     "se": 0
+    },
+    "layanan_asing": {
+     "total": 8104067.980265822,
+     "rasio": 5.117651749942836e-12,
+     "se": 0
+    },
+    "layanan_id": {
+     "total": 369180.7487,
+     "rasio": 2.3313458243816327e-13,
+     "se": 0
+    },
+    "internal": {
+     "total": 194052.4112936659,
+     "rasio": 1.2254248911237315e-13,
+     "se": 0
+    }
+   },
+   "n": 74,
+   "n_rencana": 74,
+   "n_pasti": 30,
+   "n_acak": 44,
+   "N_acak": 44,
+   "lengkap": true,
+   "N": 74,
+   "nilai_kerangka": 1583552061813573600
+  },
+  "2022|ethereum|masuk": {
+   "total": 1.0630179145384274e+21,
+   "kelas": {
+    "pribadi": {
+     "total": 1.0455622095424937e+21,
+     "rasio": 0.9835791055285149,
+     "se": 0.0015291503572026288
+    },
+    "pribadi_id:rendah": {
+     "total": 833790341818495000000,
+     "rasio": 0.7843615149049814,
+     "se": 0.0024287985660766433
+    },
+    "pribadi_id:tengah": {
+     "total": 935772631310740200000,
+     "rasio": 0.8802980820102752,
+     "se": 0.0022293231260590127
+    },
+    "pribadi_id:tinggi": {
+     "total": 1.0083511426440378e+21,
+     "rasio": 0.9485739881268827,
+     "se": 0.0020467617366697805
+    },
+    "internal": {
+     "total": 304027515713028900,
+     "rasio": 0.0002860041317789462,
+     "se": 0.0001810236329685707
+    },
+    "layanan_asing": {
+     "total": 17151677480220832000,
+     "rasio": 0.01613489033970632,
+     "se": 0.0014959090272373783
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 388,
+   "lengkap": true,
+   "N": 418,
+   "nilai_kerangka": 1.0159159874613067e+21
+  },
+  "2018|ethereum|masuk": {
+   "total": 5941217.739692883,
+   "kelas": {
+    "pribadi": {
+     "total": 311325.05794564984,
+     "rasio": 0.05240088338552343,
+     "se": 0
+    },
+    "internal": {
+     "total": 5629892.681747232,
+     "rasio": 0.9475991166144764,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 263268.1457521386,
+     "rasio": 0.04431215237126583,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 287466.2687211123,
+     "rasio": 0.048385075470398796,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 304186.3794893024,
+     "rasio": 0.051199331991664494,
+     "se": 0
+    }
+   },
+   "n": 7,
+   "n_rencana": 7,
+   "n_pasti": 7,
+   "n_acak": 0,
+   "N_acak": 0,
+   "lengkap": true,
+   "N": 7,
+   "nilai_kerangka": 5941217.739692883
+  },
+  "2023|ethereum|keluar": {
+   "total": 215974666684043560000,
+   "kelas": {
+    "pribadi": {
+     "total": 215974666684043560000,
+     "rasio": 1,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 162278565990593100000,
+     "rasio": 0.751377781858072,
+     "se": 0.03787931524761487
+    },
+    "pribadi_id:tengah": {
+     "total": 183526587373067170000,
+     "rasio": 0.8497597898440294,
+     "se": 0.03957455188382846
+    },
+    "pribadi_id:tinggi": {
+     "total": 200915543103086530000,
+     "rasio": 0.9302736574980457,
+     "se": 0.0320174228553552
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 415,
+   "lengkap": true,
+   "N": 445,
+   "nilai_kerangka": 203410706100273900000
+  },
+  "2021|ethereum|masuk": {
+   "total": 5306495256074499000,
+   "kelas": {
+    "pribadi": {
+     "total": 5306495256074499000,
+     "rasio": 1,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 4928972442278185000,
+     "rasio": 0.928856468237835,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 5131541783583060000,
+     "rasio": 0.9670303158584445,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 5256559945097857000,
+     "rasio": 0.9905897756302562,
+     "se": 0
+    }
+   },
+   "n": 14,
+   "n_rencana": 14,
+   "n_pasti": 14,
+   "n_acak": 0,
+   "N_acak": 0,
+   "lengkap": true,
+   "N": 14,
+   "nilai_kerangka": 5306495256074499000
+  },
+  "2026|ethereum|keluar": {
+   "total": 1868913090299888400,
+   "kelas": {
+    "pribadi": {
+     "total": 1868913090299888400,
+     "rasio": 1,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 1629203905907236000,
+     "rasio": 0.8717387204162671,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 1754121510609719800,
+     "rasio": 0.9385784281323917,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 1835461734802506000,
+     "rasio": 0.9821011711721626,
+     "se": 0
+    }
+   },
+   "n": 2,
+   "n_rencana": 2,
+   "n_pasti": 2,
+   "n_acak": 0,
+   "N_acak": 0,
+   "lengkap": true,
+   "N": 2,
+   "nilai_kerangka": 1868913090299888400
+  },
+  "2020|ethereum|masuk": {
+   "total": 875005934332489000,
+   "kelas": {
+    "pribadi": {
+     "total": 875005934332440200,
+     "rasio": 0.9999999999999443,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 700004747467030800,
+     "rasio": 0.8000000000011881,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 787505340899742200,
+     "rasio": 0.9000000000005739,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 848755756302612100,
+     "rasio": 0.9700000000001118,
+     "se": 0
+    },
+    "layanan_asing": {
+     "total": 29421.998779,
+     "rasio": 3.362491341438159e-14,
+     "se": 0
+    },
+    "layanan_id": {
+     "total": 19356.36977,
+     "rasio": 2.212141542190373e-14,
+     "se": 0
+    }
+   },
+   "n": 61,
+   "n_rencana": 61,
+   "n_pasti": 30,
+   "n_acak": 31,
+   "N_acak": 31,
+   "lengkap": true,
+   "N": 61,
+   "nilai_kerangka": 875005934332488800
+  },
+  "2022|ethereum|keluar": {
+   "total": 189685579011648880000,
+   "kelas": {
+    "protokol": {
+     "total": 25329862944511330000,
+     "rasio": 0.1335360499015889,
+     "se": 0.009126622082026284
+    },
+    "pribadi_id:rendah": {
+     "total": 121835235931366950000,
+     "rasio": 0.6423009939194422,
+     "se": 0.013728220562727399
+    },
+    "pribadi_id:tengah": {
+     "total": 136815628457951400000,
+     "rasio": 0.721275856450581,
+     "se": 0.01417390491759473
+    },
+    "pribadi_id:tinggi": {
+     "total": 148234337591978800000,
+     "rasio": 0.7814739442204802,
+     "se": 0.01409965177923219
+    },
+    "pribadi": {
+     "total": 154004916690983320000,
+     "rasio": 0.811895756616931,
+     "se": 0.01376008701447648
+    },
+    "internal": {
+     "total": 6668415995541524000,
+     "rasio": 0.03515510261922445,
+     "se": 0.005358980361023094
+    },
+    "layanan_asing": {
+     "total": 3682383380612725000,
+     "rasio": 0.019413090862255716,
+     "se": 0.0013268023419475254
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 337,
+   "lengkap": true,
+   "N": 367,
+   "nilai_kerangka": 188674451831154300000
+  },
+  "2023|polygon|masuk": {
+   "total": 90207851389929330,
+   "kelas": {
+    "pribadi": {
+     "total": 81864836265781500,
+     "rasio": 0.9075134259867847,
+     "se": 1.258377273067666e-14
+    },
+    "pribadi_id:rendah": {
+     "total": 67795198281022280,
+     "rasio": 0.7515443194403679,
+     "se": 1.0484711683870417e-14
+    },
+    "pribadi_id:tengah": {
+     "total": 74862811798180940,
+     "rasio": 0.8298924167319045,
+     "se": 1.1539767625918774e-14
+    },
+    "pribadi_id:tinggi": {
+     "total": 79769736904880580,
+     "rasio": 0.8842881819684484,
+     "se": 1.226769865160085e-14
+    },
+    "internal": {
+     "total": 18671672446208.63,
+     "rasio": 0.00020698500361680388,
+     "se": 3.7687361179088084e-16
+    },
+    "layanan_asing": {
+     "total": 8324343451701629,
+     "rasio": 0.09227958900959864,
+     "se": 1.2580415027964443e-14
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 482,
+   "lengkap": true,
+   "N": 512,
+   "nilai_kerangka": 90207851389933470
+  },
+  "2023|polygon|keluar": {
+   "total": 50063138093410024,
+   "kelas": {
+    "pribadi": {
+     "total": 46094414922273336,
+     "rasio": 0.9207256412146664,
+     "se": 0.009898498333184886
+    },
+    "pribadi_id:rendah": {
+     "total": 33479833582814504,
+     "rasio": 0.6687521968827912,
+     "se": 0.013226419127589597
+    },
+    "pribadi_id:tengah": {
+     "total": 37725200511741420,
+     "rasio": 0.7535524529315776,
+     "se": 0.012633926421022644
+    },
+    "pribadi_id:tinggi": {
+     "total": 41408811448108870,
+     "rasio": 0.8271317585175438,
+     "se": 0.011358018102730372
+    },
+    "internal": {
+     "total": 3968723170767925.5,
+     "rasio": 0.07927435877796765,
+     "se": 0.00989849833310201
+    },
+    "layanan_asing": {
+     "total": 356506.16666945687,
+     "rasio": 7.121131040652542e-12,
+     "se": 4.989130250872871e-12
+    },
+    "layanan_id": {
+     "total": 12258.5373609999,
+     "rasio": 2.448615453974814e-13,
+     "se": 2.2963321504127266e-13
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 1361,
+   "lengkap": true,
+   "N": 1391,
+   "nilai_kerangka": 52790848352096330
+  },
+  "2025|polygon|masuk": {
+   "total": 0.6251840862939999,
+   "kelas": {
+    "pribadi": {
+     "total": 0.6251840862939999,
+     "rasio": 1,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 0.5649388626599054,
+     "rasio": 0.9036360250446883,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 0.596893129381734,
+     "rasio": 0.9547477974367988,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 0.6170432804310201,
+     "rasio": 0.9869785459331869,
+     "se": 0
+    }
+   },
+   "n": 4,
+   "n_rencana": 4,
+   "n_pasti": 4,
+   "n_acak": 0,
+   "N_acak": 0,
+   "lengkap": true,
+   "N": 4,
+   "nilai_kerangka": 0.6251840862939999
+  },
+  "2024|polygon|masuk": {
+   "total": 110525.99752944654,
+   "kelas": {
+    "layanan_asing": {
+     "total": 33447.262253288,
+     "rasio": 0.3026189584434822,
+     "se": 0.013918964470689774
+    },
+    "pribadi": {
+     "total": 73345.30596891833,
+     "rasio": 0.663602298177653,
+     "se": 0.014890861909160233
+    },
+    "internal": {
+     "total": 3733.429307240225,
+     "rasio": 0.03377874337886485,
+     "se": 0.001309381518542711
+    },
+    "pribadi_id:rendah": {
+     "total": 48907.21620111873,
+     "rasio": 0.4424951350300076,
+     "se": 0.018052585474694755
+    },
+    "pribadi_id:tengah": {
+     "total": 54709.909637856006,
+     "rasio": 0.49499584587128553,
+     "se": 0.01833536662746883
+    },
+    "pribadi_id:tinggi": {
+     "total": 59844.62245019104,
+     "rasio": 0.5414529050891138,
+     "se": 0.018159702281737383
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 846,
+   "lengkap": true,
+   "N": 876,
+   "nilai_kerangka": 125920.5983603627
+  },
+  "2021|polygon|masuk": {
+   "total": 3821767170736492.5,
+   "kelas": {
+    "pribadi": {
+     "total": 3821767170736492.5,
+     "rasio": 1,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 1129324964.4451532,
+     "rasio": 2.9549810702558345e-7,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 2540647173.295043,
+     "rasio": 6.647833475437581e-7,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 9121914931.724834,
+     "rasio": 0.0000023868316734655896,
+     "se": 0
+    }
+   },
+   "n": 3,
+   "n_rencana": 3,
+   "n_pasti": 3,
+   "n_acak": 0,
+   "N_acak": 0,
+   "lengkap": true,
+   "N": 3,
+   "nilai_kerangka": 3821767170736492.5
+  },
+  "2022|polygon|masuk": {
+   "total": 10223509844172990,
+   "kelas": {
+    "pribadi": {
+     "total": 6211882566289235,
+     "rasio": 0.6076076280035834,
+     "se": 2.0214343631360615e-15
+    },
+    "layanan_asing": {
+     "total": 4011627277883662.5,
+     "rasio": 0.39239237199640753,
+     "se": 2.021434363136045e-15
+    },
+    "pribadi_id:rendah": {
+     "total": 3429292267167365,
+     "rasio": 0.33543199150162023,
+     "se": 2.1053271274445797e-15
+    },
+    "pribadi_id:tengah": {
+     "total": 4197486331443656,
+     "rasio": 0.41057194597763924,
+     "se": 2.263721683711502e-15
+    },
+    "pribadi_id:tinggi": {
+     "total": 4886111524582171,
+     "rasio": 0.4779289695081643,
+     "se": 2.338965520895872e-15
+    },
+    "layanan_id": {
+     "total": 97.16261693902656,
+     "rasio": 9.503841481055114e-15,
+     "se": 4.384078294167056e-29
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 75,
+   "lengkap": true,
+   "N": 105,
+   "nilai_kerangka": 10223509844173074
+  },
+  "2026|polygon|masuk": {
+   "total": 0.020255,
+   "kelas": {
+    "pribadi": {
+     "total": 0.020255,
+     "rasio": 1,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 0.016211390837393595,
+     "rasio": 0.8003648895281953,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 0.018233583165777553,
+     "rasio": 0.9002015880413504,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 0.019648653938978904,
+     "rasio": 0.9700643761529946,
+     "se": 0
+    }
+   },
+   "n": 4,
+   "n_rencana": 4,
+   "n_pasti": 4,
+   "n_acak": 0,
+   "N_acak": 0,
+   "lengkap": true,
+   "N": 4,
+   "nilai_kerangka": 0.020255
+  },
+  "2022|polygon|keluar": {
+   "total": 375799070608647000,
+   "kelas": {
+    "pribadi": {
+     "total": 375799070608647000,
+     "rasio": 1,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 256437642757628060,
+     "rasio": 0.6823796619355651,
+     "se": 0.040566957688448486
+    },
+    "pribadi_id:tengah": {
+     "total": 293797857302637600,
+     "rasio": 0.7817950609265754,
+     "se": 0.044109685997283335
+    },
+    "pribadi_id:tinggi": {
+     "total": 325255894559160640,
+     "rasio": 0.8655047869926176,
+     "se": 0.04488286659076195
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 552,
+   "lengkap": true,
+   "N": 582,
+   "nilai_kerangka": 385988464552227260
+  },
+  "2024|polygon|keluar": {
+   "total": 40,
+   "kelas": {
+    "layanan_asing": {
+     "total": 40,
+     "rasio": 1,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 0,
+     "rasio": 0,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 0,
+     "rasio": 0,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 0,
+     "rasio": 0,
+     "se": 0
+    }
+   },
+   "n": 1,
+   "n_rencana": 1,
+   "n_pasti": 1,
+   "n_acak": 0,
+   "N_acak": 0,
+   "lengkap": true,
+   "N": 1,
+   "nilai_kerangka": 40
+  },
+  "2024|arbitrum|masuk": {
+   "total": 4.1183477346290736e+21,
+   "kelas": {
+    "pribadi": {
+     "total": 3.394513527601082e+21,
+     "rasio": 0.8242416003530636,
+     "se": 0.02934327860161207
+    },
+    "pribadi_id:rendah": {
+     "total": 2.7410997067488e+21,
+     "rasio": 0.6655823848239668,
+     "se": 0.024242988349141886
+    },
+    "pribadi_id:tengah": {
+     "total": 3.0574223084114223e+21,
+     "rasio": 0.7423905180961594,
+     "se": 0.02673076773297018
+    },
+    "pribadi_id:tinggi": {
+     "total": 3.289423551401795e+21,
+     "rasio": 0.7987240911549842,
+     "se": 0.02854395680782671
+    },
+    "internal": {
+     "total": 53964835575721480000,
+     "rasio": 0.013103516034345244,
+     "se": 0.010868425604394927
+    },
+    "layanan_asing": {
+     "total": 669869371452270200000,
+     "rasio": 0.1626548836125911,
+     "se": 0.02794371599755819
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 331,
+   "lengkap": true,
+   "N": 361,
+   "nilai_kerangka": 4.2364065650377087e+21
+  },
+  "2023|arbitrum|masuk": {
+   "total": 1.4581110572458757e+21,
+   "kelas": {
+    "pribadi": {
+     "total": 1.209672462158098e+21,
+     "rasio": 0.8296161366768345,
+     "se": 0.024004226274932226
+    },
+    "layanan_asing": {
+     "total": 247976735239705130000,
+     "rasio": 0.17006711114864673,
+     "se": 0.023983376214873744
+    },
+    "pribadi_id:rendah": {
+     "total": 907581609859918600000,
+     "rasio": 0.6224365457965775,
+     "se": 0.020042144245283295
+    },
+    "pribadi_id:tengah": {
+     "total": 1.0185353884409586e+21,
+     "rasio": 0.6985307349392158,
+     "se": 0.0221374657169423
+    },
+    "pribadi_id:tinggi": {
+     "total": 1.1115466470237517e+21,
+     "rasio": 0.7623196062467797,
+     "se": 0.023477776507829153
+    },
+    "internal": {
+     "total": 461859848072470700,
+     "rasio": 0.0003167521745187541,
+     "se": 0.00012266984498937372
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 177,
+   "lengkap": true,
+   "N": 207,
+   "nilai_kerangka": 1.4481775092455142e+21
+  },
+  "2023|arbitrum|keluar": {
+   "total": 1.5139697511197054e+21,
+   "kelas": {
+    "pribadi": {
+     "total": 1.1148311362476751e+21,
+     "rasio": 0.7363628866581816,
+     "se": 0.06772125519488471
+    },
+    "pribadi_id:rendah": {
+     "total": 919123216436444300000,
+     "rasio": 0.6070948351224831,
+     "se": 0.05614162732838871
+    },
+    "pribadi_id:tengah": {
+     "total": 1.0155001618342203e+21,
+     "rasio": 0.6707532703894342,
+     "se": 0.06192053498044162
+    },
+    "pribadi_id:tinggi": {
+     "total": 1.0843974242164655e+21,
+     "rasio": 0.7162609579315995,
+     "se": 0.06597965426116076
+    },
+    "layanan_asing": {
+     "total": 398995979392030100000,
+     "rasio": 0.2635429004423237,
+     "se": 0.06772009338275255
+    },
+    "protokol": {
+     "total": 60087.205884366966,
+     "rasio": 3.968851150422756e-17,
+     "se": 3.423484129616877e-17
+    },
+    "internal": {
+     "total": 142635480000000050,
+     "rasio": 0.00009421289949453043,
+     "se": 0.00008986529088526882
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 468,
+   "lengkap": true,
+   "N": 498,
+   "nilai_kerangka": 1.0947265658698178e+21
+  },
+  "2024|arbitrum|keluar": {
+   "total": 35560321372093272000,
+   "kelas": {
+    "internal": {
+     "total": 12932968426864460000,
+     "rasio": 0.36369098837824015,
+     "se": 0.03959475471778049
+    },
+    "pribadi_id:rendah": {
+     "total": 17702778759009843000,
+     "rasio": 0.49782392498011785,
+     "se": 0.03484334690311082
+    },
+    "pribadi_id:tengah": {
+     "total": 19885701578823373000,
+     "rasio": 0.5592104011306576,
+     "se": 0.03868025899348463
+    },
+    "pribadi_id:tinggi": {
+     "total": 21493839608520330000,
+     "rasio": 0.6044332216127857,
+     "se": 0.04058290296797075
+    },
+    "pribadi": {
+     "total": 22627352945228810000,
+     "rasio": 0.6363090116217597,
+     "se": 0.03959475471778051
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 1193,
+   "lengkap": true,
+   "N": 1223,
+   "nilai_kerangka": 38304123540688480000
+  },
+  "2025|arbitrum|masuk": {
+   "total": 7883921540602995000,
+   "kelas": {
+    "internal": {
+     "total": 7806511685372994000,
+     "rasio": 0.9901813006596613,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 61927884184001384,
+     "rasio": 0.007854959472271066,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 69668869707001550,
+     "rasio": 0.008836829406304947,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 75087559573101660,
+     "rasio": 0.009524138360128664,
+     "se": 0
+    },
+    "pribadi": {
+     "total": 77409855230001730,
+     "rasio": 0.009818699340338832,
+     "se": 0
+    },
+    "layanan_asing": {
+     "total": 8.466988281003218,
+     "rasio": 1.073956436197059e-18,
+     "se": 0
+    }
+   },
+   "n": 19,
+   "n_rencana": 19,
+   "n_pasti": 19,
+   "n_acak": 0,
+   "N_acak": 0,
+   "lengkap": true,
+   "N": 19,
+   "nilai_kerangka": 7883921540602995000
+  },
+  "2026|arbitrum|masuk": {
+   "total": 85585914348167140,
+   "kelas": {
+    "internal": {
+     "total": 85585914348166780,
+     "rasio": 0.9999999999999959,
+     "se": 0
+    },
+    "pribadi": {
+     "total": 380.26750611989706,
+     "rasio": 4.443108530370462e-15,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 303.5182064997186,
+     "rasio": 3.5463570005806518e-15,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 341.76640733302963,
+     "rasio": 3.993255314685421e-15,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 368.67943436381364,
+     "rasio": 4.307711580482859e-15,
+     "se": 0
+    }
+   },
+   "n": 13,
+   "n_rencana": 13,
+   "n_pasti": 13,
+   "n_acak": 0,
+   "N_acak": 0,
+   "lengkap": true,
+   "N": 13,
+   "nilai_kerangka": 85585914348167170
+  },
+  "2025|arbitrum|keluar": {
+   "total": 13780972808419004000,
+   "kelas": {
+    "internal": {
+     "total": 8027398608419004000,
+     "rasio": 0.5824986900427628,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 4602859360000000000,
+     "rasio": 0.3340010479657897,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 5178216780000000000,
+     "rasio": 0.37575117896151344,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 5580966974000002000,
+     "rasio": 0.4049762706585202,
+     "se": 0
+    },
+    "pribadi": {
+     "total": 5753574200000000000,
+     "rasio": 0.41750130995723717,
+     "se": 0
+    }
+   },
+   "n": 20,
+   "n_rencana": 20,
+   "n_pasti": 20,
+   "n_acak": 0,
+   "N_acak": 0,
+   "lengkap": true,
+   "N": 20,
+   "nilai_kerangka": 13780972808419004000
+  },
+  "2026|arbitrum|keluar": {
+   "total": 259884091200945440,
+   "kelas": {
+    "pribadi": {
+     "total": 174191815999873660,
+     "rasio": 0.6702673303122141,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 132363780809575760,
+     "rasio": 0.5093185204138968,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 152010991675813100,
+     "rasio": 0.5849184187202764,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 167159519945392320,
+     "rasio": 0.6432079746510633,
+     "se": 0
+    },
+    "internal": {
+     "total": 85692275201071730,
+     "rasio": 0.32973266968778575,
+     "se": 0
+    }
+   },
+   "n": 14,
+   "n_rencana": 14,
+   "n_pasti": 14,
+   "n_acak": 0,
+   "N_acak": 0,
+   "lengkap": true,
+   "N": 14,
+   "nilai_kerangka": 259884091200945400
+  },
+  "2024|tron|keluar": {
+   "total": 19000000,
+   "kelas": {
+    "layanan_asing": {
+     "total": 19000000,
+     "rasio": 1,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 0,
+     "rasio": 0,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 0,
+     "rasio": 0,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 0,
+     "rasio": 0,
+     "se": 0
+    }
+   },
+   "n": 1,
+   "n_rencana": 1,
+   "n_pasti": 1,
+   "n_acak": 0,
+   "N_acak": 0,
+   "lengkap": true,
+   "N": 1,
+   "nilai_kerangka": 19000000
+  },
+  "2026|tron|keluar": {
+   "total": 1100014,
+   "kelas": {
+    "layanan_asing": {
+     "total": 1100014,
+     "rasio": 1,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 0,
+     "rasio": 0,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 0,
+     "rasio": 0,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 0,
+     "rasio": 0,
+     "se": 0
+    }
+   },
+   "n": 1,
+   "n_rencana": 1,
+   "n_pasti": 1,
+   "n_acak": 0,
+   "N_acak": 0,
+   "lengkap": true,
+   "N": 1,
+   "nilai_kerangka": 1100014
+  },
+  "2026|tron|masuk": {
+   "total": 7.000034405859178,
+   "kelas": {
+    "internal": {
+     "total": 6.99999886277417,
+     "rasio": 0.9999949224413843,
+     "se": 0
+    },
+    "pribadi": {
+     "total": 0.00003554308500950915,
+     "rasio": 0.000005077558615963207,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 0.00002690290974935449,
+     "rasio": 0.000003843253931271564,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 0.00002908302209470967,
+     "rasio": 0.0000041546970212555756,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 0.00003097833797993219,
+     "rasio": 0.0000044254551026210185,
+     "se": 0
+    }
+   },
+   "n": 30,
+   "n_rencana": 32,
+   "n_pasti": 28,
+   "n_acak": 2,
+   "N_acak": 2,
+   "lengkap": false,
+   "N": 32,
+   "nilai_kerangka": 7.00003708096923
+  },
+  "2025|tron|masuk": {
+   "total": 0.00018939078273414708,
+   "kelas": {
+    "pribadi": {
+     "total": 0.00018939078273414708,
+     "rasio": 1,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 0.00015865820707250983,
+     "rasio": 0.837729295914166,
+     "se": 0.010304740364010502
+    },
+    "pribadi_id:tengah": {
+     "total": 0.00017008938544536896,
+     "rasio": 0.8980869237133255,
+     "se": 0.009690680782318923
+    },
+    "pribadi_id:tinggi": {
+     "total": 0.0001794952947869609,
+     "rasio": 0.9477509527954339,
+     "se": 0.006547278970257847
+    }
+   },
+   "n": 30,
+   "n_rencana": 59,
+   "n_pasti": 27,
+   "n_acak": 3,
+   "N_acak": 29,
+   "lengkap": false,
+   "N": 59,
+   "nilai_kerangka": 0.00019119225970856774
+  },
+  "2024|tron|masuk": {
+   "total": 306228885.183347,
+   "kelas": {
+    "pribadi": {
+     "total": 306228885.183347,
+     "rasio": 1,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 259078089.78745157,
+     "rasio": 0.8460276032822147,
+     "se": 0.01450728491421924
+    },
+    "pribadi_id:tengah": {
+     "total": 277384307.8817615,
+     "rasio": 0.9058071308840917,
+     "se": 0.01317919845786304
+    },
+    "pribadi_id:tinggi": {
+     "total": 293561054.77002746,
+     "rasio": 0.958632803676456,
+     "se": 0.009685527857541737
+    }
+   },
+   "n": 90,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 60,
+   "N_acak": 8300,
+   "lengkap": true,
+   "N": 8330,
+   "nilai_kerangka": 348942808.8850143
+  },
+  "2022|tron|masuk": {
+   "total": 31722000.298824005,
+   "kelas": {
+    "pribadi": {
+     "total": 31722000.298824005,
+     "rasio": 1,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 29005494.12292873,
+     "rasio": 0.9143652307450492,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 30449699.758399557,
+     "rasio": 0.9598921717281613,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 31356374.543298546,
+     "rasio": 0.9884740636756436,
+     "se": 0
+    }
+   },
+   "n": 29,
+   "n_rencana": 90,
+   "n_pasti": 28,
+   "n_acak": 1,
+   "N_acak": 4959,
+   "lengkap": false,
+   "N": 4989,
+   "nilai_kerangka": 43445099.39394224
+  },
+  "2022|tron|keluar": {
+   "total": 35337048.885379665,
+   "kelas": {
+    "layanan_asing": {
+     "total": 13489962.497606,
+     "rasio": 0.3817512475748175,
+     "se": 0.081281754427802
+    },
+    "pribadi_id:rendah": {
+     "total": 17960545.224825755,
+     "rasio": 0.5082638701121628,
+     "se": 0.06211590562677385
+    },
+    "pribadi_id:tengah": {
+     "total": 19904157.20688907,
+     "rasio": 0.5632659725335527,
+     "se": 0.07169677296902173
+    },
+    "pribadi_id:tinggi": {
+     "total": 21263739.67063161,
+     "rasio": 0.6017406756179139,
+     "se": 0.07840907963059537
+    },
+    "pribadi": {
+     "total": 21847086.38777367,
+     "rasio": 0.6182487524251827,
+     "se": 0.08128175442780194
+    }
+   },
+   "n": 35,
+   "n_rencana": 90,
+   "n_pasti": 29,
+   "n_acak": 6,
+   "N_acak": 4049,
+   "lengkap": false,
+   "N": 4079,
+   "nilai_kerangka": 36020654.167304926
+  },
+  "2023|tron|masuk": {
+   "total": 5290550.789949001,
+   "kelas": {
+    "pribadi": {
+     "total": 5290550.789949001,
+     "rasio": 1,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 4560462.7197892135,
+     "rasio": 0.8620015005721502,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 4822222.550828964,
+     "rasio": 0.9114783587353953,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 5044212.698122736,
+     "rasio": 0.9534381009451306,
+     "se": 0
+    }
+   },
+   "n": 28,
+   "n_rencana": 90,
+   "n_pasti": 28,
+   "n_acak": 0,
+   "N_acak": 1892,
+   "lengkap": false,
+   "N": 1922,
+   "nilai_kerangka": 7850354.491320009
+  },
+  "2023|tron|keluar": {
+   "total": 5216874.179258,
+   "kelas": {
+    "pribadi": {
+     "total": 3918819.9246380012,
+     "rasio": 0.7511816060695905,
+     "se": 0.0010881384404631137
+    },
+    "pribadi_id:rendah": {
+     "total": 3431755.5560095212,
+     "rasio": 0.6578183483232142,
+     "se": 0.0004893678424431601
+    },
+    "pribadi_id:tengah": {
+     "total": 3662732.082513953,
+     "rasio": 0.7020932375706455,
+     "se": 0.0007169920931001762
+    },
+    "pribadi_id:tinggi": {
+     "total": 3829026.8802023274,
+     "rasio": 0.7339695665704041,
+     "se": 0.0009548373403609626
+    },
+    "layanan_asing": {
+     "total": 1298054.2546199998,
+     "rasio": 0.2488183939304097,
+     "se": 0.0010881384404631137
+    }
+   },
+   "n": 32,
+   "n_rencana": 90,
+   "n_pasti": 30,
+   "n_acak": 2,
+   "N_acak": 1268,
+   "lengkap": false,
+   "N": 1298,
+   "nilai_kerangka": 6771774.757302989
+  },
   "2026|bitcoin|keluar": {
    "total": 8641639.162971426,
    "kelas": {
@@ -50,9 +1803,9 @@
    "N_acak": 1228,
    "lengkap": false,
    "N": 1258,
-   "nilai_kerangka": 72054753.18130271
+   "nilai_kerangka": 72057351.7975762
   },
-  "2026|bitcoin|masuk": {
+  "2025|bitcoin|keluar": {
    "total": 0,
    "kelas": {},
    "n": 0,
@@ -62,10 +1815,480 @@
    "N_acak": 0,
    "lengkap": false,
    "N": 1,
-   "nilai_kerangka": 3250.974965743631
+   "nilai_kerangka": 1643.2880492393538
+  },
+  "2026|bitcoin|masuk": {
+   "total": 0,
+   "kelas": {},
+   "n": 0,
+   "n_rencana": 90,
+   "n_pasti": 0,
+   "n_acak": 0,
+   "N_acak": 4907,
+   "lengkap": false,
+   "N": 4937,
+   "nilai_kerangka": 236822587.8234077
+  },
+  "2025|bitcoin|masuk": {
+   "total": 0,
+   "kelas": {},
+   "n": 0,
+   "n_rencana": 90,
+   "n_pasti": 0,
+   "n_acak": 0,
+   "N_acak": 2202,
+   "lengkap": false,
+   "N": 2232,
+   "nilai_kerangka": 155395087.711971
   }
  },
  "peran": {
+  "2025|ethereum|masuk": {
+   "setoran-id": {
+    "n": 8,
+    "nilai": 9309900000000000000
+   },
+   "pribadi": {
+    "n": 30,
+    "nilai": 0.4735014639357369
+   }
+  },
+  "2026|ethereum|masuk": {
+   "pribadi": {
+    "n": 82,
+    "nilai": 53698658016777960
+   },
+   "setoran-id": {
+    "n": 8,
+    "nilai": 0.19115300557006004
+   }
+  },
+  "2018|ethereum|keluar": {
+   "pribadi": {
+    "n": 21,
+    "nilai": 398414955054600500
+   },
+   "internal": {
+    "n": 69,
+    "nilai": 1526911354987198500
+   }
+  },
+  "2016|ethereum|masuk": {
+   "setoran-id": {
+    "n": 68,
+    "nilai": 4088866955988494000
+   },
+   "pribadi": {
+    "n": 22,
+    "nilai": 3138542963193228300
+   }
+  },
+  "2021|ethereum|keluar": {
+   "internal": {
+    "n": 61,
+    "nilai": 222921073452119720000
+   },
+   "setoran-asing": {
+    "n": 2,
+    "nilai": 6922065962534140000
+   },
+   "pribadi": {
+    "n": 27,
+    "nilai": 1799528853918884400
+   }
+  },
+  "2016|ethereum|keluar": {
+   "pribadi": {
+    "n": 87,
+    "nilai": 1837081560388379400
+   },
+   "internal": {
+    "n": 2,
+    "nilai": 36.27312840699441
+   },
+   "setoran-asing": {
+    "n": 1,
+    "nilai": 5236.181088745104
+   }
+  },
+  "2023|ethereum|masuk": {
+   "pribadi": {
+    "n": 8,
+    "nilai": 25859538142645567000
+   }
+  },
+  "2024|ethereum|masuk": {
+   "pribadi": {
+    "n": 83,
+    "nilai": 146493000000382240
+   },
+   "setoran-id": {
+    "n": 7,
+    "nilai": 0.3120348758098975
+   }
+  },
+  "2024|ethereum|keluar": {
+   "pribadi": {
+    "n": 77,
+    "nilai": 927870512698171500000
+   },
+   "setoran-asing": {
+    "n": 12,
+    "nilai": 193259240676650000000
+   },
+   "protokol": {
+    "n": 1,
+    "nilai": 19553226430080000000
+   }
+  },
+  "2019|ethereum|masuk": {
+   "pribadi": {
+    "n": 21,
+    "nilai": 981538932218094000
+   },
+   "setoran-id": {
+    "n": 9,
+    "nilai": 1164.3393196698312
+   }
+  },
+  "2019|ethereum|keluar": {
+   "pribadi": {
+    "n": 24,
+    "nilai": 961491624105028700
+   },
+   "setoran-asing": {
+    "n": 6,
+    "nilai": 203285.82780729744
+   },
+   "setoran-id-lain": {
+    "n": 5,
+    "nilai": 20091.960000000003
+   },
+   "internal": {
+    "n": 1,
+    "nilai": 1
+   }
+  },
+  "2020|ethereum|keluar": {
+   "pribadi": {
+    "n": 43,
+    "nilai": 1583552061804905500
+   },
+   "setoran-asing": {
+    "n": 18,
+    "nilai": 8104067.980265823
+   },
+   "setoran-id-lain": {
+    "n": 10,
+    "nilai": 369180.7487000001
+   },
+   "internal": {
+    "n": 3,
+    "nilai": 194052.4112936659
+   }
+  },
+  "2022|ethereum|masuk": {
+   "setoran-id": {
+    "n": 45,
+    "nilai": 188625876225302070000
+   },
+   "pribadi": {
+    "n": 45,
+    "nilai": 230287364092440200000
+   }
+  },
+  "2018|ethereum|masuk": {
+   "setoran-id": {
+    "n": 2,
+    "nilai": 5691897.927319644
+   },
+   "pribadi": {
+    "n": 5,
+    "nilai": 249319.8123732377
+   }
+  },
+  "2023|ethereum|keluar": {
+   "pribadi": {
+    "n": 90,
+    "nilai": 122219307822011730000
+   }
+  },
+  "2021|ethereum|masuk": {
+   "pribadi": {
+    "n": 14,
+    "nilai": 5306495256074499000
+   }
+  },
+  "2026|ethereum|keluar": {
+   "pribadi": {
+    "n": 2,
+    "nilai": 1868913090299888400
+   }
+  },
+  "2020|ethereum|masuk": {
+   "pribadi": {
+    "n": 52,
+    "nilai": 875005934332440000
+   },
+   "setoran-id": {
+    "n": 9,
+    "nilai": 48855.998081000005
+   }
+  },
+  "2022|ethereum|keluar": {
+   "protokol": {
+    "n": 3,
+    "nilai": 25329862944511330000
+   },
+   "pribadi": {
+    "n": 73,
+    "nilai": 131972561599770260000
+   },
+   "internal": {
+    "n": 8,
+    "nilai": 4582970290783405600
+   },
+   "setoran-asing": {
+    "n": 6,
+    "nilai": 3682383380612572000
+   }
+  },
+  "2023|polygon|masuk": {
+   "setoran-id": {
+    "n": 47,
+    "nilai": 70467823395507144
+   },
+   "pribadi": {
+    "n": 43,
+    "nilai": 19740027994414560
+   }
+  },
+  "2023|polygon|keluar": {
+   "pribadi": {
+    "n": 72,
+    "nilai": 38190501427325370
+   },
+   "internal": {
+    "n": 9,
+    "nilai": 3155598169958060.5
+   },
+   "setoran-asing": {
+    "n": 7,
+    "nilai": 15716.656870071576
+   },
+   "setoran-id-lain": {
+    "n": 2,
+    "nilai": 540.4204567670787
+   }
+  },
+  "2025|polygon|masuk": {
+   "pribadi": {
+    "n": 2,
+    "nilai": 0.6249545
+   },
+   "setoran-id": {
+    "n": 2,
+    "nilai": 0.000229586294
+   }
+  },
+  "2024|polygon|masuk": {
+   "setoran-id": {
+    "n": 83,
+    "nilai": 90337.92597266048
+   },
+   "pribadi": {
+    "n": 7,
+    "nilai": 1317.7159741105372
+   }
+  },
+  "2021|polygon|masuk": {
+   "pribadi": {
+    "n": 3,
+    "nilai": 3821767170736492.5
+   }
+  },
+  "2022|polygon|masuk": {
+   "setoran-id": {
+    "n": 47,
+    "nilai": 9056577541634936
+   },
+   "pribadi": {
+    "n": 43,
+    "nilai": 1166932302537872
+   }
+  },
+  "2026|polygon|masuk": {
+   "pribadi": {
+    "n": 4,
+    "nilai": 0.020255
+   }
+  },
+  "2022|polygon|keluar": {
+   "pribadi": {
+    "n": 90,
+    "nilai": 150499161550352300
+   }
+  },
+  "2024|polygon|keluar": {
+   "setoran-asing": {
+    "n": 1,
+    "nilai": 40
+   }
+  },
+  "2024|arbitrum|masuk": {
+   "setoran-id": {
+    "n": 63,
+    "nilai": 2.376532513243453e+21
+   },
+   "pribadi": {
+    "n": 27,
+    "nilai": 193321997010372660000
+   }
+  },
+  "2023|arbitrum|masuk": {
+   "setoran-id": {
+    "n": 46,
+    "nilai": 864876512476842800000
+   },
+   "pribadi": {
+    "n": 44,
+    "nilai": 168448326490081200000
+   }
+  },
+  "2023|arbitrum|keluar": {
+   "pribadi": {
+    "n": 68,
+    "nilai": 477889944126702400000
+   },
+   "setoran-asing": {
+    "n": 19,
+    "nilai": 200097584523503240000
+   },
+   "protokol": {
+    "n": 2,
+    "nilai": 7703.4879338932
+   },
+   "internal": {
+    "n": 1,
+    "nilai": 18286600000000004
+   }
+  },
+  "2024|arbitrum|keluar": {
+   "internal": {
+    "n": 8,
+    "nilai": 12932968426864460000
+   },
+   "pribadi": {
+    "n": 82,
+    "nilai": 9945512532242820000
+   }
+  },
+  "2025|arbitrum|masuk": {
+   "setoran-id": {
+    "n": 9,
+    "nilai": 7806511685372995000
+   },
+   "pribadi": {
+    "n": 10,
+    "nilai": 77409855230000270
+   }
+  },
+  "2026|arbitrum|masuk": {
+   "setoran-id": {
+    "n": 3,
+    "nilai": 85585914348167140
+   },
+   "pribadi": {
+    "n": 10,
+    "nilai": 18.809311548105917
+   }
+  },
+  "2025|arbitrum|keluar": {
+   "internal": {
+    "n": 9,
+    "nilai": 8027398608419004000
+   },
+   "pribadi": {
+    "n": 11,
+    "nilai": 5753574200000000000
+   }
+  },
+  "2026|arbitrum|keluar": {
+   "pribadi": {
+    "n": 11,
+    "nilai": 174191815999873660
+   },
+   "internal": {
+    "n": 3,
+    "nilai": 85692275201071730
+   }
+  },
+  "2024|tron|keluar": {
+   "setoran-asing": {
+    "n": 1,
+    "nilai": 19000000
+   }
+  },
+  "2026|tron|keluar": {
+   "setoran-asing": {
+    "n": 1,
+    "nilai": 1100014
+   }
+  },
+  "2026|tron|masuk": {
+   "setoran-id": {
+    "n": 1,
+    "nilai": 7
+   },
+   "pribadi": {
+    "n": 29,
+    "nilai": 0.00003440585918102319
+   }
+  },
+  "2025|tron|masuk": {
+   "pribadi": {
+    "n": 55,
+    "nilai": 0.00018917244011593698
+   }
+  },
+  "2024|tron|masuk": {
+   "pribadi": {
+    "n": 90,
+    "nilai": 219373760.45781097
+   }
+  },
+  "2022|tron|masuk": {
+   "pribadi": {
+    "n": 73,
+    "nilai": 30374235.163123008
+   }
+  },
+  "2022|tron|keluar": {
+   "setoran-asing": {
+    "n": 22,
+    "nilai": 13503710.873815
+   },
+   "pribadi": {
+    "n": 57,
+    "nilai": 12439914.786822004
+   }
+  },
+  "2023|tron|masuk": {
+   "pribadi": {
+    "n": 76,
+    "nilai": 5347750.943419004
+   }
+  },
+  "2023|tron|keluar": {
+   "pribadi": {
+    "n": 59,
+    "nilai": 3922730.6936330004
+   },
+   "setoran-asing": {
+    "n": 24,
+    "nilai": 1329106.0869609995
+   }
+  },
   "2026|bitcoin|keluar": {
    "pribadi": {
     "n": 48,
