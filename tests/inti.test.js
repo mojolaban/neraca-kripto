@@ -13,7 +13,7 @@ import { peluangIndonesia, kalibrasi, zonaTerbaik, ACUAN_BAWAAN } from "../web/j
 import { pilihSampel, taksir, acak } from "../web/js/inti/sampel.js";
 import { tafsirPihak, rincianUnit } from "../web/js/inti/pihak.js";
 import { hitungNeraca } from "../web/js/inti/model.js";
-import { hasilEtherscan, kursDariFrankfurter, buatPembatas, GalatSumber } from "../web/js/inti/sumber.js";
+import { hasilEtherscan, kursDariFrankfurter, buatPembatas, GalatSumber, etherscan, mempool } from "../web/js/inti/sumber.js";
 
 const fx = (n) => JSON.parse(readFileSync(new URL(`./fixture/${n}.json`, import.meta.url)));
 const konf = (n) => JSON.parse(readFileSync(new URL(`../web/data/konfigurasi/${n}.json`, import.meta.url)));
@@ -210,4 +210,33 @@ test("sumber: pembatas kuota dan parser kurs Frankfurter v1/v2", async () => {
   await assert.rejects(pb.tunggu(), (e) => e.status === "kuota");
   assert.deepEqual(kursDariFrankfurter([{ date: "2024-01-02", base: "USD", quote: "IDR", rate: 15500 }]), { "2024-01-02": 15500 });
   assert.deepEqual(kursDariFrankfurter({ rates: { "2024-01-02": { IDR: 15501 } } }), { "2024-01-02": 15501 });
+});
+
+test("Etherscan: batas per detik diulang, kuota harian tidak", async () => {
+  assert.throws(() => hasilEtherscan({ status: "0", message: "NOTOK", result: "Max calls per sec rate limit reached (3/sec)" }), (e) => e.status === "laju" && e.dapatDiulang);
+  assert.throws(() => hasilEtherscan({ status: "0", message: "NOTOK", result: "Max daily rate limit reached. 110000/day" }), (e) => e.status === "kuota");
+  let n = 0;
+  const ambil = async () => ({ ok: true, status: 200, text: async () => JSON.stringify(++n < 3 ? { status: "0", message: "NOTOK", result: "Max calls per sec rate limit reached (3/sec)" } : { status: "1", message: "OK", result: [{ blockNumber: "1" }] }) });
+  const es = etherscan({ kunci: "uji", ambil, pembatas: buatPembatas({ qps: 1000, nama: "uji" }) });
+  const t0 = Date.now();
+  const hasil = await es.txlist(1, "0x00", 0);
+  assert.equal(hasil.length, 1);
+  assert.equal(n, 3);
+  assert.ok(Date.now() - t0 >= 1000, "ada jeda sebelum mengulang");
+});
+
+test("Bitcoin: pindah ke penyedia Esplora cadangan saat jaringan gagal, lalu berhenti bila semua gagal", async () => {
+  const dipanggil = [];
+  const ambil = async (url) => {
+    dipanggil.push(new URL(url).hostname);
+    if (url.includes("mempool.space")) throw new TypeError("fetch failed");
+    return { ok: true, status: 200, text: async () => "[]" };
+  };
+  const mp = mempool({ ambil, pembatas: buatPembatas({ qps: 1000, nama: "uji" }), dasar: ["https://mempool.space/api", "https://blockstream.info/api"] });
+  assert.deepEqual(await mp.txs("bc1qx"), []);
+  assert.ok(dipanggil.includes("blockstream.info"));
+  assert.deepEqual(await mp.txs("bc1qx"), []);
+  assert.equal(dipanggil.filter((h) => h === "mempool.space").length, 3, "penyedia cadangan tetap dipakai setelah berpindah");
+  const mati = mempool({ ambil: async () => { throw new TypeError("fetch failed"); }, pembatas: buatPembatas({ qps: 1000, nama: "uji" }), dasar: ["https://a.test", "https://b.test"], batasGagal: 1 });
+  await assert.rejects(mati.txs("bc1qx"), (e) => e.status === "tak-terjangkau");
 });

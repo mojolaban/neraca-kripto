@@ -5,33 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Metodologi: Neraca Kripto Indonesia</title>
 <meta name="description" content="Model atribusi berlapis untuk mengestimasi arus aset kripto masuk dan keluar Indonesia dari data blockchain publik.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='4' fill='%231A1D21'/%3E%3Cpath d='M4 10h12' stroke='%23fff' stroke-width='1.5'/%3E%3Cpath d='M7 9V5M10 9V3M13 9V6' stroke='%230072B2' stroke-width='2'/%3E%3Cpath d='M7 11v3M10 11v5M13 11v2' stroke='%23D55E00' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2310253D'/%3E%3Cpath d='M16 6v20' stroke='%23fff' stroke-width='1.6' stroke-dasharray='2.2 2.4'/%3E%3Cpath d='M6 12h14m-3.5-3.5L20 12l-3.5 3.5' fill='none' stroke='%234C9BFF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M26 20H12m3.5-3.5L12 20l3.5 3.5' fill='none' stroke='%23E46A2E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0B1B2E">
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="gaya.css">
 </head>
 <body>
-<header class="atas">
-  <div class="dalam">
-    <a class="merek" href="./">
-      <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="4" fill="#1A1D21"/><path d="M4 10h12" stroke="#fff" stroke-width="1.5"/><path d="M7 9V5M10 9V3M13 9V6" stroke="#0072B2" stroke-width="2"/><path d="M7 11v3M10 11v5M13 11v2" stroke="#D55E00" stroke-width="2"/></svg>
-      Neraca Kripto Indonesia
-    </a>
-    <nav class="utama" aria-label="Halaman">
-      <a href="./">Ringkasan</a>
-      <a href="metodologi.html" aria-current="page">Metodologi</a>
-      <a href="jelajah.html">Jelajah alamat</a>
-      <a href="./#unduh">Data</a>
-    </nav>
-  </div>
-</header>
-
-<main>
-  <div>
-    <h1>Metodologi</h1>
-    <p class="lead">Bagaimana nilai aset kripto yang masuk dan keluar Indonesia diestimasi dari blockchain publik, asumsi apa yang dipakai, dan di mana estimasi ini bisa keliru.</p>
-  </div>
-
+<main id="isi">
+  <section class="pahlawan kecil" aria-labelledby="judul">
+    <div class="wadah">
+      <nav class="remah muncul" aria-label="Remah roti"><a href="./">Ringkasan</a><span aria-hidden="true">/</span><span>Metodologi</span></nav>
+      <h1 id="judul"><span class="baris"><span style="--i:0">Bagaimana estimasi</span></span><span class="baris"><span style="--i:1">ini disusun</span></span></h1>
+      <p class="lead muncul" style="--i:1">Model atribusi berlapis untuk mengestimasi nilai aset kripto yang masuk dan keluar Indonesia dari blockchain publik: asumsi yang dipakai, cara menghitung rentang, dan di mana estimasi ini bisa keliru.</p>
+      <div class="meta-hal muncul" style="--i:2"><span data-ikon="jam">Sekitar 12 menit membaca</span><span data-ikon="buku">9 rujukan</span><span data-ikon="kode">Kode terbuka, lisensi MIT</span></div>
+    </div>
+  </section>
+  <div class="wadah">
   <div class="dua-kol">
-    <nav class="isi-hal" aria-label="Isi halaman">
+    <nav class="daftar-isi" aria-label="Isi halaman">
+      <p class="judul-di">Di halaman ini</p>
       <ol>
         <li><a href="#pertanyaan">Pertanyaan</a></li>
         <li><a href="#definisi">Dua definisi lintas batas</a></li>
@@ -45,6 +37,7 @@
         <li><a href="#privasi">Privasi</a></li>
         <li><a href="#pustaka">Pustaka</a></li>
       </ol>
+      <div class="kemajuan-baca" aria-hidden="true"><i id="kemajuan-baca"></i></div>
     </nav>
 
     <div class="prosa">
@@ -52,7 +45,7 @@
         <h2>Pertanyaan yang dijawab</h2>
         <p>Berapa nilai aset kripto yang berpindah dari luar negeri ke Indonesia, dan dari Indonesia ke luar negeri, sejak transaksi on-chain pertama yang dapat ditemukan sampai hari ini?</p>
         <p>Yang diukur adalah <strong>arus</strong> (nilai transfer pada tanggal transfer), bukan saldo. Hanya transfer yang tercatat di blockchain yang terlihat. Perdagangan di dalam buku pedagang atau bursa, yang merupakan sebagian besar nilai transaksi yang dilaporkan OJK, tidak tercatat on-chain dan tidak masuk estimasi ini. Karena itu angka on-chain dan nilai transaksi OJK mengukur hal yang berbeda.</p>
-        <p>Blockchain tidak mencatat kewarganegaraan atau domisili. Setiap atribusi ke Indonesia adalah <strong>indikasi</strong> yang dibangun dari label alamat, pola perilaku, dan asumsi yang dinyatakan terbuka.</p>
+        <div class="sorotan"><p>Blockchain tidak mencatat kewarganegaraan atau domisili. Setiap atribusi ke Indonesia adalah <strong>indikasi</strong> yang dibangun dari label alamat, pola perilaku, dan asumsi yang dinyatakan terbuka.</p></div>
       </section>
 
       <section id="definisi">
@@ -76,7 +69,7 @@
           <li><b class="k">L5</b><div><strong>Stablecoin rupiah</strong>Transfer IDRT dan XIDR dinilai dengan kurs harian. Penerbit stablecoin rupiah diperlakukan terpisah agar pencetakan dan penebusan tidak terhitung sebagai arus lintas batas.</div></li>
         </ol>
         <p>Untuk satu tahun t, rantai r, dan arah d (masuk atau keluar), dengan U nilai arus dengan pihak tak berlabel, B nilai arus dengan layanan luar negeri berlabel, dan R rasio dari sampel:</p>
-        <div class="rumus">A(t,r,d) = B + U × [ R_asing + R_pribadi − R_pribadi,ID ]
+        <div class="rumus" tabindex="0">A(t,r,d) = B + U × [ R_asing + R_pribadi − R_pribadi,ID ]
 B(t,r,d) = Σ_bursa B_bursa × (1 − p_ID,bursa)
          + U × [ R_asing × (1 − p̄_ID) + R_pribadi − R_pribadi,ID ]
 Domestik = arus antarpedagang Indonesia + U × [ R_layanan,ID + R_pribadi,ID ]</div>
@@ -91,7 +84,7 @@ Domestik = arus antarpedagang Indonesia + U × [ R_layanan,ID + R_pribadi,ID ]</
           <li><strong>Strata acak:</strong> 60 pihak dari sisanya, acak sederhana tanpa pengembalian dengan semai tetap sehingga dapat diulang.</li>
         </ul>
         <p>Rasio setiap kelas ditaksir dengan penaksir Horvitz–Thompson dan galat bakunya dengan linearisasi, termasuk koreksi populasi hingga:</p>
-        <div class="rumus">T̂   = Σ_pasti y_i + (N/m) Σ_acak y_i
+        <div class="rumus" tabindex="0">T̂   = Σ_pasti y_i + (N/m) Σ_acak y_i
 R̂_k = T̂_k / T̂
 SE(R̂_k) = √[ N² (1 − m/N) s²_d / m ] / T̂,   d_i = y_ik − R̂_k y_i</div>
         <p>Bila anggaran API habis sebelum seluruh sampel ditafsirkan, hanya unit acak yang merupakan awalan urutan undian yang dipakai, sehingga tetap merupakan sampel acak; peluang terpilihnya dihitung ulang. Tahun tanpa sampel memakai rasio prior yang dinyatakan di <a href="data/konfigurasi/parameter.json">parameter.json</a> dan diberi keyakinan rendah.</p>
@@ -100,7 +93,7 @@ SE(R̂_k) = √[ N² (1 − m/N) s²_d / m ] / T̂,   d_i = y_ik − R̂_k y_i</
       <section id="zona">
         <h2>Inferensi zona waktu</h2>
         <p>Orang bertransaksi mengikuti ritme harian: sepi dini hari, ramai sore dan malam. Histogram jam UTC dari transaksi yang ditandatangani satu dompet dibandingkan dengan kurva aktivitas acuan yang digeser ke setiap zona waktu. Aktivitas menurut jam dipakai sebagai kuasi-pengenal pengguna dalam penelitian deanonimisasi Ethereum (Béres dkk., 2021), dan pola waktu transaksi termasuk ciri yang dipakai Reuter (IMF WP/25/141) untuk memetakan arus stablecoin antarnegara.</p>
-        <div class="rumus">P(ID | jam) = π L_ID / ( π L_ID + (1 − π) L_lain )
+        <div class="rumus" tabindex="0">P(ID | jam) = π L_ID / ( π L_ID + (1 − π) L_lain )
 L_ID   = Σ_z∈{+7,+8,+9} w_z  Π_h a(h + z)^(λ n_h)
 L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
         <p>π adalah peluang awal dari lapisan sebelumnya. Bobot zona Indonesia mengikuti sebaran penduduk WIB, WITA, dan WIT; bobot zona lain mengikuti perkiraan sebaran pengguna kripto dunia. Pangkat λ meredam bobot dompet yang sangat aktif karena transaksi satu dompet saling bergantung. Dompet dengan kurang dari 8 transaksi tidak dikoreksi.</p>
@@ -119,7 +112,7 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
 
       <section id="sumber">
         <h2>Sumber data</h2>
-        <table class="data">
+        <div class="gulir"><table class="data">
           <thead><tr><th>Sumber</th><th>Dipakai untuk</th><th>Batas paket gratis</th></tr></thead>
           <tbody>
             <tr><td class="nama">Etherscan API V2</td><td>Ethereum, Polygon, Arbitrum: transaksi, transaksi internal, transfer token</td><td>3 panggilan per detik, 100.000 per hari; BNB Chain, Base, OP, dan Avalanche hanya untuk paket berbayar</td></tr>
@@ -130,7 +123,7 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
             <tr><td class="nama">Binance Proof of Reserves</td><td>Alamat cadangan Binance</td><td>Tanpa kunci</td></tr>
             <tr><td class="nama">Frankfurter</td><td>Kurs USD/IDR harian</td><td>Tanpa kunci</td></tr>
           </tbody>
-        </table>
+        </table></div>
         <p>Riwayat lengkap dibangun bertahap. Setiap jalan harian melanjutkan dari blok atau stempel waktu terakhir yang tersimpan, dengan anggaran panggilan di bawah batas harian penyedia. Keadaan antarjalan disimpan di cache GitHub Actions dan tidak diterbitkan.</p>
       </section>
 
@@ -159,7 +152,7 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
       <section id="privasi">
         <h2>Privasi</h2>
         <p>Semua masukan adalah data blockchain publik dan sumber terbit. Tidak ada data wajib pajak yang dipakai atau diterbitkan. Alamat dompet pribadi tak berlabel hanya disimpan di cache kerja untuk penarikan sampel dan tidak pernah diterbitkan; yang diterbitkan hanya agregat, rasio, dan label alamat layanan yang berasal dari sumber terbuka.</p>
-        <p>Halaman <a href="jelajah.html">Jelajah alamat</a> mengirim permintaan langsung dari peramban ke penyedia API. Jangan memasukkan alamat yang berasal dari data wajib pajak atau kasus, karena penyedia pihak ketiga dapat mencatat permintaan itu.</p>
+        <div class="sorotan waspada"><p>Halaman <a href="jelajah.html">Jelajah alamat</a> mengirim permintaan langsung dari peramban ke penyedia API. Jangan memasukkan alamat yang berasal dari data wajib pajak atau kasus, karena penyedia pihak ketiga dapat mencatat permintaan itu.</p></div>
       </section>
 
       <section id="pustaka">
@@ -178,13 +171,8 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
       </section>
     </div>
   </div>
-</main>
-
-<footer class="kaki">
-  <div class="dalam">
-    <p>Alat kajian terbuka untuk mendukung analisis Direktorat Jenderal Pajak. Bukan publikasi resmi pemerintah.</p>
-    <p><a href="./">Ringkasan</a>&emsp;<a href="https://github.com/mojolaban/neraca-kripto">Kode sumber (MIT)</a></p>
   </div>
-</footer>
+</main>
+<script type="module" src="js/situs/metodologi.js"></script>
 </body>
 </html>

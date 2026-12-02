@@ -3,97 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jelajah alamat: Neraca Kripto Indonesia</title>
+<title>Jelajah alamat — Neraca Kripto Indonesia</title>
 <meta name="description" content="Terapkan model atribusi Neraca Kripto Indonesia pada satu alamat publik langsung dari peramban.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='4' fill='%231A1D21'/%3E%3Cpath d='M4 10h12' stroke='%23fff' stroke-width='1.5'/%3E%3Cpath d='M7 9V5M10 9V3M13 9V6' stroke='%230072B2' stroke-width='2'/%3E%3Cpath d='M7 11v3M10 11v5M13 11v2' stroke='%23D55E00' stroke-width='2'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0B1B2E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2310253D'/%3E%3Cpath d='M16 6v20' stroke='%23fff' stroke-width='1.6' stroke-dasharray='2.2 2.4'/%3E%3Cpath d='M6 12h14m-3.5-3.5L20 12l-3.5 3.5' fill='none' stroke='%234C9BFF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M26 20H12m3.5-3.5L12 20l3.5 3.5' fill='none' stroke='%23E46A2E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="gaya.css">
 </head>
 <body>
-<header class="atas">
-  <div class="dalam">
-    <a class="merek" href="./">
-      <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="4" fill="#1A1D21"/><path d="M4 10h12" stroke="#fff" stroke-width="1.5"/><path d="M7 9V5M10 9V3M13 9V6" stroke="#0072B2" stroke-width="2"/><path d="M7 11v3M10 11v5M13 11v2" stroke="#D55E00" stroke-width="2"/></svg>
-      Neraca Kripto Indonesia
-    </a>
-    <nav class="utama" aria-label="Halaman">
-      <a href="./">Ringkasan</a>
-      <a href="metodologi.html">Metodologi</a>
-      <a href="jelajah.html" aria-current="page">Jelajah alamat</a>
-      <a href="./#unduh">Data</a>
-    </nav>
-  </div>
-</header>
-
-<main>
-  <div>
-    <h1>Jelajah alamat</h1>
-    <p class="lead">Terapkan label dan heuristik yang sama dengan pipa data pada satu alamat publik: siapa pihak lawannya, apakah berperilaku seperti alamat setoran, dan zona waktu apa yang paling cocok dengan jam transaksinya.</p>
-  </div>
-
-  <div class="peringatan" role="note">
-    <p>Permintaan dikirim langsung dari peramban Anda ke Etherscan, TronGrid, atau mempool.space. Jangan memasukkan alamat yang berasal dari data wajib pajak, pemeriksaan, atau kasus: penyedia pihak ketiga dapat mencatat alamat yang dicari. Kunci API hanya disimpan di memori halaman ini dan hilang saat halaman ditutup.</p>
-  </div>
-
-  <section class="panel">
-    <form class="cari" id="form-cari" autocomplete="off">
-      <label class="isian">Rantai
-        <select id="rantai">
-          <option value="ethereum">Ethereum</option>
-          <option value="polygon">Polygon</option>
-          <option value="arbitrum">Arbitrum</option>
-          <option value="tron">TRON</option>
-          <option value="bitcoin">Bitcoin</option>
-        </select>
-      </label>
-      <label class="isian">Alamat
-        <input id="alamat" required spellcheck="false" placeholder="0x…, T…, atau bc1…" class="kode">
-      </label>
-      <label class="isian" id="label-kunci"><span>Kunci API <span class="redup" id="nama-kunci">Etherscan</span></span>
-        <input id="kunci" type="password" autocomplete="off" spellcheck="false">
-      </label>
-      <button class="tombol" type="submit" id="tombol-cari">Telusuri</button>
-    </form>
-    <p class="kemajuan" id="kemajuan" aria-live="polite"></p>
+<main id="isi">
+  <section class="pahlawan kecil" aria-labelledby="judul">
+    <div class="wadah">
+      <nav class="remah muncul" aria-label="Remah roti"><a href="./">Ringkasan</a><span aria-hidden="true">/</span><span>Jelajah alamat</span></nav>
+      <h1 id="judul"><span class="baris"><span style="--i:0">Telusuri satu alamat</span></span><span class="baris"><span style="--i:1">dengan model yang sama</span></span></h1>
+      <p class="lead muncul" style="--i:1">Lihat siapa pihak lawannya, apakah alamat itu berperilaku seperti alamat setoran sebuah bursa, dan zona waktu apa yang paling cocok dengan jam transaksinya. Semua berjalan di peramban Anda.</p>
+      <div class="meta-hal muncul" style="--i:2"><span data-ikon="perisai">Kunci API hanya di memori halaman</span><span data-ikon="mata">Tidak ada yang disimpan</span></div>
+    </div>
   </section>
 
-  <div id="hasil" hidden>
-    <section class="panel">
-      <div class="kepala">
-        <div>
-          <h2 id="judul-hasil"></h2>
-          <p class="bantu" id="ringkas-hasil"></p>
+  <div class="wadah">
+    <section class="panel kartu-cari" aria-label="Formulir penelusuran">
+      <form id="form-cari" autocomplete="off" novalidate>
+        <div class="pilih-rantai" role="radiogroup" aria-label="Rantai">
+          <label><input type="radio" name="rantai" value="ethereum" checked><span><i style="background:#627EEA"></i>Ethereum</span></label>
+          <label><input type="radio" name="rantai" value="polygon"><span><i style="background:#8247E5"></i>Polygon</span></label>
+          <label><input type="radio" name="rantai" value="arbitrum"><span><i style="background:#28A0F0"></i>Arbitrum</span></label>
+          <label><input type="radio" name="rantai" value="tron"><span><i style="background:#EB0029"></i>TRON</span></label>
+          <label><input type="radio" name="rantai" value="bitcoin"><span><i style="background:#F7931A"></i>Bitcoin</span></label>
         </div>
-      </div>
-      <dl class="fakta" id="fakta-hasil"></dl>
+        <div class="isian-kisi">
+          <label class="isian">Alamat
+            <span class="kotak"><input id="alamat" class="kode" required spellcheck="false" placeholder="0x…" aria-describedby="pesan-alamat"><button type="button" class="ikon-dalam" id="tempel" aria-label="Tempel dari papan klip"></button></span>
+            <span class="pesan" id="pesan-alamat" aria-live="polite"></span>
+          </label>
+          <label class="isian" id="label-kunci"><span>Kunci API <span class="redup" id="nama-kunci">Etherscan</span></span>
+            <span class="kotak"><input id="kunci" type="password" autocomplete="off" spellcheck="false" placeholder="Wajib untuk rantai EVM"><button type="button" class="ikon-dalam" id="lihat-kunci" aria-label="Tampilkan kunci" aria-pressed="false"></button></span>
+            <span class="pesan"></span>
+          </label>
+          <div><button class="tombol utama" type="submit" id="tombol-cari">Telusuri</button><span class="pesan" style="display:block"></span></div>
+        </div>
+        <ol class="langkah" id="langkah" hidden>
+          <li data-s="tunggu"><b>1</b>Memuat label</li>
+          <li data-s="tunggu"><b>2</b>Mengambil riwayat</li>
+          <li data-s="tunggu"><b>3</b>Menafsirkan</li>
+        </ol>
+        <p class="kemajuan-teks" id="kemajuan" aria-live="polite"></p>
+      </form>
     </section>
 
-    <div class="kisi-2" style="margin-top:22px">
-      <section class="panel">
-        <h2>Indikasi peran</h2>
-        <p class="bantu">Heuristik alamat setoran: alamat yang meneruskan paling sedikit 80% nilai keluarnya ke satu layanan, dalam paling sedikit dua transfer.</p>
-        <div id="peran"></div>
-      </section>
-      <section class="panel">
-        <h2>Jam transaksi keluar, waktu Indonesia barat</h2>
-        <p class="bantu" id="ket-zona"></p>
-        <div class="grafik jam" id="grafik-jam"></div>
-      </section>
+    <div class="sorotan waspada ungkap" style="margin-top:20px" role="note">
+      <p>Permintaan dikirim langsung dari peramban Anda ke Etherscan, TronGrid, atau mempool.space. Jangan memasukkan alamat yang berasal dari data wajib pajak, pemeriksaan, atau kasus: penyedia pihak ketiga dapat mencatat alamat yang dicari.</p>
     </div>
 
-    <section class="panel" style="margin-top:22px">
-      <h2>Pihak lawan</h2>
-      <p class="bantu">Dikelompokkan menurut label. Nilai dalam dolar AS pada tanggal transfer; transfer token di luar daftar aset tidak dinilai.</p>
-      <div class="gulir"><table class="data" id="tabel-pihak"></table></div>
-    </section>
+    <div id="hasil" hidden>
+      <section class="bagian" aria-labelledby="judul-hasil" style="padding-top:56px">
+        <div class="kepala-bagian">
+          <div>
+            <div class="kicker">Hasil</div>
+            <h2 id="judul-hasil"></h2>
+            <p id="ringkas-hasil"></p>
+          </div>
+        </div>
+        <div class="panel isi"><dl class="metrik" id="fakta-hasil" style="grid-template-columns:repeat(3,minmax(0,1fr))"></dl></div>
+        <div class="kisi-2" style="margin-top:24px">
+          <section class="panel isi" aria-labelledby="judul-peran">
+            <h3 id="judul-peran">Indikasi peran</h3>
+            <p class="bantu">Heuristik alamat setoran: alamat yang meneruskan paling sedikit 80% nilai keluarnya ke satu layanan, dalam paling sedikit dua transfer.</p>
+            <div id="peran"></div>
+          </section>
+          <section class="panel isi" aria-labelledby="judul-zona">
+            <h3 id="judul-zona">Jam transaksi keluar, WIB</h3>
+            <p class="bantu" id="ket-zona"></p>
+            <div class="grafik" id="grafik-jam"></div>
+          </section>
+        </div>
+        <section class="panel isi" style="margin-top:24px" aria-labelledby="judul-pihak">
+          <h3 id="judul-pihak">Pihak lawan</h3>
+          <p class="bantu">Dikelompokkan menurut label. Nilai dalam dolar AS pada tanggal transfer; token di luar daftar aset tidak dinilai.</p>
+          <div class="gulir"><table class="data" id="tabel-pihak"></table></div>
+        </section>
+      </section>
+    </div>
   </div>
 </main>
-
-<footer class="kaki">
-  <div class="dalam">
-    <p>Hasil penelusuran adalah indikasi dari data publik, bukan temuan pasti, dan tidak disimpan di mana pun.</p>
-    <p><a href="metodologi.html">Metodologi</a>&emsp;<a href="https://github.com/mojolaban/neraca-kripto">Kode sumber (MIT)</a></p>
-  </div>
-</footer>
 <script type="module" src="js/situs/jelajah.js"></script>
 </body>
 </html>
