@@ -1,0 +1,16 @@
+{
+  "name": "neraca-kripto",
+  "private": true,
+  "type": "module",
+  "description": "Neraca Kripto Indonesia: taksiran terbuka arus aset kripto masuk dan keluar Indonesia dari data on-chain publik.",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "label": "node scripts/label.mjs",
+    "harga": "node scripts/harga.mjs",
+    "tarik": "node scripts/tarik.mjs",
+    "sampel": "node scripts/sampel.mjs",
+    "olah": "node scripts/olah.mjs"
+  }
+}

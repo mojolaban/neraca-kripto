@@ -1,0 +1,61 @@
+# Neraca Kripto Indonesia
+
+Estimasi terbuka nilai aset kripto yang **masuk ke** dan **keluar dari** Indonesia sepanjang riwayat on-chain, dari data blockchain publik. Situs statis di GitHub Pages; pipa data berjalan harian di GitHub Actions tanpa server dan tanpa dependensi npm.
+
+Setiap angka adalah rentang estimasi (rendah, tengah, tinggi) dengan asumsi terbuka, hash bukti, nama heuristik, dan tingkat keyakinan. Bukan publikasi resmi DJP.
+
+## Cara kerja singkat
+
+| Lapisan | Isi |
+|---|---|
+| L1 | Seluruh riwayat dompet pedagang aset kripto berizin di Indonesia (label DefiLlama, eth-labels, daftar manual) ditarik dan setiap transfer diklasifikasikan menurut pihak lawan |
+| L2 | Pihak lawan tak berlabel disampel berstrata (30 terbesar + 60 acak per tahun, rantai, arah) dan ditafsirkan dengan heuristik alamat setoran (Victor 2020); penaksir Horvitz–Thompson |
+| L3 | Pembagian pengguna Indonesia di bursa luar negeri (definisi residensi, ala Chainalysis) |
+| L4 | Koreksi residensi dompet pribadi dengan inferensi zona waktu Bayes, kurva dikalibrasi dari setoran ke pedagang Indonesia |
+| L5 | Stablecoin rupiah dinilai dengan kurs harian |
+
+Dua definisi dilaporkan: **A** yurisdiksi layanan dan **B** residensi pengguna. Rincian di `web/metodologi.html`.
+
+Rantai: Ethereum, Polygon, Arbitrum (Etherscan API V2 paket gratis), TRON (TronGrid), Bitcoin (mempool.space). Harga: DefiLlama. Kurs: Frankfurter (ECB).
+
+## Menyiapkan
+
+1. **Rahasia.** Settings → Secrets and variables → Actions → tambahkan `ETHERSCAN_API_KEY` dan `TRONGRID_API_KEY`. Kunci tidak pernah ditulis ke berkas.
+2. **Pages.** Settings → Pages → Source: **GitHub Actions**.
+3. **Jalankan** alur kerja *Perbarui data* dari tab Actions (juga terjadwal setiap hari 02.17 WIB).
+
+Riwayat lengkap dibangun bertahap: setiap jalan melanjutkan dari titik terakhir dengan anggaran di bawah kuota harian (`parameter.json` → `anggaran`). Keadaan antarjalan disimpan di cache Actions (`.cache/`, tidak diterbitkan). Cache yang tidak dipakai 7 hari dihapus GitHub; bila cache hilang, `olah.mjs` menolak menimpa neraca terbit dengan hasil bercakupan lebih kecil.
+
+## Menjalankan di komputer sendiri
+
+```sh
+npm test                                   # tanpa jaringan
+node scripts/label.mjs                     # registri label
+node scripts/harga.mjs                     # harga dan kurs
+ETHERSCAN_API_KEY=… TRONGRID_API_KEY=… node scripts/tarik.mjs --menit=30
+ETHERSCAN_API_KEY=… TRONGRID_API_KEY=… node scripts/sampel.mjs --menit=15
+node scripts/olah.mjs
+python3 -m http.server --directory web     # buka http://localhost:8000
+```
+
+## Memperkuat estimasi
+
+Label terbuka untuk pedagang Indonesia masih tipis, sehingga estimasi awal adalah batas bawah. Tambahkan dompet yang diketahui ke `web/data/konfigurasi/alamat-manual.csv` (kolom: `rantai,alamat,entitas,peran,dasar,tanggal_cek,keyakinan`) dengan dasar atribusi yang dapat diperiksa. Ganti asumsi `p_id` di `entitas.json` bila tersedia data yang lebih baik (misalnya CARF).
+
+## Struktur
+
+```
+scripts/            pipa data: label, harga, tarik (L1), sampel (L2), olah (L3–L4)
+web/js/inti/        modul bersama Node dan peramban (sumber API, normalisasi, model)
+web/js/situs/       halaman ringkasan dan jelajah
+web/data/           konfigurasi, label, harga, sampel, neraca terbit, unduhan CSV
+tests/              tes unit dan pipa ujung ke ujung dengan fixture sintetis
+```
+
+## Privasi
+
+Hanya data blockchain publik dan sumber terbit. Tidak ada data wajib pajak. Alamat dompet pribadi tak berlabel hanya ada di cache kerja dan tidak pernah diterbitkan. Halaman Jelajah mengirim permintaan dari peramban ke penyedia API; jangan memakai alamat yang berasal dari data wajib pajak atau kasus.
+
+## Lisensi
+
+MIT. Huruf Schibsted Grotesk dan Red Hat Mono berlisensi SIL OFL.
