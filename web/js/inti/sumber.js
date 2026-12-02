@@ -42,7 +42,7 @@ export function buatPembatas({ qps, kuota = Infinity, nama }) {
   };
 }
 
-async function panggil(ambil, url, { header = {}, pembatas, percobaan = 5 } = {}) {
+async function panggil(ambil, url, { header = {}, pembatas, percobaan = 5, jedaBatas = 1500 } = {}) {
   let tunda = 1500;
   for (let i = 0; ; i++) {
     if (pembatas) await pembatas.tunggu();
@@ -55,6 +55,9 @@ async function panggil(ambil, url, { header = {}, pembatas, percobaan = 5 } = {}
     }
     if (r.status === 429 || r.status === 403 || r.status >= 500) {
       if (i + 1 >= percobaan) throw new GalatSumber(`Penyedia menjawab ${r.status}`, { status: r.status, dapatDiulang: true });
+      // TronGrid dapat menangguhkan key selama ~30 detik setelah batas frekuensi terlampaui;
+      // jeda awal yang lebih panjang untuk 429/403 menghindari percobaan ulang yang sia-sia.
+      if (r.status < 500) tunda = Math.max(tunda, jedaBatas);
       await tidur(tunda); tunda *= 2; continue;
     }
     if (!r.ok) throw new GalatSumber(`Penyedia menjawab ${r.status} untuk ${url.split("?")[0]}`, { status: r.status });
@@ -107,14 +110,14 @@ export function hasilEtherscan(j) {
 // ---------------------------------------------------------------------------
 // TronGrid
 
-export function trongrid({ kunci, ambil = fetch, pembatas }) {
+export function trongrid({ kunci, ambil = fetch, pembatas, jeda429 = 8000 }) {
   const dasar = "https://api.trongrid.io/v1/accounts";
   const header = kunci ? { "TRON-PRO-API-KEY": kunci } : {};
   const minta = (jalur, alamat, minTs, sidik) => {
     const q = new URLSearchParams({ limit: "200", only_confirmed: "true", order_by: "block_timestamp,asc" });
     if (minTs) q.set("min_timestamp", String(minTs));
     if (sidik) q.set("fingerprint", sidik);
-    return panggil(ambil, `${dasar}/${encodeURIComponent(alamat)}/${jalur}?${q}`, { header, pembatas });
+    return panggil(ambil, `${dasar}/${encodeURIComponent(alamat)}/${jalur}?${q}`, { header, pembatas, jedaBatas: jeda429 });
   };
   return {
     trc20: (alamat, minTs, sidik) => minta("transactions/trc20", alamat, minTs, sidik),

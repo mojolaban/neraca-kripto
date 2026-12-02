@@ -52,7 +52,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
 
   const pb = {
     etherscan: buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(arg.kuota_etherscan || parameter.anggaran.tarik.etherscan), nama: "etherscan" }),
-    trongrid: buatPembatas({ qps: Number(arg.qps || 8), kuota: Number(arg.kuota_trongrid || parameter.anggaran.tarik.trongrid), nama: "trongrid" }),
+    trongrid: buatPembatas({ qps: Number(arg.qps || 5), kuota: Number(arg.kuota_trongrid || parameter.anggaran.tarik.trongrid), nama: "trongrid" }),
     mempool: buatPembatas({ qps: Number(arg.qps || 0.5), kuota: Number(arg.kuota_mempool || parameter.anggaran.tarik.mempool), nama: "mempool" }),
   };
   const kunciEs = env.ETHERSCAN_API_KEY;
