@@ -1,0 +1,157 @@
+// Registri label alamat dari sumber terbuka:
+// - eth-labels (dawsbot/eth-labels): CSV address,chainId,label,nameTag
+// - adaptor CEX DefiLlama: berkas JS berisi daftar `owners` per rantai
+// - buku alamat bitcoin DefiLlama (projects/helper/bitcoin-book/index.js)
+// - Proof of Reserves Binance (daftar alamat per jaringan)
+// - daftar manual (CSV) yang memuat dasar atribusi
+// Setiap label menyimpan sumber dan tingkat keyakinan.
+
+import { normal, kunci } from "./kode.js";
+
+export const RANTAI_EVM = { 1: "ethereum", 137: "polygon", 42161: "arbitrum" };
+export const DIDUKUNG = new Set(["ethereum", "polygon", "arbitrum", "tron", "bitcoin", "evm"]);
+// "evm" = alamat berlabel pada rantai EVM yang tidak ditarik (mis. BNB Chain, Base, World Chain).
+// Alamat EOA bursa umumnya sama di semua rantai EVM, sehingga dipakai sebagai label
+// berkeyakinan rendah di rantai EVM yang ditarik.
+
+/** Baca CSV sederhana dengan tanda kutip ganda. */
+export function bacaCsv(teks) {
+  const baris = [];
+  let sel = "", rek = [], kutip = false;
+  const s = String(teks).replace(/^﻿/, "");
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (kutip) {
+      if (c === '"' && s[i + 1] === '"') { sel += '"'; i++; }
+      else if (c === '"') kutip = false;
+      else sel += c;
+    } else if (c === '"') kutip = true;
+    else if (c === ",") { rek.push(sel); sel = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && s[i + 1] === "\n") i++;
+      rek.push(sel); sel = "";
+      if (rek.some((x) => x !== "")) baris.push(rek);
+      rek = [];
+    } else sel += c;
+  }
+  rek.push(sel);
+  if (rek.some((x) => x !== "")) baris.push(rek);
+  const [kepala, ...isi] = baris;
+  return isi.map((r) => Object.fromEntries(kepala.map((k, i) => [k.trim(), (r[i] ?? "").trim()])));
+}
+
+/** Cocokkan teks label dengan entitas atau kategori protokol yang terdaftar. */
+export function buatPencocok(konfigurasi) {
+  const ent = konfigurasi.entitas.map((e) => ({ e, re: e.pola.map((p) => new RegExp(p, "i")) }));
+  const pro = (konfigurasi.kategori_protokol || []).map((k) => ({ k, re: k.pola.map((p) => new RegExp(p, "i")) }));
+  return (teks) => {
+    const t = String(teks || "").trim();
+    for (const { e, re } of ent) if (re.some((r) => r.test(t))) return { entitas: e.id };
+    for (const { k, re } of pro) if (re.some((r) => r.test(t))) return { protokol: k.id };
+    return null;
+  };
+}
+
+/** eth-labels: ambil baris yang namanya cocok dengan entitas/protokol pada rantai yang didukung. */
+export function dariEthLabels(baris, cocok) {
+  const out = [];
+  for (const r of baris) {
+    const rantai = RANTAI_EVM[r.chainId] || (/^\d+$/.test(r.chainId) && /^0x[0-9a-fA-F]{40}$/.test(r.address) ? "evm" : null);
+    if (!rantai) continue;
+    const m = cocok(r.nameTag) || cocok(r.label);
+    if (!m) continue;
+    out.push({ rantai, alamat: normal(r.address), ...m, nama: r.nameTag || r.label, sumber: rantai === "evm" ? `eth-labels (chainId ${r.chainId})` : "eth-labels", keyakinan: rantai === "evm" ? "rendah" : "sedang" });
+  }
+  return out;
+}
+
+const NAMA_RANTAI_DL = { ethereum: "ethereum", polygon: "polygon", arbitrum: "arbitrum", tron: "tron", bitcoin: "bitcoin" };
+
+/**
+ * Ekstrak `owners` per rantai dari teks adaptor DefiLlama tanpa menjalankannya.
+ * Mendukung bentuk `chain: { owners: [ "..." ] }` dan `chain: { owners: bitcoinAddressBook.x }`.
+ */
+export function dariDefiLlama(teks, entitasId, bukuBitcoin = {}) {
+  const out = [];
+  const re = /(?:^|[\s,{])["']?([a-z_0-9]+)["']?\s*:\s*\{\s*(?:[^{}]*?\b)?owners\s*:\s*(\[[\s\S]*?\]|bitcoinAddressBook\.([a-zA-Z0-9_]+))/g;
+  let m;
+  while ((m = re.exec(teks))) {
+    const rantai = NAMA_RANTAI_DL[m[1]];
+    if (!rantai) continue;
+    const alamat = m[3] ? bukuBitcoin[m[3]] || [] : [...m[2].matchAll(/["']([^"']{20,})["']/g)].map((x) => x[1]);
+    for (const a of alamat) out.push({ rantai, alamat: normal(a), entitas: entitasId, nama: entitasId, sumber: "defillama", keyakinan: "tinggi" });
+  }
+  // bentuk singkat: bitcoin: 'indodax'
+  const b = teks.match(/\bbitcoin\s*:\s*['"]([a-zA-Z0-9_]+)['"]/);
+  if (b && bukuBitcoin[b[1]]) for (const a of bukuBitcoin[b[1]]) out.push({ rantai: "bitcoin", alamat: a, entitas: entitasId, nama: entitasId, sumber: "defillama", keyakinan: "tinggi" });
+  return out;
+}
+
+/** Buku alamat bitcoin DefiLlama: `nama: [ "bc1...", ... ],` */
+export function bacaBukuBitcoin(teks) {
+  const buku = {};
+  for (const m of teks.matchAll(/^\s*["']?([a-zA-Z0-9_]+)["']?\s*:\s*\[([\s\S]*?)\]/gm)) {
+    buku[m[1]] = [...m[2].matchAll(/["']([13bc][a-zA-HJ-NP-Z0-9]{25,62})["']/g)].map((x) => x[1]);
+  }
+  return buku;
+}
+
+const JARINGAN_BINANCE = { ETH: "ethereum", ERC20: "ethereum", MATIC: "polygon", POLYGON: "polygon", ARBITRUM: "arbitrum", ARB: "arbitrum", TRX: "tron", TRON: "tron", BTC: "bitcoin" };
+
+/** Proof of Reserves Binance: data[].{network, address} atau bentuk serupa. */
+export function dariPorBinance(json) {
+  const daftar = Array.isArray(json?.data) ? json.data : Array.isArray(json) ? json : [];
+  const out = [];
+  for (const d of daftar) {
+    const rantai = JARINGAN_BINANCE[String(d.network || d.chain || "").toUpperCase()];
+    const alamat = d.address || d.walletAddress;
+    if (rantai && alamat) out.push({ rantai, alamat: normal(alamat), entitas: "binance", nama: "Binance PoR", sumber: "binance-por", keyakinan: "tinggi" });
+  }
+  return out;
+}
+
+/** CSV manual: rantai,alamat,entitas,peran,dasar,tanggal_cek */
+export function dariManual(baris) {
+  return baris.filter((r) => DIDUKUNG.has(r.rantai) && r.alamat && r.entitas).map((r) => ({
+    rantai: r.rantai, alamat: normal(r.alamat), entitas: r.entitas, nama: r.peran || r.entitas,
+    sumber: "manual", keyakinan: r.keyakinan || "tinggi", dasar: r.dasar, tanggal_cek: r.tanggal_cek,
+  }));
+}
+
+const URUT_KEYAKINAN = { tinggi: 3, sedang: 2, rendah: 1 };
+
+/** Gabungkan label; bila bentrok pilih keyakinan tertinggi lalu sumber manual. */
+export function gabung(...kumpulan) {
+  const peta = new Map();
+  for (const l of kumpulan.flat()) {
+    if (!DIDUKUNG.has(l.rantai) || !l.alamat) continue;
+    const k = kunci(l.rantai, l.alamat);
+    const lama = peta.get(k);
+    const skor = (x) => (URUT_KEYAKINAN[x.keyakinan] || 0) * 10 + (x.sumber === "manual" ? 5 : 0) + (x.entitas ? 1 : 0);
+    if (!lama || skor(l) > skor(lama)) peta.set(k, { ...l, sumber_lain: lama ? [...new Set([...(lama.sumber_lain || []), lama.sumber])] : [] });
+    else if (!lama.sumber_lain.includes(l.sumber) && lama.sumber !== l.sumber) lama.sumber_lain.push(l.sumber);
+  }
+  return [...peta.values()].sort((a, b) => (a.rantai + a.alamat).localeCompare(b.rantai + b.alamat));
+}
+
+/**
+ * Indeks pencarian. Alamat EVM yang berlabel di satu rantai juga dikenali di
+ * rantai EVM lain dengan keyakinan diturunkan, karena dompet EOA bursa sering
+ * dipakai lintas rantai; ini dicatat agar dapat dinilai ulang.
+ */
+export function indeks(label) {
+  const tepat = new Map();
+  const evm = new Map();
+  for (const l of label) {
+    if (l.rantai !== "evm") tepat.set(kunci(l.rantai, l.alamat), l);
+    const lama = evm.get(l.alamat);
+    if (l.alamat.startsWith("0x") && (!lama || (lama.rantai === "evm" && l.rantai !== "evm"))) evm.set(l.alamat, l);
+  }
+  return (rantai, alamat) => {
+    const a = normal(alamat);
+    const t = tepat.get(kunci(rantai, a));
+    if (t) return t;
+    const e = a.startsWith("0x") ? evm.get(a) : null;
+    return e ? { ...e, rantai, keyakinan: "rendah", sumber: `${e.sumber} (lintas rantai)` } : null;
+  };
+}
