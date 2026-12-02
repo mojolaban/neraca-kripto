@@ -1,0 +1,112 @@
+// Tes ujung ke ujung pipa data (tarik → sampel → olah) dengan penyedia palsu.
+// Tidak ada panggilan jaringan; jawaban API diambil dari tests/fixture/.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { jalankan as tarik } from "../scripts/tarik.mjs";
+import { jalankan as sampel } from "../scripts/sampel.mjs";
+import { jalankan as olah } from "../scripts/olah.mjs";
+
+const fx = (n) => JSON.parse(readFileSync(new URL(`./fixture/${n}.json`, import.meta.url)));
+const ES = fx("etherscan");
+const TG = fx("trongrid");
+const ALAMAT = fx("alamat");
+
+function penyediaPalsu(catatan = []) {
+  return async (url) => {
+    const u = new URL(url);
+    catatan.push(u.hostname);
+    let isi;
+    if (u.hostname === "api.etherscan.io") {
+      assert.ok(u.searchParams.get("apikey"), "kunci dikirim sebagai parameter");
+      const k = `${u.searchParams.get("action")}:${u.searchParams.get("address")}`;
+      const mulai = Number(u.searchParams.get("startblock"));
+      const baris = (ES[k]?.result || []).filter((b) => Number(b.blockNumber) >= mulai);
+      isi = baris.length ? { status: "1", message: "OK", result: baris } : { status: "0", message: "No transactions found", result: [] };
+    } else if (u.hostname === "api.trongrid.io") {
+      const [, , , alamat, ...jalur] = u.pathname.split("/");
+      const k = `${jalur.join("/") === "transactions/trc20" ? "trc20" : "trx"}:${decodeURIComponent(alamat)}`;
+      const min = Number(u.searchParams.get("min_timestamp") || 0);
+      const j = TG[k] || { data: [], meta: {} };
+      isi = { ...j, data: j.data.filter((d) => d.block_timestamp >= min) };
+    } else {
+      return { ok: false, status: 404, text: async () => "" };
+    }
+    return { ok: true, status: 200, text: async () => JSON.stringify(isi) };
+  };
+}
+
+function siapkanDirektori() {
+  const akar = mkdtempSync(join(tmpdir(), "neraca-uji-"));
+  const terbit = join(akar, "terbit");
+  for (const [d, n, isi] of [["label", "alamat.json", fx("label")], ["harga", "harga.json", fx("harga")], ["harga", "kurs.json", fx("kurs")]]) {
+    mkdirSync(join(terbit, d), { recursive: true });
+    writeFileSync(join(terbit, d, n), JSON.stringify(isi));
+  }
+  return { cache: join(akar, "cache"), terbit };
+}
+
+const env = { ETHERSCAN_API_KEY: "kunci-uji", TRONGRID_API_KEY: "kunci-uji" };
+const arg = { rantai: "ethereum,tron", menit: 2, qps: 10000 };
+
+test("pipa lengkap: tarik, ulangi tanpa ganda, sampel, olah", async () => {
+  const { cache, terbit } = siapkanDirektori();
+  const host = [];
+  const r1 = await tarik({ ambil: penyediaPalsu(host), env, arg, cache, terbit });
+  // Ethereum: 5 transfer asli + 2 token; TRON: 2 transfer USDT
+  assert.equal(r1.ringkas.dicatat, 9);
+  const ag1 = JSON.parse(readFileSync(join(cache, "agregat.json"), "utf8"));
+  assert.equal(ag1.transfer, 9);
+  assert.ok(r1.cakupan.every((c) => c.selesai));
+
+  // Jalan kedua melanjutkan dari titik terakhir; baris di blok/stempel terakhir tidak dihitung ulang.
+  const r2 = await tarik({ ambil: penyediaPalsu(host), env, arg, cache, terbit });
+  assert.equal(r2.ringkas.dicatat, 0);
+  const ag2 = JSON.parse(readFileSync(join(cache, "agregat.json"), "utf8"));
+  assert.deepEqual(ag2.arus, ag1.arus);
+  assert.ok(host.every((h) => h === "api.etherscan.io" || h === "api.trongrid.io"));
+
+  const s = await sampel({ ambil: penyediaPalsu(), env, arg: { ...arg, menit: 2 }, cache, terbit, kini: new Date("2024-04-01T00:00:00Z") });
+  const peran = Object.fromEntries(Object.entries(s.peran).map(([k, v]) => [k, Object.keys(v).sort()]));
+  assert.deepEqual(peran["2024|ethereum|masuk"], ["pribadi", "setoran-id"]);
+  assert.deepEqual(peran["2024|ethereum|keluar"], ["pribadi", "setoran-asing"]);
+  assert.ok(s.taksiran["2024|ethereum|keluar"].kelas.layanan_asing.rasio > 0.5);
+  const terbitSampel = readFileSync(join(terbit, "sampel", "taksiran.json"), "utf8");
+  for (const a of [ALAMAT.DEP, ALAMAT.OUT, ALAMAT.P, ALAMAT.U1]) assert.ok(!terbitSampel.includes(a), "alamat tak berlabel tidak diterbitkan");
+
+  const n = olah({ cache, terbit, kini: new Date("2024-04-01T00:00:00Z") });
+  assert.equal(n.status, "berisi");
+  const t = n.tahunan.find((x) => x.tahun === "2024");
+  assert.ok(t.sumber_rasio.includes("sampel"));
+  assert.match(t.bukti_sha256, /^[0-9a-f]{64}$/);
+  assert.ok(["tinggi", "sedang", "rendah"].includes(t.keyakinan));
+  assert.ok(t.heuristik.some((h) => h.includes("Victor")));
+  // Lintas batas definisi A: paling sedikit arus berlabel Binance (ETH 3.000 + USDT 1.000 + TRON 5.000)
+  assert.ok(t.A.masuk.rendah + t.A.keluar.rendah >= 9000);
+  assert.ok(t.A.keluar.tengah > 1000 + 6000 * 0.5, "OUT ditafsirkan sebagai setoran asing");
+  const terbitNeraca = readFileSync(join(terbit, "neraca.json"), "utf8");
+  for (const a of [ALAMAT.DEP, ALAMAT.OUT, ALAMAT.P, ALAMAT.U1, "TSintetisPenggunaTron1111111111111"]) assert.ok(!terbitNeraca.includes(a));
+  assert.ok(existsSync(join(terbit, "unduh", "neraca-tahunan.csv")));
+
+  // Pengaman: cache hilang → neraca terbit tidak ditimpa
+  const kosong = olah({ cache: join(cache, "tidak-ada"), terbit });
+  assert.equal(kosong, null);
+  assert.equal(JSON.parse(readFileSync(join(terbit, "neraca.json"), "utf8")).status, "berisi");
+});
+
+test("tanpa kunci Etherscan: rantai EVM dilewati tanpa galat", async () => {
+  const { cache, terbit } = siapkanDirektori();
+  const r = await tarik({ ambil: penyediaPalsu(), env: {}, arg, cache, terbit });
+  assert.equal(r.ringkas.dicatat, 2); // hanya TRON
+});
+
+test("olah tanpa data: neraca kosong yang dapat dibaca situs", () => {
+  const { cache, terbit } = siapkanDirektori();
+  olah({ cache, terbit });
+  const n = JSON.parse(readFileSync(join(terbit, "neraca.json"), "utf8"));
+  assert.equal(n.status, "kosong");
+  assert.deepEqual(n.tahunan, []);
+});
