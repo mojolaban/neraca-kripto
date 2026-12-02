@@ -110,3 +110,10 @@ test("olah tanpa data: neraca kosong yang dapat dibaca situs", () => {
   assert.equal(n.status, "kosong");
   assert.deepEqual(n.tahunan, []);
 });
+
+test("kuota Etherscan habis tidak menghentikan penarikan TRON", async () => {
+  const { cache, terbit } = siapkanDirektori();
+  const r = await tarik({ ambil: penyediaPalsu(), env, arg: { ...arg, kuota_etherscan: 1 }, cache, terbit });
+  assert.equal(r.ringkas.panggilan_per_penyedia.trongrid > 0, true);
+  assert.ok(r.ringkas.dicatat >= 2, "transfer TRON tetap dicatat");
+});
