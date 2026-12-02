@@ -1,0 +1,213 @@
+// Tes unit modul inti. Tanpa jaringan; data uji sintetis di tests/fixture/.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+
+import { sha256, bitaKeHex, base58, dariBase58, tronDariHex, tronKeHex, normal } from "../web/js/inti/kode.js";
+import { bacaCsv, buatPencocok, dariEthLabels, dariDefiLlama, bacaBukuBitcoin, dariPorBinance, gabung, indeks } from "../web/js/inti/label.js";
+import { dariEtherscanTx, dariEtherscanToken, dariTronTrc20, dariTronTrx, dariMempool } from "../web/js/inti/normalisasi.js";
+import { buatPenilai } from "../web/js/inti/nilai.js";
+import { buatKlasifikasi, agregatBaru, catat, gabungAgregat, perTahun } from "../web/js/inti/agregat.js";
+import { peluangIndonesia, kalibrasi, zonaTerbaik, ACUAN_BAWAAN } from "../web/js/inti/zona.js";
+import { pilihSampel, taksir, acak } from "../web/js/inti/sampel.js";
+import { tafsirPihak, rincianUnit } from "../web/js/inti/pihak.js";
+import { hitungNeraca } from "../web/js/inti/model.js";
+import { hasilEtherscan, kursDariFrankfurter, buatPembatas, GalatSumber } from "../web/js/inti/sumber.js";
+
+const fx = (n) => JSON.parse(readFileSync(new URL(`./fixture/${n}.json`, import.meta.url)));
+const konf = (n) => JSON.parse(readFileSync(new URL(`../web/data/konfigurasi/${n}.json`, import.meta.url)));
+const ALAMAT = fx("alamat");
+const ES = fx("etherscan");
+const aset = konf("aset");
+const entitas = konf("entitas");
+const parameter = konf("parameter");
+const label = fx("label").label;
+const kelas = buatKlasifikasi(entitas, indeks(label));
+const nilai = buatPenilai({ aset, harga: fx("harga").seri, kurs: fx("kurs").seri });
+
+test("sha256 cocok dengan node:crypto", () => {
+  for (const s of ["", "abc", "a".repeat(1000)]) {
+    assert.equal(bitaKeHex(sha256(new TextEncoder().encode(s))), createHash("sha256").update(s).digest("hex"));
+  }
+});
+
+test("base58 bolak-balik dan alamat TRON dari hex", () => {
+  const b = new Uint8Array([0, 0, 1, 2, 255]);
+  assert.deepEqual([...dariBase58(base58(b))], [...b]);
+  // alamat USDT TRC-20 resmi (publik) dan bentuk hex-nya
+  const usdt = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
+  const hex = tronKeHex(usdt);
+  assert.equal(hex.length, 42);
+  assert.ok(hex.startsWith("41"));
+  assert.equal(tronDariHex(hex), usdt);
+  assert.equal(normal(" 0xABCDEF0000000000000000000000000000000001 "), "0xabcdef0000000000000000000000000000000001");
+});
+
+test("label: eth-labels, DefiLlama, buku bitcoin, PoR, gabung, indeks lintas rantai", () => {
+  const cocok = buatPencocok(entitas);
+  const csv = bacaCsv('address,chainId,label,nameTag\n0xAA00000000000000000000000000000000000001,1,exchange,"Indodax 3"\n0xbb00000000000000000000000000000000000002,56,exchange,Binance 14\n0xcc00000000000000000000000000000000000003,1,dex,Random Token\n');
+  const el = dariEthLabels(csv, cocok);
+  assert.equal(el.length, 2);
+  assert.equal(el[0].entitas, "indodax");
+  assert.equal(el[1].rantai, "evm");
+  assert.equal(el[1].keyakinan, "rendah");
+
+  const buku = bacaBukuBitcoin(`module.exports = {\n  indodax: [\n    "bc1qsintetis0000000000000000000000000000a",\n  ],\n}`);
+  const dl = dariDefiLlama(`const config = { ethereum: { owners: ["0xAA00000000000000000000000000000000000009"] }, tron: { owners: ['TSintetisIndodaxTron11111111111111'] }, bitcoin: { owners: bitcoinAddressBook.indodax } }`, "indodax", buku);
+  assert.deepEqual(dl.map((x) => x.rantai).sort(), ["bitcoin", "ethereum", "tron"]);
+
+  const por = dariPorBinance({ data: [{ network: "ETH", address: "0xbb00000000000000000000000000000000000002" }, { network: "SOL", address: "x" }] });
+  assert.equal(por.length, 1);
+  const g = gabung(el, por);
+  const bb = g.find((x) => x.alamat === "0xbb00000000000000000000000000000000000002" && x.rantai === "ethereum");
+  assert.equal(bb.keyakinan, "tinggi");
+
+  const cari = indeks(g);
+  const lintas = cari("polygon", "0xAA00000000000000000000000000000000000001");
+  assert.equal(lintas.entitas, "indodax");
+  assert.equal(lintas.keyakinan, "rendah");
+});
+
+test("normalisasi Etherscan: buang gagal dan nol; desimal token", () => {
+  const t = dariEtherscanTx("ethereum", ES[`txlist:${ALAMAT.A}`].result);
+  assert.equal(t.length, 5); // satu transaksi gagal dibuang
+  assert.equal(t[2].jumlah, 5);
+  const k = dariEtherscanToken("ethereum", ES[`tokentx:${ALAMAT.A}`].result);
+  assert.equal(k[0].jumlah, 1000);
+  assert.equal(k[1].jumlah, 15_600_000);
+  assert.deepEqual(hasilEtherscan({ status: "0", message: "No transactions found", result: [] }), []);
+  assert.throws(() => hasilEtherscan({ status: "0", message: "NOTOK", result: "Max calls per sec rate limit reached" }), GalatSumber);
+});
+
+test("normalisasi TRON dan Bitcoin", () => {
+  const tg = fx("trongrid");
+  const t = dariTronTrc20(tg[`trc20:${ALAMAT.TA}`]);
+  assert.equal(t.length, 2);
+  assert.equal(t[0].jumlah, 5000);
+  const hexA = tronKeHex("TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t");
+  const trx = dariTronTrx({ data: [{ txID: "x", block_timestamp: 1709262000000, ret: [{ contractRet: "SUCCESS" }], raw_data: { contract: [{ type: "TransferContract", parameter: { value: { owner_address: hexA, to_address: hexA, amount: 2_500_000 } } }] } }] });
+  assert.equal(trx[0].jumlah, 2.5);
+  assert.equal(trx[0].dari, "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t");
+
+  const b = dariMempool(fx("mempool"), new Set(["bc1qentitas", "bc1qentitas2"]));
+  assert.equal(b.length, 2);
+  assert.equal(b[0].dari, "bc1qpengirim");
+  assert.equal(b[0].jumlah, 1);
+  assert.equal(b[1].ke, "bc1qbesar"); // keluaran asing terbesar
+  assert.ok(Math.abs(b[1].jumlah - 0.7001) < 1e-9);
+});
+
+test("penilaian: koin asli, stablecoin USD, stablecoin IDR", () => {
+  const t = dariEtherscanToken("ethereum", ES[`tokentx:${ALAMAT.A}`].result);
+  assert.equal(nilai(t[0]).usd, 1000);
+  assert.equal(nilai(t[1]).usd, 1000); // 15,6 juta IDRT / 15.600
+  const e = dariEtherscanTx("ethereum", ES[`txlist:${ALAMAT.A}`].result)[1];
+  assert.equal(nilai(e).usd, 3000);
+  assert.equal(nilai(e).idr, 3000 * 15600);
+  assert.equal(nilai({ rantai: "ethereum", aset: "0xtakdikenal", waktu: 1709262000, jumlah: 1 }), null);
+});
+
+test("agregat: arah, internal, dedupe antarpedagang Indonesia, kerangka pihak", () => {
+  const ag = agregatBaru();
+  const pihak = new Map();
+  const tr = dariEtherscanTx("ethereum", ES[`txlist:${ALAMAT.A}`].result);
+  const hasil = tr.map((t) => catat(ag, pihak, t, kelas, nilai));
+  assert.deepEqual(hasil, Array(5).fill("dicatat"));
+  const th = perTahun(ag)["2024"];
+  assert.equal(th["asing:binance"].masuk, 3000);
+  assert.ok(Math.abs(th["tak-berlabel"].masuk - 5.2 * 3000) < 1e-6);
+  assert.ok(Math.abs(th["tak-berlabel"].keluar - 3 * 3000) < 1e-6);
+  assert.equal(pihak.size, 3);
+
+  // internal: kedua sisi entitas yang sama
+  assert.equal(catat(ag, null, { ...tr[0], dari: ALAMAT.A, ke: ALAMAT.A }, kelas, nilai), "internal");
+  // dua pedagang Indonesia: dicatat sekali walau muncul dari kedua dompet
+  const label2 = [...label, { rantai: "ethereum", alamat: "0x7000000000000000000000000000000000000007", entitas: "tokocrypto", keyakinan: "tinggi" }];
+  const k2 = buatKlasifikasi(entitas, indeks(label2));
+  const t = { ...tr[0], dari: ALAMAT.A, ke: "0x7000000000000000000000000000000000000007" };
+  assert.equal(catat(ag, null, t, k2, nilai), "dicatat");
+  assert.equal(catat(ag, null, t, k2, nilai), "ganda");
+  assert.equal(catat(ag, null, { ...tr[0], dari: ALAMAT.U1, ke: ALAMAT.OUT }, kelas, nilai), "luar");
+
+  const g = gabungAgregat(ag, ag);
+  assert.equal(g.transfer, ag.transfer * 2);
+});
+
+test("zona waktu: jam kerja WIB menaikkan peluang Indonesia, jam Amerika menurunkannya", () => {
+  const wib = Array.from({ length: 40 }, (_, i) => Date.UTC(2024, 0, 1 + i, 2 + (i % 8)) / 1000);
+  const as = Array.from({ length: 40 }, (_, i) => Date.UTC(2024, 0, 1 + i, 15 + (i % 8)) / 1000);
+  const pW = peluangIndonesia(wib, 0.5, parameter.zona).p;
+  const pA = peluangIndonesia(as, 0.5, parameter.zona).p;
+  assert.ok(pW > 0.5, `pW=${pW}`);
+  assert.ok(pA < 0.5, `pA=${pA}`);
+  assert.equal(peluangIndonesia(wib.slice(0, 3), 0.42, parameter.zona).p, 0.42); // terlalu sedikit stempel
+  assert.ok(["7", "8", "6"].includes(zonaTerbaik(wib, ["-5", "0", "1", "7", "8", "6"])));
+  assert.equal(kalibrasi(wib, 7, 500), null);
+  const k = kalibrasi(Array(600).fill(wib).flat().slice(0, 600), 7, 500);
+  assert.equal(k.length, 24);
+  assert.ok(Math.abs(k.reduce((a, b) => a + b, 0) - 1) < 1e-9);
+  assert.equal(ACUAN_BAWAAN.length, 24);
+});
+
+test("sampel: strata pasti, acak berulang, dan penaksir HT tak bias pada populasi buatan", () => {
+  const r = acak(7);
+  const pop = Array.from({ length: 2000 }, (_, i) => ({ id: i, nilai: 1 + r() * 100 * (i < 10 ? 50 : 1) }));
+  const s1 = pilihSampel(pop, { pasti: 10, acakN: 200, semai: 3 });
+  const s2 = pilihSampel(pop, { pasti: 10, acakN: 200, semai: 3 });
+  assert.deepEqual(s1.map((u) => u.id), s2.map((u) => u.id));
+  assert.equal(s1.filter((u) => u.strata === "pasti").length, 10);
+  // kelas "asing" = 20% nilai setiap unit, kelas "pribadi" sisanya
+  const unit = s1.map((u) => ({ ...u, rincian: { asing: u.nilai * 0.2, pribadi: u.nilai * 0.8 } }));
+  const h = taksir(unit, 1990);
+  const benar = pop.reduce((a, u) => a + u.nilai, 0);
+  assert.ok(Math.abs(h.total / benar - 1) < 0.1, `total ${h.total} vs ${benar}`);
+  assert.ok(Math.abs(h.kelas.asing.rasio - 0.2) < 1e-9);
+  assert.ok(h.kelas.asing.se < 1e-9); // rasio konstan → galat baku nol
+});
+
+test("pihak lawan: alamat setoran Indonesia, setoran asing, dompet pribadi", () => {
+  const riw = (a) => [
+    ...dariEtherscanTx("ethereum", ES[`txlist:${a}`]?.result || []),
+    ...dariEtherscanToken("ethereum", ES[`tokentx:${a}`]?.result || []),
+  ];
+  const dep = tafsirPihak({ alamat: ALAMAT.DEP, arah: "masuk", entitas: "indodax", transfer: riw(ALAMAT.DEP), kelas, nilai, parameter });
+  assert.equal(dep.peran, "setoran-id");
+  assert.equal(dep.porsi.pribadi, 1);
+  assert.equal(dep.stempelKalibrasi.length, 10);
+  assert.ok(dep.p.tengah > parameter.p_nasabah.tengah, "setoran pada jam WIB menaikkan peluang");
+  const out = tafsirPihak({ alamat: ALAMAT.OUT, arah: "keluar", entitas: "indodax", transfer: riw(ALAMAT.OUT), kelas, nilai, parameter });
+  assert.equal(out.peran, "setoran-asing");
+  assert.deepEqual(out.porsi, { layanan_asing: 1 });
+  const p = tafsirPihak({ alamat: ALAMAT.P, arah: "keluar", entitas: "indodax", transfer: riw(ALAMAT.P), kelas, nilai, parameter });
+  assert.equal(p.peran, "pribadi");
+  const rinci = rincianUnit(dep, 100);
+  assert.equal(rinci.pribadi, 100);
+  assert.ok(rinci["pribadi_id:rendah"] <= rinci["pribadi_id:tinggi"]);
+});
+
+test("model neraca: definisi A ≥ B, rentang terurut, prior dipakai tanpa sampel", () => {
+  const ag = agregatBaru();
+  for (const a of [ALAMAT.A]) {
+    for (const t of [...dariEtherscanTx("ethereum", ES[`txlist:${a}`].result), ...dariEtherscanToken("ethereum", ES[`tokentx:${a}`].result)]) catat(ag, new Map(), t, kelas, nilai);
+  }
+  const n = hitungNeraca({ ag, konfigurasi: entitas, parameter });
+  const t = n.tahunan[0];
+  assert.equal(t.tahun, "2024");
+  assert.deepEqual(t.sumber_rasio, ["prior"]);
+  for (const arah of ["masuk", "keluar"]) {
+    assert.ok(t.A[arah].rendah <= t.A[arah].tengah && t.A[arah].tengah <= t.A[arah].tinggi);
+    for (const s of ["rendah", "tengah", "tinggi"]) assert.ok(t.B[arah][s] <= t.A[arah][s] + 1e-9);
+  }
+  // arus berlabel ke Binance (3000 masuk) selalu masuk definisi A penuh
+  assert.ok(t.A.masuk.rendah >= 3000);
+  assert.ok(n.kumulatif_idr.A.bruto.tengah > 0);
+});
+
+test("sumber: pembatas kuota dan parser kurs Frankfurter v1/v2", async () => {
+  const pb = buatPembatas({ qps: 1000, kuota: 2, nama: "uji" });
+  await pb.tunggu(); await pb.tunggu();
+  await assert.rejects(pb.tunggu(), (e) => e.status === "kuota");
+  assert.deepEqual(kursDariFrankfurter([{ date: "2024-01-02", base: "USD", quote: "IDR", rate: 15500 }]), { "2024-01-02": 15500 });
+  assert.deepEqual(kursDariFrankfurter({ rates: { "2024-01-02": { IDR: 15501 } } }), { "2024-01-02": 15501 });
+});
