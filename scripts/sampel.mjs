@@ -94,7 +94,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const habis = tenggat(Number(arg.menit || ang.menit));
   const pb = {
     etherscan: buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(arg.kuota_etherscan || ang.etherscan), nama: "etherscan" }),
-    trongrid: buatPembatas({ qps: Number(arg.qps || 8), kuota: Number(arg.kuota_trongrid || ang.trongrid), nama: "trongrid" }),
+    trongrid: buatPembatas({ qps: Number(arg.qps || 5), kuota: Number(arg.kuota_trongrid || ang.trongrid), nama: "trongrid" }),
     mempool: buatPembatas({ qps: Number(arg.qps || 0.5), kuota: Number(arg.kuota_mempool || ang.mempool), nama: "mempool" }),
   };
   const klien = {
