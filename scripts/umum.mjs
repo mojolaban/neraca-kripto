@@ -31,6 +31,7 @@ export const konfigurasi = () => ({
   entitas: baca(join(KONF, "entitas.json")),
   parameter: baca(join(KONF, "parameter.json")),
   pembanding: baca(join(KONF, "pembanding.json")),
+  periode: baca(join(KONF, "periode.json")),
 });
 
 export const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);

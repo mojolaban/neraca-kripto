@@ -8,13 +8,16 @@
 import { join } from "node:path";
 import { readFileSync, existsSync } from "node:fs";
 import { konfigurasi, baca, tulis, log, ambilTeks, argumen, TERBIT, KONF } from "./umum.mjs";
-import { bacaCsv, buatPencocok, dariEthLabels, dariDefiLlama, bacaBukuBitcoin, dariPorBinance, dariManual, gabung } from "../web/js/inti/label.js";
+import { bacaCsv, buatPencocok, dariEthLabels, dariDefiLlama, bacaBukuBitcoin, dariPorBinance, dariManual, gabung, dariEtherscanLabels, dariDaftarSanksi, dariDarklist } from "../web/js/inti/label.js";
 
 const arg = argumen();
 const lokal = typeof arg.lokal === "string" ? arg.lokal : null;
 const ETH_LABELS = "https://raw.githubusercontent.com/dawsbot/eth-labels/v1/data/csv/accounts.csv";
 const DL = "https://raw.githubusercontent.com/DefiLlama/DefiLlama-Adapters/main/";
 const POR_BINANCE = "https://www.binance.com/bapi/apex/v1/public/apex/market/por/address";
+const ES_LABELS = "https://raw.githubusercontent.com/brianleect/etherscan-labels/main/data/";
+const OFAC = "https://raw.githubusercontent.com/0xB10C/ofac-sanctioned-digital-currency-addresses/lists/";
+const DARKLIST = "https://raw.githubusercontent.com/MyEtherWallet/ethereum-lists/master/src/addresses/addresses-darklist.json";
 
 async function dlTeks(jalur) {
   return ambilTeks(DL + jalur, lokal ? join(lokal, "dla", jalur) : null);
@@ -64,6 +67,27 @@ async function main() {
     const l = dariPorBinance(await r.json());
     hasil.push(l); laporan["binance-por"] = l.length;
   } catch (e) { log("PoR Binance gagal:", e.message); laporan["binance-por"] = `gagal: ${e.message}`; }
+
+  // etherscan-labels: snapshot label Etherscan, Polygonscan, Arbiscan
+  for (const [folder, rantai] of [["etherscan", "ethereum"], ["polygonscan", "polygon"], ["arbiscan", "arbitrum"]]) {
+    try {
+      const teks = await ambilTeks(`${ES_LABELS}${folder}/combined/combinedAccountLabels.json`, lokal ? join(lokal, "etherscan-labels/data", folder, "combined/combinedAccountLabels.json") : null);
+      const l = dariEtherscanLabels(JSON.parse(teks), rantai, cocok);
+      hasil.push(l); laporan[`etherscan-labels:${rantai}`] = l.length;
+    } catch (e) { laporan[`etherscan-labels:${rantai}`] = `gagal: ${e.message}`; }
+  }
+
+  // OSINT risiko: daftar sanksi OFAC SDN dan darklist phishing
+  for (const [berkas, opsi] of [["sanctioned_addresses_ETH.txt", {}], ["sanctioned_addresses_USDT.txt", {}], ["sanctioned_addresses_USDC.txt", {}], ["sanctioned_addresses_TRX.txt", {}], ["sanctioned_addresses_XBT.txt", { bitcoin: true }]]) {
+    try {
+      const l = dariDaftarSanksi(await ambilTeks(OFAC + berkas), opsi);
+      hasil.push(l); laporan[`ofac:${berkas.replace(/^sanctioned_addresses_|\.txt$/g, "")}`] = l.length;
+    } catch (e) { laporan[`ofac:${berkas}`] = `gagal: ${e.message}`; }
+  }
+  try {
+    const l = dariDarklist(JSON.parse(await ambilTeks(DARKLIST)));
+    hasil.push(l); laporan["mew-darklist"] = l.length;
+  } catch (e) { laporan["mew-darklist"] = `gagal: ${e.message}`; }
 
   const manualJalur = join(KONF, "alamat-manual.csv");
   if (existsSync(manualJalur)) {

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Neraca Kripto Indonesia — estimasi arus aset kripto masuk dan keluar</title>
-<meta name="description" content="Estimasi terbuka nilai aset kripto yang masuk dan keluar Indonesia dari data blockchain publik, dengan metode berlapis dan rentang ketidakpastian.">
+<title>Neraca Kripto Indonesia — berapa nilai kripto yang keluar-masuk Indonesia</title>
+<meta name="description" content="Estimasi terbuka nilai kripto yang mengalir ke dan dari Indonesia, dihitung dari data blockchain publik lengkap dengan rentang dan asumsinya.">
 <meta name="theme-color" content="#0B1B2E">
 <meta property="og:title" content="Neraca Kripto Indonesia">
-<meta property="og:description" content="Berapa nilai aset kripto yang keluar masuk Indonesia? Estimasi terbuka dari blockchain publik.">
+<meta property="og:description" content="Berapa nilai kripto yang keluar-masuk Indonesia? Estimasi terbuka dari data blockchain publik.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2310253D'/%3E%3Cpath d='M16 6v20' stroke='%23fff' stroke-width='1.6' stroke-dasharray='2.2 2.4'/%3E%3Cpath d='M6 12h14m-3.5-3.5L20 12l-3.5 3.5' fill='none' stroke='%234C9BFF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M26 20H12m3.5-3.5L12 20l3.5 3.5' fill='none' stroke='%23E46A2E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="gaya.css">
@@ -17,16 +17,16 @@
   <section class="pahlawan" aria-labelledby="judul">
     <div class="wadah">
       <div>
-        <span class="lencana-pahlawan muncul" style="--i:0"><b>Data terbuka</b>Estimasi dari blockchain publik</span>
+        <span class="lencana-pahlawan muncul" style="--i:0"><b>Open data</b>Dihitung dari blockchain publik</span>
         <h1 id="judul">
-          <span class="baris"><span style="--i:0">Berapa nilai aset kripto</span></span>
-          <span class="baris"><span style="--i:1">yang keluar masuk</span></span>
+          <span class="baris"><span style="--i:0">Berapa nilai kripto</span></span>
+          <span class="baris"><span style="--i:1">yang keluar-masuk</span></span>
           <span class="baris"><span style="--i:2">Indonesia?</span></span>
         </h1>
-        <p class="lead muncul" style="--i:2">Neraca Kripto menelusuri seluruh riwayat dompet pedagang aset kripto berizin, menafsirkan pihak lawannya, dan menyusun estimasi arus lintas batas dengan rentang ketidakpastian dan asumsi yang dapat diperiksa.</p>
+        <p class="lead muncul" style="--i:2">Kami menelusuri seluruh riwayat wallet exchange lokal yang berizin, membaca siapa saja counterparty-nya, lalu menghitung berapa nilai yang mengalir ke dan dari luar negeri. Setiap angka disajikan sebagai rentang, lengkap dengan asumsi yang bisa dicek.</p>
         <div class="aksi-pahlawan muncul" style="--i:3">
           <a class="tombol utama" href="#estimasi">Lihat estimasi</a>
-          <a class="tombol hantu" href="metodologi.html">Pelajari metodologi</a>
+          <a class="tombol hantu" href="metodologi.html">Baca metodologi</a>
         </div>
         <div class="catatan-pahlawan muncul" style="--i:4">
           <span data-ikon="rantai">Ethereum, Polygon, Arbitrum, TRON, Bitcoin</span>
@@ -34,7 +34,7 @@
         </div>
       </div>
       <div class="panggung muncul" style="--i:2">
-        <canvas id="kanvas-arus" role="img" aria-label="Animasi arus aset kripto antara layanan luar negeri dan pedagang berizin di Indonesia"></canvas>
+        <canvas id="kanvas-arus" role="img" aria-label="Animasi arus kripto antara exchange luar negeri dan exchange lokal di Indonesia"></canvas>
         <div class="keterangan" aria-hidden="true">
           <span><i style="background:var(--masuk-gelap)"></i>Masuk ke Indonesia</span>
           <span><i style="background:var(--keluar-gelap)"></i>Keluar dari Indonesia</span>
@@ -47,8 +47,8 @@
     <div class="kartu-kisi" id="strip">
       <div class="kartu-angka"><div class="nama"><i style="background:var(--masuk)"></i>Masuk ke Indonesia</div><div class="nilai" data-k="masuk"><span class="kerangka-muat">Rp 000 T</span></div><div class="sub" data-k="masuk-sub"><span class="kerangka-muat">rentang 000–000</span></div><div class="pita-rentang" data-k="masuk-pita"></div></div>
       <div class="kartu-angka"><div class="nama"><i style="background:var(--keluar)"></i>Keluar dari Indonesia</div><div class="nilai" data-k="keluar"><span class="kerangka-muat">Rp 000 T</span></div><div class="sub" data-k="keluar-sub"><span class="kerangka-muat">rentang 000–000</span></div><div class="pita-rentang" data-k="keluar-pita"></div></div>
-      <div class="kartu-angka"><div class="nama"><i style="background:var(--tinta)"></i>Bruto lintas batas</div><div class="nilai" data-k="bruto"><span class="kerangka-muat">Rp 000 T</span></div><div class="sub" data-k="bruto-sub"><span class="kerangka-muat">rentang 000–000</span></div><div class="pita-rentang" data-k="bruto-pita"></div></div>
-      <div class="kartu-angka"><div class="nama">Cakupan riwayat</div><div class="nilai" data-k="cakupan"><span class="kerangka-muat">00%</span></div><div class="sub" data-k="cakupan-sub"><span class="kerangka-muat">dompet selesai</span></div><div class="pita-rentang" data-k="cakupan-pita"></div></div>
+      <div class="kartu-angka"><div class="nama"><i style="background:var(--tinta)"></i>Total lintas negara</div><div class="nilai" data-k="bruto"><span class="kerangka-muat">Rp 000 T</span></div><div class="sub" data-k="bruto-sub"><span class="kerangka-muat">rentang 000–000</span></div><div class="pita-rentang" data-k="bruto-pita"></div></div>
+      <div class="kartu-angka"><div class="nama">Cakupan data</div><div class="nilai" data-k="cakupan"><span class="kerangka-muat">00%</span></div><div class="sub" data-k="cakupan-sub"><span class="kerangka-muat">dompet selesai</span></div><div class="pita-rentang" data-k="cakupan-pita"></div></div>
     </div>
   </div>
 
@@ -57,13 +57,13 @@
       <div class="kepala-bagian ungkap">
         <div>
           <div class="kicker">Estimasi</div>
-          <h2 id="judul-estimasi">Arus lintas batas per tahun, dengan rentang ketidakpastian</h2>
-          <p>Pilih definisi lintas batas dan mata uang. Seluruh angka, kartu, dan tabel di halaman ini mengikuti pilihan yang sama.</p>
+          <h2 id="judul-estimasi">Arus lintas negara dari tahun ke tahun</h2>
+          <p>Ganti definisi dan mata uang di sini; semua angka, kartu, dan tabel di halaman ini ikut menyesuaikan.</p>
         </div>
         <div class="kendali" id="kendali">
-          <div class="segmen" role="group" aria-label="Definisi lintas batas" id="seg-def">
-            <button type="button" data-def="A" aria-pressed="true" title="Arus antara layanan Indonesia dan layanan yang diatur di luar negeri dihitung penuh">Yurisdiksi layanan</button>
-            <button type="button" data-def="B" aria-pressed="false" title="Arus dengan layanan luar negeri dikurangi porsi pengguna Indonesia di layanan itu">Residensi pengguna</button>
+          <div class="segmen" role="group" aria-label="Definisi lintas negara" id="seg-def">
+            <button type="button" data-def="A" aria-pressed="true" title="Arus antara exchange lokal dan exchange yang beroperasi di luar negeri dihitung penuh">Lokasi exchange</button>
+            <button type="button" data-def="B" aria-pressed="false" title="Arus ke exchange luar negeri dikurangi perkiraan porsi pengguna Indonesia di exchange itu">Domisili pengguna</button>
           </div>
           <div class="segmen" role="group" aria-label="Mata uang" id="seg-mata">
             <button type="button" data-mata="idr" aria-pressed="true">Rupiah</button>
@@ -76,12 +76,12 @@
         <div class="kosong">
           <div class="roda" id="ikon-kosong"></div>
           <div>
-            <h3 id="judul-kosong">Pengambilan data pertama sedang berjalan</h3>
-            <p class="bantu" id="teks-kosong">Riwayat dompet pedagang berizin sedang ditarik dari blockchain. Estimasi akan tampil otomatis setelah alur kerja selesai. Halaman ini tidak menampilkan angka contoh atau simulasi; bagian pembanding dan asumsi di bawah sudah berisi data terbit.</p>
+            <h3 id="judul-kosong">Data pertama sedang ditarik</h3>
+            <p class="bantu" id="teks-kosong">Riwayat wallet exchange lokal sedang diambil dari blockchain. Estimasi akan muncul sendiri begitu prosesnya selesai. Kami tidak menampilkan angka contoh atau simulasi; bagian pembanding dan asumsi di bawah sudah memakai data yang terbit.</p>
             <ol id="langkah-kosong" hidden>
-              <li>Tambahkan rahasia <code>ETHERSCAN_API_KEY</code> dan <code>TRONGRID_API_KEY</code> di Settings, Secrets and variables, Actions.</li>
-              <li>Jalankan alur kerja <em>Perbarui data</em> dari tab Actions. Alur ini juga berjalan setiap hari.</li>
-              <li>Riwayat lengkap dibangun bertahap karena batas paket gratis penyedia API.</li>
+              <li>Tambahkan secret <code>ETHERSCAN_API_KEY</code> dan <code>TRONGRID_API_KEY</code> di Settings → Secrets and variables → Actions.</li>
+              <li>Jalankan workflow <em>Perbarui data</em> dari tab Actions. Workflow ini juga jalan otomatis setiap hari.</li>
+              <li>Riwayat lengkap terkumpul bertahap karena kuota API gratis terbatas.</li>
             </ol>
             <div class="batang-tak-tentu" id="batang-kosong"></div>
           </div>
@@ -89,25 +89,25 @@
       </div>
 
       <div class="panel ungkap" id="panel-grafik" hidden>
-        <div class="tab" role="tablist" aria-label="Tampilan estimasi">
+        <div class="tab" role="tablist" aria-label="Tampilan grafik">
           <button role="tab" id="tab-tahunan" aria-controls="p-tahunan" aria-selected="true">Per tahun</button>
-          <button role="tab" id="tab-bulanan" aria-controls="p-bulanan" aria-selected="false" tabindex="-1">Arus teramati per bulan</button>
+          <button role="tab" id="tab-bulanan" aria-controls="p-bulanan" aria-selected="false" tabindex="-1">Per bulan</button>
           <button role="tab" id="tab-tabel" aria-controls="p-tabel" aria-selected="false" tabindex="-1">Tabel</button>
         </div>
         <div class="panel-tab aktif" role="tabpanel" id="p-tahunan" aria-labelledby="tab-tahunan">
           <div class="legenda">
             <span><i style="background:var(--masuk)"></i>Masuk ke Indonesia</span>
             <span><i style="background:var(--keluar)"></i>Keluar dari Indonesia</span>
-            <span><i class="kumis"></i>Rentang skenario rendah sampai tinggi</span>
+            <span><i class="kumis"></i>Rentang skenario rendah–tinggi</span>
             <span class="kanan" id="ket-satuan"></span>
           </div>
           <div class="grafik" id="grafik-tahunan"></div>
         </div>
         <div class="panel-tab" role="tabpanel" id="p-bulanan" aria-labelledby="tab-bulanan" hidden>
-          <p class="bantu">Nilai yang teramati langsung antara dompet pedagang Indonesia dan layanan luar negeri berlabel, tanpa model. Arah garis mengikuti arus dari sudut pandang Indonesia.</p>
+          <p class="bantu">Nilai yang langsung terlihat di blockchain antara wallet exchange lokal dan exchange luar negeri yang sudah berlabel, tanpa model apa pun.</p>
           <div class="legenda">
-            <span><i class="garis-l" style="background:var(--masuk)"></i>Masuk dari layanan luar negeri</span>
-            <span><i class="garis-l" style="background:var(--keluar)"></i>Keluar ke layanan luar negeri</span>
+            <span><i class="garis-l" style="background:var(--masuk)"></i>Masuk dari exchange luar negeri</span>
+            <span><i class="garis-l" style="background:var(--keluar)"></i>Keluar ke exchange luar negeri</span>
           </div>
           <div class="grafik" id="grafik-bulanan"></div>
         </div>
@@ -122,7 +122,7 @@
         <div>
           <div class="kicker">Komposisi</div>
           <h2 id="judul-asal">Dari mana angka ini berasal</h2>
-          <p>Hanya arus yang menyentuh dompet pedagang Indonesia yang teramati langsung. Arus dengan dompet tak berlabel diatribusikan dari sampel yang ditafsirkan satu per satu.</p>
+          <p>Yang benar-benar teramati hanyalah transfer yang menyentuh wallet exchange lokal. Arus dengan wallet yang belum berlabel diperkirakan dari sampel yang dibaca satu per satu.</p>
         </div>
       </div>
       <div class="panel isi ungkap"><ul class="asal" id="asal"></ul></div>
@@ -131,18 +131,18 @@
     <section class="bagian" id="bagian-lawan" hidden aria-labelledby="judul-lawan">
       <div class="kepala-bagian ungkap">
         <div>
-          <div class="kicker">Pihak lawan</div>
-          <h2 id="judul-lawan">Layanan dan protokol yang paling banyak bertransaksi dengan pedagang Indonesia</h2>
-          <p>Nilai teramati langsung. Label berasal dari sumber terbuka dan dapat keliru; tingkat keyakinannya tercatat di registri label.</p>
+          <div class="kicker">Counterparty</div>
+          <h2 id="judul-lawan">Counterparty terbesar exchange lokal</h2>
+          <p>Nilainya teramati langsung di blockchain. Label diambil dari sumber terbuka dan bisa saja keliru; tingkat keyakinan tiap label tercatat di registri label.</p>
         </div>
       </div>
       <div class="panel isi ungkap">
         <div class="alat-tabel">
-          <label class="cari-tabel"><span class="sr">Cari pihak lawan</span><input id="cari-lawan" type="search" placeholder="Cari layanan atau yurisdiksi" autocomplete="off"></label>
-          <div class="keping" role="group" aria-label="Saring jenis" id="saring-lawan">
+          <label class="cari-tabel"><span class="sr">Cari counterparty</span><input id="cari-lawan" type="search" placeholder="Cari exchange, protokol, atau negara" autocomplete="off"></label>
+          <div class="keping" role="group" aria-label="Filter jenis" id="saring-lawan">
             <button type="button" data-j="" aria-pressed="true">Semua</button>
             <button type="button" data-j="asing" aria-pressed="false">Luar negeri</button>
-            <button type="button" data-j="id" aria-pressed="false">Pedagang Indonesia</button>
+            <button type="button" data-j="id" aria-pressed="false">Exchange lokal</button>
             <button type="button" data-j="protokol" aria-pressed="false">Protokol</button>
           </div>
         </div>
@@ -154,31 +154,48 @@
       <div class="kepala-bagian ungkap">
         <div>
           <div class="kicker">Cakupan</div>
-          <h2 id="judul-cakupan">Seberapa lengkap riwayat yang sudah ditarik</h2>
-          <p>Riwayat seluruh dompet dibangun bertahap setiap hari. Estimasi akan naik seiring dompet yang selesai ditarik.</p>
+          <h2 id="judul-cakupan">Seberapa lengkap datanya</h2>
+          <p>Riwayat wallet dikumpulkan sedikit demi sedikit setiap hari. Selama cakupan belum penuh, estimasi masih akan bertambah.</p>
         </div>
       </div>
       <div class="kisi-2">
         <div class="panel isi ungkap">
-          <h3>Ringkasan pipa data</h3>
+          <h3>Status pipeline</h3>
           <dl class="metrik" id="metrik-cakupan"></dl>
           <ul class="daftar-kemajuan" id="kemajuan-entitas"></ul>
         </div>
         <div class="panel isi ungkap">
-          <h3>Rantai dan aset</h3>
-          <p class="bantu">Arus teramati per rantai dan porsi nilai per aset.</p>
+          <h3>Chain dan aset</h3>
+          <p class="bantu">Arus teramati per chain dan porsi nilai tiap aset.</p>
           <div class="gulir"><table class="data" id="tabel-rantai"></table></div>
           <div class="gulir" style="margin-top:18px"><table class="data" id="tabel-aset"></table></div>
         </div>
       </div>
     </section>
 
+    <section class="bagian" id="bagian-analisis" aria-labelledby="judul-analisis">
+      <div class="kepala-bagian ungkap">
+        <div>
+          <div class="kicker">Analisis</div>
+          <h2 id="judul-analisis">Gali lebih dalam</h2>
+          <p>Angka di atas adalah ringkasan. Halaman Analisis membedah datanya dari beberapa sudut: siapa terhubung dengan siapa, ke negara mana uangnya mengalir, dan bagaimana polanya berubah dari satu periode kebijakan ke periode berikutnya.</p>
+        </div>
+        <a class="tombol kedua" href="analisis.html">Buka Analisis</a>
+      </div>
+      <ul class="kartu-fitur ungkap">
+        <li><a href="analisis.html#jaringan"><span class="ikon-fitur" data-ikon="jaringan"></span><b>Peta jaringan</b><small>Hubungan exchange lokal dengan exchange luar negeri, protokol DeFi, dan bridge, plus metrik konsentrasinya.</small></a></li>
+        <li><a href="analisis.html#yurisdiksi"><span class="ikon-fitur" data-ikon="globe"></span><b>Negara tujuan</b><small>Arus masuk dan keluar dikelompokkan menurut negara tempat exchange beroperasi.</small></a></li>
+        <li><a href="analisis.html#periode"><span class="ikon-fitur" data-ikon="kalender"></span><b>Periode kebijakan</b><small>Pola arus sebelum dan sesudah aturan Bappebti, PMK 68/2022, peralihan ke OJK, dan PMK 50/2025.</small></a></li>
+        <li><a href="analisis.html#risiko"><span class="ikon-fitur" data-ikon="perisai"></span><b>Paparan risiko</b><small>Transfer dengan alamat yang masuk daftar sanksi OFAC atau dilaporkan sebagai phishing.</small></a></li>
+      </ul>
+    </section>
+
     <section class="bagian" id="bagian-banding" aria-labelledby="judul-banding">
       <div class="kepala-bagian ungkap">
         <div>
           <div class="kicker">Pembanding</div>
-          <h2 id="judul-banding">Dibandingkan dengan angka yang sudah terbit</h2>
-          <p>Nilai transaksi pedagang berizin sebagian besar terjadi di buku pedagang, bukan di blockchain. Rasio dipakai untuk memeriksa orde besaran, bukan untuk mencocokkan angka.</p>
+          <h2 id="judul-banding">Dibandingkan dengan angka resmi</h2>
+          <p>Sebagian besar transaksi di exchange lokal terjadi di order book internal, bukan di blockchain, jadi kedua angka ini tidak bisa disamakan begitu saja. Rasionya berguna untuk mengecek orde besaran.</p>
         </div>
       </div>
       <div class="panel isi ungkap">
@@ -195,23 +212,23 @@
         <div>
           <div class="kicker">Asumsi</div>
           <h2 id="judul-asumsi">Asumsi yang paling memengaruhi hasil</h2>
-          <p>Semua parameter tersimpan terbuka di <a href="data/konfigurasi/parameter.json">parameter.json</a> dan <a href="data/konfigurasi/entitas.json">entitas.json</a>, dan dapat diganti ketika data yang lebih baik tersedia.</p>
+          <p>Semua parameter terbuka di <a href="data/konfigurasi/parameter.json">parameter.json</a> dan <a href="data/konfigurasi/entitas.json">entitas.json</a>, dan bisa diganti kapan saja kalau ada data yang lebih baik.</p>
         </div>
       </div>
       <div class="ungkap">
         <details class="akordeon">
-          <summary>Porsi pengguna Indonesia di layanan luar negeri <span class="panah" data-ikon="panah"></span></summary>
+          <summary>Porsi pengguna Indonesia di exchange luar negeri <span class="panah" data-ikon="panah"></span></summary>
           <div class="isi-akordeon">
-            <p>Dipakai untuk definisi residensi pengguna. Nilai awal berasal dari pangsa lalu lintas web dan perlu diganti dengan data yang lebih baik, misalnya pertukaran informasi CARF.</p>
+            <p>Dipakai untuk definisi domisili pengguna. Angka awalnya diambil dari pangsa traffic web, dan sebaiknya diganti dengan data yang lebih kuat, misalnya hasil pertukaran informasi CARF.</p>
             <div class="gulir"><table class="data" id="tabel-asumsi"></table></div>
           </div>
         </details>
         <details class="akordeon">
-          <summary>Peluang residensi dompet pribadi <span class="panah" data-ikon="panah"></span></summary>
+          <summary>Peluang wallet pribadi milik penduduk Indonesia <span class="panah" data-ikon="panah"></span></summary>
           <div class="isi-akordeon"><div class="gulir"><table class="data" id="tabel-asumsi-p"></table></div></div>
         </details>
         <details class="akordeon">
-          <summary>Rasio prior untuk tahun tanpa sampel <span class="panah" data-ikon="panah"></span></summary>
+          <summary>Rasio prior untuk tahun yang belum disampel <span class="panah" data-ikon="panah"></span></summary>
           <div class="isi-akordeon"><div class="gulir"><table class="data" id="tabel-asumsi-r"></table></div></div>
         </details>
       </div>
@@ -221,8 +238,8 @@
       <div class="kepala-bagian ungkap">
         <div>
           <div class="kicker">Data</div>
-          <h2 id="judul-data">Unduh dan gunakan kembali</h2>
-          <p>Berkas diperbarui oleh alur kerja harian. Alamat dompet pribadi tak berlabel tidak pernah diterbitkan.</p>
+          <h2 id="judul-data">Unduh dan pakai ulang</h2>
+          <p>File di bawah diperbarui otomatis setiap hari. Alamat wallet pribadi yang belum berlabel tidak pernah dipublikasikan.</p>
         </div>
       </div>
       <ul class="kartu-unduh ungkap" id="unduh"></ul>
@@ -230,11 +247,11 @@
 
     <aside class="ajakan ungkap">
       <div>
-        <h2>Bantu mempertajam estimasi</h2>
-        <p>Label terbuka untuk dompet pedagang Indonesia masih terbatas. Setiap dompet layanan yang ditambahkan dengan dasar atribusi yang dapat diperiksa membuat estimasi lebih lengkap.</p>
+        <h2>Bantu pertajam estimasinya</h2>
+        <p>Label publik untuk wallet exchange lokal masih sedikit. Setiap wallet yang ditambahkan, lengkap dengan dasar atribusi yang bisa dicek, membuat estimasinya lebih utuh.</p>
       </div>
       <div class="aksi-pahlawan">
-        <a class="tombol utama" id="tautan-label" href="#">Tambahkan label dompet</a>
+        <a class="tombol utama" id="tautan-label" href="#">Tambah label wallet</a>
         <a class="tombol hantu" href="metodologi.html#batas">Lihat keterbatasan</a>
       </div>
     </aside>

@@ -5,7 +5,8 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 
 import { sha256, bitaKeHex, base58, dariBase58, tronDariHex, tronKeHex, normal } from "../web/js/inti/kode.js";
-import { bacaCsv, buatPencocok, dariEthLabels, dariDefiLlama, bacaBukuBitcoin, dariPorBinance, gabung, indeks } from "../web/js/inti/label.js";
+import { bacaCsv, buatPencocok, dariEthLabels, dariDefiLlama, bacaBukuBitcoin, dariPorBinance, gabung, indeks, dariDaftarSanksi, dariDarklist, dariEtherscanLabels } from "../web/js/inti/label.js";
+import { KOLOM, barisDariAgregat, jaringan, metrikJaringan, perYurisdiksi, perPeriode, kalender, kategoriAset, konsentrasiTahunan, paparanRisiko, hhi } from "../web/js/inti/analisis.js";
 import { dariEtherscanTx, dariEtherscanToken, dariTronTrc20, dariTronTrx, dariMempool } from "../web/js/inti/normalisasi.js";
 import { buatPenilai } from "../web/js/inti/nilai.js";
 import { buatKlasifikasi, agregatBaru, catat, gabungAgregat, perTahun } from "../web/js/inti/agregat.js";
@@ -239,4 +240,54 @@ test("Bitcoin: pindah ke penyedia Esplora cadangan saat jaringan gagal, lalu ber
   assert.equal(dipanggil.filter((h) => h === "mempool.space").length, 3, "penyedia cadangan tetap dipakai setelah berpindah");
   const mati = mempool({ ambil: async () => { throw new TypeError("fetch failed"); }, pembatas: buatPembatas({ qps: 1000, nama: "uji" }), dasar: ["https://a.test", "https://b.test"], batasGagal: 1 });
   await assert.rejects(mati.txs("bc1qx"), (e) => e.status === "tak-terjangkau");
+});
+
+test("label OSINT: sanksi OFAC, darklist, etherscan-labels", () => {
+  const s = dariDaftarSanksi("0x8589427373D6D84E98730D7795D8f6f8731FDA16\nTA3rH2A7iHnm6pKH8gr9cK1EZnShnmZdFg\n12QtD5BFwRsdNsAZY76UVE1xyCGNTojH9h\nbukan-alamat\n", { bitcoin: true });
+  assert.deepEqual(s.map((x) => x.rantai), ["ethereum", "tron", "bitcoin"]);
+  assert.ok(s.every((x) => x.protokol === "sanksi" && x.keyakinan === "tinggi"));
+  assert.equal(dariDaftarSanksi("12QtD5BFwRsdNsAZY76UVE1xyCGNTojH9h").length, 0, "Bitcoin hanya bila diminta");
+  const d = dariDarklist([{ address: "0x09750ad360fdb7a2ee23669c4503c974d86d8694", comment: "phishing" }, { address: "x" }]);
+  assert.equal(d.length, 1); assert.equal(d[0].protokol, "phishing");
+  const cocok = buatPencocok(entitas);
+  const e = dariEtherscanLabels({ "0xAB00000000000000000000000000000000000001": { name: "Indodax 2", labels: ["exchange"] }, "0xab00000000000000000000000000000000000002": { name: "Random", labels: ["token"] } }, "polygon", cocok);
+  assert.equal(e.length, 1); assert.equal(e[0].entitas, "indodax"); assert.equal(e[0].rantai, "polygon");
+  // alamat sanksi terklasifikasi sebagai risiko
+  const k = buatKlasifikasi(entitas, indeks(s));
+  assert.equal(k("ethereum", "0x8589427373d6d84e98730d7795d8f6f8731fda16").kunci, "protokol:sanksi");
+});
+
+test("analisis: jaringan, metrik, yurisdiksi, periode, kalender, aset, konsentrasi, risiko", () => {
+  const ag = agregatBaru();
+  const label2 = [...label, { rantai: "ethereum", alamat: "0x8589427373d6d84e98730d7795d8f6f8731fda16", protokol: "sanksi", keyakinan: "tinggi" }];
+  const k2 = buatKlasifikasi(entitas, indeks(label2));
+  const tr = [...dariEtherscanTx("ethereum", ES[`txlist:${ALAMAT.A}`].result), ...dariEtherscanToken("ethereum", ES[`tokentx:${ALAMAT.A}`].result)];
+  tr.push({ ...tr[0], tx: "0xrisiko", dari: "0x8589427373d6d84e98730d7795d8f6f8731fda16", ke: ALAMAT.A });
+  for (const t of tr) catat(ag, new Map(), t, k2, nilai);
+  const B = barisDariAgregat(ag.arus);
+  assert.equal(B[0].length, KOLOM.length);
+  const jar = jaringan(B, entitas);
+  assert.ok(jar.simpul.some((s) => s.jenis === "asing" && s.nama));
+  assert.ok(jar.simpul.some((s) => s.jenis === "risiko"));
+  const m = metrikJaringan(jar);
+  assert.equal(m.simpul_lokal, 1);
+  assert.ok(m.hhi_lawan > 0 && m.hhi_lawan <= 10000);
+  assert.ok(m.porsi_tak_berlabel > 0 && m.porsi_tak_berlabel < 1);
+  assert.equal(m.timbal_balik, 1, "Binance menerima dan mengirim");
+  const y = perYurisdiksi(B, entitas);
+  assert.equal(y[0].yurisdiksi, "GLOBAL");
+  const periode = JSON.parse(readFileSync(new URL("../web/data/konfigurasi/periode.json", import.meta.url)));
+  const p = perPeriode(B, periode.periode);
+  const pmk68 = p.find((x) => x.id === "pmk68");
+  assert.ok(pmk68.bulan >= 1 && pmk68.total > 0, "data 2024 jatuh di periode PMK 68");
+  assert.equal(p.find((x) => x.id === "bappebti").total, 0);
+  assert.equal(kalender(B).length, 2);
+  const ka = kategoriAset(ag.aset, periode.kategori_aset, aset);
+  assert.ok(ka[0]["stablecoin-usd"] > 0 && ka[0]["stablecoin-idr"] > 0 && ka[0].eth > 0);
+  assert.equal(konsentrasiTahunan(B)[0].tahun, "2024");
+  const r = paparanRisiko(B, entitas);
+  assert.equal(r.length, 1); assert.equal(r[0].kategori, "sanksi");
+  assert.equal(hhi([1, 1]), 5000);
+  // periode tidak tumpang tindih dan berurutan
+  for (let i = 1; i < periode.periode.length; i++) assert.ok(periode.periode[i].mulai > periode.periode[i - 1].akhir);
 });

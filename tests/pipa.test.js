@@ -90,6 +90,10 @@ test("pipa lengkap: tarik, ulangi tanpa ganda, sampel, olah", async () => {
   const terbitNeraca = readFileSync(join(terbit, "neraca.json"), "utf8");
   for (const a of [ALAMAT.DEP, ALAMAT.OUT, ALAMAT.P, ALAMAT.U1, "TSintetisPenggunaTron1111111111111"]) assert.ok(!terbitNeraca.includes(a));
   assert.ok(existsSync(join(terbit, "unduh", "neraca-tahunan.csv")));
+  const arus = JSON.parse(readFileSync(join(terbit, "arus.json"), "utf8"));
+  assert.ok(arus.baris.length > 0 && arus.kolom.length === 10);
+  for (const a of [ALAMAT.DEP, ALAMAT.OUT, ALAMAT.P, ALAMAT.U1]) assert.ok(!JSON.stringify(arus).includes(a), "arus.json tanpa alamat");
+  assert.ok(existsSync(join(terbit, "unduh", "jaringan-sisi.csv")) && existsSync(join(terbit, "unduh", "periode.csv")));
 
   // Pengaman: cache hilang → neraca terbit tidak ditimpa
   const kosong = olah({ cache: join(cache, "tidak-ada"), terbit });

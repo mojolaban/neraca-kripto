@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jelajah alamat — Neraca Kripto Indonesia</title>
-<meta name="description" content="Terapkan model atribusi Neraca Kripto Indonesia pada satu alamat publik langsung dari peramban.">
+<title>Cek Wallet — Neraca Kripto Indonesia</title>
+<meta name="description" content="Cek satu alamat wallet publik dengan label dan heuristik yang sama seperti pipeline Neraca Kripto Indonesia, langsung di browser.">
 <meta name="theme-color" content="#0B1B2E">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2310253D'/%3E%3Cpath d='M16 6v20' stroke='%23fff' stroke-width='1.6' stroke-dasharray='2.2 2.4'/%3E%3Cpath d='M6 12h14m-3.5-3.5L20 12l-3.5 3.5' fill='none' stroke='%234C9BFF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M26 20H12m3.5-3.5L12 20l3.5 3.5' fill='none' stroke='%23E46A2E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,17 +14,17 @@
 <main id="isi">
   <section class="pahlawan kecil" aria-labelledby="judul">
     <div class="wadah">
-      <nav class="remah muncul" aria-label="Remah roti"><a href="./">Ringkasan</a><span aria-hidden="true">/</span><span>Jelajah alamat</span></nav>
-      <h1 id="judul"><span class="baris"><span style="--i:0">Telusuri satu alamat</span></span><span class="baris"><span style="--i:1">dengan model yang sama</span></span></h1>
-      <p class="lead muncul" style="--i:1">Lihat siapa pihak lawannya, apakah alamat itu berperilaku seperti alamat setoran sebuah bursa, dan zona waktu apa yang paling cocok dengan jam transaksinya. Semua berjalan di peramban Anda.</p>
-      <div class="meta-hal muncul" style="--i:2"><span data-ikon="perisai">Kunci API hanya di memori halaman</span><span data-ikon="mata">Tidak ada yang disimpan</span></div>
+      <nav class="remah muncul" aria-label="Breadcrumb"><a href="./">Ringkasan</a><span aria-hidden="true">/</span><span>Cek Wallet</span></nav>
+      <h1 id="judul"><span class="baris"><span style="--i:0">Cek satu wallet</span></span><span class="baris"><span style="--i:1">dengan model yang sama</span></span></h1>
+      <p class="lead muncul" style="--i:1">Lihat siapa saja counterparty-nya, apakah alamat itu berperilaku seperti deposit address sebuah exchange, dan zona waktu mana yang paling cocok dengan jam transaksinya. Semuanya diproses di browser Anda.</p>
+      <div class="meta-hal muncul" style="--i:2"><span data-ikon="perisai">API key hanya disimpan di memori halaman</span><span data-ikon="mata">Tidak ada yang tersimpan</span></div>
     </div>
   </section>
 
   <div class="wadah">
-    <section class="panel kartu-cari" aria-label="Formulir penelusuran">
+    <section class="panel kartu-cari" aria-label="Form pencarian">
       <form id="form-cari" autocomplete="off" novalidate>
-        <div class="pilih-rantai" role="radiogroup" aria-label="Rantai">
+        <div class="pilih-rantai" role="radiogroup" aria-label="Chain">
           <label><input type="radio" name="rantai" value="ethereum" checked><span><i style="background:#627EEA"></i>Ethereum</span></label>
           <label><input type="radio" name="rantai" value="polygon"><span><i style="background:#8247E5"></i>Polygon</span></label>
           <label><input type="radio" name="rantai" value="arbitrum"><span><i style="background:#28A0F0"></i>Arbitrum</span></label>
@@ -33,26 +33,26 @@
         </div>
         <div class="isian-kisi">
           <label class="isian">Alamat
-            <span class="kotak"><input id="alamat" class="kode" required spellcheck="false" placeholder="0x…" aria-describedby="pesan-alamat"><button type="button" class="ikon-dalam" id="tempel" aria-label="Tempel dari papan klip"></button></span>
+            <span class="kotak"><input id="alamat" class="kode" required spellcheck="false" placeholder="0x…" aria-describedby="pesan-alamat"><button type="button" class="ikon-dalam" id="tempel" aria-label="Tempel dari clipboard"></button></span>
             <span class="pesan" id="pesan-alamat" aria-live="polite"></span>
           </label>
-          <label class="isian" id="label-kunci"><span>Kunci API <span class="redup" id="nama-kunci">Etherscan</span></span>
-            <span class="kotak"><input id="kunci" type="password" autocomplete="off" spellcheck="false" placeholder="Wajib untuk rantai EVM"><button type="button" class="ikon-dalam" id="lihat-kunci" aria-label="Tampilkan kunci" aria-pressed="false"></button></span>
+          <label class="isian" id="label-kunci"><span>API key <span class="redup" id="nama-kunci">Etherscan</span></span>
+            <span class="kotak"><input id="kunci" type="password" autocomplete="off" spellcheck="false" placeholder="Wajib untuk chain EVM"><button type="button" class="ikon-dalam" id="lihat-kunci" aria-label="Tampilkan API key" aria-pressed="false"></button></span>
             <span class="pesan"></span>
           </label>
-          <div><button class="tombol utama" type="submit" id="tombol-cari">Telusuri</button><span class="pesan" style="display:block"></span></div>
+          <div><button class="tombol utama" type="submit" id="tombol-cari">Cek wallet</button><span class="pesan" style="display:block"></span></div>
         </div>
         <ol class="langkah" id="langkah" hidden>
           <li data-s="tunggu"><b>1</b>Memuat label</li>
           <li data-s="tunggu"><b>2</b>Mengambil riwayat</li>
-          <li data-s="tunggu"><b>3</b>Menafsirkan</li>
+          <li data-s="tunggu"><b>3</b>Menganalisis</li>
         </ol>
         <p class="kemajuan-teks" id="kemajuan" aria-live="polite"></p>
       </form>
     </section>
 
     <div class="sorotan waspada ungkap" style="margin-top:20px" role="note">
-      <p>Permintaan dikirim langsung dari peramban Anda ke Etherscan, TronGrid, atau mempool.space. Jangan memasukkan alamat yang berasal dari data wajib pajak, pemeriksaan, atau kasus: penyedia pihak ketiga dapat mencatat alamat yang dicari.</p>
+      <p>Request dikirim langsung dari browser Anda ke Etherscan, TronGrid, atau mempool.space. Jangan masukkan alamat yang berasal dari data wajib pajak, pemeriksaan, atau kasus, karena penyedia pihak ketiga bisa mencatat alamat yang dicari.</p>
     </div>
 
     <div id="hasil" hidden>
@@ -67,8 +67,8 @@
         <div class="panel isi"><dl class="metrik" id="fakta-hasil" style="grid-template-columns:repeat(3,minmax(0,1fr))"></dl></div>
         <div class="kisi-2" style="margin-top:24px">
           <section class="panel isi" aria-labelledby="judul-peran">
-            <h3 id="judul-peran">Indikasi peran</h3>
-            <p class="bantu">Heuristik alamat setoran: alamat yang meneruskan paling sedikit 80% nilai keluarnya ke satu layanan, dalam paling sedikit dua transfer.</p>
+            <h3 id="judul-peran">Indikasi peran wallet</h3>
+            <p class="bantu">Heuristik deposit address: alamat yang meneruskan minimal 80% nilai keluarnya ke satu layanan, dalam minimal dua transfer.</p>
             <div id="peran"></div>
           </section>
           <section class="panel isi" aria-labelledby="judul-zona">
@@ -78,8 +78,8 @@
           </section>
         </div>
         <section class="panel isi" style="margin-top:24px" aria-labelledby="judul-pihak">
-          <h3 id="judul-pihak">Pihak lawan</h3>
-          <p class="bantu">Dikelompokkan menurut label. Nilai dalam dolar AS pada tanggal transfer; token di luar daftar aset tidak dinilai.</p>
+          <h3 id="judul-pihak">Counterparty</h3>
+          <p class="bantu">Dikelompokkan menurut label. Nilai dalam dolar AS pada tanggal transfer; token di luar whitelist aset tidak dinilai.</p>
           <div class="gulir"><table class="data" id="tabel-pihak"></table></div>
         </section>
       </section>

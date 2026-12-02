@@ -607,6 +607,29 @@
         "^morpho",
         "^pendle"
       ]
+    },
+    {
+      "id": "sanksi",
+      "nama": "Alamat dalam daftar sanksi OFAC",
+      "pola": [
+        "^ofac\\b",
+        "\\bsanctioned\\b"
+      ],
+      "risiko": true,
+      "sumber": "https://github.com/0xB10C/ofac-sanctioned-digital-currency-addresses"
+    },
+    {
+      "id": "phishing",
+      "nama": "Alamat phishing atau scam yang dilaporkan",
+      "pola": [
+        "\\bphish",
+        "\\bfake_phishing",
+        "\\bscam\\b",
+        "\\bexploiter\\b",
+        "\\bhack(er)?\\b"
+      ],
+      "risiko": true,
+      "sumber": "https://github.com/MyEtherWallet/ethereum-lists"
     }
   ]
 }

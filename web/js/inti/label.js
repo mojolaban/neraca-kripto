@@ -155,3 +155,47 @@ export function indeks(label) {
     return e ? { ...e, rantai, keyakinan: "rendah", sumber: `${e.sumber} (lintas rantai)` } : null;
   };
 }
+
+// ---------------------------------------------------------------------------
+// Sumber OSINT tambahan
+
+/** brianleect/etherscan-labels: { alamat: {name, labels[]} } untuk satu chain (snapshot 2023). */
+export function dariEtherscanLabels(json, rantai, cocok) {
+  const out = [];
+  for (const [alamat, v] of Object.entries(json || {})) {
+    if (!/^0x[0-9a-fA-F]{40}$/.test(alamat)) continue;
+    const m = cocok(v?.name) || cocok((v?.labels || []).join(" "));
+    if (!m) continue;
+    out.push({ rantai, alamat: normal(alamat), ...m, nama: v.name || (v.labels || [])[0], sumber: "etherscan-labels (2023)", keyakinan: "sedang" });
+  }
+  return out;
+}
+
+/**
+ * Daftar alamat sanksi OFAC SDN (0xB10C/ofac-sanctioned-digital-currency-addresses), satu alamat per baris.
+ * Format alamat menentukan chain: 0x… → Ethereum (dipakai lintas chain EVM), T… → TRON, selain itu Bitcoin bila `bitcoin`.
+ */
+export function dariDaftarSanksi(teks, { bitcoin = false, nama = "OFAC SDN" } = {}) {
+  const out = [];
+  for (const baris of String(teks || "").split(/\r?\n/)) {
+    const a = baris.trim();
+    if (!a || a.startsWith("#")) continue;
+    let rantai = null;
+    if (/^0x[0-9a-fA-F]{40}$/.test(a)) rantai = "ethereum";
+    else if (/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(a)) rantai = "tron";
+    else if (bitcoin && /^(bc1[02-9ac-hj-np-z]{11,71}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/.test(a)) rantai = "bitcoin";
+    if (!rantai) continue;
+    out.push({ rantai, alamat: normal(a), protokol: "sanksi", nama, sumber: "ofac-sdn", keyakinan: "tinggi" });
+  }
+  return out;
+}
+
+/** MyEtherWallet darklist: [{address, comment, date}] — alamat phishing/scam yang dilaporkan. */
+export function dariDarklist(json) {
+  const out = [];
+  for (const r of Array.isArray(json) ? json : []) {
+    if (!/^0x[0-9a-fA-F]{40}$/.test(r?.address || "")) continue;
+    out.push({ rantai: "ethereum", alamat: normal(r.address), protokol: "phishing", nama: String(r.comment || "Darklist").slice(0, 120), sumber: "mew-darklist", keyakinan: "sedang" });
+  }
+  return out;
+}

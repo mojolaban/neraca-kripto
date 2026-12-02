@@ -14,9 +14,11 @@ Setiap angka adalah rentang estimasi (rendah, tengah, tinggi) dengan asumsi terb
 | L4 | Koreksi residensi dompet pribadi dengan inferensi zona waktu Bayes, kurva dikalibrasi dari setoran ke pedagang Indonesia |
 | L5 | Stablecoin rupiah dinilai dengan kurs harian |
 
-Dua definisi dilaporkan: **A** yurisdiksi layanan dan **B** residensi pengguna. Rincian di `web/metodologi.html`.
+Dua definisi dilaporkan: **A** lokasi exchange dan **B** domisili pengguna. Rincian di `web/metodologi.html`.
 
-Rantai: Ethereum, Polygon, Arbitrum (Etherscan API V2 paket gratis), TRON (TronGrid), Bitcoin (mempool.space). Harga: DefiLlama. Kurs: Frankfurter (ECB).
+Halaman **Analisis** (`web/analisis.html`) menghitung di browser dari `data/arus.json`: peta jaringan exchange lokal ↔ counterparty (HHI, porsi top-5, kepadatan, timbal balik), arus per negara, periodisasi kebijakan (Bappebti, PMK 68/2022, OJK, PMK 50/2025; lihat `konfigurasi/periode.json`), kalender aktivitas, komposisi aset, dan paparan ke alamat berisiko.
+
+Chain: Ethereum, Polygon, Arbitrum (Etherscan API V2 paket gratis), TRON (TronGrid), Bitcoin (mempool.space, cadangan blockstream.info). Harga: DefiLlama. Kurs: Frankfurter (ECB). Label dan OSINT: adapter DefiLlama, eth-labels, etherscan-labels, Binance PoR, daftar sanksi OFAC SDN (0xB10C), dan MyEtherWallet darklist.
 
 ## Menyiapkan
 
