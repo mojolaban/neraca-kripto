@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Potensi pajak | Neraca Kripto Indonesia</title>
+<meta name="description" content="Ketentuan pajak aset kripto di Indonesia, realisasi penerimaan, simulasi potensi pajak dari arus ke exchange luar negeri, pemadanan data on-chain dan off-chain, serta penjelasan on-ramp, off-ramp, dan mixer.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0B1B2E">
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<main id="isi">
+  <section class="pahlawan kecil" aria-labelledby="judul">
+    <div class="wadah">
+      <nav class="remah muncul" aria-label="Breadcrumb"><a href="./">Ringkasan</a><span aria-hidden="true">/</span><span>Potensi pajak</span></nav>
+      <h1 id="judul"><span class="baris"><span style="--i:0">Dari arus on-chain</span></span> <span class="baris"><span style="--i:1">ke potensi pajak</span></span></h1>
+      <p class="lead muncul" style="--i:1">Halaman ini menghubungkan estimasi arus lintas negara dengan ketentuan pajak aset kripto di Indonesia. Di sini Anda dapat melihat perkembangan tarif dan realisasi penerimaan, menyimulasikan potensi pajak atas dana yang berpindah ke exchange luar negeri, serta memahami cara data on-chain dipadankan dengan data off-chain.</p>
+      <div class="meta-hal muncul" style="--i:2"><span data-ikon="pajak">Ketentuan dan penerimaan</span><span data-ikon="timbang">Simulasi potensi</span><span data-ikon="cocok">Pemadanan data</span><span data-ikon="kabut">On-ramp dan mixer</span></div>
+    </div>
+  </section>
+  <div class="wadah">
+  <div class="dua-kol">
+    <nav class="daftar-isi" aria-label="Isi halaman">
+      <p class="judul-di">Di halaman ini</p>
+      <ol>
+        <li><a href="#konteks">Mengapa arus lintas negara penting</a></li>
+        <li><a href="#ketentuan">Ketentuan dari masa ke masa</a></li>
+        <li><a href="#penerimaan">Realisasi penerimaan</a></li>
+        <li><a href="#simulasi">Simulasi potensi pajak</a></li>
+        <li><a href="#celah">Sumber potensi lainnya</a></li>
+        <li><a href="#pemadanan">Pemadanan data</a></li>
+        <li><a href="#ramp">On-ramp dan off-ramp</a></li>
+        <li><a href="#pengaburan">Mixer dan pengaburan jejak</a></li>
+        <li><a href="#peran">Peran situs ini</a></li>
+        <li><a href="#rujukan">Rujukan</a></li>
+      </ol>
+      <div class="kemajuan-baca" aria-hidden="true"><i id="kemajuan-baca"></i></div>
+    </nav>
+
+    <div class="prosa lebar">
+      <section id="konteks">
+        <h2>Mengapa arus lintas negara penting</h2>
+        <p>Sejak Mei 2022, pajak atas transaksi aset kripto dipungut langsung di tempat transaksi terjadi. Exchange lokal berizin memotong pajak setiap kali nasabahnya menjual aset kripto, lalu menyetorkannya ke kas negara. Mekanisme ini efektif selama transaksi berlangsung di dalam negeri. Ketika dana dipindahkan ke exchange luar negeri, pemungutan bergantung pada kesediaan platform asing untuk memungut pajak atau pada kesadaran wajib pajak untuk menyetorkannya sendiri.</p>
+        <p>Karena itu, dana yang mengalir dari exchange lokal ke exchange luar negeri menjadi petunjuk awal tentang transaksi yang berpotensi berada di luar jangkauan pemungutan dalam negeri. Situs ini mengukur arus tersebut dari data blockchain publik, sehingga besarnya dapat diperkirakan meskipun transaksi di luar negeri tidak dapat diamati secara langsung.</p>
+        <div class="kisi-angka" id="angka-konteks">
+          <div class="kartu-angka"><div class="nama">Penerimaan pajak kripto sampai Agustus 2026</div><div class="nilai" data-k="kumulatif">–</div><div class="sub" data-k="kumulatif-sub"></div></div>
+          <div class="kartu-angka"><div class="nama">Tarif PPh final sejak Agustus 2025</div><div class="nilai">0,21% <span class="pembanding-tarif">dan 1%</span></div><div class="sub">untuk platform dalam negeri dan luar negeri</div></div>
+          <div class="kartu-angka"><div class="nama">Pertukaran data CARF pertama</div><div class="nilai">2027</div><div class="sub">mencakup data tahun 2026</div></div>
+        </div>
+      </section>
+
+      <section id="ketentuan">
+        <h2>Ketentuan dari masa ke masa</h2>
+        <p>Perlakuan pajak atas aset kripto di Indonesia telah berubah dua kali. Setiap perubahan memengaruhi besarnya pajak yang dipungut di dalam negeri sekaligus selisih beban pajak antara bertransaksi di exchange lokal dan di platform luar negeri.</p>
+        <ol class="rezim" id="daftar-rezim"></ol>
+        <div class="gulir"><table class="data" id="tabel-tarif"></table></div>
+        <p class="bantu">PPh dikenakan kepada penjual atas nilai penjualan, sedangkan PPN dikenakan kepada pembeli atas nilai pembelian. Tarif di atas merupakan tarif efektif terhadap nilai transaksi. Simulasi di bawah hanya menghitung tahun-tahun sejak Mei 2022, ketika pemungutan khusus mulai berlaku.</p>
+      </section>
+
+      <section id="penerimaan">
+        <h2>Realisasi penerimaan</h2>
+        <p>Penerimaan pajak atas transaksi aset kripto meningkat tajam pada 2024 dan 2025, seiring kenaikan nilai transaksi dan berlakunya tarif baru. Grafik berikut menampilkan penerimaan setiap tahun berdasarkan siaran pers DJP.</p>
+        <div class="panel isi">
+          <div class="grafik" id="grafik-penerimaan"></div>
+          <p class="bantu" id="ket-penerimaan"></p>
+        </div>
+        <p>Penerimaan dapat dibandingkan dengan nilai transaksi di exchange berizin untuk memperoleh tarif efektif. Angka ini membantu menilai apakah penerimaan sudah sejalan dengan aktivitas perdagangan yang dilaporkan.</p>
+        <div class="gulir"><table class="data" id="tabel-efektif"></table></div>
+        <p class="bantu">Tarif efektif dapat menyimpang dari tarif resmi karena beberapa hal, antara lain perbedaan waktu antara transaksi dan penyetoran, pajak yang dipungut oleh platform luar negeri, serta perbedaan cakupan antara data nilai transaksi dan data penerimaan.</p>
+      </section>
+
+      <section id="simulasi">
+        <h2>Simulasi potensi pajak</h2>
+        <p>Simulasi ini memperkirakan pajak yang semestinya timbul apabila dana yang dipindahkan ke exchange luar negeri kemudian diperdagangkan di sana. Dasar perhitungannya adalah estimasi arus keluar dari halaman Ringkasan. Hasilnya merupakan <strong>indikasi</strong> besaran, bukan perhitungan pajak terutang.</p>
+        <div class="panel isi simulasi">
+          <div class="kendali-simulasi">
+            <div class="kolom-kendali">
+              <span class="label-kendali" id="lbl-dasar">Dasar perhitungan</span>
+              <div class="segmen" role="group" aria-labelledby="lbl-dasar" id="seg-dasar">
+                <button type="button" data-dasar="penduduk" aria-pressed="true" title="Selisih definisi lokasi exchange dan domisili pengguna, yaitu dana di exchange luar negeri yang diperkirakan masih milik penduduk Indonesia">Milik penduduk</button>
+                <button type="button" data-dasar="seluruh" aria-pressed="false" title="Seluruh arus keluar ke exchange luar negeri menurut definisi lokasi exchange">Seluruh arus keluar</button>
+              </div>
+            </div>
+            <div class="kolom-kendali">
+              <span class="label-kendali" id="lbl-skenario">Skenario</span>
+              <div class="segmen" role="group" aria-labelledby="lbl-skenario" id="seg-skenario">
+                <button type="button" data-sk="rendah" aria-pressed="false">Rendah</button>
+                <button type="button" data-sk="tengah" aria-pressed="true">Tengah</button>
+                <button type="button" data-sk="tinggi" aria-pressed="false">Tinggi</button>
+              </div>
+            </div>
+            <label class="kolom-kendali geser">
+              <span class="label-kendali">Perputaran dana per tahun <output id="nilai-perputaran">2×</output></span>
+              <input type="range" id="perputaran" aria-describedby="ket-perputaran">
+              <small id="ket-perputaran">Nilai transaksi beli dan jual untuk setiap rupiah yang dipindahkan ke luar negeri.</small>
+            </label>
+          </div>
+          <div class="hasil-simulasi" aria-live="polite">
+            <div>
+              <span class="nama">Indikasi potensi pajak</span>
+              <b id="total-simulasi">–</b>
+              <small id="sub-simulasi"></small>
+            </div>
+            <div class="grafik" id="grafik-simulasi"></div>
+          </div>
+          <div class="sorotan waspada" id="peringatan-simulasi" hidden></div>
+          <div class="gulir"><table class="data" id="tabel-simulasi"></table></div>
+        </div>
+        <p>Rumus yang digunakan untuk setiap tahun adalah sebagai berikut.</p>
+        <div class="rumus" tabindex="0">Potensi(t) = D(t) × k × Σ_bulan [ s × PPh_luar(b) + (1 − s) × PPN_luar(b) ] / 12
+
+D(t)  = arus keluar ke exchange luar negeri pada tahun t
+        (milik penduduk: A − B; seluruh arus keluar: A)
+k     = perputaran dana per tahun
+s     = porsi nilai transaksi berupa penjualan</div>
+        <p>Beberapa catatan penting perlu diperhatikan. Pertama, estimasi arus keluar saat ini masih merupakan batas bawah karena cakupan wallet exchange lokal belum lengkap. Kedua, tidak semua dana yang dipindahkan ke luar negeri diperdagangkan, sebab sebagian hanya disimpan atau dipindahkan kembali ke dalam negeri. Ketiga, sebagian pajak atas transaksi di platform luar negeri mungkin sudah dipungut oleh platform yang ditunjuk sebagai pemungut atau disetor sendiri oleh wajib pajak. Dengan demikian, hasil simulasi ini sebaiknya dibaca sebagai ukuran ruang pengawasan, bukan sebagai angka kehilangan penerimaan.</p>
+      </section>
+
+      <section id="celah">
+        <h2>Sumber potensi lainnya</h2>
+        <p>Selain transaksi di platform luar negeri, terdapat beberapa sumber potensi pajak lain yang berkaitan dengan aset kripto. Sebagian dapat ditelusuri dengan data on-chain, sedangkan sebagian lainnya memerlukan data dari pihak ketiga.</p>
+        <ul class="kartu-celah">
+          <li><span class="ikon-fitur" data-ikon="globe"></span><b>Transaksi di platform luar negeri</b><p>Sejak Agustus 2025, transaksi melalui platform luar negeri dikenai PPh final 1%. Apabila platform tersebut belum ditunjuk sebagai pemungut, kewajiban penyetoran berada pada wajib pajak sendiri.</p><small>Data on-chain: arus dari exchange lokal ke exchange luar negeri.</small></li>
+          <li><span class="ikon-fitur" data-ikon="dompet"></span><b>Harta kripto dalam SPT</b><p>Aset kripto merupakan harta yang wajib dicantumkan dalam SPT Tahunan. Saldo yang disimpan di wallet pribadi atau di exchange luar negeri tidak terlihat oleh exchange lokal.</p><small>Data on-chain: saldo dan riwayat alamat yang telah dikaitkan dengan wajib pajak.</small></li>
+          <li><span class="ikon-fitur" data-ikon="lapis"></span><b>Imbalan staking, DeFi, dan airdrop</b><p>Pada prinsipnya, setiap tambahan kemampuan ekonomis merupakan objek PPh. Imbalan dari staking, pinjam-meminjam di DeFi, atau pembagian token tidak melalui exchange sehingga tidak ikut dipotong secara final.</p><small>Data on-chain: interaksi dengan protokol DeFi yang tercatat di peta jaringan.</small></li>
+          <li><span class="ikon-fitur" data-ikon="roda"></span><b>Penambangan</b><p>Mulai tahun pajak 2026, penghasilan penambang aset kripto dikenai tarif umum PPh, bukan lagi tarif final. Penambang perlu mencatat penghasilannya secara lengkap.</p><small>Data on-chain: transaksi coinbase dan alamat penerima imbalan blok.</small></li>
+          <li><span class="ikon-fitur" data-ikon="tukar"></span><b>Transaksi P2P dan OTC</b><p>Jual-beli langsung antarpengguna atau melalui pedagang OTC sering dilakukan di luar exchange berizin, sehingga tidak ada pemungutan pajak di tempat transaksi.</p><small>Data on-chain: transfer langsung antar-wallet pribadi yang berpasangan dengan transfer bank.</small></li>
+          <li><span class="ikon-fitur" data-ikon="perisai"></span><b>Dana dari kegiatan ilegal</b><p>Penghasilan dari kegiatan ilegal, seperti judi daring, tetap merupakan objek pajak. PPATK mencatat bahwa dana judi daring senilai Rp28,48 triliun dialihkan ke aset kripto sepanjang 2024.</p><small>Data on-chain: paparan terhadap alamat berisiko dan pola pengaburan jejak.</small></li>
+        </ul>
+      </section>
+
+      <section id="pemadanan">
+        <h2>Pemadanan data on-chain dan off-chain</h2>
+        <p>Blockchain mencatat setiap transfer secara terbuka, tetapi tidak mencatat identitas pemilik alamat. Sebaliknya, exchange, bank, dan otoritas lain menyimpan identitas nasabah, tetapi hanya untuk transaksi yang melewati sistem mereka. Pemadanan data menggabungkan kedua sisi ini agar sebuah alamat dapat dikaitkan dengan wajib pajak, dan sebaliknya.</p>
+        <div class="kisi-2 dua-sisi">
+          <div class="panel isi">
+            <h3><span class="titik-sisi" style="background:var(--masuk)"></span>Sisi on-chain</h3>
+            <ul>
+              <li>Alamat pengirim dan penerima</li>
+              <li>Hash transaksi (txid), waktu, dan nilai</li>
+              <li>Jenis aset dan chain</li>
+              <li>Label alamat layanan, seperti exchange, bridge, dan mixer</li>
+              <li>Pola perilaku, misalnya deposit address dan jam transaksi</li>
+            </ul>
+          </div>
+          <div class="panel isi">
+            <h3><span class="titik-sisi" style="background:var(--keluar)"></span>Sisi off-chain</h3>
+            <ul>
+              <li>Data KYC nasabah exchange (nama, NIK, NPWP)</li>
+              <li>Riwayat deposit dan penarikan beserta alamat tujuannya</li>
+              <li>Daftar alamat penarikan yang didaftarkan nasabah</li>
+              <li>Mutasi rekening bank untuk setoran dan penarikan rupiah</li>
+              <li>SPT Tahunan, laporan CARF, dan data dari instansi lain</li>
+            </ul>
+          </div>
+        </div>
+        <p>Kunci pemadanan yang paling kuat adalah hash transaksi, karena satu hash hanya merujuk pada satu transaksi. Apabila exchange mencatat hash penarikan seorang nasabah, transaksi tersebut dapat ditemukan di blockchain, lalu aliran dananya dapat diikuti hingga ke tujuan akhir. Apabila hash tidak tersedia, pemadanan dapat dilakukan berdasarkan kombinasi alamat, waktu, dan nilai transfer.</p>
+        <ol class="alur">
+          <li><b>Mulai dari data off-chain.</b> Ambil daftar alamat penarikan dan hash transaksi seorang wajib pajak dari data exchange atau laporan CARF.</li>
+          <li><b>Telusuri di blockchain.</b> Ikuti aliran dana dari alamat tersebut, lalu kenali counterparty-nya menggunakan label dan heuristik deposit address.</li>
+          <li><b>Kenali tujuan akhir.</b> Tentukan apakah dana berakhir di exchange luar negeri, protokol DeFi, bridge, mixer, atau wallet pribadi lain.</li>
+          <li><b>Cocokkan kembali.</b> Bandingkan hasil penelusuran dengan SPT, data exchange luar negeri yang diperoleh melalui pertukaran informasi, dan data rekening bank.</li>
+          <li><b>Catat bukti.</b> Simpan hash transaksi, nama heuristik, dan tingkat keyakinan sebagai dasar tindak lanjut.</li>
+        </ol>
+        <p>Kerangka hukum untuk memperoleh data off-chain kini semakin lengkap. Melalui <strong>PMK 108 Tahun 2025</strong>, yang berlaku sejak 1 Januari 2026, Indonesia mengadopsi Crypto-Asset Reporting Framework (CARF) dan mewajibkan penyedia jasa aset kripto melaporkan informasi pengguna kepada DJP. Pertukaran informasi antarnegara direncanakan dimulai pada 2027 untuk data tahun 2026. Selain itu, OJK mewajibkan exchange menerapkan <strong>travel rule</strong>, yaitu kewajiban menyertakan identitas pengirim dan penerima pada setiap transfer aset kripto. Untuk transfer senilai USD 1.000 atau lebih, informasi yang wajib disertakan lebih lengkap, termasuk alamat dan dokumen identitas.</p>
+        <div class="sorotan"><p>Situs ini hanya menyediakan sisi on-chain, yaitu label layanan, agregat arus, dan alat pemeriksaan alamat. Pemadanan dengan data wajib pajak harus dilakukan di dalam sistem internal DJP. Situs ini tidak memuat dan tidak akan memuat data wajib pajak.</p></div>
+      </section>
+
+      <section id="ramp">
+        <h2>On-ramp dan off-ramp</h2>
+        <p><strong>On-ramp</strong> adalah titik ketika uang fiat, misalnya rupiah, ditukar menjadi aset kripto. <strong>Off-ramp</strong> adalah kebalikannya, yaitu titik ketika aset kripto ditukar kembali menjadi uang fiat. Kedua titik ini penting bagi pengawasan pajak karena di sanalah dunia kripto bersinggungan dengan sistem keuangan konvensional yang mewajibkan identitas.</p>
+        <div class="gulir"><table class="data tabel-ramp">
+          <thead><tr><th>Jalur</th><th>Cara kerja</th><th>Jejak data</th><th>Pemungutan pajak</th></tr></thead>
+          <tbody>
+            <tr><td class="nama">Exchange lokal berizin</td><td>Nasabah menyetor rupiah melalui transfer bank atau virtual account, lalu membeli aset kripto.</td><td>KYC lengkap, mutasi bank, serta riwayat deposit dan penarikan</td><td>Dipungut secara final oleh exchange</td></tr>
+            <tr><td class="nama">Exchange luar negeri</td><td>Pengguna memindahkan aset kripto dari exchange lokal, atau membeli melalui kartu dan layanan pembayaran pihak ketiga.</td><td>KYC tersimpan di luar negeri dan dapat diperoleh melalui CARF</td><td>Bergantung pada penunjukan pemungut atau penyetoran sendiri</td></tr>
+            <tr><td class="nama">P2P dan OTC</td><td>Penjual dan pembeli bertemu langsung. Pembayaran dilakukan melalui transfer bank atau dompet digital, sedangkan aset kripto dikirim antar-wallet.</td><td>Mutasi bank di satu sisi dan transfer on-chain di sisi lain</td><td>Tidak ada pemungutan di tempat transaksi</td></tr>
+            <tr><td class="nama">Stablecoin</td><td>Dana disimpan atau dipindahkan dalam bentuk token yang nilainya dipatok ke dolar AS atau rupiah, tanpa perlu ditukar ke fiat.</td><td>Transfer on-chain, terutama di TRON dan Ethereum</td><td>Pajak baru timbul ketika terjadi penjualan atau penukaran</td></tr>
+          </tbody>
+        </table></div>
+        <p>Salah satu pola yang mungkin terjadi adalah dana masuk melalui exchange lokal, lalu dipindahkan ke exchange luar negeri atau wallet pribadi, diperdagangkan di sana, kemudian keluar kembali melalui P2P atau exchange lokal. Dengan memetakan arus dari dan ke exchange lokal, situs ini membantu memperkirakan seberapa besar dana yang mengambil jalur keluar-masuk seperti itu.</p>
+      </section>
+
+      <section id="pengaburan">
+        <h2>Mixer dan pengaburan jejak</h2>
+        <p>Sebagian pengguna berusaha memutus jejak antara asal dan tujuan dana. Teknik pengaburan seperti ini tidak selalu berarti pelanggaran, karena sebagian orang menggunakannya demi privasi. Namun, bagi pengawas, teknik tersebut menandakan bahwa penelusuran memerlukan kehati-hatian tambahan.</p>
+        <dl class="glosarium teknik">
+          <dt>Mixer</dt><dd>Layanan yang mengumpulkan dana dari banyak pengguna lalu mengeluarkannya kembali ke alamat baru, sehingga hubungan antara pengirim dan penerima sulit dilacak. Contoh yang paling dikenal adalah Tornado Cash di Ethereum. OFAC memasukkan Tornado Cash ke dalam daftar sanksi pada 8 Agustus 2022, kemudian mencabutnya pada 21 Maret 2025 setelah pengadilan banding AS memutuskan bahwa smart contract yang tidak dapat diubah tidak dapat dikenai sanksi sebagai properti.</dd>
+          <dt>CoinJoin</dt><dd>Teknik di Bitcoin yang menggabungkan input dari banyak pengguna ke dalam satu transaksi dengan output bernilai sama, sehingga pemilik setiap output sulit ditentukan.</dd>
+          <dt>Privacy coin</dt><dd>Aset kripto seperti Monero yang menyembunyikan pengirim, penerima, dan nilai transaksi secara bawaan. Transaksinya tidak dapat ditelusuri dengan cara yang sama seperti Bitcoin atau Ethereum.</dd>
+          <dt>Chain-hopping</dt><dd>Memindahkan dana dari satu chain ke chain lain melalui bridge, misalnya dari Ethereum ke TRON, sehingga penelusuran harus berpindah ke blockchain yang berbeda.</dd>
+          <dt>Swap di DEX</dt><dd>Menukar satu token dengan token lain di bursa terdesentralisasi tanpa KYC. Jejaknya tetap tercatat di blockchain, tetapi jenis aset yang ditelusuri berubah.</dd>
+          <dt>Peel chain dan wallet berlapis</dt><dd>Memecah dana ke banyak alamat secara berantai dalam jumlah kecil. Pola ini memperpanjang penelusuran, tetapi justru mudah dikenali karena bentuknya yang khas.</dd>
+        </dl>
+        <p>Situs ini membantu mengenali pola tersebut dalam tiga cara. Transfer yang melibatkan bridge, protokol DeFi, dan mixer dipisahkan ke dalam kategori protokol dan tidak dihitung sebagai arus lintas negara. Alamat yang terdapat dalam daftar sanksi OFAC dan darklist phishing dilaporkan tersendiri di bagian paparan risiko pada halaman <a href="analisis.html#risiko">Analisis</a>. Halaman <a href="jelajah.html">Cek Wallet</a> menampilkan counterparty sebuah alamat beserta labelnya, sehingga interaksi dengan mixer atau bridge dapat langsung terlihat.</p>
+      </section>
+
+      <section id="peran">
+        <h2>Peran situs ini</h2>
+        <p>Situs ini dirancang sebagai titik awal analisis, bukan alat penetapan pajak. Tabel berikut merangkum kegunaan setiap bagian bagi petugas pajak.</p>
+        <div class="gulir"><table class="data">
+          <thead><tr><th>Bagian</th><th>Kegunaan</th></tr></thead>
+          <tbody>
+            <tr><td class="nama"><a href="./">Ringkasan</a></td><td>Mengetahui besaran arus kripto lintas negara setiap tahun beserta rentang ketidakpastiannya, sebagai bahan perencanaan pengawasan dan kajian kebijakan.</td></tr>
+            <tr><td class="nama"><a href="analisis.html">Analisis</a></td><td>Mengidentifikasi exchange luar negeri dan negara tujuan yang paling banyak menerima dana dari Indonesia, sebagai bahan prioritas permintaan informasi melalui pertukaran informasi.</td></tr>
+            <tr><td class="nama">Potensi pajak</td><td>Memperkirakan ruang pengawasan atas transaksi di platform luar negeri dan membandingkan penerimaan dengan nilai transaksi.</td></tr>
+            <tr><td class="nama"><a href="jelajah.html">Cek Wallet</a></td><td>Memeriksa counterparty sebuah alamat, mengenali deposit address exchange, dan memperkirakan zona waktu pemiliknya.</td></tr>
+            <tr><td class="nama"><a href="metodologi.html">Metodologi</a></td><td>Memahami asumsi dan keterbatasan estimasi sebelum angka-angkanya digunakan dalam dokumen resmi.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="rujukan">
+        <h2>Rujukan</h2>
+        <ul class="pustaka">
+          <li>Direktorat Jenderal Pajak (2026). <em>DJP Catat Penerimaan Pajak Ekonomi Digital Rp57,23 Triliun</em>. Siaran Pers SP-21/2026, 17 September 2026. <a href="https://pajak.go.id/sites/default/files/2026-09/SP-21_2026%20DJP%20CATAT%20PENERIMAAN%20PAJAK%20EKONOMI%20DIGITAL%20RP57%2C23%20TRILIUN.pdf">pajak.go.id</a></li>
+          <li>Direktorat Jenderal Pajak (2025). <em>Pemerintah Perkuat Pengaturan Pajak Aset Kripto</em>. Siaran Pers SP-18/2025, 31 Juli 2025. <a href="https://www.pajak.go.id/sites/default/files/2025-08/SP_18_2025_PEMERINTAH_PERKUAT_PENGATURAN_PAJAK_ASET_KRIPTO.pdf">pajak.go.id</a></li>
+          <li>Direktorat Jenderal Pajak (2022). <em>Usung Keadilan, Pemerintah Pajaki Komoditas Kripto</em>. <a href="https://www.pajak.go.id/id/siaran-pers/usung-keadilan-pemerintah-pajaki-komoditas-kripto">pajak.go.id</a></li>
+          <li>Kementerian Keuangan (2025). Peraturan Menteri Keuangan Nomor 108 Tahun 2025 tentang Petunjuk Teknis mengenai Akses Informasi Keuangan untuk Kepentingan Perpajakan. <a href="https://jdih.kemenkeu.go.id/api/download/7b0e2866-b9f7-4b3e-b4c1-2e74da7b2b23/2025pmkeuangan108.pdf">jdih.kemenkeu.go.id</a></li>
+          <li>Otoritas Jasa Keuangan (2025). SEOJK 16/SEOJK.07/2025 tentang Penerapan Program APU, PPT, dan PPPSPM bagi Pedagang Aset Keuangan Digital. <a href="https://ojk.go.id/id/regulasi/Pages/SEOJK-16-SEOJK07-2025-Penerapan-Program-APU-PPT-dan-Pencegahan-Pendanaan-Proliferasi-Senjata-Pemusnah-Massal-Pedagang-AKD.aspx">ojk.go.id</a></li>
+          <li>OECD (2022). <em>Crypto-Asset Reporting Framework and Amendments to the Common Reporting Standard</em>.</li>
+          <li>Office of Foreign Assets Control (2025). <em>Recent Actions, 21 March 2025: Tornado Cash delisting</em>. <a href="https://ofac.treasury.gov/recent-actions/20250321">ofac.treasury.gov</a></li>
+          <li>PPATK (2025). Dana judi daring yang dialihkan ke aset kripto sepanjang 2024, sebagaimana diberitakan <a href="https://investortrust.id/national/55938/ppatk-ungkap-rp-28-48-triliun-hasil-judi-online-dialihkan-jadi-aset-kripto">Investortrust</a>.</li>
+        </ul>
+        <p class="bantu">Seluruh tarif, data penerimaan, dan asumsi simulasi tersimpan di <a href="data/konfigurasi/pajak.json">pajak.json</a>.</p>
+      </section>
+    </div>
+  </div>
+  </div>
+</main>
+<script type="module" src="js/situs/pajak.js"></script>
+</body>
+</html>

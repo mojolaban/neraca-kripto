@@ -13,7 +13,7 @@ const NEGARA = {
   TH: "Thailand", GB: "Inggris", VG: "British Virgin Islands", LU: "Luksemburg", IN: "India", HK: "Hong Kong", ID: "Indonesia", "?": "Tidak diketahui",
 };
 const WARNA = { asing: "#1F6FD1", id: "#0E9384", protokol: "#8E5CD9", risiko: "#B42318", tak: "#8392A7", lain: "#B9C3D0" };
-const NAMA_JENIS = { asing: "Exchange luar negeri", id: "Exchange lokal lain", protokol: "Protokol (DeFi, bridge, mixer)", risiko: "Alamat berisiko", tak: "Wallet belum berlabel", lain: "Lainnya" };
+const NAMA_JENIS = { asing: "Exchange luar negeri", id: "Exchange lokal lain", protokol: "Protokol (DeFi, bridge, mixer)", risiko: "Alamat berisiko", tak: "Wallet tanpa label", lain: "Lainnya" };
 const WARNA_ASET = { "stablecoin-usd": "#1F6FD1", "stablecoin-idr": "#0E9384", btc: "#E0651F", eth: "#8E5CD9", lain: "#8392A7" };
 
 const S = { periode: "semua", rantai: null, mata: "usd", arah: "total", pilih: null };
@@ -77,14 +77,14 @@ function gambarKpi(B) {
   const m = metrikJaringan(jar);
   const total = jar.simpul.filter((s) => s.sisi === "lokal").reduce((a, s) => a + s.masuk + s.keluar, 0);
   const kartu = [
-    ["Total arus teramati", total, uang, "semua counterparty, masuk + keluar"],
-    ["Exchange lokal aktif", m.simpul_lokal, bilangan, "dengan transfer di periode ini"],
-    ["Counterparty berlabel", m.simpul_lawan, bilangan, `kepadatan jaringan ${persen(m.kepadatan, 0)}`],
+    ["Total arus teramati", total, uang, "seluruh counterparty, masuk dan keluar"],
+    ["Exchange lokal aktif", m.simpul_lokal, bilangan, "yang bertransaksi pada periode ini"],
+    ["Counterparty berlabel", m.simpul_lawan, bilangan, `kepadatan jaringan sebesar ${persen(m.kepadatan, 0)}`],
     ["HHI counterparty", m.hhi_lawan, (x) => bilangan(Math.round(x)), tingkatHhi(m.hhi_lawan)],
-    ["Porsi top-5", m.porsi_top5, (x) => persen(x, 0), "dari nilai counterparty berlabel"],
-    ["Lewat wallet belum berlabel", m.porsi_tak_berlabel, (x) => persen(x, 0), "dari total arus teramati"],
-    ["Timbal balik", m.timbal_balik, (x) => persen(x, 0), "exchange luar negeri dua arah"],
-    ["Neto exchange luar negeri", m.neto_asing, (x) => `${x >= 0 ? "+" : "−"}${uang(Math.abs(x))}`, m.neto_asing >= 0 ? "lebih banyak masuk ke Indonesia" : "lebih banyak keluar dari Indonesia"],
+    ["Porsi lima terbesar", m.porsi_top5, (x) => persen(x, 0), "dari nilai counterparty berlabel"],
+    ["Melalui wallet tanpa label", m.porsi_tak_berlabel, (x) => persen(x, 0), "dari total arus yang teramati"],
+    ["Hubungan dua arah", m.timbal_balik, (x) => persen(x, 0), "exchange luar negeri dengan arus masuk dan keluar"],
+    ["Selisih neto dengan luar negeri", m.neto_asing, (x) => `${x >= 0 ? "+" : "−"}${uang(Math.abs(x))}`, m.neto_asing >= 0 ? "arus masuk ke Indonesia lebih besar" : "arus keluar dari Indonesia lebih besar"],
   ];
   $("kpi").replaceChildren(...kartu.map(([nama, v, f, sub]) => {
     const n = el("b", {}, f(0));
@@ -121,7 +121,7 @@ function gambarJaringan() {
     o.masuk += x.masuk; o.keluar += x.keluar; o.n += x.n;
   }
   const sisi = [...sisiMap.values()].filter((x) => nilaiArah(x) > 0);
-  if (!lokal.length || !sisi.length) { wadah.append(el("p", { class: "kosong-tabel" }, "Tidak ada transfer pada filter ini.")); $("detail-simpul").replaceChildren(); return; }
+  if (!lokal.length || !sisi.length) { wadah.append(el("p", { class: "kosong-tabel" }, "Tidak ada transfer yang sesuai dengan filter ini.")); $("detail-simpul").replaceChildren(); return; }
 
   const W = Math.max(320, wadah.clientWidth || 800), sempit = W < 640;
   const labelKiri = sempit ? 92 : 150, labelKanan = sempit ? 110 : 210, lebarSimpul = 12, celah = 8;
@@ -214,13 +214,13 @@ function gambarJaringan() {
   if (S.pilih && posisi.has(S.pilih)) { tandai(S.pilih); detail(posisi.get(S.pilih).s, sisi, posisi); } else { S.pilih = null; detail(null, sisi, posisi); }
   const ada = new Set(lawan.map((l) => l.jenis));
   $("legenda-jaringan").replaceChildren(...["asing", "id", "protokol", "risiko", "tak", "lain"].filter((j) => ada.has(j)).map((j) => el("span", {}, el("i", { style: `background:${WARNA[j]}` }), NAMA_JENIS[j])),
-    el("span", { class: "kanan" }, S.arah === "total" ? "Tebal garis = masuk + keluar" : S.arah === "masuk" ? "Tebal garis = arus masuk ke exchange lokal" : "Tebal garis = arus keluar dari exchange lokal"));
+    el("span", { class: "kanan" }, S.arah === "total" ? "Ketebalan garis menunjukkan total arus masuk dan keluar" : S.arah === "masuk" ? "Ketebalan garis menunjukkan arus masuk ke exchange lokal" : "Ketebalan garis menunjukkan arus keluar dari exchange lokal"));
 }
 
 function detail(simpul, sisi, posisi) {
   const panel = $("detail-simpul");
   if (!simpul) {
-    panel.replaceChildren(el("div", { class: "detail-kosong" }, ikon("target", 22), el("p", {}, "Klik node untuk melihat rincian hubungannya. Klik lagi untuk melepas.")));
+    panel.replaceChildren(el("div", { class: "detail-kosong" }, ikon("target", 22), el("p", {}, "Klik salah satu node untuk melihat rincian hubungannya, lalu klik sekali lagi untuk menutupnya.")));
     return;
   }
   const terkait = sisi.filter((x) => x.dari === simpul.id || x.ke === simpul.id).map((x) => ({ x, lain: posisi.get(x.dari === simpul.id ? x.ke : x.dari).s })).sort((a, b) => nilaiArah(b.x) - nilaiArah(a.x));
@@ -247,7 +247,7 @@ function detail(simpul, sisi, posisi) {
 function gambarYurisdiksi(B) {
   const wadah = $("grafik-yurisdiksi");
   const Y = perYurisdiksi(B, D.entitas);
-  if (!Y.length) { wadah.replaceChildren(el("p", { class: "kosong-tabel" }, "Belum ada transfer dengan exchange luar negeri berlabel pada filter ini.")); return; }
+  if (!Y.length) { wadah.replaceChildren(el("p", { class: "kosong-tabel" }, "Belum ada transfer dengan exchange luar negeri berlabel yang sesuai dengan filter ini.")); return; }
   const maks = Math.max(...Y.map((y) => Math.max(y.masuk, y.keluar)));
   const tip = buatTip(wadah);
   const baris = Y.map((y) => {
@@ -290,7 +290,7 @@ function gambarPeriode() {
   const x = (i) => kiri + (n === 1 ? 0.5 : i / (n - 1)) * (W - kiri - kanan);
   const xb = (b) => { const i = bulan.indexOf(b); if (i >= 0) return x(i); return b < bulan[0] ? kiri : W - kanan; };
   const y = (v) => H - bawah - (v / puncak) * (H - atas - bawah);
-  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Garis waktu arus dengan exchange luar negeri, dengan pita periode kebijakan dan penanda peristiwa" });
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Garis waktu arus dengan exchange luar negeri, dilengkapi pita periode kebijakan dan penanda peristiwa penting" });
   // pita periode
   D.periode.periode.forEach((p, i) => {
     const a = p.mulai.slice(0, 7), z = p.akhir.slice(0, 7);
@@ -318,7 +318,7 @@ function gambarPeriode() {
   const silang = svg("line", { class: "silang", y1: atas, y2: H - bawah });
   const tm = svg("circle", { class: "titik-silang", r: 4.5, fill: "var(--masuk)", stroke: "#fff", "stroke-width": 2 });
   const tk = svg("circle", { class: "titik-silang", r: 4.5, fill: "var(--keluar)", stroke: "#fff", "stroke-width": 2 });
-  const tangkap = svg("rect", { x: kiri, y: atas, width: W - kiri - kanan, height: H - atas - bawah, fill: "transparent", tabindex: 0, "aria-label": "Arahkan kursor atau pakai tombol panah untuk membaca nilai tiap bulan" });
+  const tangkap = svg("rect", { x: kiri, y: atas, width: W - kiri - kanan, height: H - atas - bawah, fill: "transparent", tabindex: 0, "aria-label": "Arahkan kursor atau gunakan tombol panah untuk melihat nilai setiap bulan" });
   s.append(silang, tm, tk, tangkap);
   wadah.prepend(s);
   const tip = buatTip(wadah);
@@ -352,17 +352,17 @@ function gambarPeriode() {
     const delta = (a, b) => (b ? (a - b) / b : null);
     const dm = sebelum ? delta(p.rata_asing_masuk, sebelum.rata_asing_masuk) : null;
     const dk = sebelum ? delta(p.rata_asing_keluar, sebelum.rata_asing_keluar) : null;
-    const panah = (d) => d == null ? el("em", { class: "netral" }, "periode pertama") : el("em", { class: d >= 0 ? "naik" : "turun" }, `${d >= 0 ? "▲" : "▼"} ${persen(Math.abs(d), 0)} vs periode sebelumnya`);
+    const panah = (d) => d == null ? el("em", { class: "netral" }, "periode pertama") : el("em", { class: d >= 0 ? "naik" : "turun" }, `${d >= 0 ? "▲" : "▼"} ${persen(Math.abs(d), 0)} dibanding periode sebelumnya`);
     const sumberP = D.periode.periode.find((q) => q.id === p.id);
     return el("article", { class: "kartu-p" },
-      el("header", {}, el("span", { class: "nomor" }, String(i + 1)), el("div", {}, el("h4", {}, p.nama), el("small", {}, `${tgl(p.mulai)} – ${p.akhir.startsWith("2099") ? "sekarang" : tgl(p.akhir)}, ${bilangan(p.bulan)} bulan berdata`))),
+      el("header", {}, el("span", { class: "nomor" }, String(i + 1)), el("div", {}, el("h4", {}, p.nama), el("small", {}, `${tgl(p.mulai)} – ${p.akhir.startsWith("2099") ? "sekarang" : tgl(p.akhir)}, data tersedia untuk ${bilangan(p.bulan)} bulan`))),
       el("p", {}, sumberP.ringkas, " ", sumberP.sumber ? el("a", { href: sumberP.sumber, rel: "noopener" }, "Sumber") : ""),
       el("dl", {},
         el("div", {}, el("dt", {}, "Rata-rata masuk per bulan"), el("dd", {}, uang(p.rata_asing_masuk)), panah(dm)),
         el("div", {}, el("dt", {}, "Rata-rata keluar per bulan"), el("dd", {}, uang(p.rata_asing_keluar)), panah(dk)),
         el("div", {}, el("dt", {}, "Porsi exchange luar negeri"), el("dd", {}, persen(p.porsi_asing, 0)))));
   });
-  $("kartu-periode").replaceChildren(...(kartu.length ? kartu : [el("p", { class: "kosong-tabel" }, "Belum ada data yang jatuh di periode mana pun.")]));
+  $("kartu-periode").replaceChildren(...(kartu.length ? kartu : [el("p", { class: "kosong-tabel" }, "Belum ada data yang masuk ke dalam periode mana pun.")]));
 }
 const tgl = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 function langkahBulat(x) { const p = 10 ** Math.floor(Math.log10(x)); const m = x / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
@@ -410,7 +410,7 @@ function gambarAset() {
   const asetSaring = Object.fromEntries(Object.entries(D.aset || {}).filter(([k]) => S.rantai.has(k.split("|")[1])));
   const A = kategoriAset(asetSaring, kat, D.asetKonf);
   const id = Object.keys(kat);
-  $("legenda-aset").replaceChildren(...id.map((k) => el("span", {}, el("i", { style: `background:${WARNA_ASET[k]}` }), kat[k].nama)), el("span", { class: "kanan" }, "porsi nilai USD"));
+  $("legenda-aset").replaceChildren(...id.map((k) => el("span", {}, el("i", { style: `background:${WARNA_ASET[k]}` }), kat[k].nama)), el("span", { class: "kanan" }, "porsi nilai dalam USD"));
   if (!A.length) { wadah.replaceChildren(el("p", { class: "kosong-tabel" }, "Belum ada data aset.")); return; }
   const tip = buatTip(wadah);
   const baris = A.map((r) => {
@@ -453,7 +453,7 @@ function gambarHhi() {
   const tip = buatTip(wadah);
   T.forEach((t, i) => {
     const c = svg("circle", { cx: x(i), cy: y(t.hhi), r: 5, fill: "#0B1B2E", stroke: "#fff", "stroke-width": 2, tabindex: 0, class: "titik-hhi", "aria-label": `${t.tahun}: HHI ${Math.round(t.hhi)}` });
-    const tampil = () => tip.tampil([el("div", { class: "judul" }, t.tahun), barisTip("#fff", "HHI", bilangan(Math.round(t.hhi))), barisTip("#fff", "Porsi top-5", persen(t.porsi_top5, 0)), el("div", { class: "kaki-tip" }, `${bilangan(t.lawan)} counterparty berlabel, ${tingkatHhi(t.hhi)}.`)], (x(i) * wadah.clientWidth) / W, Math.max(0, (y(t.hhi) * wadah.clientWidth) / W - 110));
+    const tampil = () => tip.tampil([el("div", { class: "judul" }, t.tahun), barisTip("#fff", "HHI", bilangan(Math.round(t.hhi))), barisTip("#fff", "Porsi top-5", persen(t.porsi_top5, 0)), el("div", { class: "kaki-tip" }, `${bilangan(t.lawan)} counterparty berlabel dengan tingkat ${tingkatHhi(t.hhi)}.`)], (x(i) * wadah.clientWidth) / W, Math.max(0, (y(t.hhi) * wadah.clientWidth) / W - 110));
     c.addEventListener("pointerenter", tampil); c.addEventListener("focus", tampil);
     c.addEventListener("pointerleave", () => tip.sembunyi()); c.addEventListener("blur", () => tip.sembunyi());
     s.append(c);
@@ -469,9 +469,9 @@ function gambarRisiko(B) {
   const total = R.reduce((a, r) => a + r.masuk + r.keluar, 0);
   const kat = new Set(R.map((r) => r.kategori));
   $("kpi-risiko").replaceChildren(
-    el("div", { class: "metrik-kartu" }, el("span", {}, "Nilai bersentuhan dengan alamat berisiko"), el("b", {}, uang(total)), el("small", {}, "masuk + keluar")),
-    el("div", { class: "metrik-kartu" }, el("span", {}, "Exchange lokal terpapar"), el("b", {}, bilangan(new Set(R.map((r) => r.entitas)).size)), el("small", {}, "punya minimal satu kecocokan")),
-    el("div", { class: "metrik-kartu" }, el("span", {}, "Kategori"), el("b", {}, kat.size ? [...kat].map((k) => (k === "sanksi" ? "Sanksi OFAC" : "Phishing")).join(", ") : "Tidak ada"), el("small", {}, "dari daftar publik")));
+    el("div", { class: "metrik-kartu" }, el("span", {}, "Nilai transfer dengan alamat berisiko"), el("b", {}, uang(total)), el("small", {}, "masuk dan keluar")),
+    el("div", { class: "metrik-kartu" }, el("span", {}, "Exchange lokal yang terpapar"), el("b", {}, bilangan(new Set(R.map((r) => r.entitas)).size)), el("small", {}, "memiliki setidaknya satu kecocokan")),
+    el("div", { class: "metrik-kartu" }, el("span", {}, "Kategori"), el("b", {}, kat.size ? [...kat].map((k) => (k === "sanksi" ? "Sanksi OFAC" : "Phishing")).join(", ") : "Tidak ada"), el("small", {}, "bersumber dari daftar publik")));
   $("tabel-risiko").replaceChildren(
     el("thead", {}, el("tr", {}, el("th", {}, "Exchange lokal"), el("th", {}, "Kategori"), el("th", {}, "Chain"), el("th", {}, "Pertama"), el("th", {}, "Terakhir"), el("th", { class: "ka" }, "Masuk"), el("th", { class: "ka" }, "Keluar"), el("th", { class: "ka" }, "Transfer"))),
     el("tbody", {}, R.length ? R.map((r) => el("tr", {},
@@ -479,7 +479,7 @@ function gambarRisiko(B) {
       el("td", {}, el("span", { class: "lencana", "data-s": "risiko" }, r.kategori === "sanksi" ? "Sanksi OFAC" : "Phishing")),
       el("td", {}, NAMA_RANTAI[r.rantai] || r.rantai), el("td", {}, r.pertama), el("td", {}, r.terakhir),
       el("td", { class: "ka" }, uang(r.masuk)), el("td", { class: "ka" }, uang(r.keluar)), el("td", { class: "ka" }, bilangan(r.n))))
-      : el("tr", {}, el("td", { colspan: 8, class: "kosong-tabel" }, "Tidak ada kecocokan dengan daftar sanksi atau darklist pada filter ini."))));
+      : el("tr", {}, el("td", { colspan: 8, class: "kosong-tabel" }, "Tidak ditemukan kecocokan dengan daftar sanksi atau darklist pada filter ini."))));
 }
 
 // ---------------------------------------------------------------------------
@@ -487,18 +487,18 @@ function gambarRisiko(B) {
 function gambarSumber() {
   const daftar = [
     ["data/arus.json", "JSON", "Agregat arus bulanan per exchange lokal, chain, dan counterparty"],
-    ["data/unduh/jaringan-sisi.csv", "CSV", "Daftar hubungan jaringan beserta nilainya"],
-    ["data/unduh/yurisdiksi.csv", "CSV", "Arus per negara exchange luar negeri"],
+    ["data/unduh/jaringan-sisi.csv", "CSV", "Daftar hubungan dalam jaringan beserta nilainya"],
+    ["data/unduh/yurisdiksi.csv", "CSV", "Arus menurut negara tempat exchange luar negeri beroperasi"],
     ["data/unduh/periode.csv", "CSV", "Ringkasan per periode kebijakan"],
-    ["data/konfigurasi/periode.json", "JSON", "Definisi periode, peristiwa, dan sumber regulasinya"],
-    ["https://github.com/0xB10C/ofac-sanctioned-digital-currency-addresses", "OSINT", "Daftar alamat sanksi OFAC SDN, diperbarui otomatis dari data Treasury"],
-    ["https://github.com/MyEtherWallet/ethereum-lists", "OSINT", "Darklist alamat phishing dan scam dari komunitas MyEtherWallet"],
-    ["https://github.com/brianleect/etherscan-labels", "OSINT", "Snapshot label Etherscan, Polygonscan, dan Arbiscan"],
+    ["data/konfigurasi/periode.json", "JSON", "Definisi periode, daftar peristiwa, dan dasar regulasinya"],
+    ["https://github.com/0xB10C/ofac-sanctioned-digital-currency-addresses", "OSINT", "Daftar alamat yang dikenai sanksi OFAC SDN, diperbarui otomatis dari data Departemen Keuangan AS"],
+    ["https://github.com/MyEtherWallet/ethereum-lists", "OSINT", "Darklist alamat phishing dan penipuan yang dihimpun komunitas MyEtherWallet"],
+    ["https://github.com/brianleect/etherscan-labels", "OSINT", "Salinan label dari Etherscan, Polygonscan, dan Arbiscan"],
   ];
   $("sumber-analisis").replaceChildren(...daftar.map(([h, j, ket]) => el("li", {},
     el("span", { class: "ikon-berkas", "data-j": j.toLowerCase() }, j),
     el("div", {}, el("a", { class: "utama", href: h, rel: h.startsWith("http") ? "noopener" : null }, h.startsWith("http") ? h.replace("https://github.com/", "") : h.split("/").pop()), el("small", {}, ket)),
-    el("button", { class: "tombol-ikon salin-tautan", type: "button", "aria-label": `Salin tautan ${h}`, onclick: (e) => { e.stopPropagation(); salin(new URL(h, location.href).href, "Tautan disalin"); } }, ikon("tautan", 17)))));
+    el("button", { class: "tombol-ikon salin-tautan", type: "button", "aria-label": `Salin tautan ${h}`, onclick: (e) => { e.stopPropagation(); salin(new URL(h, location.href).href, "Tautan berhasil disalin"); } }, ikon("tautan", 17)))));
 }
 
 async function mulai() {
@@ -526,7 +526,7 @@ async function mulai() {
   if (total && selesai / total < 0.9) {
     const p = $("peringatan-cakupan");
     p.hidden = false;
-    p.replaceChildren(el("p", {}, el("strong", {}, "Data masih sebagian. "), `Riwayat baru lengkap untuk ${bilangan(selesai)} dari ${bilangan(total)} wallet exchange lokal yang diketahui (${persen(selesai / total, 0)}). Pola di halaman ini bisa berubah cukup banyak seiring data bertambah.`));
+    p.replaceChildren(el("p", {}, el("strong", {}, "Data belum lengkap. "), `Riwayat transaksi baru terkumpul lengkap untuk ${bilangan(selesai)} dari ${bilangan(total)} wallet exchange lokal yang diketahui (${persen(selesai / total, 0)}). Pola yang terlihat di halaman ini masih dapat berubah cukup jauh seiring bertambahnya data.`));
   }
   pasangSaring();
   gambarSemua();

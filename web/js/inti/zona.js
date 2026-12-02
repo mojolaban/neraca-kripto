@@ -1,7 +1,7 @@
 // Inferensi zona waktu dari stempel waktu transaksi.
 //
-// Gagasan: orang bertransaksi mengikuti ritme harian (sedikit pada dini hari,
-// ramai pada malam hari waktu setempat). Dengan membandingkan sebaran jam UTC
+// Gagasan: aktivitas transaksi seseorang umumnya mengikuti pola harian, yaitu
+// rendah pada dini hari dan meningkat pada sore hingga malam waktu setempat. Dengan membandingkan sebaran jam UTC
 // transaksi suatu dompet terhadap kurva acuan yang digeser per zona waktu,
 // kita memperoleh kemungkinan (likelihood) untuk tiap zona. Pendekatan ini
 // dipakai Béres dkk. (2021) untuk menautkan akun Ethereum, dan Reuter (IMF

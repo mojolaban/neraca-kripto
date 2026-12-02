@@ -18,6 +18,8 @@ Dua definisi dilaporkan: **A** lokasi exchange dan **B** domisili pengguna. Rinc
 
 Halaman **Analisis** (`web/analisis.html`) menghitung di browser dari `data/arus.json`: peta jaringan exchange lokal ↔ counterparty (HHI, porsi top-5, kepadatan, timbal balik), arus per negara, periodisasi kebijakan (Bappebti, PMK 68/2022, OJK, PMK 50/2025; lihat `konfigurasi/periode.json`), kalender aktivitas, komposisi aset, dan paparan ke alamat berisiko.
 
+Halaman **Potensi pajak** (`web/pajak.html`) memuat ketentuan pajak kripto per periode, realisasi penerimaan DJP dan tarif efektifnya, simulasi potensi pajak atas arus ke exchange luar negeri (tarif dan asumsi di `konfigurasi/pajak.json`), pemadanan data on-chain dan off-chain (CARF, travel rule), on-ramp dan off-ramp, serta mixer dan teknik pengaburan jejak. Halaman **Panduan** (`web/panduan.html`) adalah pengantar konsep kripto bagi pembaca awam dan kaitannya dengan bidang lain.
+
 Chain: Ethereum, Polygon, Arbitrum (Etherscan API V2 paket gratis), TRON (TronGrid), Bitcoin (mempool.space, cadangan blockstream.info). Harga: DefiLlama. Kurs: Frankfurter (ECB). Label dan OSINT: adapter DefiLlama, eth-labels, etherscan-labels, Binance PoR, daftar sanksi OFAC SDN (0xB10C), dan MyEtherWallet darklist.
 
 ## Menyiapkan
@@ -56,7 +58,7 @@ tests/              tes unit dan pipa ujung ke ujung dengan fixture sintetis
 
 ## Privasi
 
-Hanya data blockchain publik dan sumber terbit. Tidak ada data wajib pajak. Alamat dompet pribadi tak berlabel hanya ada di cache kerja dan tidak pernah diterbitkan. Halaman Jelajah mengirim permintaan dari peramban ke penyedia API; jangan memakai alamat yang berasal dari data wajib pajak atau kasus.
+Hanya data blockchain publik dan sumber terbit. Tidak ada data wajib pajak. Alamat dompet pribadi tak berlabel hanya ada di cache kerja dan tidak pernah diterbitkan. Halaman Cek Wallet mengirim permintaan langsung dari browser ke penyedia API.
 
 ## Lisensi
 

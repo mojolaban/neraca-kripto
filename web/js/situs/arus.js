@@ -4,7 +4,7 @@
 
 const BIRU = "#4C9BFF", JINGGA = "#E46A2E";
 
-export function arusPahlawan(kanvas, { simpul, ilustrasi, teksIlustrasi = "Ilustrasi, menunggu data" }) {
+export function arusPahlawan(kanvas, { simpul, ilustrasi, teksIlustrasi = "Ilustrasi. Data belum tersedia." }) {
   const ctx = kanvas.getContext("2d");
   const kurangi = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let W = 0, H = 0, dpr = 1, jalur = [], partikel = [], hidup = true, terlihat = true, tAkhir = 0, idUlang = 0;
