@@ -9,7 +9,7 @@
 // - TronGrid: kunci lewat header TRON-PRO-API-KEY; kuota harian dan batas per detik
 //   ditetapkan per kunci (sekitar 100.000/hari dan belasan QPS pada paket gratis);
 //   429/403 harus dijawab dengan jeda.
-// - mempool.space: tanpa kunci; /api/address/:a/txs/chain/:last_txid, 25 tx per halaman.
+// - mempool.space / blockstream.info (Esplora): tanpa kunci; /api/address/:a/txs/chain/:last_txid, 25 tx per halaman.
 // - DeFiLlama coins: tanpa kunci; /chart/{coins}?start=&span=&period=1d.
 // - Frankfurter: tanpa kunci; /v2/rates?from=&to=&base=usd&quotes=idr.
 
@@ -74,8 +74,17 @@ export function etherscan({ kunci, ambil = fetch, pembatas }) {
       chainid: String(chainid), module: "account", action: aksi, address: alamat,
       startblock: String(startblock), endblock: "999999999", page: "1", offset: "10000", sort: "asc", apikey: kunci,
     });
-    const j = await panggil(ambil, `${dasar}?${q}`, { pembatas });
-    return hasilEtherscan(j);
+    // Etherscan menjawab HTTP 200 dengan status "0" saat batas per detik terlampaui;
+    // itu dapat diulang dengan jeda, berbeda dari kuota harian.
+    let tunda = 1200;
+    for (let i = 0; ; i++) {
+      const j = await panggil(ambil, `${dasar}?${q}`, { pembatas });
+      try { return hasilEtherscan(j); }
+      catch (e) {
+        if (!(e instanceof GalatSumber) || e.status !== "laju" || i >= 5) throw e;
+        await tidur(tunda); tunda *= 2;
+      }
+    }
   };
   return {
     txlist: (chainid, alamat, startblock = 0) => minta(chainid, "txlist", alamat, startblock),
@@ -89,8 +98,10 @@ export function hasilEtherscan(j) {
   if (j?.status === "0" && /no transactions found/i.test(j.message || "")) return [];
   if (Array.isArray(j?.result) && j.result.length === 0) return [];
   const pesan = typeof j?.result === "string" ? j.result : j?.message || "jawaban tidak dikenal";
-  const ulang = /rate limit|max calls|timeout|busy/i.test(pesan);
-  throw new GalatSumber(`Etherscan: ${pesan}`, { dapatDiulang: ulang, status: /limit|max/i.test(pesan) ? "kuota" : undefined });
+  // "Max calls per sec rate limit reached" → laju (ulangi); "Max daily rate limit" / "per day" → kuota harian.
+  const harian = /daily|per day|\/day/i.test(pesan);
+  const laju = !harian && /rate limit|max calls|per sec|timeout|busy|too many/i.test(pesan);
+  throw new GalatSumber(`Etherscan: ${pesan}`, { dapatDiulang: laju, status: harian ? "kuota" : laju ? "laju" : undefined });
 }
 
 // ---------------------------------------------------------------------------
@@ -114,10 +125,32 @@ export function trongrid({ kunci, ambil = fetch, pembatas }) {
 // ---------------------------------------------------------------------------
 // mempool.space
 
-export function mempool({ ambil = fetch, pembatas, dasar = "https://mempool.space/api" }) {
+// mempool.space dan blockstream.info memakai API Esplora yang sama. Bila satu
+// tidak terjangkau (misalnya memblokir alamat IP runner), yang lain dipakai; bila
+// keduanya gagal berturut-turut, klien berhenti untuk sisa jalan ("tak-terjangkau").
+export const DASAR_ESPLORA = ["https://mempool.space/api", "https://blockstream.info/api"];
+export function mempool({ ambil = fetch, pembatas, dasar = DASAR_ESPLORA, batasGagal = 3 }) {
+  const daftar = Array.isArray(dasar) ? [...dasar] : [dasar];
+  let aktif = 0, gagalBeruntun = 0;
   return {
+    get dasar() { return daftar[aktif]; },
     /** 25 tx terkonfirmasi, terbaru dahulu; `setelah` = txid terakhir halaman sebelumnya. */
-    txs: (alamat, setelah) => panggil(ambil, `${dasar}/address/${alamat}/txs/chain${setelah ? "/" + setelah : ""}`, { pembatas }),
+    async txs(alamat, setelah) {
+      if (gagalBeruntun >= batasGagal) throw new GalatSumber("Penyedia Bitcoin tidak terjangkau pada jalan ini.", { status: "tak-terjangkau" });
+      for (let coba = 0; coba < daftar.length; coba++) {
+        const url = `${daftar[aktif]}/address/${alamat}/txs/chain${setelah ? "/" + setelah : ""}`;
+        try {
+          const j = await panggil(ambil, url, { pembatas, percobaan: 3 });
+          gagalBeruntun = 0;
+          return j;
+        } catch (e) {
+          if (!(e instanceof GalatSumber) || !e.dapatDiulang) throw e;
+          aktif = (aktif + 1) % daftar.length;
+        }
+      }
+      gagalBeruntun++;
+      throw new GalatSumber("Semua penyedia Bitcoin gagal.", { status: gagalBeruntun >= batasGagal ? "tak-terjangkau" : undefined, dapatDiulang: true });
+    },
   };
 }
 

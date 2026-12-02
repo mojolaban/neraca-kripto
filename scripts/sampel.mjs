@@ -93,9 +93,9 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const ang = parameter.anggaran.sampel;
   const habis = tenggat(Number(arg.menit || ang.menit));
   const pb = {
-    etherscan: buatPembatas({ qps: Number(arg.qps || 2.8), kuota: Number(arg.kuota_etherscan || ang.etherscan), nama: "etherscan" }),
+    etherscan: buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(arg.kuota_etherscan || ang.etherscan), nama: "etherscan" }),
     trongrid: buatPembatas({ qps: Number(arg.qps || 8), kuota: Number(arg.kuota_trongrid || ang.trongrid), nama: "trongrid" }),
-    mempool: buatPembatas({ qps: Number(arg.qps || 1), kuota: Number(arg.kuota_mempool || ang.mempool), nama: "mempool" }),
+    mempool: buatPembatas({ qps: Number(arg.qps || 0.5), kuota: Number(arg.kuota_mempool || ang.mempool), nama: "mempool" }),
   };
   const klien = {
     es: env.ETHERSCAN_API_KEY ? etherscan({ kunci: env.ETHERSCAN_API_KEY, ambil, pembatas: pb.etherscan }) : null,
@@ -122,12 +122,14 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const batasUmur = kini.getTime() - UMUR_TAFSIR_HARI * 86400_000;
   const stat = { baru: 0, tersimpan: 0, gagal: 0 };
   let berhenti = null;
+  const lewatiRantai = new Set();
   for (const { u } of urutanKerja(rencana)) {
     const kt = kunciTafsir(u);
     const ada = tafsiran[kt];
     if (ada && Date.parse(ada.diperiksa) > batasUmur) { stat.tersimpan++; continue; }
     if (habis()) { berhenti = "waktu"; break; }
     const [rantai, alamat] = [u.id.slice(0, u.id.indexOf(":")), u.id.slice(u.id.indexOf(":") + 1)];
+    if (lewatiRantai.has(rantai)) { stat.gagal++; continue; }
     try {
       if (!riwayat.has(u.id)) {
         riwayat.clear(); // simpan paling banyak satu riwayat (kedua arah satu pihak biasanya berurutan)
@@ -138,8 +140,11 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
       if (t.stempelKalibrasi.length) stempelKal[u.id] = t.stempelKalibrasi.slice(-200);
       stat.baru++;
     } catch (e) {
-      if (e instanceof GalatSumber && (e.status === "kuota" || e.status === "tanpa-kunci")) {
-        if (e.status === "kuota") { berhenti = e.message; break; }
+      if (e instanceof GalatSumber && (e.status === "kuota" || e.status === "tanpa-kunci" || e.status === "tak-terjangkau")) {
+        // penyedia satu rantai tidak dapat dipakai lagi pada jalan ini: lewati rantai itu, lanjutkan yang lain
+        const grup = ["ethereum", "polygon", "arbitrum"].includes(rantai) ? ["ethereum", "polygon", "arbitrum"] : [rantai];
+        grup.forEach((r) => lewatiRantai.add(r));
+        if (e.status !== "tanpa-kunci") log(`sampel: ${e.message} Rantai ${grup.join(", ")} dilewati pada jalan ini.`);
         stat.gagal++; continue;
       }
       stat.gagal++;
@@ -177,7 +182,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
       : `Stempel kalibrasi belum mencapai ${parameter.zona.kalibrasi_minimum}; kurva bawaan dipakai.`,
   }, { rapi: true });
 
-  const ringkas = { ...stat, berhenti, strata: Object.keys(rencana).length, panggilan: Object.fromEntries(Object.entries(pb).map(([k, v]) => [k, v.terpakai])) };
+  const ringkas = { ...stat, berhenti, rantai_dilewati: [...lewatiRantai], strata: Object.keys(rencana).length, panggilan: Object.fromEntries(Object.entries(pb).map(([k, v]) => [k, v.terpakai])) };
   tulis(join(terbit, "sampel", "taksiran.json"), { dibuat: kini.toISOString(), metode: "Horvitz–Thompson berstrata; rasio dengan galat baku linearisasi", ringkas, taksiran, peran }, { rapi: true });
   log("sampel:", JSON.stringify(ringkas));
   return { taksiran, peran, ringkas };
