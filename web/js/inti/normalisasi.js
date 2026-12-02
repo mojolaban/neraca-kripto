@@ -9,8 +9,9 @@ const angka = (s, desimal) => {
   if (!/^\d+$/.test(t)) return Number(t) / 10 ** desimal;
   if (t.length <= 15) return Number(t) / 10 ** desimal;
   // hindari kehilangan presisi kasar untuk bilangan sangat besar
-  const kepala = t.slice(0, t.length - desimal) || "0";
-  const ekor = t.slice(Math.max(0, t.length - desimal)).padStart(desimal, "0").slice(0, 8);
+  const potong = t.length - desimal;
+  const kepala = potong > 0 ? t.slice(0, potong) : "0";
+  const ekor = (potong > 0 ? t.slice(potong) : t.padStart(desimal, "0")).slice(0, 8);
   return Number(`${kepala}.${ekor}`);
 };
 
