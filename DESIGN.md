@@ -44,6 +44,21 @@ Teks berbahasa Indonesia, kalimat biasa (bukan huruf kapital), memakai "estimasi
 
 Bahasa Indonesia sehari-hari yang luwes. Istilah teknis tidak dipaksakan diterjemahkan: wallet, exchange (lokal / luar negeri), counterparty, deposit address, hot wallet, on-chain, chain, bridge, mixer, DeFi, sampling, standard error, HHI. Hindari terjemahan kaku seperti "dompet pedagang", "pihak lawan", "rantai", "galat baku".
 
+Tulis kalimat utuh dengan subjek, predikat, dan kata penghubung yang lazim (yaitu, sehingga, karena itu, sedangkan). Hindari:
+
+- Kalimat penggalan dengan titik dua sebagai pengganti predikat. Tulis "Aktivitas transaksi seseorang umumnya mengikuti pola harian, yaitu rendah pada dini hari lalu meningkat pada sore hingga malam hari", bukan "Orang bertransaksi mengikuti ritme harian: sepi dini hari, ramai sore sampai malam."
+- Gaya terjemahan seperti "Yang kami ukur adalah…", "Di sini kami jelaskan…", atau "plus" sebagai kata sambung.
+- Ragam lisan seperti "jadi", "tapi", "kalau", "bisa" di awal kalimat formal. Gunakan "sehingga", "tetapi", "apabila", "dapat".
+- Tanda "=" atau "+" di dalam teks biasa. Tulis "Ketebalan garis menunjukkan total arus masuk dan keluar".
+
+## Logo
+
+Monogram N dari dua pilar membulat (biru `#2F7BE0`–`#7DB6FF` untuk arus masuk, jingga `#E0651F`–`#F5A66E` untuk arus keluar) yang dihubungkan garis diagonal putih, di atas persegi membulat navy `#0A1727`–`#16304F`. Favicon di `web/favicon.svg`; versi sebaris di `lambang()` pada `antarmuka.js`.
+
+## Halaman Pajak dan Panduan
+
+Keduanya memakai tata letak bacaan dengan daftar isi lengket (`bacaan.js`). Halaman Pajak memuat kartu ketentuan per periode, grafik penerimaan (satu seri, warna `--banding`), tabel tarif efektif, simulasi dengan segmen dasar dan skenario serta slider perputaran (batang `--keluar`), kartu sumber potensi, dua kolom on-chain dan off-chain, alur pemadanan bernomor, tabel on-ramp dan off-ramp, serta glosarium teknik pengaburan. Semua tarif, penerimaan, dan asumsi simulasi berada di `konfigurasi/pajak.json`.
+
 ## Halaman Analisis
 
 Bilah filter lengket (periode, chain, mata uang); kartu metrik dengan hitung naik; peta jaringan sankey bipartit dengan sorotan saat hover, kunci pilihan saat klik, panel detail, dan animasi arah arus; batang divergen per negara; garis waktu dengan pita periode dan pin peristiwa bernomor; kartu periode dengan perubahan antarperiode; kalender aktivitas (ramp biru berurutan); batang 100% bertumpuk untuk komposisi aset; grafik HHI dengan zona ambang; tabel paparan risiko.

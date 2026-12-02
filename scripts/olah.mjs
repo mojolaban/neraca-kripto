@@ -35,7 +35,7 @@ export function susunNeraca({ ag, taksiranBerkas, cakupan = [], jalan = null, la
       heuristik: [
         "L1 atribusi langsung wallet exchange lokal berizin",
         ...(b.sumber_rasio.includes("sampel") ? ["L2 heuristik deposit address (Victor 2020) dan dekomposisi satu hop, sampling Horvitz–Thompson"] : []),
-        ...(b.sumber_rasio.includes("prior") ? ["L2 rasio prior (belum ada sampel)"] : []),
+        ...(b.sumber_rasio.includes("prior") ? ["L2 rasio prior karena belum ada sampel"] : []),
         "L3 porsi pengguna Indonesia di exchange luar negeri (definisi B)",
         "L4 inferensi zona waktu (Bayes)",
       ],

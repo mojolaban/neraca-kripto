@@ -1,0 +1,79 @@
+{
+  "catatan": "Ketentuan pajak, realisasi penerimaan, dan asumsi simulasi untuk halaman Potensi pajak. Semua tarif dinyatakan sebagai pecahan dari nilai transaksi. Simulasi menghasilkan indikasi, bukan penetapan pajak.",
+  "rezim": [
+    {
+      "id": "umum",
+      "nama": "Ketentuan umum",
+      "singkat": "Ketentuan umum",
+      "mulai": "2009-01-01",
+      "akhir": "2022-04-30",
+      "dasar": "UU PPh dan UU PPN",
+      "pph_dalam": 0, "ppn_dalam": 0, "pph_luar": 0, "ppn_luar": 0,
+      "ringkas": "Belum ada pemungutan pajak khusus atas transaksi kripto. Keuntungan dari kripto tetap merupakan penghasilan yang wajib dilaporkan sendiri dalam SPT Tahunan dan dikenai tarif umum. Karena tidak ada pemungutan di tempat transaksi, simulasi di halaman ini tidak menghitung potensi untuk periode tersebut.",
+      "sumber": "https://www.pajak.go.id/id/siaran-pers/usung-keadilan-pemerintah-pajaki-komoditas-kripto"
+    },
+    {
+      "id": "pmk68",
+      "nama": "PMK 68/2022 dan PMK 81/2024",
+      "singkat": "PMK 68/2022",
+      "mulai": "2022-05-01",
+      "akhir": "2025-07-31",
+      "dasar": "PMK 68/PMK.03/2022, kemudian PMK 81/2024",
+      "pph_dalam": 0.001, "ppn_dalam": 0.0011, "pph_luar": 0.002, "ppn_luar": 0.0022,
+      "ringkas": "Penjual dikenai PPh Pasal 22 final sebesar 0,1% apabila bertransaksi melalui pedagang yang terdaftar di Bappebti dan 0,2% apabila melalui pedagang yang tidak terdaftar. Pembeli dikenai PPN sebesar 0,11% atau 0,22% dengan pembedaan yang sama.",
+      "sumber": "https://www.pajak.go.id/id/siaran-pers/usung-keadilan-pemerintah-pajaki-komoditas-kripto"
+    },
+    {
+      "id": "pmk50",
+      "nama": "PMK 50/2025",
+      "singkat": "PMK 50/2025",
+      "mulai": "2025-08-01",
+      "akhir": "2099-12-31",
+      "dasar": "PMK 50 Tahun 2025",
+      "pph_dalam": 0.0021, "ppn_dalam": 0, "pph_luar": 0.01, "ppn_luar": 0,
+      "ringkas": "Aset kripto disetarakan dengan surat berharga sehingga penyerahannya tidak lagi dikenai PPN. Penjual dikenai PPh Pasal 22 final sebesar 0,21% apabila bertransaksi melalui platform dalam negeri dan 1% apabila melalui platform luar negeri. Pajak 1% tersebut dipungut oleh platform luar negeri yang ditunjuk atau disetor sendiri oleh wajib pajak. Penghasilan penambang dikenai tarif umum mulai tahun pajak 2026.",
+      "sumber": "https://www.pajak.go.id/sites/default/files/2025-08/SP_18_2025_PEMERINTAH_PERKUAT_PENGATURAN_PAJAK_ASET_KRIPTO.pdf"
+    }
+  ],
+  "penerimaan": {
+    "nama": "Realisasi penerimaan pajak atas transaksi aset kripto",
+    "satuan": "IDR",
+    "sumber": "DJP, Siaran Pers SP-21/2026",
+    "url": "https://pajak.go.id/sites/default/files/2026-09/SP-21_2026%20DJP%20CATAT%20PENERIMAAN%20PAJAK%20EKONOMI%20DIGITAL%20RP57%2C23%20TRILIUN.pdf",
+    "per_tahun": [
+      { "tahun": "2022", "nilai": 246.54e9, "catatan": "Mei–Desember" },
+      { "tahun": "2023", "nilai": 220.89e9 },
+      { "tahun": "2024", "nilai": 620.38e9 },
+      { "tahun": "2025", "nilai": 796.74e9 },
+      { "tahun": "2026", "nilai": 268.95e9, "catatan": "Januari–Agustus" }
+    ],
+    "kumulatif": { "sampai": "2026-08-31", "total": 2.15e12, "pph22": 1.27e12, "ppn_dn": 881.82e9 }
+  },
+  "simulasi": {
+    "catatan": "Asumsi untuk simulasi potensi pajak atas dana yang dipindahkan ke exchange luar negeri. Perputaran adalah nilai transaksi beli ditambah jual per satu satuan dana yang dipindahkan dalam setahun. Porsi jual dipakai untuk PPh (dikenakan atas penjualan), sisanya untuk PPN (dikenakan atas pembelian).",
+    "perputaran": { "awal": 2, "min": 0.5, "maks": 20, "langkah": 0.5 },
+    "porsi_jual": 0.5,
+    "dasar_awal": "penduduk",
+    "skenario_awal": "tengah"
+  },
+  "acuan": {
+    "carf": {
+      "mcaa": "2024-11-19",
+      "pmk": "PMK 108 Tahun 2025",
+      "berlaku": "2026-01-01",
+      "pertukaran_pertama": "2027",
+      "tahun_data_pertama": "2026",
+      "url": "https://news.ddtc.co.id/berita/nasional/1816348/resmi-adopsi-carf-djp-bisa-intip-dan-pertukarkan-data-aset-kripto"
+    },
+    "travel_rule": {
+      "dasar": "SEOJK 16/SEOJK.07/2025",
+      "ambang_usd": 1000,
+      "url": "https://ojk.go.id/id/regulasi/Pages/SEOJK-16-SEOJK07-2025-Penerapan-Program-APU-PPT-dan-Pencegahan-Pendanaan-Proliferasi-Senjata-Pemusnah-Massal-Pedagang-AKD.aspx"
+    },
+    "tornado": {
+      "sanksi": "2022-08-08",
+      "dicabut": "2025-03-21",
+      "url": "https://ofac.treasury.gov/recent-actions/20250321"
+    }
+  }
+}

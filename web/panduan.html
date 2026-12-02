@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panduan dasar kripto | Neraca Kripto Indonesia</title>
+<meta name="description" content="Pengantar singkat aset kripto bagi pembaca awam: blockchain, wallet, exchange, stablecoin, DeFi, serta kaitannya dengan perpajakan, anti pencucian uang, sistem pembayaran, dan pengawasan keuangan di Indonesia.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0B1B2E">
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<main id="isi">
+  <section class="pahlawan kecil" aria-labelledby="judul">
+    <div class="wadah">
+      <nav class="remah muncul" aria-label="Breadcrumb"><a href="./">Ringkasan</a><span aria-hidden="true">/</span><span>Panduan dasar</span></nav>
+      <h1 id="judul"><span class="baris"><span style="--i:0">Pengantar singkat</span></span> <span class="baris"><span style="--i:1">tentang aset kripto</span></span></h1>
+      <p class="lead muncul" style="--i:1">Panduan ini ditujukan bagi pembaca yang belum akrab dengan aset kripto. Isinya menjelaskan konsep-konsep dasar yang sering muncul di situs ini, gambaran ekosistem kripto di Indonesia, serta kaitannya dengan perpajakan dan bidang-bidang lain.</p>
+      <div class="meta-hal muncul" style="--i:2"><span data-ikon="jam">Waktu baca sekitar 10 menit</span><span data-ikon="buku">Tanpa prasyarat teknis</span></div>
+    </div>
+  </section>
+  <div class="wadah">
+  <div class="dua-kol">
+    <nav class="daftar-isi" aria-label="Isi halaman">
+      <p class="judul-di">Di halaman ini</p>
+      <ol>
+        <li><a href="#apa">Apa itu aset kripto</a></li>
+        <li><a href="#tercatat">Cara transaksi tercatat</a></li>
+        <li><a href="#konsep">Konsep kunci</a></li>
+        <li><a href="#ekosistem">Ekosistem di Indonesia</a></li>
+        <li><a href="#bidang">Kaitan dengan bidang lain</a></li>
+        <li><a href="#guna">Cara memanfaatkan situs ini</a></li>
+        <li><a href="#rujukan">Rujukan</a></li>
+      </ol>
+      <div class="kemajuan-baca" aria-hidden="true"><i id="kemajuan-baca"></i></div>
+    </nav>
+
+    <div class="prosa lebar">
+      <section id="apa">
+        <h2>Apa itu aset kripto</h2>
+        <p>Aset kripto adalah aset digital yang kepemilikan dan perpindahannya dicatat dalam sebuah buku besar bersama yang disebut <strong>blockchain</strong>. Buku besar ini tidak disimpan oleh satu bank atau lembaga, melainkan disalin dan diperiksa oleh ribuan komputer di seluruh dunia. Karena setiap salinan harus sama, catatan yang sudah masuk hampir mustahil diubah secara diam-diam.</p>
+        <p>Bitcoin, yang lahir pada 2009, adalah aset kripto pertama. Sejak itu, muncul ribuan aset kripto lain dengan fungsi yang beragam. Ada yang diperlakukan sebagai alat simpan nilai, ada yang menjadi bahan bakar sebuah jaringan, dan ada pula yang nilainya dipatok ke mata uang tertentu. Di Indonesia, aset kripto diperdagangkan sebagai aset keuangan digital di bawah pengawasan OJK, tetapi tidak diakui sebagai alat pembayaran yang sah.</p>
+        <div class="sorotan"><p>Hal terpenting bagi pengawasan adalah sifat blockchain yang terbuka. Siapa pun dapat melihat setiap transfer, berapa nilainya, dan kapan terjadinya. Yang tidak tercatat adalah identitas pemiliknya. Situs ini bekerja di antara kedua sifat tersebut.</p></div>
+      </section>
+
+      <section id="tercatat">
+        <h2>Cara transaksi tercatat</h2>
+        <p>Proses sebuah transfer aset kripto, dari dikirim hingga tercatat permanen, dapat diringkas dalam empat langkah berikut.</p>
+        <div class="alur-transaksi">
+          <div><b>Pengirim menandatangani transaksi</b><span>Pemilik wallet menyetujui transfer dengan private key-nya, mirip dengan tanda tangan pada cek.</span></div>
+          <div><b>Transaksi disebarkan</b><span>Transaksi dikirim ke jaringan dan menunggu bersama transaksi lain untuk diproses.</span></div>
+          <div><b>Masuk ke dalam blok</b><span>Penambang atau validator mengemas transaksi ke dalam blok baru dan menerima imbalan atas pekerjaannya.</span></div>
+          <div><b>Tercatat permanen</b><span>Blok ditambahkan ke rantai sehingga transaksi dapat dilihat siapa pun melalui block explorer.</span></div>
+        </div>
+        <p>Setiap transaksi memiliki kode unik yang disebut <strong>hash transaksi</strong> atau txid. Kode inilah yang menjadi kunci untuk mencocokkan catatan di exchange atau bank dengan catatan di blockchain.</p>
+      </section>
+
+      <section id="konsep">
+        <h2>Konsep kunci</h2>
+        <p>Istilah-istilah berikut paling sering muncul di situs ini. Setiap istilah disertai keterangan singkat tentang kaitannya dengan analisis di situs ini.</p>
+        <ul class="kisi-konsep">
+          <li><b>Alamat</b><p>Rangkaian huruf dan angka yang berfungsi seperti nomor rekening, misalnya alamat Ethereum yang diawali 0x. Satu orang dapat memiliki banyak alamat, dan membuat alamat baru tidak memerlukan izin siapa pun.</p><em>Situs ini mengelompokkan alamat menurut pemiliknya, seperti exchange, protokol, atau wallet pribadi.</em></li>
+          <li><b>Wallet</b><p>Aplikasi atau perangkat untuk menyimpan kunci dan mengelola alamat. Wallet custodial dikelola pihak lain, misalnya exchange, sedangkan wallet non-custodial sepenuhnya dikendalikan oleh pemiliknya.</p><em>Dana di wallet non-custodial tidak terlihat dalam pembukuan exchange.</em></li>
+          <li><b>Private key dan seed phrase</b><p>Kunci rahasia yang membuktikan kepemilikan sebuah alamat. Siapa pun yang mengetahui kunci ini dapat memindahkan seluruh isinya. Seed phrase adalah rangkaian 12 atau 24 kata yang menjadi cadangan kunci tersebut.</p><em>Situs ini tidak pernah meminta atau menyimpan private key.</em></li>
+          <li><b>Exchange terpusat (CEX)</b><p>Perusahaan yang memfasilitasi jual-beli aset kripto, seperti exchange lokal berizin OJK atau exchange global. Exchange menyimpan aset nasabah, menerapkan KYC, dan mencatat transaksi di pembukuannya sendiri.</p><em>Wallet milik exchange lokal menjadi titik awal pengukuran di situs ini.</em></li>
+          <li><b>Exchange terdesentralisasi (DEX)</b><p>Bursa yang berjalan sebagai program di blockchain, misalnya Uniswap. Pengguna bertransaksi langsung dari wallet-nya sendiri tanpa membuka akun dan tanpa KYC.</p><em>Transaksi di DEX dikelompokkan sebagai arus dengan protokol.</em></li>
+          <li><b>Token dan smart contract</b><p>Smart contract adalah program yang berjalan di blockchain dan dapat menyimpan serta memindahkan aset secara otomatis. Token adalah aset yang diterbitkan melalui smart contract, misalnya USDT di Ethereum atau TRON.</p><em>Hanya token dalam daftar aset yang dinilai, agar token palsu tidak menggelembungkan angka.</em></li>
+          <li><b>Stablecoin</b><p>Token yang nilainya dipatok ke mata uang tertentu, terutama dolar AS (USDT, USDC) atau rupiah (IDRT, XIDR). Stablecoin banyak digunakan untuk memindahkan dana antarnegara dengan cepat.</p><em>Porsi stablecoin ditampilkan di bagian komposisi aset pada halaman Analisis.</em></li>
+          <li><b>Gas fee</b><p>Biaya yang dibayar pengirim kepada jaringan untuk memproses transaksi. Besarnya bergantung pada kepadatan jaringan, bukan pada nilai yang dikirim.</p><em>Biaya ini tidak dihitung sebagai arus dana.</em></li>
+          <li><b>Mining dan staking</b><p>Dua cara mengamankan jaringan. Pada mining, penambang memakai daya komputasi, sedangkan pada staking, validator mengunci aset kripto sebagai jaminan. Keduanya mendapat imbalan berupa aset kripto baru.</p><em>Imbalan tersebut merupakan penghasilan yang relevan bagi perpajakan.</em></li>
+          <li><b>DeFi</b><p>Decentralized finance, yaitu layanan keuangan seperti pinjam-meminjam, pertukaran, atau imbal hasil yang dijalankan oleh smart contract tanpa perantara lembaga keuangan.</p><em>Interaksi dengan protokol DeFi terlihat di peta jaringan.</em></li>
+          <li><b>Bridge</b><p>Layanan untuk memindahkan aset dari satu blockchain ke blockchain lain, misalnya dari Ethereum ke Arbitrum. Aset dikunci di chain asal, lalu versi setaranya diterbitkan di chain tujuan.</p><em>Bridge dapat dipakai untuk memindahkan jejak antar-chain, sehingga dicatat terpisah.</em></li>
+          <li><b>NFT</b><p>Non-fungible token, yaitu token yang masing-masing unik, misalnya sertifikat karya seni digital. Jual-beli NFT menghasilkan transfer aset kripto seperti transaksi lainnya.</p><em>NFT tidak dinilai dalam estimasi situs ini.</em></li>
+          <li><b>On-chain dan off-chain</b><p>Transaksi on-chain tercatat di blockchain. Transaksi off-chain hanya tercatat di pembukuan internal sebuah pihak, misalnya jual-beli di order book exchange.</p><em>Situs ini hanya mengukur sisi on-chain, sehingga angkanya berbeda dari nilai transaksi yang dilaporkan OJK.</em></li>
+          <li><b>KYC dan travel rule</b><p>KYC (know your customer) adalah verifikasi identitas nasabah oleh exchange. Travel rule mewajibkan exchange menyertakan identitas pengirim dan penerima ketika memindahkan aset kripto ke pihak lain.</p><em>Kedua kewajiban ini menghasilkan data off-chain yang dapat dipadankan dengan data on-chain.</em></li>
+          <li><b>Block explorer</b><p>Situs web untuk menelusuri isi blockchain, seperti Etherscan untuk Ethereum atau Tronscan untuk TRON. Di sana, siapa pun dapat mencari alamat, transaksi, atau token.</p><em>Data situs ini diambil melalui API dari penyedia block explorer.</em></li>
+          <li><b>Mixer</b><p>Layanan yang mencampur dana dari banyak pengguna agar asal dan tujuan dana sulit dilacak. Penjelasan lebih lengkap tersedia di halaman Potensi pajak.</p><em>Transfer dengan mixer berlabel dipisahkan sebagai arus dengan protokol.</em></li>
+        </ul>
+      </section>
+
+      <section id="ekosistem">
+        <h2>Ekosistem di Indonesia</h2>
+        <p>Perdagangan aset kripto di Indonesia mula-mula diawasi oleh Bappebti di bawah Kementerian Perdagangan, karena aset kripto saat itu digolongkan sebagai komoditas. Sejak 10 Januari 2025, pengawasannya beralih ke <strong>OJK</strong> berdasarkan POJK 27/2024, dan aset kripto kini digolongkan sebagai aset keuangan digital. Ekosistemnya terdiri atas bursa, lembaga kliring penjaminan dan penyelesaian, pengelola tempat penyimpanan, serta pedagang yang melayani nasabah. Pedagang inilah yang dalam situs ini disebut exchange lokal.</p>
+        <p><strong>Bank Indonesia</strong> menegaskan bahwa rupiah adalah satu-satunya alat pembayaran yang sah di Indonesia. Karena itu, aset kripto tidak dapat digunakan untuk membayar barang atau jasa, dan penyelenggara jasa sistem pembayaran dilarang memproses transaksi pembayaran dengan aset kripto. Dengan kata lain, aset kripto di Indonesia diperlakukan sebagai aset untuk diperdagangkan, bukan sebagai uang.</p>
+        <p>Dari sisi perpajakan, transaksi di exchange lokal dikenai PPh final yang dipotong langsung oleh exchange. Ketentuan, realisasi penerimaan, dan potensi pajaknya dibahas tersendiri di halaman <a href="pajak.html">Potensi pajak</a>. Nilai transaksi di exchange berizin mencapai Rp650,61 triliun pada 2024 dan Rp482,23 triliun pada 2025 menurut OJK, sedangkan jumlah yang benar-benar berpindah di blockchain jauh lebih kecil karena sebagian besar jual-beli terjadi di order book internal.</p>
+      </section>
+
+      <section id="bidang">
+        <h2>Kaitan dengan bidang lain</h2>
+        <p>Data arus kripto lintas negara tidak hanya berguna bagi perpajakan. Beberapa bidang lain juga memerlukan gambaran yang sama, meskipun dengan pertanyaan yang berbeda.</p>
+        <ul class="bidang">
+          <li><b>Perpajakan<small>DJP</small></b><p>Memperkirakan transaksi yang terjadi di luar jangkauan pemungutan dalam negeri, menentukan prioritas permintaan data melalui pertukaran informasi CARF, dan menguji kewajaran harta kripto yang dilaporkan dalam SPT.</p></li>
+          <li><b>Anti pencucian uang<small>PPATK dan OJK</small></b><p>Mengenali jalur pemindahan dana hasil kejahatan, misalnya judi daring atau penipuan, melalui aset kripto. Paparan terhadap alamat dalam daftar sanksi dan pola pengaburan jejak menjadi sinyal awal.</p></li>
+          <li><b>Moneter dan neraca pembayaran<small>Bank Indonesia</small></b><p>Arus kripto lintas negara merupakan bagian dari arus modal yang belum tercatat dalam statistik resmi. IMF dan BIS telah mengembangkan metode untuk mengukurnya, dan sebagian metode tersebut dipakai di situs ini.</p></li>
+          <li><b>Pengawasan dan pelindungan konsumen<small>OJK</small></b><p>Memantau seberapa besar dana nasabah Indonesia yang berpindah ke platform luar negeri yang tidak berizin, sehingga berada di luar jangkauan pelindungan konsumen dalam negeri.</p></li>
+          <li><b>Penegakan hukum<small>Kepolisian, kejaksaan, dan KPK</small></b><p>Menelusuri dan memulihkan aset hasil tindak pidana yang disimpan dalam bentuk kripto. Label exchange membantu menentukan pihak yang dapat dimintai data atau pemblokiran.</p></li>
+          <li><b>Riset dan kebijakan publik<small>Akademisi dan lembaga kajian</small></b><p>Menguji dampak kebijakan, seperti perubahan tarif pajak atau peralihan pengawasan, terhadap perilaku transaksi. Seluruh data dan kode situs ini terbuka untuk direplikasi.</p></li>
+        </ul>
+      </section>
+
+      <section id="guna">
+        <h2>Cara memanfaatkan situs ini</h2>
+        <p>Bagi pembaca yang baru mengenal situs ini, urutan berikut dapat membantu memahami isinya secara bertahap.</p>
+        <ol class="alur">
+          <li><b><a href="./">Ringkasan</a>.</b> Lihat besaran arus masuk dan keluar setiap tahun beserta rentang ketidakpastiannya.</li>
+          <li><b><a href="analisis.html">Analisis</a>.</b> Telusuri exchange luar negeri, negara tujuan, dan perubahan pola transaksi dari satu periode kebijakan ke periode berikutnya.</li>
+          <li><b><a href="pajak.html">Potensi pajak</a>.</b> Pelajari ketentuan pajak, bandingkan penerimaan dengan nilai transaksi, dan coba simulasi potensi pajak.</li>
+          <li><b><a href="metodologi.html">Metodologi</a>.</b> Pahami asumsi dan keterbatasan sebelum mengutip angka apa pun.</li>
+          <li><b><a href="jelajah.html">Cek Wallet</a>.</b> Periksa sebuah alamat untuk melihat counterparty dan indikasi perannya.</li>
+        </ol>
+        <div class="sorotan waspada"><p>Seluruh angka di situs ini merupakan estimasi dan indikasi. Blockchain tidak menyimpan identitas, sehingga setiap atribusi ke Indonesia atau ke seseorang tetap memerlukan konfirmasi dari data lain sebelum digunakan sebagai dasar keputusan.</p></div>
+      </section>
+
+      <section id="rujukan">
+        <h2>Rujukan</h2>
+        <ul class="pustaka">
+          <li>Bank Indonesia. Siaran pers tentang larangan penggunaan virtual currency sebagai alat pembayaran. <a href="https://www.bi.go.id/id/publikasi/ruang-media/news-release/Pages/sp_200418.aspx">bi.go.id</a></li>
+          <li>Otoritas Jasa Keuangan (2024). <em>OJK Terbitkan Aturan Penyelenggaraan Perdagangan Aset Keuangan Digital Termasuk Aset Kripto</em>. Siaran pers, 24 Desember 2024. <a href="https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/POJK-27-Tahun-2024-Penyelenggaraan-Perdagangan-Aset-Keuangan-Digital-Termasuk-Aset-Kripto-AKD-AK.aspx">ojk.go.id</a></li>
+          <li>Otoritas Jasa Keuangan. <em>Tanya Jawab POJK 27 Tahun 2024</em>. <a href="https://ojk.go.id/id/regulasi/Documents/Pages/POJK-27-2024-AKD-AK/FAQ%20POJK%2027%202024%20Penyelenggaraan%20Perdagangan%20Aset%20Keuangan%20Digital%20Termasuk%20Aset%20Kripto.pdf">ojk.go.id</a></li>
+          <li>Otoritas Jasa Keuangan (2026). Siaran pers nilai transaksi aset kripto 2024 dan 2025 pada pembukaan Bulan Literasi Kripto 2026. <a href="https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Documents/Pages/Pembukaan-Bulan-Literasi-Kripto-%28BLK%29-2026/SP%2067-%20OJK%20Minta%20Masyarakat%20Pahami%20Fundamental%20Data%20Sebelum%20Investasi%20Kripto%2c%20Pembukaan%20Bulan%20Literasi%20Kripto%20%28BLK%29%202026.pdf">ojk.go.id</a></li>
+          <li>Cardozo, P., Fernández, A., Jiang, J., &amp; Rojas, F. (2024). On cross-border crypto flows: Measurement, drivers, and policy implications. <em>IMF Working Paper</em> WP/24/261.</li>
+          <li>Auer, R., Lewrick, U., &amp; Paulick, J. (2025). DeFiying gravity? An empirical analysis of cross-border Bitcoin, Ether and stablecoin flows. <em>BIS Working Papers</em> No 1265.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+  </div>
+</main>
+<script type="module" src="js/situs/panduan.js"></script>
+</body>
+</html>

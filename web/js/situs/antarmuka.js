@@ -1,5 +1,5 @@
 // Kerangka antarmuka bersama: kepala, laci seluler, kaki, efek, dan status jalan data.
-// Dipanggil sekali per halaman: pasang({ halaman: "ringkasan" | "metodologi" | "jelajah" }).
+// Dipanggil sekali per halaman: pasang({ halaman: "ringkasan" | "analisis" | "pajak" | "panduan" | "metodologi" | "jelajah" }).
 import { el } from "./umum.js";
 
 export const REPO = (() => {
@@ -37,6 +37,13 @@ const JALUR = {
   jaringan: "M5 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M15 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M15 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0M8.8 11l6.4-3.9M8.8 13l6.4 3.9",
   globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.8 3.8 5.8 3.8 9s-1.3 6.2-3.8 9c-2.5-2.8-3.8-5.8-3.8-9S9.5 5.8 12 3z",
   kalender: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+  pajak: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3",
+  tukar: "M4 8h13M14 5l3 3-3 3M20 16H7M10 13l-3 3 3 3",
+  cocok: "M9 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM15 12a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM11.5 10.5l1 1M4 20h16",
+  kabut: "M4 9h10M7 13h13M4 17h9M17 9h3",
+  kunci: "M14.5 9.5a4.5 4.5 0 1 0-4 4.47V21h3v-2h2v-2h-2v-3.03a4.5 4.5 0 0 0 1-8.47z",
+  lapis: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",
+  timbang: "M12 4v16M6 20h12M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0zM19 8l-2.5 6a3 3 0 0 0 5 0z",
 };
 export function ikon(nama, ukuran = 18) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -49,26 +56,29 @@ export function ikon(nama, ukuran = 18) {
   return s;
 }
 
-/** Lambang: garis batas, arus masuk (biru) dan keluar (jingga). */
+/** Lambang: monogram N dari dua pilar (masuk biru, keluar jingga) yang dihubungkan garis diagonal. */
+let nomorLambang = 0;
 export function lambang() {
+  const n = ++nomorLambang;
   const t = document.createElement("template");
-  t.innerHTML = `<svg class="lambang" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#10253D"/><rect x=".5" y=".5" width="31" height="31" rx="8.5" fill="none" stroke="rgba(255,255,255,.14)"/><path d="M16 6v20" stroke="#fff" stroke-width="1.6" stroke-dasharray="2.2 2.4"/><path d="M6 12h14m-3.5-3.5L20 12l-3.5 3.5" fill="none" stroke="#4C9BFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 20H12m3.5-3.5L12 20l3.5 3.5" fill="none" stroke="#E46A2E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  t.innerHTML = `<svg class="lambang" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ld${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16304F"/><stop offset="1" stop-color="#0A1727"/></linearGradient><linearGradient id="lm${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DB6FF"/><stop offset="1" stop-color="#2F7BE0"/></linearGradient><linearGradient id="lk${n}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#F5A66E"/><stop offset="1" stop-color="#E0651F"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#ld${n})"/><rect x=".5" y=".5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity=".1"/><path d="M10.2 10.2 21.8 21.8" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><rect x="7.6" y="7.6" width="5.2" height="16.8" rx="2.6" fill="url(#lm${n})"/><rect x="19.2" y="7.6" width="5.2" height="16.8" rx="2.6" fill="url(#lk${n})"/></svg>`;
   return t.content.firstChild;
 }
 
 const MENU = [
   ["ringkasan", "./", "Ringkasan"],
   ["analisis", "analisis.html", "Analisis"],
+  ["pajak", "pajak.html", "Pajak"],
+  ["panduan", "panduan.html", "Panduan"],
   ["metodologi", "metodologi.html", "Metodologi"],
   ["jelajah", "jelajah.html", "Cek Wallet"],
-  ["data", "./#data", "Data"],
 ];
 
 function kepala(halaman) {
   const nav = el("nav", { class: "utama", "aria-label": "Halaman" },
     MENU.map(([id, href, teks]) => el("a", { href, "aria-current": id === halaman ? "page" : null }, teks)));
-  const status = el("a", { class: "pil-status", id: "pil-status", href: `${GITHUB}/actions`, rel: "noopener", "data-s": "netral", title: "Status workflow data di GitHub Actions" },
-    el("span", { class: "titik" }), el("span", { class: "teks" }, "Mengecek status data"));
+  const status = el("a", { class: "pil-status", id: "pil-status", href: `${GITHUB}/actions`, rel: "noopener", "data-s": "netral", title: "Status pembaruan data di GitHub Actions" },
+    el("span", { class: "titik" }), el("span", { class: "teks" }, "Memeriksa status data"));
   const tombolMenu = el("button", { class: "tombol-ikon tombol-menu", type: "button", "aria-label": "Buka menu", "aria-expanded": "false", "aria-controls": "laci" }, ikon("menu", 20));
   const h = el("header", { class: "kepala-situs", "data-gaya": "gelap" },
     el("div", { class: "wadah" },
@@ -104,13 +114,13 @@ function kaki() {
     el("div", { class: "wadah" },
       el("div", { class: "kisi-kaki" },
         el("div", {}, el("a", { class: "merek", href: "./" }, lambang(), el("span", {}, "Neraca Kripto", el("small", {}, "Indonesia"))),
-          el("p", {}, "Alat kajian open-source untuk mendukung analisis Direktorat Jenderal Pajak. Bukan publikasi resmi pemerintah. Semua data berasal dari blockchain publik dan sumber terbuka; tidak ada data wajib pajak.")),
-        kol("Situs", [["Ringkasan", "./"], ["Analisis", "analisis.html"], ["Metodologi", "metodologi.html"], ["Cek Wallet", "jelajah.html"]]),
-        kol("Data", [["neraca.json", "data/neraca.json"], ["Estimasi tahunan (CSV)", "data/unduh/neraca-tahunan.csv"], ["Arus bulanan (arus.json)", "data/arus.json"], ["Registri label", "data/label/alamat.json"]]),
+          el("p", {}, "Alat kajian open-source untuk mendukung analisis Direktorat Jenderal Pajak. Situs ini bukan publikasi resmi pemerintah. Seluruh datanya berasal dari blockchain publik dan sumber terbuka, tanpa data wajib pajak.")),
+        kol("Situs", [["Ringkasan", "./"], ["Analisis", "analisis.html"], ["Potensi pajak", "pajak.html"], ["Panduan dasar", "panduan.html"], ["Metodologi", "metodologi.html"], ["Cek Wallet", "jelajah.html"]]),
+        kol("Data", [["Semua unduhan", "./#data"], ["neraca.json", "data/neraca.json"], ["Estimasi tahunan (CSV)", "data/unduh/neraca-tahunan.csv"], ["Arus bulanan (arus.json)", "data/arus.json"], ["Registri label", "data/label/alamat.json"]]),
         kol("Proyek", [["Source code", GITHUB], ["Status workflow", `${GITHUB}/actions`], ["Tambah label wallet", `${GITHUB}/blob/main/web/data/konfigurasi/alamat-manual.csv`], ["Lisensi MIT", `${GITHUB}/blob/main/LICENSE`]])),
       el("div", { class: "bawah-kaki" },
-        el("span", {}, "Semua angka adalah estimasi dan indikasi, bukan temuan pasti."),
-        el("span", {}, "Font Plus Jakarta Sans (Tokotype) dan IBM Plex Mono, lisensi SIL OFL."))));
+        el("span", {}, "Seluruh angka di situs ini merupakan estimasi dan indikasi, bukan temuan pasti."),
+        el("span", {}, "Huruf Plus Jakarta Sans (Tokotype) dan IBM Plex Mono berlisensi SIL OFL."))));
 }
 
 // ---------------------------------------------------------------------------
@@ -224,9 +234,9 @@ export function roti(teks) {
   waktuRoti = setTimeout(() => r.classList.remove("tampil"), 2200);
 }
 
-export async function salin(teks, pesan = "Disalin ke papan klip") {
+export async function salin(teks, pesan = "Berhasil disalin") {
   try { await navigator.clipboard.writeText(teks); roti(pesan); }
-  catch { roti("Gagal menyalin; silakan pilih teksnya secara manual"); }
+  catch { roti("Teks gagal disalin. Silakan pilih dan salin secara manual."); }
 }
 
 /** Bilah muat tipis di atas halaman. */
@@ -251,15 +261,15 @@ function relatif(iso) {
 
 export async function statusData(cadanganIso) {
   const pil = document.getElementById("pil-status");
-  const atur = (s, teks) => { pil.dataset.s = s; pil.querySelector(".teks").textContent = teks; };
+  const atur = (s, teks) => { pil.dataset.s = s; pil.querySelector(".teks").textContent = teks; pil.title = teks; };
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/data.yml/runs?per_page=1`, { headers: { Accept: "application/vnd.github+json" } });
     if (!r.ok) throw new Error(r.status);
     const jalan = (await r.json()).workflow_runs?.[0];
     if (!jalan) throw new Error("kosong");
-    if (jalan.status !== "completed") { atur("berjalan", `Update data berjalan, mulai ${relatif(jalan.run_started_at || jalan.created_at)}`); return { berjalan: true, jalan }; }
+    if (jalan.status !== "completed") { atur("berjalan", `Pembaruan data sedang berjalan sejak ${relatif(jalan.run_started_at || jalan.created_at)}`); return { berjalan: true, jalan }; }
     if (jalan.conclusion === "success") { atur("segar", `Diperbarui ${relatif(jalan.updated_at)}`); return { berjalan: false, jalan }; }
-    atur("gagal", "Update data terakhir gagal"); return { berjalan: false, jalan };
+    atur("gagal", "Pembaruan data terakhir gagal"); return { berjalan: false, jalan };
   } catch {
     if (cadanganIso) atur("segar", `Diperbarui ${relatif(cadanganIso)}`); else atur("netral", "Status data tidak tersedia");
     return { berjalan: false };
