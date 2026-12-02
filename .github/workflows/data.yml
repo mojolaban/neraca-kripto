@@ -79,5 +79,9 @@ jobs:
             echo "Tidak ada perubahan data."
           else
             git commit -m "Perbarui data $(date -u +%Y-%m-%d)"
-            git push
+            # main mungkin sudah maju selama jalan panjang (mis. perubahan situs); susun ulang di atasnya
+            for i in 1 2 3; do
+              git pull --rebase origin main && git push && break
+              sleep 10
+            done
           fi

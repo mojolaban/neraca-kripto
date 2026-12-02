@@ -58,4 +58,4 @@ Hanya data blockchain publik dan sumber terbit. Tidak ada data wajib pajak. Alam
 
 ## Lisensi
 
-MIT. Huruf Schibsted Grotesk dan Red Hat Mono berlisensi SIL OFL.
+MIT. Huruf Plus Jakarta Sans (Tokotype) dan IBM Plex Mono berlisensi SIL OFL; berkas lisensi ada di `web/fonts/`. Sistem desain dijelaskan di `DESIGN.md`.
