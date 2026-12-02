@@ -1,0 +1,186 @@
+// Halaman Jelajah: menerapkan label dan heuristik pipa pada satu alamat, di peramban.
+// Kunci API hanya hidup di variabel memori; tidak ditulis ke penyimpanan apa pun.
+import { etherscan, trongrid, mempool, buatPembatas } from "../inti/sumber.js";
+import { riwayatPihak } from "../inti/riwayat.js";
+import { indeks } from "../inti/label.js";
+import { buatPenilai } from "../inti/nilai.js";
+import { buatKlasifikasi } from "../inti/agregat.js";
+import { peluangIndonesia, zonaTerbaik, histogramJam, ACUAN_BAWAAN } from "../inti/zona.js";
+import { normal } from "../inti/kode.js";
+import { dolar, bilangan, persen, el, svg, yakin, ambilJson, buatTip, barisTip } from "./umum.js";
+
+const $ = (id) => document.getElementById(id);
+const EVM = ["ethereum", "polygon", "arbitrum"];
+const HALAMAN = 2;
+let data = null;
+
+async function muatData(kabar) {
+  if (data) return data;
+  kabar("Memuat label alamat dan konfigurasi…");
+  const [aset, entitas, parameter, label, harga, kurs, acuan] = await Promise.all([
+    ambilJson("data/konfigurasi/aset.json"),
+    ambilJson("data/konfigurasi/entitas.json"),
+    ambilJson("data/konfigurasi/parameter.json"),
+    ambilJson("data/label/alamat.json"),
+    ambilJson("data/harga/harga.json").catch(() => ({ seri: {} })),
+    ambilJson("data/harga/kurs.json").catch(() => ({ seri: {} })),
+    ambilJson("data/sampel/acuan.json").catch(() => null),
+  ]);
+  const cari = indeks(label.label);
+  data = {
+    aset, entitas, parameter, cari, hargaAda: Object.keys(harga.seri || {}).length > 0,
+    kelas: buatKlasifikasi(entitas, cari),
+    nilai: buatPenilai({ aset, harga: harga.seri || {}, kurs: kurs.seri || {} }),
+    acuan: acuan?.kurva || ACUAN_BAWAAN,
+  };
+  return data;
+}
+
+function aturKunci() {
+  const r = $("rantai").value;
+  $("label-kunci").hidden = r === "bitcoin";
+  $("nama-kunci").textContent = r === "tron" ? "TronGrid, opsional" : "Etherscan";
+  $("kunci").required = EVM.includes(r);
+}
+
+function namaPihak(k) {
+  if (k.kelas === "id" || k.kelas === "asing") return k.entitas.nama;
+  if (k.kelas === "protokol") return `Protokol ${k.label.protokol}`;
+  return "Tak berlabel";
+}
+
+async function telusuri(ev) {
+  ev.preventDefault();
+  const rantai = $("rantai").value;
+  const alamat = normal($("alamat").value);
+  const kunci = $("kunci").value.trim();
+  const kabar = (t) => ($("kemajuan").textContent = t);
+  $("tombol-cari").disabled = true;
+  try {
+    const d = await muatData(kabar);
+    const klien = {
+      es: EVM.includes(rantai) ? etherscan({ kunci, pembatas: buatPembatas({ qps: 2.5, nama: "etherscan" }) }) : null,
+      tg: trongrid({ kunci: kunci || undefined, pembatas: buatPembatas({ qps: 4, nama: "trongrid" }) }),
+      mp: mempool({ pembatas: buatPembatas({ qps: 1, nama: "mempool" }) }),
+    };
+    kabar("Mengambil riwayat transaksi…");
+    const transfer = await riwayatPihak({ rantai, alamat, aset: d.aset, klien, halaman: HALAMAN, kabar: (n) => kabar(`Mengambil riwayat transaksi: ${bilangan(n)} transfer`) });
+    tampilkan(rantai, alamat, transfer, d);
+    kabar(`Selesai. ${bilangan(transfer.length)} transfer dibaca, paling banyak ${HALAMAN} halaman per jenis transaksi.`);
+  } catch (e) {
+    kabar(`Penelusuran gagal: ${e.message}. Periksa alamat, rantai, dan kunci API. Bila peramban memblokir permintaan, coba lagi dari jaringan lain.`);
+  } finally {
+    $("tombol-cari").disabled = false;
+  }
+}
+
+function tampilkan(rantai, alamat, transfer, d) {
+  const labelSendiri = d.cari(rantai, alamat);
+  const per = new Map();
+  let masuk = 0, keluar = 0, takBernilai = 0;
+  const stempelKeluar = [];
+  const tujuan = new Map();
+  for (const t of transfer) {
+    const keluarIni = normal(t.dari) === alamat;
+    const lawan = keluarIni ? t.ke : t.dari;
+    const k = d.kelas(rantai, lawan);
+    const v = d.nilai(t);
+    if (keluarIni) stempelKeluar.push(t.waktu);
+    if (!v) { takBernilai++; continue; }
+    const kunciP = k.kunci;
+    const o = per.get(kunciP) || { k, masuk: 0, keluar: 0, n: 0 };
+    o[keluarIni ? "keluar" : "masuk"] += v.usd; o.n++;
+    per.set(kunciP, o);
+    if (keluarIni) { keluar += v.usd; const x = tujuan.get(kunciP) || { k, nilai: 0, n: 0 }; x.nilai += v.usd; x.n++; tujuan.set(kunciP, x); }
+    else masuk += v.usd;
+  }
+
+  $("hasil").hidden = false;
+  $("judul-hasil").textContent = labelSendiri?.entitas || labelSendiri?.protokol ? `Alamat berlabel: ${labelSendiri.nama}` : "Alamat tak berlabel";
+  $("ringkas-hasil").replaceChildren(el("span", { class: "kode" }, alamat));
+  const waktu = transfer.map((t) => t.waktu).filter(Boolean).sort((a, b) => a - b);
+  const tgl = (s) => new Date(s * 1000).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+  const fakta = [
+    ["Transfer dibaca", bilangan(transfer.length)],
+    ["Rentang waktu", waktu.length ? `${tgl(waktu[0])} sampai ${tgl(waktu[waktu.length - 1])}` : "–"],
+    ["Nilai masuk", dolar(masuk)],
+    ["Nilai keluar", dolar(keluar)],
+    ["Transfer tanpa harga", `${bilangan(takBernilai)}${d.hargaAda ? "" : " (seri harga belum diterbitkan; hanya stablecoin yang dinilai)"}`],
+  ];
+  if (labelSendiri) fakta.push(["Sumber label", `${labelSendiri.sumber}, keyakinan ${labelSendiri.keyakinan}`]);
+  $("fakta-hasil").replaceChildren(...fakta.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]));
+
+  // indikasi peran
+  const dominan = [...tujuan.values()].sort((a, b) => b.nilai - a.nilai)[0];
+  const porsi = dominan && keluar > 0 ? dominan.nilai / keluar : 0;
+  const ambang = d.parameter.ambang.porsi_terusan;
+  const kotak = $("peran");
+  if (dominan && dominan.k.kelas !== "tak-berlabel" && porsi >= ambang && dominan.n >= d.parameter.ambang.min_transfer_terusan) {
+    const jenis = dominan.k.kelas === "id" ? "pedagang aset kripto di Indonesia" : dominan.k.kelas === "asing" ? `layanan luar negeri (${dominan.k.entitas.yurisdiksi})` : "protokol";
+    kotak.replaceChildren(
+      el("p", {}, el("strong", {}, `Indikasi alamat setoran ${namaPihak(dominan.k)}`)),
+      el("p", { class: "bantu" }, `${persen(porsi)} nilai keluar diteruskan ke ${jenis} dalam ${bilangan(dominan.n)} transfer. Pemilik alamat kemungkinan nasabah layanan itu.`),
+      yakin(porsi >= 0.95 && dominan.n >= 5 ? "sedang" : "rendah"),
+    );
+  } else {
+    kotak.replaceChildren(
+      el("p", {}, el("strong", {}, "Tidak ada pola alamat setoran")),
+      el("p", { class: "bantu" }, dominan ? `Tujuan terbesar menerima ${persen(porsi)} nilai keluar, di bawah ambang ${persen(ambang)}.` : "Tidak ada transfer keluar yang dinilai."),
+    );
+  }
+
+  // zona waktu
+  const pz = peluangIndonesia(stempelKeluar, 0.5, d.parameter.zona, d.acuan);
+  const zona = [...new Set([...Object.keys(d.parameter.zona.w_id), ...Object.keys(d.parameter.zona.w_lain)])];
+  const terbaik = stempelKeluar.length >= 8 ? zonaTerbaik(stempelKeluar, zona, d.acuan) : null;
+  $("ket-zona").textContent = pz.dipakai
+    ? `${bilangan(pz.n)} transaksi keluar. Zona dengan kecocokan tertinggi UTC${Number(terbaik) >= 0 ? "+" : ""}${terbaik}. Dengan peluang awal 50%, pola jam memberi peluang penduduk zona Indonesia ${persen(pz.p)} (rasio kemungkinan ${pz.rasio.toFixed(2)}). Zona +7 dan +8 juga mencakup negara lain; ini indikasi, bukan bukti residensi.`
+    : `Hanya ${bilangan(pz.n)} transaksi keluar; paling sedikit ${d.parameter.zona.min_stempel} diperlukan untuk inferensi zona waktu.`;
+  gambarJam(histogramJam(stempelKeluar));
+
+  // tabel pihak lawan
+  const baris = [...per.values()].sort((a, b) => b.masuk + b.keluar - a.masuk - a.keluar).slice(0, 25);
+  const JENIS = { id: "Pedagang Indonesia", asing: "Layanan luar negeri", protokol: "Protokol", "tak-berlabel": "Tak berlabel", lain: "Lainnya" };
+  $("tabel-pihak").replaceChildren(
+    el("thead", {}, el("tr", {}, el("th", {}, "Pihak lawan"), el("th", {}, "Jenis"), el("th", {}, "Yurisdiksi"), el("th", { class: "ka" }, "Masuk"), el("th", { class: "ka" }, "Keluar"), el("th", { class: "ka" }, "Transfer"))),
+    el("tbody", {}, baris.map((o) => el("tr", {},
+      el("td", { class: "nama" }, namaPihak(o.k)),
+      el("td", {}, el("span", { class: "lencana", "data-s": o.k.kelas }, JENIS[o.k.kelas] || o.k.kelas)),
+      el("td", {}, o.k.entitas?.yurisdiksi || "–"),
+      el("td", { class: "ka" }, dolar(o.masuk)), el("td", { class: "ka" }, dolar(o.keluar)), el("td", { class: "ka" }, bilangan(o.n))))),
+  );
+}
+
+/** Histogram 24 jam dalam WIB; satu seri, tanpa legenda. */
+function gambarJam(hist) {
+  const wadah = $("grafik-jam");
+  wadah.replaceChildren();
+  const wib = Array.from({ length: 24 }, (_, h) => hist[(h - 7 + 24) % 24]);
+  const W = 520, H = 180, kiri = 28, bawah = 22, atas = 8;
+  const maks = Math.max(1, ...wib);
+  const pita = (W - kiri) / 24, lebar = Math.min(14, pita - 2);
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Jumlah transaksi keluar per jam WIB" });
+  const tip = buatTip(wadah);
+  for (const v of [Math.round(maks / 2), maks]) {
+    const y = H - bawah - (v / maks) * (H - bawah - atas);
+    s.append(svg("line", { class: "kisi-garis", x1: kiri, x2: W, y1: y, y2: y }), svg("text", { x: kiri - 6, y: y + 4, "text-anchor": "end" }, v));
+  }
+  wib.forEach((n, h) => {
+    const x = kiri + pita * h + (pita - lebar) / 2;
+    const tinggi = (n / maks) * (H - bawah - atas);
+    const g = svg("g", { class: "kolom", tabindex: 0, "aria-label": `Pukul ${h}: ${n} transaksi` });
+    g.append(svg("rect", { class: "target", x: kiri + pita * h, y: atas, width: pita, height: H - bawah - atas }));
+    if (n) g.append(svg("rect", { class: "batang", x, y: H - bawah - tinggi, width: lebar, height: tinggi, rx: Math.min(3, tinggi / 2), fill: "var(--masuk)" }));
+    const tampil = () => tip.tampil([el("div", { class: "judul" }, `Pukul ${String(h).padStart(2, "0")}.00–${String(h).padStart(2, "0")}.59 WIB`), barisTip("var(--masuk)", "Transaksi keluar", bilangan(n))], (x + lebar / 2) * wadah.clientWidth / W, 10);
+    g.addEventListener("pointerenter", tampil); g.addEventListener("focus", tampil);
+    g.addEventListener("pointerleave", () => tip.sembunyi()); g.addEventListener("blur", () => tip.sembunyi());
+    s.append(g);
+    if (h % 3 === 0) s.append(svg("text", { x: kiri + pita * h + pita / 2, y: H - 6, "text-anchor": "middle" }, String(h).padStart(2, "0")));
+  });
+  s.append(svg("line", { class: "dasar", x1: kiri, x2: W, y1: H - bawah, y2: H - bawah }));
+  wadah.prepend(s);
+}
+
+$("rantai").addEventListener("change", aturKunci);
+$("form-cari").addEventListener("submit", telusuri);
+aturKunci();
