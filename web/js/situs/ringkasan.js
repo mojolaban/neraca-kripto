@@ -238,7 +238,7 @@ function gambarLawan() {
       el("td", {}, l.yurisdiksi),
       el("td", { class: "ka" }, el("div", { class: "batang-sel" }, uang(l.m), el("i", { style: `width:${Math.max(2, (l.m / maks) * 90)}px` }))),
       el("td", { class: "ka" }, el("div", { class: "batang-sel" }, uang(l.k), el("i", { class: "keluar", style: `width:${Math.max(2, (l.k / maks) * 90)}px` })))))
-      : el("tr", {}, el("td", { colspan: 5, class: "kosong-tabel" }, "Tidak ada pihak lawan yang cocok dengan pencarian."))),
+      : el("tr", {}, el("td", { colspan: 5, class: "kosong-tabel" }, N.lawan_terbesar.length ? "Tidak ada pihak lawan yang cocok dengan pencarian." : "Belum ada arus teramati dengan layanan atau protokol berlabel pada riwayat yang sudah ditarik."))),
   );
 }
 
@@ -337,7 +337,7 @@ async function mulai() {
   const asing = berisi ? N.lawan_terbesar.filter((l) => l.jenis === "asing").slice(0, 6) : [];
   const simpul = asing.length >= 2 ? asing.map((l) => ({ nama: l.nama, yurisdiksi: l.yurisdiksi, masuk: l.masuk, keluar: l.keluar }))
     : (N?.parameter?.p_id_layanan || []).filter((l) => ["binance", "okx", "bybit", "kucoin", "gate", "bitget"].includes(l.id)).map((l) => ({ nama: l.nama, masuk: 1, keluar: 1 }));
-  arusPahlawan($("kanvas-arus"), { simpul: simpul.length ? simpul : [{ nama: "Luar negeri", masuk: 1, keluar: 1 }], ilustrasi: asing.length < 2 });
+  arusPahlawan($("kanvas-arus"), { simpul: simpul.length ? simpul : [{ nama: "Luar negeri", masuk: 1, keluar: 1 }], ilustrasi: asing.length < 2, teksIlustrasi: berisi ? "Ilustrasi, belum ada arus dengan layanan berlabel" : "Ilustrasi, menunggu data" });
 
   for (const id of ["panel-grafik", "bagian-asal", "bagian-lawan", "bagian-cakupan"]) $(id).hidden = !berisi;
   $("panel-kosong").hidden = berisi;
@@ -360,6 +360,13 @@ async function mulai() {
     $("kendali").hidden = false;
   } else {
     saatTerlihat($("strip"), gambarStrip);
+    const d = N.cakupan.dompet_id || [];
+    const total = d.reduce((a, x) => a + x.alamat, 0), selesai = d.reduce((a, x) => a + x.selesai, 0);
+    if (total && selesai / total < 0.9) {
+      const p = el("div", { class: "sorotan waspada ungkap", role: "note", style: "margin:0 0 24px" },
+        el("p", {}, el("strong", {}, "Estimasi sementara. "), `Riwayat baru lengkap untuk ${bilangan(selesai)} dari ${bilangan(total)} dompet pedagang yang diketahui (${persen(selesai / total, 0)}), sehingga angka di halaman ini masih batas bawah yang belum mewakili seluruh arus. Cakupan bertambah setiap jalan data harian.`));
+      $("panel-grafik").before(p);
+    }
     gambarTahunan(); gambarBulanan(); gambarTabelTahunan(); gambarAsal(); gambarLawan(); gambarCakupan();
   }
   gambarBanding(); gambarAsumsi(); gambarUnduh();

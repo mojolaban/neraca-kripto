@@ -4,7 +4,7 @@
 
 const BIRU = "#4C9BFF", JINGGA = "#E46A2E";
 
-export function arusPahlawan(kanvas, { simpul, ilustrasi }) {
+export function arusPahlawan(kanvas, { simpul, ilustrasi, teksIlustrasi = "Ilustrasi, menunggu data" }) {
   const ctx = kanvas.getContext("2d");
   const kurangi = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let W = 0, H = 0, dpr = 1, jalur = [], partikel = [], hidup = true, terlihat = true, tAkhir = 0, idUlang = 0;
@@ -95,7 +95,7 @@ export function arusPahlawan(kanvas, { simpul, ilustrasi }) {
     ctx.fillStyle = "#0B1B2E"; ctx.font = "800 11px Jakarta, system-ui"; ctx.textAlign = "center"; ctx.fillText("ID", id.x, id.y + 0.5);
     ctx.fillStyle = "#fff"; ctx.font = "700 13px Jakarta, system-ui"; ctx.fillText("Indonesia", id.x, id.y + 34);
     ctx.font = "500 11px Jakarta, system-ui"; ctx.fillStyle = "rgba(143,163,188,.95)"; ctx.fillText("pedagang berizin", id.x, id.y + 50);
-    if (ilustrasi) { ctx.textAlign = "left"; ctx.font = "600 11px Jakarta, system-ui"; ctx.fillStyle = "rgba(245,165,36,.95)"; ctx.fillText("Ilustrasi, menunggu data", 16, 20); }
+    if (ilustrasi) { ctx.textAlign = "left"; ctx.font = "600 11px Jakarta, system-ui"; ctx.fillStyle = "rgba(245,165,36,.95)"; ctx.fillText(teksIlustrasi, 16, 20); }
   }
 
   function putar(t) {
