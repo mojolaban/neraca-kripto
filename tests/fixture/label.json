@@ -1,0 +1,46 @@
+{
+ "dibuat": "2024-04-01T00:00:00Z",
+ "sumber": [
+  "uji"
+ ],
+ "jumlah": 4,
+ "per_entitas": {},
+ "label": [
+  {
+   "rantai": "ethereum",
+   "alamat": "0x1d00000000000000000000000000000000000001",
+   "entitas": "indodax",
+   "nama": "Indodax (sintetis)",
+   "sumber": "uji",
+   "keyakinan": "tinggi",
+   "sumber_lain": []
+  },
+  {
+   "rantai": "ethereum",
+   "alamat": "0xb100000000000000000000000000000000000002",
+   "entitas": "binance",
+   "nama": "Binance (sintetis)",
+   "sumber": "uji",
+   "keyakinan": "tinggi",
+   "sumber_lain": []
+  },
+  {
+   "rantai": "tron",
+   "alamat": "TSintetisIndodaxTron11111111111111",
+   "entitas": "indodax",
+   "nama": "Indodax (sintetis)",
+   "sumber": "uji",
+   "keyakinan": "tinggi",
+   "sumber_lain": []
+  },
+  {
+   "rantai": "tron",
+   "alamat": "TSintetisBinanceTron11111111111111",
+   "entitas": "binance",
+   "nama": "Binance (sintetis)",
+   "sumber": "uji",
+   "keyakinan": "tinggi",
+   "sumber_lain": []
+  }
+ ]
+}
