@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Metodologi: Neraca Kripto Indonesia</title>
+<meta name="description" content="Model atribusi berlapis untuk mengestimasi arus aset kripto masuk dan keluar Indonesia dari data blockchain publik.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='4' fill='%231A1D21'/%3E%3Cpath d='M4 10h12' stroke='%23fff' stroke-width='1.5'/%3E%3Cpath d='M7 9V5M10 9V3M13 9V6' stroke='%230072B2' stroke-width='2'/%3E%3Cpath d='M7 11v3M10 11v5M13 11v2' stroke='%23D55E00' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<header class="atas">
+  <div class="dalam">
+    <a class="merek" href="./">
+      <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="4" fill="#1A1D21"/><path d="M4 10h12" stroke="#fff" stroke-width="1.5"/><path d="M7 9V5M10 9V3M13 9V6" stroke="#0072B2" stroke-width="2"/><path d="M7 11v3M10 11v5M13 11v2" stroke="#D55E00" stroke-width="2"/></svg>
+      Neraca Kripto Indonesia
+    </a>
+    <nav class="utama" aria-label="Halaman">
+      <a href="./">Ringkasan</a>
+      <a href="metodologi.html" aria-current="page">Metodologi</a>
+      <a href="jelajah.html">Jelajah alamat</a>
+      <a href="./#unduh">Data</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div>
+    <h1>Metodologi</h1>
+    <p class="lead">Bagaimana nilai aset kripto yang masuk dan keluar Indonesia diestimasi dari blockchain publik, asumsi apa yang dipakai, dan di mana estimasi ini bisa keliru.</p>
+  </div>
+
+  <div class="dua-kol">
+    <nav class="isi-hal" aria-label="Isi halaman">
+      <ol>
+        <li><a href="#pertanyaan">Pertanyaan</a></li>
+        <li><a href="#definisi">Dua definisi lintas batas</a></li>
+        <li><a href="#lapisan">Model berlapis</a></li>
+        <li><a href="#sampel">Sampel dan penaksir</a></li>
+        <li><a href="#zona">Inferensi zona waktu</a></li>
+        <li><a href="#nilai">Penilaian</a></li>
+        <li><a href="#sumber">Sumber data</a></li>
+        <li><a href="#rentang">Rentang dan keyakinan</a></li>
+        <li><a href="#batas">Keterbatasan</a></li>
+        <li><a href="#privasi">Privasi</a></li>
+        <li><a href="#pustaka">Pustaka</a></li>
+      </ol>
+    </nav>
+
+    <div class="prosa">
+      <section id="pertanyaan">
+        <h2>Pertanyaan yang dijawab</h2>
+        <p>Berapa nilai aset kripto yang berpindah dari luar negeri ke Indonesia, dan dari Indonesia ke luar negeri, sejak transaksi on-chain pertama yang dapat ditemukan sampai hari ini?</p>
+        <p>Yang diukur adalah <strong>arus</strong> (nilai transfer pada tanggal transfer), bukan saldo. Hanya transfer yang tercatat di blockchain yang terlihat. Perdagangan di dalam buku pedagang atau bursa, yang merupakan sebagian besar nilai transaksi yang dilaporkan OJK, tidak tercatat on-chain dan tidak masuk estimasi ini. Karena itu angka on-chain dan nilai transaksi OJK mengukur hal yang berbeda.</p>
+        <p>Blockchain tidak mencatat kewarganegaraan atau domisili. Setiap atribusi ke Indonesia adalah <strong>indikasi</strong> yang dibangun dari label alamat, pola perilaku, dan asumsi yang dinyatakan terbuka.</p>
+      </section>
+
+      <section id="definisi">
+        <h2>Dua definisi lintas batas</h2>
+        <p>Literatur memakai dua pendekatan yang memberi angka berbeda. Situs ini menampilkan keduanya.</p>
+        <ul>
+          <li><strong>A. Yurisdiksi layanan.</strong> Arus antara layanan yang berizin di Indonesia dan layanan yang diatur di negara lain dihitung penuh sebagai arus lintas batas. Lokasi penyedia layanan dipakai sebagai proksi residensi, salah satu pendekatan pengukuran yang diulas Cardozo dkk. (IMF WP/24/261). Kerangka mereka mendefinisikan arus kripto lintas batas sebagai perpindahan kepemilikan antara penduduk dan bukan penduduk.</li>
+          <li><strong>B. Residensi pengguna.</strong> Nilai yang berpindah dari pedagang Indonesia ke bursa luar negeri tetap milik penduduk Indonesia bila pemakainya orang Indonesia. Arus dengan layanan luar negeri dikalikan porsi pengguna bukan-Indonesia di layanan tersebut. Ini mengikuti logika pembagian nilai per negara yang dipakai Chainalysis, yang membagi arus tiap layanan menurut sebaran lalu lintas web.</li>
+        </ul>
+        <p>Definisi A selalu sama atau lebih besar daripada B. Selisihnya menunjukkan seberapa besar arus ke bursa luar negeri yang kemungkinan masih milik penduduk Indonesia, yang relevan untuk pengawasan kepatuhan pajak.</p>
+      </section>
+
+      <section id="lapisan">
+        <h2>Model berlapis</h2>
+        <p>Setiap lapisan menangani satu jenis ketidakpastian. Lapisan bawah teramati langsung; lapisan atas makin bergantung pada model.</p>
+        <ol class="lapisan">
+          <li><b class="k">L1</b><div><strong>Atribusi langsung dompet pedagang Indonesia</strong>Dompet panas dan dingin pedagang aset kripto berizin OJK diambil dari label terbuka (adaptor bursa DefiLlama, eth-labels) dan daftar manual. Seluruh riwayat transfer dompet ini ditarik. Setiap transfer diklasifikasikan menurut pihak lawannya: layanan luar negeri berlabel, pedagang Indonesia lain, protokol, atau tak berlabel. Transfer antardompet satu pedagang dibuang sebagai transfer internal; transfer antarpedagang Indonesia dicatat sekali.</div></li>
+          <li><b class="k">L2</b><div><strong>Penafsiran pihak lawan tak berlabel</strong>Bursa memberi setiap nasabah alamat setoran sendiri lalu menyapu saldonya ke dompet panas (heuristik alamat setoran, Victor 2020). Maka pihak tak berlabel yang mengirim ke pedagang Indonesia dan meneruskan sebagian besar nilainya ke pedagang itu adalah alamat setoran pedagang; asal dana sesungguhnya diuraikan satu lompatan ke belakang. Pihak yang menerima dari pedagang Indonesia lalu meneruskan ke bursa luar negeri adalah alamat setoran bursa luar negeri, sehingga arusnya lintas batas. Pihak lain diperlakukan sebagai dompet pribadi. Karena pihak tak berlabel berjumlah jutaan, yang ditafsirkan adalah sampel berstrata (lihat di bawah).</div></li>
+          <li><b class="k">L3</b><div><strong>Pembagian pengguna layanan luar negeri</strong>Untuk definisi B, arus dengan setiap bursa luar negeri dikalikan (1 − p<sub>ID</sub>), dengan p<sub>ID</sub> porsi pengguna Indonesia di bursa itu. Nilai awal berasal dari pangsa lalu lintas web dan ditandai sebagai asumsi.</div></li>
+          <li><b class="k">L4</b><div><strong>Residensi dompet pribadi dari zona waktu</strong>Dompet pribadi yang menarik dari pedagang berizin hampir pasti milik nasabah yang lolos KYC Indonesia, tetapi dapat juga milik bukan penduduk. Peluang awalnya dikoreksi dengan pola jam transaksi dompet itu sendiri (lihat inferensi zona waktu).</div></li>
+          <li><b class="k">L5</b><div><strong>Stablecoin rupiah</strong>Transfer IDRT dan XIDR dinilai dengan kurs harian. Penerbit stablecoin rupiah diperlakukan terpisah agar pencetakan dan penebusan tidak terhitung sebagai arus lintas batas.</div></li>
+        </ol>
+        <p>Untuk satu tahun t, rantai r, dan arah d (masuk atau keluar), dengan U nilai arus dengan pihak tak berlabel, B nilai arus dengan layanan luar negeri berlabel, dan R rasio dari sampel:</p>
+        <div class="rumus">A(t,r,d) = B + U × [ R_asing + R_pribadi − R_pribadi,ID ]
+B(t,r,d) = Σ_bursa B_bursa × (1 − p_ID,bursa)
+         + U × [ R_asing × (1 − p̄_ID) + R_pribadi − R_pribadi,ID ]
+Domestik = arus antarpedagang Indonesia + U × [ R_layanan,ID + R_pribadi,ID ]</div>
+        <p>Arus dengan protokol (jembatan, DeFi, pencampur) tidak memiliki yurisdiksi dan dilaporkan terpisah. Ini batas bawah yang disengaja: sebagian dana yang lewat jembatan atau DeFi akhirnya ke luar negeri.</p>
+      </section>
+
+      <section id="sampel">
+        <h2>Sampel dan penaksir</h2>
+        <p>Untuk setiap kombinasi tahun, rantai, dan arah, seluruh pihak tak berlabel menjadi kerangka sampel dengan bobot nilai arusnya. Sampel ditarik dalam dua strata:</p>
+        <ul>
+          <li><strong>Strata pasti:</strong> 30 pihak bernilai terbesar, peluang terpilih 1. Arus kripto sangat terpusat sehingga beberapa pihak besar menentukan sebagian besar nilai.</li>
+          <li><strong>Strata acak:</strong> 60 pihak dari sisanya, acak sederhana tanpa pengembalian dengan semai tetap sehingga dapat diulang.</li>
+        </ul>
+        <p>Rasio setiap kelas ditaksir dengan penaksir Horvitz–Thompson dan galat bakunya dengan linearisasi, termasuk koreksi populasi hingga:</p>
+        <div class="rumus">T̂   = Σ_pasti y_i + (N/m) Σ_acak y_i
+R̂_k = T̂_k / T̂
+SE(R̂_k) = √[ N² (1 − m/N) s²_d / m ] / T̂,   d_i = y_ik − R̂_k y_i</div>
+        <p>Bila anggaran API habis sebelum seluruh sampel ditafsirkan, hanya unit acak yang merupakan awalan urutan undian yang dipakai, sehingga tetap merupakan sampel acak; peluang terpilihnya dihitung ulang. Tahun tanpa sampel memakai rasio prior yang dinyatakan di <a href="data/konfigurasi/parameter.json">parameter.json</a> dan diberi keyakinan rendah.</p>
+      </section>
+
+      <section id="zona">
+        <h2>Inferensi zona waktu</h2>
+        <p>Orang bertransaksi mengikuti ritme harian: sepi dini hari, ramai sore dan malam. Histogram jam UTC dari transaksi yang ditandatangani satu dompet dibandingkan dengan kurva aktivitas acuan yang digeser ke setiap zona waktu. Aktivitas menurut jam dipakai sebagai kuasi-pengenal pengguna dalam penelitian deanonimisasi Ethereum (Béres dkk., 2021), dan pola waktu transaksi termasuk ciri yang dipakai Reuter (IMF WP/25/141) untuk memetakan arus stablecoin antarnegara.</p>
+        <div class="rumus">P(ID | jam) = π L_ID / ( π L_ID + (1 − π) L_lain )
+L_ID   = Σ_z∈{+7,+8,+9} w_z  Π_h a(h + z)^(λ n_h)
+L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
+        <p>π adalah peluang awal dari lapisan sebelumnya. Bobot zona Indonesia mengikuti sebaran penduduk WIB, WITA, dan WIT; bobot zona lain mengikuti perkiraan sebaran pengguna kripto dunia. Pangkat λ meredam bobot dompet yang sangat aktif karena transaksi satu dompet saling bergantung. Dompet dengan kurang dari 8 transaksi tidak dikoreksi.</p>
+        <p>Kurva acuan dikalibrasi dari data: jam setoran pengguna ke alamat setoran pedagang Indonesia (yang ditemukan di L2) dianggap berzona WIB. Kalibrasi baru dipakai setelah terkumpul paling sedikit 500 stempel waktu. Zona +7 dan +8 juga dihuni Thailand, Vietnam, Malaysia, Singapura, Filipina, dan Tiongkok, sehingga bukti zona waktu hanya menggeser peluang, tidak pernah memastikan residensi.</p>
+      </section>
+
+      <section id="nilai">
+        <h2>Penilaian</h2>
+        <ul>
+          <li>Harga harian dalam dolar AS dari API harga terbuka DefiLlama, pada tanggal transfer, dengan pencarian mundur paling jauh 7 hari.</li>
+          <li>Stablecoin dolar dinilai 1 dolar; stablecoin rupiah dinilai dengan kurs.</li>
+          <li>Kurs rupiah harian dari Frankfurter, yang menerbitkan kurs acuan Bank Sentral Eropa. Kurs ini berbeda dari kurs Menteri Keuangan untuk keperluan perpajakan; untuk penghitungan pajak gunakan kurs KMK.</li>
+          <li>Token di luar daftar putih <a href="data/konfigurasi/aset.json">aset.json</a> tidak dinilai dan dihitung terpisah sebagai transfer tanpa harga. Ini mencegah token sampah atau token palsu menggelembungkan angka.</li>
+        </ul>
+      </section>
+
+      <section id="sumber">
+        <h2>Sumber data</h2>
+        <table class="data">
+          <thead><tr><th>Sumber</th><th>Dipakai untuk</th><th>Batas paket gratis</th></tr></thead>
+          <tbody>
+            <tr><td class="nama">Etherscan API V2</td><td>Ethereum, Polygon, Arbitrum: transaksi, transaksi internal, transfer token</td><td>3 panggilan per detik, 100.000 per hari; BNB Chain, Base, OP, dan Avalanche hanya untuk paket berbayar</td></tr>
+            <tr><td class="nama">TronGrid</td><td>TRON: transfer TRC-20 dan TRX</td><td>Kuota harian per kunci</td></tr>
+            <tr><td class="nama">mempool.space</td><td>Bitcoin</td><td>Tanpa kunci, dibatasi laju</td></tr>
+            <tr><td class="nama">DefiLlama</td><td>Harga harian dan alamat dompet bursa dari adaptor terbuka</td><td>Tanpa kunci</td></tr>
+            <tr><td class="nama">eth-labels</td><td>Label alamat EVM</td><td>Berkas terbuka</td></tr>
+            <tr><td class="nama">Binance Proof of Reserves</td><td>Alamat cadangan Binance</td><td>Tanpa kunci</td></tr>
+            <tr><td class="nama">Frankfurter</td><td>Kurs USD/IDR harian</td><td>Tanpa kunci</td></tr>
+          </tbody>
+        </table>
+        <p>Riwayat lengkap dibangun bertahap. Setiap jalan harian melanjutkan dari blok atau stempel waktu terakhir yang tersimpan, dengan anggaran panggilan di bawah batas harian penyedia. Keadaan antarjalan disimpan di cache GitHub Actions dan tidak diterbitkan.</p>
+      </section>
+
+      <section id="rentang">
+        <h2>Rentang dan keyakinan</h2>
+        <p>Tiga skenario dihitung untuk setiap tahun. Skenario rendah memberi arus lintas batas terkecil: peluang residensi Indonesia dan porsi pengguna Indonesia di bursa luar negeri pada nilai tertinggi, rasio sampel dikurangi 1,645 galat baku. Skenario tinggi sebaliknya. Rentang ini mencakup galat sampel dan ketidakpastian asumsi, tetapi tidak mencakup kesalahan label.</p>
+        <p>Setiap kesimpulan tahunan menyimpan hash SHA-256 atas masukan yang dipakai, daftar heuristik, dan tingkat keyakinan:</p>
+        <ul>
+          <li><strong>Tinggi:</strong> semua rasio dari sampel yang lengkap, paling sedikit 60 pihak.</li>
+          <li><strong>Sedang:</strong> sebagian rasio dari sampel.</li>
+          <li><strong>Rendah:</strong> rasio dari prior.</li>
+        </ul>
+      </section>
+
+      <section id="batas">
+        <h2>Keterbatasan</h2>
+        <ul>
+          <li><strong>Label pedagang Indonesia masih tipis.</strong> Label terbuka hanya memuat sebagian dompet pedagang berizin. Estimasi adalah batas bawah sampai daftar dompet diperkaya, misalnya dari permintaan data kepada pedagang atau OJK, dan dimasukkan ke <code>alamat-manual.csv</code>.</li>
+          <li><strong>Dompet pribadi ke dompet pribadi lintas negara</strong> yang tidak pernah menyentuh pedagang Indonesia tidak terlihat dari sudut pandang L1. Bagian ini hanya dapat didekati dengan pembagian ala Chainalysis atas arus global, dan tidak dihitung di sini.</li>
+          <li><strong>Rantai yang belum tercakup:</strong> BNB Chain, Solana, Base, dan rantai lain memerlukan API berbayar atau penyedia lain. Sebagian arus Indonesia, terutama USDT, berpindah lewat rantai tersebut.</li>
+          <li><strong>Bursa luar negeri yang melayani pengguna Indonesia</strong> melalui afiliasi lokal (misalnya kepemilikan atau kustodi bersama) dapat membuat batas antara arus domestik dan lintas batas kabur. Status setiap entitas dicatat di <a href="data/konfigurasi/entitas.json">entitas.json</a>.</li>
+          <li><strong>UTXO Bitcoin</strong> tidak memiliki pasangan pengirim dan penerima tunggal. Pihak lawan diambil dari input asing pertama untuk arus masuk bersih dan output asing terbesar untuk arus keluar bersih.</li>
+        </ul>
+      </section>
+
+      <section id="privasi">
+        <h2>Privasi</h2>
+        <p>Semua masukan adalah data blockchain publik dan sumber terbit. Tidak ada data wajib pajak yang dipakai atau diterbitkan. Alamat dompet pribadi tak berlabel hanya disimpan di cache kerja untuk penarikan sampel dan tidak pernah diterbitkan; yang diterbitkan hanya agregat, rasio, dan label alamat layanan yang berasal dari sumber terbuka.</p>
+        <p>Halaman <a href="jelajah.html">Jelajah alamat</a> mengirim permintaan langsung dari peramban ke penyedia API. Jangan memasukkan alamat yang berasal dari data wajib pajak atau kasus, karena penyedia pihak ketiga dapat mencatat permintaan itu.</p>
+      </section>
+
+      <section id="pustaka">
+        <h2>Pustaka</h2>
+        <ul class="pustaka">
+          <li>Auer, R., Lewrick, U., &amp; Paulick, J. (2025). DeFiying gravity? An empirical analysis of cross-border Bitcoin, Ether and stablecoin flows. <em>BIS Working Papers</em> No 1265.</li>
+          <li>Béres, F., Seres, I. A., Benczúr, A. A., &amp; Quintyne-Collins, M. (2021). Blockchain is watching you: Profiling and deanonymizing Ethereum users. <em>2021 IEEE International Conference on Decentralized Applications and Infrastructures (DAPPS)</em>, 69–78. <a href="https://doi.org/10.1109/DAPPS52256.2021.00013">doi:10.1109/DAPPS52256.2021.00013</a></li>
+          <li>Cardozo, P., Fernández, A., Jiang, J., &amp; Rojas, F. (2024). On cross-border crypto flows: Measurement, drivers, and policy implications. <em>IMF Working Paper</em> WP/24/261. <a href="https://doi.org/10.5089/9798400294501.001">doi:10.5089/9798400294501.001</a></li>
+          <li>Cerutti, E., Chen, J., &amp; Hengge, M. (2024). A primer on Bitcoin cross-border flows: Measurement and drivers. <em>IMF Working Paper</em> WP/24/85.</li>
+          <li>Chainalysis. <em>The Geography of Cryptocurrency Report</em>, edisi 2024 dan 2025, bagian metodologi.</li>
+          <li>OECD (2022). <em>Crypto-Asset Reporting Framework and Amendments to the Common Reporting Standard</em>.</li>
+          <li>Otoritas Jasa Keuangan dan Bappebti. Siaran pers nilai transaksi dan jumlah konsumen aset kripto, 2020–2026.</li>
+          <li>Reuter, M. (2025). Decrypting crypto: How to estimate international stablecoin flows. <em>IMF Working Paper</em> WP/25/141. <a href="https://doi.org/10.5089/9798229016186.001">doi:10.5089/9798229016186.001</a></li>
+          <li>Victor, F. (2020). Address clustering heuristics for Ethereum. <em>Financial Cryptography and Data Security 2020</em>, LNCS 12059. Springer.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="kaki">
+  <div class="dalam">
+    <p>Alat kajian terbuka untuk mendukung analisis Direktorat Jenderal Pajak. Bukan publikasi resmi pemerintah.</p>
+    <p><a href="./">Ringkasan</a>&emsp;<a href="https://github.com/mojolaban/neraca-kripto">Kode sumber (MIT)</a></p>
+  </div>
+</footer>
+</body>
+</html>

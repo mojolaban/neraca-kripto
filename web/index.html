@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neraca Kripto Indonesia: estimasi arus aset kripto masuk dan keluar</title>
+<meta name="description" content="Estimasi terbuka nilai aset kripto yang masuk dan keluar Indonesia dari data blockchain publik, dengan metode berlapis dan rentang ketidakpastian.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='4' fill='%231A1D21'/%3E%3Cpath d='M4 10h12' stroke='%23fff' stroke-width='1.5'/%3E%3Cpath d='M7 9V5M10 9V3M13 9V6' stroke='%230072B2' stroke-width='2'/%3E%3Cpath d='M7 11v3M10 11v5M13 11v2' stroke='%23D55E00' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<header class="atas">
+  <div class="dalam">
+    <a class="merek" href="./">
+      <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="4" fill="#1A1D21"/><path d="M4 10h12" stroke="#fff" stroke-width="1.5"/><path d="M7 9V5M10 9V3M13 9V6" stroke="#0072B2" stroke-width="2"/><path d="M7 11v3M10 11v5M13 11v2" stroke="#D55E00" stroke-width="2"/></svg>
+      Neraca Kripto Indonesia
+    </a>
+    <nav class="utama" aria-label="Halaman">
+      <a href="./" aria-current="page">Ringkasan</a>
+      <a href="metodologi.html">Metodologi</a>
+      <a href="jelajah.html">Jelajah alamat</a>
+      <a href="#unduh">Data</a>
+    </nav>
+    <span class="status" id="status-atas"></span>
+  </div>
+</header>
+
+<main>
+  <div class="kepala">
+    <div>
+      <h1>Estimasi arus aset kripto masuk dan keluar Indonesia sepanjang riwayat on‑chain</h1>
+      <p class="lead">Dihitung dari data blockchain publik, mulai dari dompet pedagang aset kripto berizin di Indonesia dan pihak lawannya. Setiap angka adalah rentang estimasi dengan asumsi yang dapat diperiksa, bukan temuan pasti.</p>
+    </div>
+    <div class="kendali" id="kendali">
+      <div class="segmen" role="group" aria-label="Definisi lintas batas">
+        <button type="button" data-def="A" aria-pressed="true" title="Arus antara layanan Indonesia dan layanan yang diatur di luar negeri dihitung penuh">Yurisdiksi layanan</button>
+        <button type="button" data-def="B" aria-pressed="false" title="Arus dengan layanan luar negeri dikurangi porsi pengguna Indonesia di layanan itu">Residensi pengguna</button>
+      </div>
+      <div class="segmen" role="group" aria-label="Mata uang">
+        <button type="button" data-mata="idr" aria-pressed="true">Rupiah</button>
+        <button type="button" data-mata="usd" aria-pressed="false">Dolar AS</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="panel kosong" id="kosong" hidden>
+    <h2>Data on-chain belum ditarik</h2>
+    <p class="bantu">Situs ini sudah terpasang, tetapi pipa data belum pernah berjalan sehingga belum ada estimasi yang dapat ditampilkan. Tidak ada angka contoh atau simulasi di halaman ini. Bagian pembanding dan asumsi di bawah sudah berisi data terbit.</p>
+    <p><strong>Untuk pengelola repositori:</strong></p>
+    <ol>
+      <li>Tambahkan rahasia <code>ETHERSCAN_API_KEY</code> dan <code>TRONGRID_API_KEY</code> di Settings, Secrets and variables, Actions.</li>
+      <li>Jalankan alur kerja <em>Perbarui data</em> dari tab Actions. Alur ini juga berjalan otomatis setiap hari.</li>
+      <li>Riwayat lengkap dibangun bertahap dalam beberapa jalan harian karena batas paket gratis penyedia API. Halaman ini menampilkan cakupan setiap kali diperbarui.</li>
+    </ol>
+  </section>
+
+  <section class="panel" id="utama" hidden>
+    <div class="rentang" id="rentang"></div>
+    <div class="ket-grafik" aria-hidden="true">
+      <span><i style="background:var(--masuk)"></i>Masuk ke Indonesia</span>
+      <span><i style="background:var(--keluar)"></i>Keluar dari Indonesia</span>
+      <span><i class="kumis"></i>Rentang rendah sampai tinggi</span>
+      <span class="redup" id="ket-satuan"></span>
+    </div>
+    <div class="grafik" id="grafik-tahunan"></div>
+    <details class="tabel">
+      <summary>Tampilkan sebagai tabel</summary>
+      <div class="gulir"><table class="data" id="tabel-tahunan"></table></div>
+    </details>
+  </section>
+
+  <section class="panel" id="bagian-asal" hidden>
+    <h2>Dari mana angka ini berasal</h2>
+    <p class="bantu">Kumulatif skenario tengah, definisi yurisdiksi layanan. Hanya arus yang menyentuh dompet pedagang Indonesia yang teramati langsung; arus dengan dompet tak berlabel diatribusikan dari sampel yang ditafsirkan satu per satu.</p>
+    <ul class="asal" id="asal"></ul>
+  </section>
+
+  <section class="panel" id="bagian-lawan" hidden>
+    <h2>Layanan dan protokol berlabel yang paling banyak bertransaksi dengan pedagang Indonesia</h2>
+    <p class="bantu">Nilai teramati langsung dari transfer antara dompet pedagang Indonesia dan dompet berlabel. Label berasal dari sumber terbuka dan dapat keliru; lihat tingkat keyakinan di berkas label.</p>
+    <div class="gulir"><table class="data" id="tabel-lawan"></table></div>
+  </section>
+
+  <div class="kisi-2" id="bagian-cakupan" hidden>
+    <section class="panel">
+      <h2>Cakupan</h2>
+      <p class="bantu">Seberapa lengkap riwayat yang sudah ditarik. Estimasi naik seiring riwayat dompet yang selesai ditarik.</p>
+      <dl class="fakta" id="fakta-cakupan"></dl>
+      <h3>Pedagang Indonesia</h3>
+      <div class="gulir"><table class="data" id="tabel-entitas"></table></div>
+    </section>
+    <section class="panel">
+      <h2>Rantai dan aset</h2>
+      <p class="bantu">Arus teramati per rantai (semua pihak lawan) dan porsi nilai per aset.</p>
+      <div class="gulir"><table class="data" id="tabel-rantai"></table></div>
+      <h3>Aset terbesar menurut nilai</h3>
+      <div class="gulir"><table class="data" id="tabel-aset"></table></div>
+    </section>
+  </div>
+
+  <section class="panel" id="bagian-banding">
+    <h2>Pembanding dari sumber terbit</h2>
+    <p class="bantu">Nilai transaksi pedagang berizin sebagian besar terjadi di buku pedagang, bukan di blockchain, sehingga tidak sebanding langsung dengan arus on-chain. Rasio di bawah dipakai untuk memeriksa orde besaran, bukan untuk mencocokkan angka.</p>
+    <div class="gulir"><table class="data" id="tabel-banding"></table></div>
+    <h3>Pembanding lain</h3>
+    <div class="gulir"><table class="data" id="tabel-banding-lain"></table></div>
+  </section>
+
+  <section class="panel" id="bagian-asumsi">
+    <h2>Asumsi yang paling memengaruhi hasil</h2>
+    <p class="bantu">Porsi pengguna Indonesia di layanan luar negeri dipakai untuk definisi residensi pengguna. Nilainya asumsi awal dari pangsa lalu lintas web dan harus diganti dengan data yang lebih baik, misalnya pertukaran informasi CARF. Semua parameter ada di <a href="data/konfigurasi/parameter.json">parameter.json</a> dan <a href="data/konfigurasi/entitas.json">entitas.json</a>.</p>
+    <details class="tabel">
+      <summary>Porsi pengguna Indonesia per layanan luar negeri</summary>
+      <div class="gulir"><table class="data" id="tabel-asumsi"></table></div>
+    </details>
+  </section>
+
+  <section class="panel" id="unduh">
+    <h2>Data</h2>
+    <p class="bantu">Semua berkas diperbarui oleh alur kerja harian. Alamat dompet pribadi tak berlabel tidak pernah diterbitkan.</p>
+    <ul class="unduh">
+      <li><a href="data/neraca.json">neraca.json<small>Seluruh estimasi, rincian, cakupan, hash bukti</small></a></li>
+      <li><a href="data/unduh/neraca-tahunan.csv">neraca-tahunan.csv<small>Estimasi per tahun, dua definisi, tiga skenario</small></a></li>
+      <li><a href="data/unduh/arus-bulanan.csv">arus-bulanan.csv<small>Arus teramati per bulan menurut kelas pihak lawan</small></a></li>
+      <li><a href="data/unduh/lawan-berlabel.csv">lawan-berlabel.csv<small>Layanan dan protokol berlabel terbesar</small></a></li>
+      <li><a href="data/sampel/taksiran.json">sampel/taksiran.json<small>Rasio hasil sampel dan galat baku</small></a></li>
+      <li><a href="data/label/alamat.json">label/alamat.json<small>Registri label alamat layanan dan sumbernya</small></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="kaki">
+  <div class="dalam">
+    <p>Alat kajian terbuka untuk mendukung analisis Direktorat Jenderal Pajak. Bukan publikasi resmi pemerintah. Seluruh data berasal dari blockchain publik dan sumber terbit; tidak ada data wajib pajak.</p>
+    <p><a href="metodologi.html">Metodologi</a>&emsp;<a href="https://github.com/mojolaban/neraca-kripto">Kode sumber (MIT)</a></p>
+  </div>
+</footer>
+<script type="module" src="js/situs/ringkasan.js"></script>
+</body>
+</html>
