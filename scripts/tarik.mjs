@@ -1,0 +1,222 @@
+// Lapisan 1: tarik seluruh riwayat transfer dompet entitas Indonesia secara
+// bertahap (berkelanjutan antarjalan), nilai dalam USD dan IDR, lalu agregasi.
+//
+// Keadaan (titik lanjut, agregat, kerangka pihak lawan) disimpan di .cache/
+// yang dipertahankan GitHub Actions cache. Yang diterbitkan hanya agregat.
+//
+// Variabel lingkungan: ETHERSCAN_API_KEY, TRONGRID_API_KEY.
+// Opsi: --rantai=ethereum,tron  --menit=300  --ambil=modul-uji (untuk tes)
+
+import { join } from "node:path";
+import { konfigurasi, baca, tulis, log, tenggat, argumen, CACHE, TERBIT } from "./umum.mjs";
+import { etherscan, trongrid, mempool, buatPembatas, GalatSumber } from "../web/js/inti/sumber.js";
+import { dariEtherscanTx, dariEtherscanToken, dariTronTrc20, dariTronTrx, dariMempool } from "../web/js/inti/normalisasi.js";
+import { indeks } from "../web/js/inti/label.js";
+import { buatPenilai } from "../web/js/inti/nilai.js";
+import { buatKlasifikasi, agregatBaru, catat } from "../web/js/inti/agregat.js";
+import { kunci as kunciAlamat } from "../web/js/inti/kode.js";
+
+const EVM = ["ethereum", "polygon", "arbitrum"];
+
+export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cache = CACHE, terbit = TERBIT } = {}) {
+  const { aset, entitas, parameter } = konfigurasi();
+  const label = baca(join(terbit, "label", "alamat.json"), { label: [] }).label;
+  const harga = baca(join(terbit, "harga", "harga.json"), { seri: {} }).seri;
+  const kurs = baca(join(terbit, "harga", "kurs.json"), { seri: {} }).seri;
+  const keadaan = baca(join(cache, "keadaan.json"), { alamat: {} });
+  const ag = baca(join(cache, "agregat.json"), agregatBaru());
+  const pihak = {};
+  for (const r of Object.keys(aset.rantai)) pihak[r] = new Map(Object.entries(baca(join(cache, `pihak-${r}.json.gz`), {})));
+  const btcTerlihat = baca(join(cache, "btc-terlihat.json.gz"), {});
+
+  const cari = indeks(label);
+  const kelas = buatKlasifikasi(entitas, cari);
+  const nilai = buatPenilai({ aset, harga, kurs });
+  const idEnt = new Set(entitas.entitas.filter((e) => e.yurisdiksi === "ID" && e.jenis !== "penerbit").map((e) => e.id));
+  const pilihRantai = arg.rantai ? new Set(String(arg.rantai).split(",")) : null;
+  const habis = tenggat(Number(arg.menit || parameter.anggaran.tarik.menit));
+
+  // Sasaran: dompet entitas Indonesia per rantai yang ditarik.
+  const sasaran = [];
+  for (const l of label) {
+    if (!idEnt.has(l.entitas)) continue;
+    const daftar = l.rantai === "evm" ? EVM : [l.rantai];
+    for (const r of daftar) {
+      if (!aset.rantai[r] || (pilihRantai && !pilihRantai.has(r))) continue;
+      sasaran.push({ rantai: r, alamat: l.alamat, entitas: l.entitas, keyakinan: l.rantai === "evm" ? "rendah" : l.keyakinan });
+    }
+  }
+  const unik = [...new Map(sasaran.map((s) => [kunciAlamat(s.rantai, s.alamat), s])).values()];
+
+  const pb = {
+    etherscan: buatPembatas({ qps: Number(arg.qps || 2.8), kuota: Number(arg.kuota_etherscan || parameter.anggaran.tarik.etherscan), nama: "etherscan" }),
+    trongrid: buatPembatas({ qps: Number(arg.qps || 8), kuota: Number(arg.kuota_trongrid || parameter.anggaran.tarik.trongrid), nama: "trongrid" }),
+    mempool: buatPembatas({ qps: Number(arg.qps || 1), kuota: Number(arg.kuota_mempool || parameter.anggaran.tarik.mempool), nama: "mempool" }),
+  };
+  const kunciEs = env.ETHERSCAN_API_KEY;
+  const kunciTg = env.TRONGRID_API_KEY;
+  const es = kunciEs ? etherscan({ kunci: kunciEs, ambil, pembatas: pb.etherscan }) : null;
+  const tg = trongrid({ kunci: kunciTg, ambil, pembatas: pb.trongrid });
+  const mp = mempool({ ambil, pembatas: pb.mempool });
+  if (!es) log("ETHERSCAN_API_KEY tidak ada; rantai EVM dilewati.");
+  if (!kunciTg) log("TRONGRID_API_KEY tidak ada; TronGrid dipakai tanpa kunci dengan batas ketat.");
+
+  const statistik = { transfer: 0, dicatat: 0, internal: 0, ganda: 0, panggilan: 0 };
+  const simpan = () => {
+    tulis(join(cache, "keadaan.json"), keadaan);
+    tulis(join(cache, "agregat.json"), ag);
+    for (const [r, m] of Object.entries(pihak)) tulis(join(cache, `pihak-${r}.json.gz`), Object.fromEntries(m));
+    tulis(join(cache, "btc-terlihat.json.gz"), btcTerlihat);
+  };
+  const proses = (transfer) => {
+    for (const t of transfer) {
+      statistik.transfer++;
+      const hasil = catat(ag, pihak[t.rantai].size < parameter.batas_pihak_per_rantai ? pihak[t.rantai] : null, t, kelas, nilai);
+      statistik[hasil === "dicatat" ? "dicatat" : hasil === "internal" ? "internal" : "ganda"]++;
+    }
+  };
+
+  // ---- EVM: tiga aliran per alamat, masing-masing dengan titik lanjut blok + kunci yang sudah terlihat
+  async function aliranEvm(s, nama, minta, ubah) {
+    const k = kunciAlamat(s.rantai, s.alamat);
+    const st = ((keadaan.alamat[k] ||= { entitas: s.entitas, rantai: s.rantai, alamat: s.alamat, aliran: {} }).aliran[nama] ||= { blok: 0, terlihat: [], selesai: false, n: 0 });
+    const chainid = aset.rantai[s.rantai].chainid;
+    while (!habis()) {
+      const baris = await minta(chainid, s.alamat, st.blok);
+      statistik.panggilan++;
+      const terlihat = new Set(st.terlihat);
+      const sidik = (b) => `${b.hash}|${b.from}|${b.to}|${b.value}|${b.contractAddress || ""}|${b.logIndex ?? b.traceId ?? ""}`;
+      const baru = baris.filter((b) => !(Number(b.blockNumber) === st.blok && terlihat.has(sidik(b))));
+      proses(ubah(s.rantai, baru));
+      st.n += baru.length;
+      if (baris.length) {
+        const akhir = Number(baris[baris.length - 1].blockNumber);
+        const diBlokAkhir = baris.filter((b) => Number(b.blockNumber) === akhir).map(sidik);
+        st.terlihat = akhir === st.blok ? [...new Set([...st.terlihat, ...diBlokAkhir])] : diBlokAkhir;
+        st.blok = akhir;
+      }
+      if (baris.length < 10000) { st.selesai = true; break; }
+      if (baru.length === 0) { st.blok += 1; st.terlihat = []; } // satu blok berisi >10.000 baris: lompati (dicatat)
+    }
+  }
+
+  // ---- TRON: dua aliran (TRC-20 dan TRX), titik lanjut berupa stempel waktu
+  async function aliranTron(s, nama, minta, ubah) {
+    const k = kunciAlamat(s.rantai, s.alamat);
+    const st = ((keadaan.alamat[k] ||= { entitas: s.entitas, rantai: s.rantai, alamat: s.alamat, aliran: {} }).aliran[nama] ||= { ts: 0, terlihat: [], selesai: false, n: 0 });
+    let sidik = null;
+    const mulaiTs = st.ts;
+    const terlihat = new Set(st.terlihat);
+    while (!habis()) {
+      const j = await minta(s.alamat, mulaiTs || undefined, sidik);
+      statistik.panggilan++;
+      const data = j?.data || [];
+      const kunciBaris = (d) => d.transaction_id ? `${d.transaction_id}|${d.from}|${d.to}|${d.value}` : d.txID;
+      const baru = data.filter((d) => !(Number(d.block_timestamp) === mulaiTs && terlihat.has(kunciBaris(d))));
+      proses(ubah({ data: baru }));
+      st.n += baru.length;
+      if (data.length) {
+        const akhir = Number(data[data.length - 1].block_timestamp);
+        const diAkhir = data.filter((d) => Number(d.block_timestamp) === akhir).map(kunciBaris);
+        st.terlihat = akhir === st.ts ? [...new Set([...st.terlihat, ...diAkhir])] : diAkhir;
+        st.ts = akhir;
+      }
+      sidik = j?.meta?.fingerprint;
+      if (!sidik || !data.length) { st.selesai = true; break; }
+      // simpan berkala agar jalan yang terputus tidak mengulang dari awal
+      if (statistik.panggilan % 200 === 0) simpan();
+    }
+    // jalan berikutnya melanjutkan dari stempel terakhir (inklusif, dengan penyaring 'terlihat')
+  }
+
+  // ---- Bitcoin: per entitas, telusuri mundur hingga transaksi pertama, lalu maju untuk transaksi baru
+  async function bitcoinEntitas(idE, alamatList) {
+    const milik = new Set(alamatList);
+    const sudah = new Set(btcTerlihat[idE] || []);
+    for (const a of alamatList) {
+      const k = kunciAlamat("bitcoin", a);
+      const st = (keadaan.alamat[k] ||= { entitas: idE, rantai: "bitcoin", alamat: a, aliran: {} }).aliran.btc ||= { terlama: null, terbaru: null, mundurSelesai: false, n: 0 };
+      // maju: halaman terbaru sampai menemukan txid terbaru yang tersimpan
+      if (st.terbaru) {
+        let setelah = null, ketemu = false, puncak = null;
+        while (!ketemu && !habis()) {
+          const txs = await mp.txs(a, setelah);
+          statistik.panggilan++;
+          if (!setelah && txs[0]) puncak = txs[0].txid;
+          const baru = [];
+          for (const t of txs) { if (t.txid === st.terbaru) { ketemu = true; break; } baru.push(t); }
+          const segar = baru.filter((t) => !sudah.has(t.txid));
+          segar.forEach((t) => sudah.add(t.txid));
+          proses(dariMempool(segar, milik)); st.n += segar.length;
+          if (txs.length < 25) { ketemu = true; break; }
+          setelah = txs[txs.length - 1].txid;
+        }
+        // perbarui penanda hanya bila celah sudah tertutup; selain itu jalan berikutnya mengulang (aman karena ada 'sudah')
+        if (ketemu && puncak) st.terbaru = puncak;
+      }
+      // mundur: lanjutkan dari txid terlama
+      while (!st.mundurSelesai && !habis()) {
+        const txs = await mp.txs(a, st.terlama);
+        statistik.panggilan++;
+        if (!st.terbaru && txs[0]) st.terbaru = txs[0].txid;
+        const segar = txs.filter((t) => !sudah.has(t.txid));
+        segar.forEach((t) => sudah.add(t.txid));
+        proses(dariMempool(segar, milik)); st.n += segar.length;
+        if (txs.length < 25) { st.mundurSelesai = true; break; }
+        st.terlama = txs[txs.length - 1].txid;
+      }
+    }
+    btcTerlihat[idE] = [...sudah];
+  }
+
+  const urut = unik.sort((a, b) => (keadaan.alamat[kunciAlamat(a.rantai, a.alamat)] ? 1 : 0) - (keadaan.alamat[kunciAlamat(b.rantai, b.alamat)] ? 1 : 0));
+  try {
+    for (const s of urut) {
+      if (habis()) break;
+      try {
+        if (EVM.includes(s.rantai) && es) {
+          const r = aset.rantai[s.rantai];
+          await aliranEvm(s, "txlist", es.txlist, (rt, b) => dariEtherscanTx(rt, b, r.asli.desimal));
+          await aliranEvm(s, "internal", es.internal, (rt, b) => dariEtherscanTx(rt, b, r.asli.desimal));
+          await aliranEvm(s, "tokentx", es.tokentx, dariEtherscanToken);
+        } else if (s.rantai === "tron") {
+          await aliranTron(s, "trc20", tg.trc20, dariTronTrc20);
+          await aliranTron(s, "trx", tg.trx, dariTronTrx);
+        }
+      } catch (e) {
+        if (e instanceof GalatSumber && e.status === "kuota") { log(e.message); break; }
+        log(`lewati ${s.rantai}:${s.alamat}:`, e.message);
+        (keadaan.alamat[kunciAlamat(s.rantai, s.alamat)] ||= {}).galat = e.message;
+      }
+      simpan();
+    }
+    if (!pilihRantai || pilihRantai.has("bitcoin")) {
+      const perEnt = {};
+      for (const s of unik.filter((x) => x.rantai === "bitcoin")) (perEnt[s.entitas] ||= []).push(s.alamat);
+      for (const [idE, daftar] of Object.entries(perEnt)) {
+        if (habis()) break;
+        try { await bitcoinEntitas(idE, daftar); } catch (e) { log(`bitcoin ${idE}:`, e.message); if (e.status === "kuota") break; }
+        simpan();
+      }
+    }
+  } finally {
+    simpan();
+  }
+
+  // Cakupan: berapa alamat sasaran yang riwayatnya sudah lengkap
+  const cakupan = unik.map((s) => {
+    const st = keadaan.alamat[kunciAlamat(s.rantai, s.alamat)];
+    const aliran = Object.values(st?.aliran || {});
+    const selesai = aliran.length > 0 && aliran.every((x) => x.selesai || x.mundurSelesai);
+    return { rantai: s.rantai, alamat: s.alamat, entitas: s.entitas, keyakinan: s.keyakinan, transfer: aliran.reduce((a, x) => a + (x.n || 0), 0), selesai, galat: st?.galat || null };
+  });
+  const ringkas = { ...statistik, panggilan_per_penyedia: Object.fromEntries(Object.entries(pb).map(([k, v]) => [k, v.terpakai])), selesai: new Date().toISOString() };
+  tulis(join(cache, "jalan-terakhir.json"), ringkas, { rapi: true });
+  tulis(join(cache, "cakupan.json"), cakupan);
+  log("tarik:", JSON.stringify(ringkas));
+  return { ringkas, cakupan };
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  jalankan({ arg: argumen() }).catch((e) => { console.error(e); process.exit(1); });
+}
