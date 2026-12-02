@@ -49,9 +49,9 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const unik = [...new Map(sasaran.map((s) => [kunciAlamat(s.rantai, s.alamat), s])).values()];
 
   const pb = {
-    etherscan: buatPembatas({ qps: Number(arg.qps || 2.8), kuota: Number(arg.kuota_etherscan || parameter.anggaran.tarik.etherscan), nama: "etherscan" }),
+    etherscan: buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(arg.kuota_etherscan || parameter.anggaran.tarik.etherscan), nama: "etherscan" }),
     trongrid: buatPembatas({ qps: Number(arg.qps || 8), kuota: Number(arg.kuota_trongrid || parameter.anggaran.tarik.trongrid), nama: "trongrid" }),
-    mempool: buatPembatas({ qps: Number(arg.qps || 1), kuota: Number(arg.kuota_mempool || parameter.anggaran.tarik.mempool), nama: "mempool" }),
+    mempool: buatPembatas({ qps: Number(arg.qps || 0.5), kuota: Number(arg.kuota_mempool || parameter.anggaran.tarik.mempool), nama: "mempool" }),
   };
   const kunciEs = env.ETHERSCAN_API_KEY;
   const kunciTg = env.TRONGRID_API_KEY;
@@ -169,22 +169,28 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     btcTerlihat[idE] = [...sudah];
   }
 
+  const habisPenyedia = new Set();
   const urut = unik.sort((a, b) => (keadaan.alamat[kunciAlamat(a.rantai, a.alamat)] ? 1 : 0) - (keadaan.alamat[kunciAlamat(b.rantai, b.alamat)] ? 1 : 0));
   try {
     for (const s of urut) {
       if (habis()) break;
       try {
-        if (EVM.includes(s.rantai) && es) {
+        if (EVM.includes(s.rantai) && es && !habisPenyedia.has("etherscan")) {
           const r = aset.rantai[s.rantai];
           await aliranEvm(s, "txlist", es.txlist, (rt, b) => dariEtherscanTx(rt, b, r.asli.desimal));
           await aliranEvm(s, "internal", es.internal, (rt, b) => dariEtherscanTx(rt, b, r.asli.desimal));
           await aliranEvm(s, "tokentx", es.tokentx, dariEtherscanToken);
-        } else if (s.rantai === "tron") {
+        } else if (s.rantai === "tron" && !habisPenyedia.has("trongrid")) {
           await aliranTron(s, "trc20", tg.trc20, dariTronTrc20);
           await aliranTron(s, "trx", tg.trx, dariTronTrx);
         }
       } catch (e) {
-        if (e instanceof GalatSumber && e.status === "kuota") { log(e.message); break; }
+        if (e instanceof GalatSumber && e.status === "kuota") {
+          // kuota satu penyedia habis: lewati rantai penyedia itu saja, lanjutkan yang lain
+          habisPenyedia.add(EVM.includes(s.rantai) ? "etherscan" : "trongrid");
+          log(e.message);
+          continue;
+        }
         log(`lewati ${s.rantai}:${s.alamat}:`, e.message);
         (keadaan.alamat[kunciAlamat(s.rantai, s.alamat)] ||= {}).galat = e.message;
       }
@@ -195,7 +201,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
       for (const s of unik.filter((x) => x.rantai === "bitcoin")) (perEnt[s.entitas] ||= []).push(s.alamat);
       for (const [idE, daftar] of Object.entries(perEnt)) {
         if (habis()) break;
-        try { await bitcoinEntitas(idE, daftar); } catch (e) { log(`bitcoin ${idE}:`, e.message); if (e.status === "kuota") break; }
+        try { await bitcoinEntitas(idE, daftar); } catch (e) { log(`bitcoin ${idE}:`, e.message); if (e.status === "kuota" || e.status === "tak-terjangkau") break; }
         simpan();
       }
     }

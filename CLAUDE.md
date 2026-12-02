@@ -7,6 +7,6 @@
 5. Teks antarmuka berbahasa Indonesia dan memakai "estimasi" atau "indikasi", bukan "temuan pasti".
 6. Tes wajib lolos tanpa jaringan (`npm test`). Jawaban API contoh disimpan di `tests/fixture/` dan sintetis.
 7. Tanpa dependensi npm. Modul di `web/js/inti/` dipakai bersama oleh Node dan peramban.
-8. Antarmuka mengikuti token sistem desain Telusur (`web/gaya.css`). Jangan memakai logo resmi DJP atau Kemenkeu.
+8. Antarmuka mengikuti `DESIGN.md` dan token di `web/gaya.css`. Jangan memakai logo resmi DJP atau Kemenkeu.
 9. Sebelum mengubah integrasi API, baca dokumentasi terbarunya; batas paket gratis sering berubah.
 10. Asumsi model hanya di `web/data/konfigurasi/*.json`, tidak di kode.
