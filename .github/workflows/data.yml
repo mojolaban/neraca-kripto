@@ -1,0 +1,83 @@
+name: Perbarui data
+
+on:
+  schedule:
+    - cron: "17 19 * * *" # 02.17 WIB setiap hari
+  workflow_dispatch:
+    inputs:
+      menit_tarik:
+        description: Batas menit tahap A (tarik)
+        default: "210"
+      paksa:
+        description: Timpa neraca terbit walau cakupan turun (true/false)
+        default: "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: perbarui-data
+  cancel-in-progress: false
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      NERACA_CACHE: ${{ github.workspace }}/.cache
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tes (tanpa jaringan)
+        run: npm test
+
+      - name: Pulihkan keadaan antarjalan
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache
+          key: keadaan-${{ github.run_id }}
+          restore-keys: keadaan-
+
+      - name: Registri label
+        run: node scripts/label.mjs
+
+      - name: Harga dan kurs
+        run: node scripts/harga.mjs
+
+      - name: Tahap A, riwayat dompet pedagang Indonesia
+        env:
+          ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
+          TRONGRID_API_KEY: ${{ secrets.TRONGRID_API_KEY }}
+        run: node scripts/tarik.mjs --menit=${{ inputs.menit_tarik || '210' }}
+
+      - name: Tahap B, sampel pihak lawan
+        env:
+          ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
+          TRONGRID_API_KEY: ${{ secrets.TRONGRID_API_KEY }}
+        run: node scripts/sampel.mjs
+
+      - name: Susun neraca
+        run: node scripts/olah.mjs ${{ inputs.paksa == 'true' && '--paksa' || '' }}
+
+      - name: Simpan keadaan antarjalan
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache
+          key: keadaan-${{ github.run_id }}
+
+      - name: Terbitkan data
+        run: |
+          git config user.name "neraca-kripto-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/data
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan data."
+          else
+            git commit -m "Perbarui data $(date -u +%Y-%m-%d)"
+            git push
+          fi
