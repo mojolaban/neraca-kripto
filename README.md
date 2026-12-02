@@ -21,7 +21,7 @@ Rantai: Ethereum, Polygon, Arbitrum (Etherscan API V2 paket gratis), TRON (TronG
 ## Menyiapkan
 
 1. **Rahasia.** Settings → Secrets and variables → Actions → tambahkan `ETHERSCAN_API_KEY` dan `TRONGRID_API_KEY`. Kunci tidak pernah ditulis ke berkas.
-2. **Pages.** Settings → Pages → Source: **GitHub Actions**.
+2. **Pages.** Settings → Pages → Build and deployment → Source: **GitHub Actions** (bukan *Deploy from a branch*). Alamat situs: `https://<pemilik>.github.io/neraca-kripto/`. Bila Source masih *Deploy from a branch*, `index.html` di akar mengalihkan ke `web/` sebagai cadangan, tetapi pembaruan data harian hanya terbit otomatis lewat GitHub Actions.
 3. **Jalankan** alur kerja *Perbarui data* dari tab Actions (juga terjadwal setiap hari 02.17 WIB).
 
 Riwayat lengkap dibangun bertahap: setiap jalan melanjutkan dari titik terakhir dengan anggaran di bawah kuota harian (`parameter.json` → `anggaran`). Keadaan antarjalan disimpan di cache Actions (`.cache/`, tidak diterbitkan). Cache yang tidak dipakai 7 hari dihapus GitHub; bila cache hilang, `olah.mjs` menolak menimpa neraca terbit dengan hasil bercakupan lebih kecil.
