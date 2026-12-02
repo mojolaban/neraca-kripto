@@ -1,0 +1,90 @@
+{
+  "catatan": "Parameter model. Setiap angka bertanda ASUMSI adalah titik awal yang harus diganti ketika data yang lebih baik tersedia; nilai rendah dan tinggi dipakai untuk rentang skenario.",
+  "p_tak_berlabel": {
+    "rendah": 0.01,
+    "tengah": 0.03,
+    "tinggi": 0.06,
+    "dasar": "ASUMSI: 20,19 juta konsumen aset kripto Indonesia (OJK, Desember 2025) dibagi perkiraan pemilik aset kripto dunia"
+  },
+  "p_nasabah": {
+    "rendah": 0.8,
+    "tengah": 0.9,
+    "tinggi": 0.97,
+    "dasar": "dompet pribadi yang menarik dari atau menyetor ke pedagang berizin; ASUMSI sebelum dikoreksi zona waktu"
+  },
+  "p_alamat_setoran": {
+    "rendah": 0.95,
+    "tengah": 0.98,
+    "tinggi": 0.995,
+    "dasar": "alamat setoran dibuat pedagang untuk satu nasabah KYC"
+  },
+  "zona": {
+    "dasar": "w_id: sebaran pengguna Indonesia per zona (WIB +7, WITA +8, WIT +9), diperkirakan dari sebaran penduduk; w_lain: sebaran pengguna aset kripto dunia di luar Indonesia per selisih jam UTC. Keduanya ASUMSI AWAL.",
+    "w_id": {
+      "7": 0.8,
+      "8": 0.16,
+      "9": 0.04
+    },
+    "w_lain": {
+      "-8": 0.05,
+      "-7": 0.02,
+      "-6": 0.04,
+      "-5": 0.1,
+      "-3": 0.07,
+      "0": 0.05,
+      "1": 0.1,
+      "2": 0.05,
+      "3": 0.07,
+      "4": 0.02,
+      "5": 0.03,
+      "5.5": 0.12,
+      "7": 0.08,
+      "8": 0.1,
+      "9": 0.07,
+      "10": 0.03
+    },
+    "min_stempel": 8,
+    "temper": 30,
+    "kalibrasi_minimum": 500
+  },
+  "rasio_prior": {
+    "dasar": "Dipakai untuk tahun yang belum memiliki sampel lapisan 2. Porsi nilai arus dengan pihak tak berlabel menurut asal atau tujuan akhirnya. ASUMSI.",
+    "masuk": {
+      "layanan_asing": 0.15,
+      "layanan_id": 0.05,
+      "protokol": 0.02,
+      "pribadi": 0.78
+    },
+    "keluar": {
+      "layanan_asing": 0.15,
+      "layanan_id": 0.05,
+      "protokol": 0.02,
+      "pribadi": 0.78
+    }
+  },
+  "sampel": {
+    "pasti_per_tahun": 30,
+    "acak_per_tahun": 60,
+    "maks_halaman_per_pihak": 3
+  },
+  "ambang": {
+    "porsi_terusan": 0.8,
+    "min_transfer_terusan": 2
+  },
+  "anggaran": {
+    "dasar": "Batas panggilan per jalan harian, di bawah kuota paket gratis (Etherscan 100.000/hari, TronGrid sekitar 100.000/hari). Tahap A menarik dompet entitas; tahap B menafsirkan sampel pihak lawan.",
+    "tarik": {
+      "etherscan": 40000,
+      "trongrid": 40000,
+      "mempool": 1500,
+      "menit": 210
+    },
+    "sampel": {
+      "etherscan": 12000,
+      "trongrid": 12000,
+      "mempool": 800,
+      "menit": 90
+    }
+  },
+  "batas_pihak_per_rantai": 2000000
+}

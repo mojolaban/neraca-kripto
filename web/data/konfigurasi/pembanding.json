@@ -1,0 +1,21 @@
+{
+  "catatan": "Angka resmi atau terbit yang dipakai sebagai pembanding, bukan masukan model. Nilai transaksi perdagangan dicatat di buku pedagang (sebagian besar di luar rantai), sehingga tidak sebanding langsung dengan arus on-chain; perbandingan dipakai untuk melihat arah dan orde besaran.",
+  "seri": [
+    { "id": "ojk-transaksi", "nama": "Nilai transaksi perdagangan aset kripto di pedagang berizin", "satuan": "IDR", "sumber": "Bappebti (2020–2023), OJK (2024–2025)",
+      "nilai": [
+        { "periode": "2020", "nilai": 64.9e12, "url": "https://ekonomi.bisnis.com/read/20220324/12/1514587/transaksi-aset-kripto-tembus-rp859-triliun-bappebti-naik-1200-persen" },
+        { "periode": "2021", "nilai": 859.4e12, "url": "https://ekonomi.bisnis.com/read/20220324/12/1514587/transaksi-aset-kripto-tembus-rp859-triliun-bappebti-naik-1200-persen" },
+        { "periode": "2022", "nilai": 306.4e12, "url": "https://market.bisnis.com/read/20241014/94/1807297/crypto-winter-perdangangan-aset-kripto-melandai" },
+        { "periode": "2023", "nilai": 149.25e12, "url": "https://investortrust.id/market/33793/per-juni-jumlah-transaksi-kripto-melesat-354-dan-investor-tembus-20-24-juta" },
+        { "periode": "2024", "nilai": 650.61e12, "url": "https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Documents/Pages/Pembukaan-Bulan-Literasi-Kripto-%28BLK%29-2026/SP%2067-%20OJK%20Minta%20Masyarakat%20Pahami%20Fundamental%20Data%20Sebelum%20Investasi%20Kripto%2c%20Pembukaan%20Bulan%20Literasi%20Kripto%20%28BLK%29%202026.pdf" },
+        { "periode": "2025", "nilai": 482.23e12, "url": "https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Documents/Pages/Pembukaan-Bulan-Literasi-Kripto-%28BLK%29-2026/SP%2067-%20OJK%20Minta%20Masyarakat%20Pahami%20Fundamental%20Data%20Sebelum%20Investasi%20Kripto%2c%20Pembukaan%20Bulan%20Literasi%20Kripto%20%28BLK%29%202026.pdf" }
+      ] },
+    { "id": "chainalysis-diterima", "nama": "Nilai aset kripto yang diterima on-chain oleh Indonesia (metode pembagian lalu lintas web)", "satuan": "USD", "sumber": "Chainalysis, Geography of Cryptocurrency",
+      "nilai": [
+        { "periode": "Jul 2023–Jun 2024", "nilai": 157.1e9, "url": "https://www.chainalysis.com/?p=16697" },
+        { "periode": "Jul 2024–Jun 2025", "nilai": null, "nilai_teks": "naik 103% dari periode sebelumnya", "catatan": "naik 103% dibanding periode sebelumnya; angka absolut tidak dipublikasikan dalam ringkasan terbuka", "url": "https://investortrust.id/market/80162/indonesia-jadi-pasar-kripto-terbesar-kedua-di-asia-pasifik-adopsi-melonjak-103" }
+      ] },
+    { "id": "ppatk-judol", "nama": "Dana judi daring yang dialihkan ke aset kripto", "satuan": "IDR", "sumber": "PPATK",
+      "nilai": [ { "periode": "2024", "nilai": 28.48e12, "url": "https://investortrust.id/national/55938/ppatk-ungkap-rp-28-48-triliun-hasil-judi-online-dialihkan-jadi-aset-kripto" } ] }
+  ]
+}

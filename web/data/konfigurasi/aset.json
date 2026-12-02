@@ -1,0 +1,59 @@
+{
+  "catatan": "Aset yang dinilai. kategori: usd (stablecoin dolar, harga 1 USD), idr (stablecoin rupiah, 1 IDR), pasar (harga harian DeFiLlama). Desimal diambil dari jawaban API, bukan dari berkas ini. Token di luar daftar dicatat jumlah transfernya sebagai 'tak bernilai'.",
+  "rantai": {
+    "ethereum": {
+      "jenis": "evm", "chainid": 1, "asli": { "simbol": "ETH", "desimal": 18, "harga": "coingecko:ethereum" },
+      "jelajah": "https://etherscan.io", "sumber": "etherscan",
+      "token": {
+        "0xdac17f958d2ee523a2206206994597c13d831ec7": { "simbol": "USDT", "kategori": "usd" },
+        "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": { "simbol": "USDC", "kategori": "usd" },
+        "0x6b175474e89094c44da98b954eedeac495271d0f": { "simbol": "DAI", "kategori": "usd" },
+        "0x4fabb145d64652a948d72533023f6e7a623c7c53": { "simbol": "BUSD", "kategori": "usd" },
+        "0xc5f0f7b66764f6ec8c8dff7ba683102295e16409": { "simbol": "FDUSD", "kategori": "usd" },
+        "0x0000000000085d4780b73119b644ae5ecd22b376": { "simbol": "TUSD", "kategori": "usd" },
+        "0x998ffe1e43facffb941dc337dd0468d52ba5b48a": { "simbol": "IDRT", "kategori": "idr" },
+        "0xebf2096e01455108badcbaf86ce30b6e5a72aa52": { "simbol": "XIDR", "kategori": "idr" },
+        "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": { "simbol": "WBTC", "kategori": "pasar", "harga": "coingecko:bitcoin" },
+        "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": { "simbol": "WETH", "kategori": "pasar", "harga": "coingecko:ethereum" },
+        "0x514910771af9ca656af840dff83e8264ecf986ca": { "simbol": "LINK", "kategori": "pasar", "harga": "coingecko:chainlink" },
+        "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984": { "simbol": "UNI", "kategori": "pasar", "harga": "coingecko:uniswap" },
+        "0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce": { "simbol": "SHIB", "kategori": "pasar", "harga": "coingecko:shiba-inu" },
+        "0x6982508145454ce325ddbe47a25d4ec3d2311933": { "simbol": "PEPE", "kategori": "pasar", "harga": "coingecko:pepe" },
+        "0x7d1afa7b718fb893db30a3abc0cfc608aacfebb0": { "simbol": "MATIC", "kategori": "pasar", "harga": "coingecko:matic-network" }
+      }
+    },
+    "polygon": {
+      "jenis": "evm", "chainid": 137, "asli": { "simbol": "POL", "desimal": 18, "harga": "coingecko:matic-network" },
+      "jelajah": "https://polygonscan.com", "sumber": "etherscan",
+      "token": {
+        "0xc2132d05d31c914a87c6611c10748aeb04b58e8f": { "simbol": "USDT", "kategori": "usd" },
+        "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359": { "simbol": "USDC", "kategori": "usd" },
+        "0x2791bca1f2de4661ed88a30c99a7a9449aa84174": { "simbol": "USDC.e", "kategori": "usd" },
+        "0x8f3cf7ad23cd3cadbd9735aff958023239c6a063": { "simbol": "DAI", "kategori": "usd" }
+      }
+    },
+    "arbitrum": {
+      "jenis": "evm", "chainid": 42161, "asli": { "simbol": "ETH", "desimal": 18, "harga": "coingecko:ethereum" },
+      "jelajah": "https://arbiscan.io", "sumber": "etherscan",
+      "token": {
+        "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9": { "simbol": "USDT", "kategori": "usd" },
+        "0xaf88d065e77c8cc2239327c5edb3a432268e5831": { "simbol": "USDC", "kategori": "usd" },
+        "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8": { "simbol": "USDC.e", "kategori": "usd" }
+      }
+    },
+    "tron": {
+      "jenis": "tron", "asli": { "simbol": "TRX", "desimal": 6, "harga": "coingecko:tron" },
+      "jelajah": "https://tronscan.org/#", "sumber": "trongrid",
+      "token": {
+        "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t": { "simbol": "USDT", "kategori": "usd" },
+        "TEkxiTehnzSmSe2XqrBj4w32RUN966rdz8": { "simbol": "USDC", "kategori": "usd" },
+        "TPYmHEhy5n8TCEfYGqW2rPxsghSfzghPDn": { "simbol": "USDD", "kategori": "usd" },
+        "TUpMhErZL2fhh4sVNULAbNKLokS4GjC1F4": { "simbol": "TUSD", "kategori": "usd" }
+      }
+    },
+    "bitcoin": {
+      "jenis": "utxo", "asli": { "simbol": "BTC", "desimal": 8, "harga": "coingecko:bitcoin" },
+      "jelajah": "https://mempool.space", "sumber": "mempool", "token": {}
+    }
+  }
+}
