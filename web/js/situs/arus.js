@@ -52,7 +52,7 @@ export function arusPahlawan(kanvas, { simpul, ilustrasi, teksIlustrasi = "Ilust
     ctx.beginPath(); ctx.moveTo(bx, H * 0.06); ctx.lineTo(bx, H * 0.86); ctx.stroke();
     ctx.restore();
     ctx.font = "600 11px Jakarta, system-ui"; ctx.fillStyle = "rgba(185,199,216,.75)"; ctx.textAlign = "center";
-    ctx.fillText("Batas yurisdiksi", bx, H * 0.045);
+    ctx.fillText("Batas negara", bx, H * 0.045);
     // jalur
     for (const j of jalur) {
       ctx.strokeStyle = "rgba(255,255,255,.07)"; ctx.lineWidth = 1.2;
@@ -94,7 +94,7 @@ export function arusPahlawan(kanvas, { simpul, ilustrasi, teksIlustrasi = "Ilust
     ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(id.x, id.y, 15, 0, 7); ctx.fill();
     ctx.fillStyle = "#0B1B2E"; ctx.font = "800 11px Jakarta, system-ui"; ctx.textAlign = "center"; ctx.fillText("ID", id.x, id.y + 0.5);
     ctx.fillStyle = "#fff"; ctx.font = "700 13px Jakarta, system-ui"; ctx.fillText("Indonesia", id.x, id.y + 34);
-    ctx.font = "500 11px Jakarta, system-ui"; ctx.fillStyle = "rgba(143,163,188,.95)"; ctx.fillText("pedagang berizin", id.x, id.y + 50);
+    ctx.font = "500 11px Jakarta, system-ui"; ctx.fillStyle = "rgba(143,163,188,.95)"; ctx.fillText("exchange lokal", id.x, id.y + 50);
     if (ilustrasi) { ctx.textAlign = "left"; ctx.font = "600 11px Jakarta, system-ui"; ctx.fillStyle = "rgba(245,165,36,.95)"; ctx.fillText(teksIlustrasi, 16, 20); }
   }
 

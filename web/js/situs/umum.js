@@ -75,15 +75,21 @@ export async function ambilJson(url) {
 export function buatTip(wadah) {
   const tip = el("div", { class: "tip", role: "status", "aria-live": "polite" });
   wadah.append(tip);
+  const letak = (x, y) => {
+    const lebar = wadah.clientWidth;
+    const w = tip.offsetWidth;
+    tip.style.left = `${Math.min(Math.max(0, x - w / 2), Math.max(0, lebar - w))}px`;
+    tip.style.top = `${Math.max(0, y - tip.offsetHeight - 12)}px`;
+  };
   return {
+    elemen: tip,
     tampil(isi, x, y) {
+      if (!tip.isConnected) wadah.append(tip);
       tip.replaceChildren(...isi);
       tip.classList.add("tampil");
-      const lebar = wadah.clientWidth;
-      const w = tip.offsetWidth;
-      tip.style.left = `${Math.min(Math.max(0, x - w / 2), lebar - w)}px`;
-      tip.style.top = `${Math.max(0, y - tip.offsetHeight - 12)}px`;
+      letak(x, y);
     },
+    geser: letak,
     sembunyi() { tip.classList.remove("tampil"); },
   };
 }

@@ -1,0 +1,70 @@
+{
+  "catatan": "Periodisasi regulasi dan pajak kripto di Indonesia, plus peristiwa pasar global sebagai penanda di grafik. Periode tidak tumpang tindih; tanggal akhir inklusif. Perbandingan antarperiode adalah indikasi deskriptif, bukan klaim sebab-akibat.",
+  "periode": [
+    {
+      "id": "pra-bappebti",
+      "nama": "Sebelum aturan teknis Bappebti",
+      "singkat": "Pra-2019",
+      "mulai": "2009-01-01",
+      "akhir": "2019-02-07",
+      "ringkas": "Kripto belum punya aturan teknis perdagangan fisik. Permendag 99/2018 baru menetapkan kripto sebagai komoditas yang dapat diperdagangkan di bursa berjangka.",
+      "sumber": "https://www.peraturan.go.id/files/bn1395-2018.pdf"
+    },
+    {
+      "id": "bappebti",
+      "nama": "Era Bappebti, sebelum pajak final",
+      "singkat": "Bappebti",
+      "mulai": "2019-02-08",
+      "akhir": "2022-04-30",
+      "ringkas": "Peraturan Bappebti 5/2019 mengatur pasar fisik aset kripto. Belum ada PPh final maupun PPN khusus kripto.",
+      "sumber": "https://perpajakan.ddtc.co.id/id/sumber-hukum/peraturan-pusat/peraturan-badan-pengawas-perdagangan-berjangka-komoditi-5-tahun-2019"
+    },
+    {
+      "id": "pmk68",
+      "nama": "PMK 68/2022: PPh final 0,1% dan PPN",
+      "singkat": "PMK 68",
+      "mulai": "2022-05-01",
+      "akhir": "2025-01-09",
+      "ringkas": "PPh Pasal 22 final 0,1% lewat exchange terdaftar (0,2% bila tidak terdaftar) ditambah PPN 0,11%.",
+      "sumber": "https://pajak.go.id/id/siaran-pers/usung-keadilan-pemerintah-pajaki-komoditas-kripto"
+    },
+    {
+      "id": "ojk",
+      "nama": "Pengawasan pindah ke OJK, tarif pajak lama",
+      "singkat": "OJK",
+      "mulai": "2025-01-10",
+      "akhir": "2025-07-31",
+      "ringkas": "Pengawasan aset keuangan digital beralih dari Bappebti ke OJK berdasarkan POJK 27/2024; skema pajak masih mengikuti PMK 81/2024.",
+      "sumber": "https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/Bappebti-Kemendag-Alihkan-Tugas-Aset-Keuangan-Digital-termasuk-Aset-Kripto-serta-Derivatif-Keuangan-kepada-OJK-dan-BI.aspx"
+    },
+    {
+      "id": "pmk50",
+      "nama": "PMK 50/2025: PPh 0,21% domestik, 1% luar negeri",
+      "singkat": "PMK 50",
+      "mulai": "2025-08-01",
+      "akhir": "2099-12-31",
+      "ringkas": "PPN atas kripto dihapus. PPh Pasal 22 final 0,21% lewat exchange lokal dan 1% lewat platform luar negeri, sehingga ada insentif pajak untuk bertransaksi di exchange lokal.",
+      "sumber": "https://www.pajak.go.id/sites/default/files/2025-08/SP_18_2025_PEMERINTAH_PERKUAT_PENGATURAN_PAJAK_ASET_KRIPTO.pdf"
+    }
+  ],
+  "peristiwa": [
+    { "tanggal": "2018-10-02", "nama": "Permendag 99/2018", "jenis": "regulasi", "sumber": "https://www.peraturan.go.id/files/bn1395-2018.pdf" },
+    { "tanggal": "2019-02-08", "nama": "Perba 5/2019 berlaku", "jenis": "regulasi", "sumber": "https://perpajakan.ddtc.co.id/id/sumber-hukum/peraturan-pusat/peraturan-badan-pengawas-perdagangan-berjangka-komoditi-5-tahun-2019" },
+    { "tanggal": "2020-05-11", "nama": "Bitcoin halving", "jenis": "pasar" },
+    { "tanggal": "2022-05-01", "nama": "PMK 68/2022 berlaku", "jenis": "pajak", "sumber": "https://pajak.go.id/id/siaran-pers/usung-keadilan-pemerintah-pajaki-komoditas-kripto" },
+    { "tanggal": "2022-05-09", "nama": "Terra/LUNA runtuh", "jenis": "pasar" },
+    { "tanggal": "2022-11-11", "nama": "FTX bangkrut", "jenis": "pasar" },
+    { "tanggal": "2023-07-28", "nama": "Bursa CFX diresmikan", "jenis": "regulasi", "sumber": "https://finance.detik.com/fintech/d-6846055/sah-menteri-perdagangan-resmikan-bursa-kripto-indonesia" },
+    { "tanggal": "2024-01-10", "nama": "ETF Bitcoin spot AS disetujui", "jenis": "pasar" },
+    { "tanggal": "2024-04-20", "nama": "Bitcoin halving", "jenis": "pasar" },
+    { "tanggal": "2025-01-10", "nama": "Pengawasan ke OJK", "jenis": "regulasi", "sumber": "https://market.bisnis.com/read/20250102/7/1828387/transisi-pengawasan-aset-kripto-ke-ojk-resmi-berlaku-10-januari-2025" },
+    { "tanggal": "2025-08-01", "nama": "PMK 50/2025 berlaku", "jenis": "pajak", "sumber": "https://www.pajak.go.id/sites/default/files/2025-08/SP_18_2025_PEMERINTAH_PERKUAT_PENGATURAN_PAJAK_ASET_KRIPTO.pdf" }
+  ],
+  "kategori_aset": {
+    "stablecoin-usd": { "nama": "Stablecoin USD", "simbol": ["USDT", "USDC", "DAI", "BUSD", "FDUSD", "TUSD", "USDD"] },
+    "stablecoin-idr": { "nama": "Stablecoin rupiah", "simbol": ["IDRT", "XIDR"] },
+    "btc": { "nama": "Bitcoin dan wrapped BTC", "simbol": ["BTC", "WBTC"] },
+    "eth": { "nama": "Ether dan wrapped ETH", "simbol": ["ETH", "WETH"] },
+    "lain": { "nama": "Token lain", "simbol": [] }
+  }
+}

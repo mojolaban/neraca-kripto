@@ -9,6 +9,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { konfigurasi, baca, tulis, log, argumen, CACHE, TERBIT } from "./umum.mjs";
 import { hitungNeraca, seriBulanan, lawanTerbesar, ringkasAgregat } from "../web/js/inti/model.js";
 import { sha256, bitaKeHex } from "../web/js/inti/kode.js";
+import { KOLOM, barisDariAgregat, jaringan, metrikJaringan, perYurisdiksi, perPeriode, kategoriAset, konsentrasiTahunan, paparanRisiko } from "../web/js/inti/analisis.js";
 
 const hash = (o) => bitaKeHex(sha256(new TextEncoder().encode(JSON.stringify(o))));
 
@@ -32,11 +33,11 @@ export function susunNeraca({ ag, taksiranBerkas, cakupan = [], jalan = null, la
     return {
       ...b,
       heuristik: [
-        "L1 atribusi langsung dompet pedagang berizin",
-        ...(b.sumber_rasio.includes("sampel") ? ["L2 alamat setoran (Victor 2020) dan dekomposisi satu lompatan, sampel Horvitz–Thompson"] : []),
+        "L1 atribusi langsung wallet exchange lokal berizin",
+        ...(b.sumber_rasio.includes("sampel") ? ["L2 heuristik deposit address (Victor 2020) dan dekomposisi satu hop, sampling Horvitz–Thompson"] : []),
         ...(b.sumber_rasio.includes("prior") ? ["L2 rasio prior (belum ada sampel)"] : []),
-        "L3 pembagian pengguna layanan asing (definisi B)",
-        "L4 inferensi zona waktu Bayes",
+        "L3 porsi pengguna Indonesia di exchange luar negeri (definisi B)",
+        "L4 inferensi zona waktu (Bayes)",
       ],
       keyakinan: keyakinanTahun(b, tt),
       bukti_sha256: bukti,
@@ -131,6 +132,10 @@ export function jalankan({ arg = {}, cache = CACHE, terbit = TERBIT, kini = new 
   });
   tulis(join(terbit, "neraca.json"), neraca, { rapi: true });
 
+  // Agregat arus bulanan untuk halaman Analisis (tanpa alamat individual)
+  const baris = barisDariAgregat(ag.arus).map((b) => b.map((x, i) => (i >= 4 && typeof x === "number" ? Math.round(x * 100) / 100 : x)));
+  tulis(join(terbit, "arus.json"), { versi: 1, dibuat: kini.toISOString(), kolom: KOLOM, baris, aset: ag.aset || {}, bukti_sha256: neraca.bukti_sha256 });
+
   const dir = join(terbit, "unduh");
   mkdirSync(dir, { recursive: true });
   const SK = ["rendah", "tengah", "tinggi"];
@@ -146,7 +151,17 @@ export function jalankan({ arg = {}, cache = CACHE, terbit = TERBIT, kini = new 
     ["kunci", "nama", "jenis", "yurisdiksi", "masuk_usd", "keluar_usd"],
     neraca.lawan_terbesar.map((l) => [l.kunci, l.nama, l.jenis, l.yurisdiksi, l.masuk, l.keluar]),
   ));
-  log(`olah: ${neraca.tahunan.length} tahun, ${ag.transfer} transfer.`);
+  const semua = barisDariAgregat(ag.arus);
+  const jar = jaringan(semua, konf.entitas);
+  writeFileSync(join(dir, "jaringan-sisi.csv"), csv(
+    ["exchange_lokal", "counterparty", "jenis", "yurisdiksi", "masuk_usd", "keluar_usd", "transfer"],
+    jar.sisi.map((x) => { const l = jar.simpul.find((s) => s.id === x.ke); const e = jar.simpul.find((s) => s.id === x.dari); return [e.nama, l.nama, l.jenis, l.yurisdiksi, x.masuk, x.keluar, x.n]; }),
+  ));
+  writeFileSync(join(dir, "yurisdiksi.csv"), csv(["yurisdiksi", "layanan", "masuk_usd", "keluar_usd", "transfer"], perYurisdiksi(semua, konf.entitas).map((y) => [y.yurisdiksi, y.layanan.join("; "), y.masuk, y.keluar, y.n])));
+  writeFileSync(join(dir, "periode.csv"), csv(["periode", "mulai", "akhir", "bulan", "asing_masuk_usd", "asing_keluar_usd", "rata_asing_masuk_per_bulan", "rata_asing_keluar_per_bulan", "porsi_asing"],
+    perPeriode(semua, konf.periode.periode).map((p) => [p.nama, p.mulai, p.akhir, p.bulan, p.asing.masuk, p.asing.keluar, p.rata_asing_masuk, p.rata_asing_keluar, p.porsi_asing])));
+  const m = metrikJaringan(jar);
+  log(`olah: ${neraca.tahunan.length} tahun, ${ag.transfer} transfer; jaringan ${m.simpul_lokal}×${m.simpul_lawan}, HHI ${Math.round(m.hhi_lawan)}; risiko ${paparanRisiko(semua, konf.entitas).length} pasangan; konsentrasi ${konsentrasiTahunan(semua).length} tahun; aset ${kategoriAset(ag.aset, konf.periode.kategori_aset, konf.aset).length} tahun.`);
   return neraca;
 }
 
