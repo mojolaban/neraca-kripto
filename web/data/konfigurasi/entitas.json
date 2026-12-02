@@ -1,0 +1,612 @@
+{
+  "catatan": "Registri entitas. yurisdiksi memakai kode ISO negara tempat layanan diatur, atau 'GLOBAL' bila tidak jelas. p_id = peluang bahwa nilai yang melewati entitas ini milik penduduk Indonesia, dalam tiga skenario. Untuk pedagang berizin OJK angkanya mendekati 1 karena nasabah wajib KYC di Indonesia. Untuk bursa global angkanya adalah pangsa pengguna Indonesia (metode pembagian lalu lintas web ala Chainalysis); nilai di sini ASUMSI AWAL dan wajib diganti dengan data lalu lintas web berlisensi (mis. Similarweb) atau data CARF ketika tersedia. pola = ekspresi reguler untuk mencocokkan label publik (nameTag/label eth-labels, nama berkas adaptor DefiLlama).",
+  "entitas": [
+    {
+      "id": "indodax",
+      "nama": "Indodax",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "pola": [
+        "^indodax"
+      ],
+      "defillama": [
+        "cex/indodax.js"
+      ],
+      "bitcoin_book": "indodax",
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "nasabah wajib KYC di Indonesia; asumsi porsi nasabah asing kecil"
+    },
+    {
+      "id": "tokocrypto",
+      "nama": "Tokocrypto",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "pola": [
+        "^tokocrypto"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax",
+      "catatan": "Sejak 2023 kustodi memakai dompet Binance; aliran sesudahnya tercampur dengan dompet Binance dan tidak dapat dipisahkan dari data publik."
+    },
+    {
+      "id": "pintu",
+      "nama": "Pintu",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "pola": [
+        "^pintu\\b"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax"
+    },
+    {
+      "id": "reku",
+      "nama": "Reku (Rekeningku)",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "pola": [
+        "^reku\\b",
+        "^rekeningku"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax"
+    },
+    {
+      "id": "pluang",
+      "nama": "Pluang",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "pola": [
+        "^pluang"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax"
+    },
+    {
+      "id": "triv",
+      "nama": "Triv",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "pola": [
+        "^triv\\b"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax"
+    },
+    {
+      "id": "tokenomy",
+      "nama": "Tokenomy",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "pernah terdaftar Bappebti",
+      "pola": [
+        "^tokenomy"
+      ],
+      "p_id": {
+        "rendah": 0.7,
+        "tengah": 0.85,
+        "tinggi": 0.95
+      },
+      "dasar_p": "melayani pasar regional; asumsi"
+    },
+    {
+      "id": "idr-stablecoin",
+      "nama": "Pemegang stablecoin rupiah (IDRT, XIDR, BIDR)",
+      "jenis": "penerbit",
+      "yurisdiksi": "ID",
+      "pola": [
+        "\\bidrt\\b",
+        "\\bxidr\\b",
+        "\\bbidr\\b",
+        "rupiah token"
+      ],
+      "p_id": {
+        "rendah": 0.75,
+        "tengah": 0.9,
+        "tinggi": 0.97
+      },
+      "dasar_p": "stablecoin berdenominasi rupiah hampir hanya bermakna bagi pengguna Indonesia; asumsi"
+    },
+    {
+      "id": "zipmex",
+      "nama": "Zipmex (grup)",
+      "jenis": "pedagang",
+      "yurisdiksi": "TH",
+      "pola": [
+        "^zipmex"
+      ],
+      "p_id": {
+        "rendah": 0.1,
+        "tengah": 0.2,
+        "tinggi": 0.35
+      },
+      "dasar_p": "dompet grup melayani Thailand, Indonesia, Singapura, Australia; porsi Indonesia ASUMSI"
+    },
+    {
+      "id": "luno",
+      "nama": "Luno",
+      "jenis": "pedagang",
+      "yurisdiksi": "GB",
+      "pola": [
+        "^luno"
+      ],
+      "p_id": {
+        "rendah": 0.01,
+        "tengah": 0.04,
+        "tinggi": 0.1
+      },
+      "dasar_p": "grup global dengan operasi Indonesia; ASUMSI"
+    },
+    {
+      "id": "btse",
+      "nama": "BTSE",
+      "jenis": "bursa",
+      "yurisdiksi": "GLOBAL",
+      "pola": [
+        "^btse"
+      ],
+      "p_id": {
+        "rendah": 0.005,
+        "tengah": 0.02,
+        "tinggi": 0.05
+      },
+      "dasar_p": "ASUMSI"
+    },
+    {
+      "id": "binance",
+      "nama": "Binance",
+      "jenis": "bursa",
+      "yurisdiksi": "GLOBAL",
+      "pola": [
+        "^binance"
+      ],
+      "defillama": [
+        "projects/binance/index.js"
+      ],
+      "por": "binance",
+      "bitcoin_book": "binance",
+      "p_id": {
+        "rendah": 0.01,
+        "tengah": 0.025,
+        "tinggi": 0.05
+      },
+      "dasar_p": "pangsa lalu lintas web Indonesia; ASUMSI AWAL, ganti dengan data Similarweb"
+    },
+    {
+      "id": "okx",
+      "nama": "OKX",
+      "jenis": "bursa",
+      "yurisdiksi": "SC",
+      "pola": [
+        "^okx",
+        "^okex"
+      ],
+      "defillama": [
+        "projects/okex/index.js"
+      ],
+      "bitcoin_book": "okex",
+      "p_id": {
+        "rendah": 0.005,
+        "tengah": 0.015,
+        "tinggi": 0.03
+      },
+      "dasar_p": "ASUMSI AWAL"
+    },
+    {
+      "id": "bybit",
+      "nama": "Bybit",
+      "jenis": "bursa",
+      "yurisdiksi": "AE",
+      "pola": [
+        "^bybit"
+      ],
+      "defillama": [
+        "cex/bybit.js"
+      ],
+      "p_id": {
+        "rendah": 0.01,
+        "tengah": 0.03,
+        "tinggi": 0.06
+      },
+      "dasar_p": "ASUMSI AWAL"
+    },
+    {
+      "id": "kucoin",
+      "nama": "KuCoin",
+      "jenis": "bursa",
+      "yurisdiksi": "SC",
+      "pola": [
+        "^kucoin"
+      ],
+      "defillama": [
+        "projects/kucoin/index.js"
+      ],
+      "p_id": {
+        "rendah": 0.01,
+        "tengah": 0.025,
+        "tinggi": 0.05
+      },
+      "dasar_p": "ASUMSI AWAL"
+    },
+    {
+      "id": "gate",
+      "nama": "Gate",
+      "jenis": "bursa",
+      "yurisdiksi": "GLOBAL",
+      "pola": [
+        "^gate(\\.io|-io)?\\b"
+      ],
+      "defillama": [
+        "projects/gate-io/index.js"
+      ],
+      "p_id": {
+        "rendah": 0.005,
+        "tengah": 0.015,
+        "tinggi": 0.03
+      },
+      "dasar_p": "ASUMSI AWAL"
+    },
+    {
+      "id": "htx",
+      "nama": "HTX (Huobi)",
+      "jenis": "bursa",
+      "yurisdiksi": "SC",
+      "pola": [
+        "^huobi",
+        "^htx"
+      ],
+      "defillama": [
+        "projects/huobi/index.js"
+      ],
+      "p_id": {
+        "rendah": 0.003,
+        "tengah": 0.01,
+        "tinggi": 0.02
+      },
+      "dasar_p": "ASUMSI AWAL"
+    },
+    {
+      "id": "bitget",
+      "nama": "Bitget",
+      "jenis": "bursa",
+      "yurisdiksi": "SC",
+      "pola": [
+        "^bitget"
+      ],
+      "defillama": [
+        "projects/bitget/index.js"
+      ],
+      "p_id": {
+        "rendah": 0.01,
+        "tengah": 0.03,
+        "tinggi": 0.06
+      },
+      "dasar_p": "ASUMSI AWAL"
+    },
+    {
+      "id": "mexc",
+      "nama": "MEXC",
+      "jenis": "bursa",
+      "yurisdiksi": "SC",
+      "pola": [
+        "^mexc"
+      ],
+      "defillama": [
+        "cex/mexc-cex.js"
+      ],
+      "p_id": {
+        "rendah": 0.01,
+        "tengah": 0.03,
+        "tinggi": 0.06
+      },
+      "dasar_p": "ASUMSI AWAL"
+    },
+    {
+      "id": "coinex",
+      "nama": "CoinEx",
+      "jenis": "bursa",
+      "yurisdiksi": "GLOBAL",
+      "pola": [
+        "^coinex"
+      ],
+      "defillama": [
+        "projects/coinex/index.js"
+      ],
+      "p_id": {
+        "rendah": 0.003,
+        "tengah": 0.01,
+        "tinggi": 0.02
+      },
+      "dasar_p": "ASUMSI AWAL"
+    },
+    {
+      "id": "phemex",
+      "nama": "Phemex",
+      "jenis": "bursa",
+      "yurisdiksi": "SG",
+      "pola": [
+        "^phemex"
+      ],
+      "defillama": [
+        "cex/phemex.js"
+      ],
+      "p_id": {
+        "rendah": 0.003,
+        "tengah": 0.01,
+        "tinggi": 0.02
+      },
+      "dasar_p": "ASUMSI AWAL"
+    },
+    {
+      "id": "cryptocom",
+      "nama": "Crypto.com",
+      "jenis": "bursa",
+      "yurisdiksi": "SG",
+      "pola": [
+        "^crypto\\.com",
+        "^crypto-com"
+      ],
+      "p_id": {
+        "rendah": 0.002,
+        "tengah": 0.008,
+        "tinggi": 0.02
+      },
+      "dasar_p": "ASUMSI AWAL"
+    },
+    {
+      "id": "coinbase",
+      "nama": "Coinbase",
+      "jenis": "bursa",
+      "yurisdiksi": "US",
+      "pola": [
+        "^coinbase"
+      ],
+      "p_id": {
+        "rendah": 0,
+        "tengah": 0.001,
+        "tinggi": 0.003
+      },
+      "dasar_p": "tidak melayani Indonesia secara resmi; ASUMSI"
+    },
+    {
+      "id": "kraken",
+      "nama": "Kraken",
+      "jenis": "bursa",
+      "yurisdiksi": "US",
+      "pola": [
+        "^kraken"
+      ],
+      "p_id": {
+        "rendah": 0,
+        "tengah": 0.001,
+        "tinggi": 0.003
+      },
+      "dasar_p": "ASUMSI"
+    },
+    {
+      "id": "bitfinex",
+      "nama": "Bitfinex",
+      "jenis": "bursa",
+      "yurisdiksi": "VG",
+      "pola": [
+        "^bitfinex"
+      ],
+      "defillama": [
+        "projects/bitfinex/index.js"
+      ],
+      "p_id": {
+        "rendah": 0.001,
+        "tengah": 0.005,
+        "tinggi": 0.01
+      },
+      "dasar_p": "ASUMSI"
+    },
+    {
+      "id": "bitstamp",
+      "nama": "Bitstamp",
+      "jenis": "bursa",
+      "yurisdiksi": "LU",
+      "pola": [
+        "^bitstamp"
+      ],
+      "defillama": [
+        "projects/bitstamp/index.js"
+      ],
+      "p_id": {
+        "rendah": 0,
+        "tengah": 0.001,
+        "tinggi": 0.003
+      },
+      "dasar_p": "ASUMSI"
+    },
+    {
+      "id": "gemini",
+      "nama": "Gemini",
+      "jenis": "bursa",
+      "yurisdiksi": "US",
+      "pola": [
+        "^gemini"
+      ],
+      "defillama": [
+        "projects/gemini/index.js"
+      ],
+      "p_id": {
+        "rendah": 0,
+        "tengah": 0.0005,
+        "tinggi": 0.002
+      },
+      "dasar_p": "ASUMSI"
+    },
+    {
+      "id": "upbit",
+      "nama": "Upbit (Korea)",
+      "jenis": "bursa",
+      "yurisdiksi": "KR",
+      "pola": [
+        "^upbit"
+      ],
+      "p_id": {
+        "rendah": 0,
+        "tengah": 0.001,
+        "tinggi": 0.005
+      },
+      "dasar_p": "label publik merujuk Upbit Korea; Upbit Indonesia memakai dompet terpisah yang belum berlabel publik"
+    },
+    {
+      "id": "bithumb",
+      "nama": "Bithumb",
+      "jenis": "bursa",
+      "yurisdiksi": "KR",
+      "pola": [
+        "^bithumb"
+      ],
+      "p_id": {
+        "rendah": 0,
+        "tengah": 0.0005,
+        "tinggi": 0.002
+      },
+      "dasar_p": "ASUMSI"
+    },
+    {
+      "id": "bitkub",
+      "nama": "Bitkub",
+      "jenis": "bursa",
+      "yurisdiksi": "TH",
+      "pola": [
+        "^bitkub"
+      ],
+      "defillama": [
+        "cex/bitkub-cex.js"
+      ],
+      "p_id": {
+        "rendah": 0,
+        "tengah": 0.001,
+        "tinggi": 0.005
+      },
+      "dasar_p": "ASUMSI"
+    },
+    {
+      "id": "coindcx",
+      "nama": "CoinDCX",
+      "jenis": "bursa",
+      "yurisdiksi": "IN",
+      "pola": [
+        "^coindcx"
+      ],
+      "defillama": [
+        "cex/coindcx.js"
+      ],
+      "p_id": {
+        "rendah": 0,
+        "tengah": 0,
+        "tinggi": 0.001
+      },
+      "dasar_p": "ASUMSI"
+    },
+    {
+      "id": "osl",
+      "nama": "OSL",
+      "jenis": "bursa",
+      "yurisdiksi": "HK",
+      "pola": [
+        "^osl\\b"
+      ],
+      "defillama": [
+        "cex/osl.js",
+        "cex/osl-hk.js"
+      ],
+      "p_id": {
+        "rendah": 0,
+        "tengah": 0.001,
+        "tinggi": 0.003
+      },
+      "dasar_p": "ASUMSI"
+    }
+  ],
+  "kategori_protokol": [
+    {
+      "id": "jembatan",
+      "nama": "Jembatan antarjaringan",
+      "pola": [
+        "\\bbridge\\b",
+        "^wormhole",
+        "^stargate",
+        "^across\\b",
+        "^hop[- ]protocol",
+        "^multichain",
+        "^synapse",
+        "^celer",
+        "^layerzero",
+        "^allbridge",
+        "^orbiter"
+      ]
+    },
+    {
+      "id": "pencampur",
+      "nama": "Layanan pencampur",
+      "pola": [
+        "^tornado",
+        "\\bmixer\\b",
+        "^railgun"
+      ]
+    },
+    {
+      "id": "defi",
+      "nama": "Protokol DeFi",
+      "pola": [
+        "^uniswap",
+        "^sushiswap",
+        "^curve",
+        "^balancer",
+        "^1inch",
+        "^0x[- ]protocol",
+        "^0x:",
+        "^paraswap",
+        "^cow[- ]protocol",
+        "^aave",
+        "^compound",
+        "^makerdao",
+        "^maker:",
+        "^lido",
+        "^pancakeswap",
+        "^justlend",
+        "^sunswap",
+        "^kyber",
+        "^dydx",
+        "^gmx",
+        "^morpho",
+        "^pendle"
+      ]
+    }
+  ]
+}
