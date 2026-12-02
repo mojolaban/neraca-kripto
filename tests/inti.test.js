@@ -291,3 +291,13 @@ test("analisis: jaringan, metrik, yurisdiksi, periode, kalender, aset, konsentra
   // periode tidak tumpang tindih dan berurutan
   for (let i = 1; i < periode.periode.length; i++) assert.ok(periode.periode[i].mulai > periode.periode[i - 1].akhir);
 });
+
+test("normalisasi: jumlah di bawah satu unit dengan 16–18 digit tetap dibagi desimalnya", () => {
+  const satu = (value, d = 18) => dariEtherscanTx("ethereum", [{ hash: "0x1", from: "0xa", to: "0xb", value, timeStamp: "1", blockNumber: "1" }], d)[0].jumlah;
+  assert.equal(satu("50000000000000000"), 0.05);
+  assert.equal(satu("9000000000000000"), 0.009);
+  assert.equal(satu("1500000000000000000"), 1.5);
+  assert.equal(satu("123456789012345678901"), 123.45678901);
+  const tok = dariEtherscanToken("ethereum", [{ hash: "0x2", from: "0xa", to: "0xb", value: "250000000000000000", tokenDecimal: "18", contractAddress: "0xc", tokenSymbol: "LINK", timeStamp: "1", blockNumber: "1" }])[0];
+  assert.equal(tok.jumlah, 0.25);
+});

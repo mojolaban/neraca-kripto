@@ -7,6 +7,7 @@
 import { join } from "node:path";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { konfigurasi, baca, tulis, log, argumen, CACHE, TERBIT } from "./umum.mjs";
+import { VERSI_NORMALISASI } from "./migrasi.mjs";
 import { hitungNeraca, seriBulanan, lawanTerbesar, ringkasAgregat } from "../web/js/inti/model.js";
 import { sha256, bitaKeHex } from "../web/js/inti/kode.js";
 import { KOLOM, barisDariAgregat, jaringan, metrikJaringan, perYurisdiksi, perPeriode, kategoriAset, konsentrasiTahunan, paparanRisiko } from "../web/js/inti/analisis.js";
@@ -71,6 +72,7 @@ export function susunNeraca({ ag, taksiranBerkas, cakupan = [], jalan = null, la
 
   return {
     versi: 1,
+    normalisasi: VERSI_NORMALISASI,
     dibuat: kini.toISOString(),
     status: ag.transfer > 0 ? "berisi" : "kosong",
     satuan: "USD nominal pada tanggal transfer; IDR memakai kurs harian Frankfurter (ECB)",
@@ -118,7 +120,9 @@ export function jalankan({ arg = {}, cache = CACHE, terbit = TERBIT, kini = new 
   }
   // Pengaman: jangan menimpa hasil terbit dengan hasil berbasis cakupan lebih kecil (mis. cache hilang).
   const lamaN = lama?.cakupan?.transfer_dicatat || 0;
-  if (lamaN > 0 && ag.transfer < lamaN * 0.9 && !arg.paksa) {
+  // Terbitan sebelum perbaikan desimal (normalisasi < 2) tidak dijadikan patokan karena nilainya keliru.
+  const lamaSah = (lama?.normalisasi || 1) >= VERSI_NORMALISASI;
+  if (lamaSah && lamaN > 0 && ag.transfer < lamaN * 0.9 && !arg.paksa) {
     log(`olah: agregat baru (${ag.transfer}) jauh lebih kecil dari terbitan (${lamaN}); dibatalkan. Pakai --paksa untuk menimpa.`);
     return null;
   }

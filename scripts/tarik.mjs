@@ -9,6 +9,7 @@
 
 import { join } from "node:path";
 import { konfigurasi, baca, tulis, log, tenggat, argumen, CACHE, TERBIT } from "./umum.mjs";
+import { migrasiCache, VERSI_NORMALISASI } from "./migrasi.mjs";
 import { etherscan, trongrid, mempool, buatPembatas, GalatSumber } from "../web/js/inti/sumber.js";
 import { dariEtherscanTx, dariEtherscanToken, dariTronTrc20, dariTronTrx, dariMempool } from "../web/js/inti/normalisasi.js";
 import { indeks } from "../web/js/inti/label.js";
@@ -23,7 +24,8 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const label = baca(join(terbit, "label", "alamat.json"), { label: [] }).label;
   const harga = baca(join(terbit, "harga", "harga.json"), { seri: {} }).seri;
   const kurs = baca(join(terbit, "harga", "kurs.json"), { seri: {} }).seri;
-  const keadaan = baca(join(cache, "keadaan.json"), { alamat: {} });
+  migrasiCache(cache);
+  const keadaan = baca(join(cache, "keadaan.json"), { alamat: {}, normalisasi: VERSI_NORMALISASI });
   const ag = baca(join(cache, "agregat.json"), agregatBaru());
   const pihak = {};
   for (const r of Object.keys(aset.rantai)) pihak[r] = new Map(Object.entries(baca(join(cache, `pihak-${r}.json.gz`), {})));

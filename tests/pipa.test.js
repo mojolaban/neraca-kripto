@@ -121,3 +121,24 @@ test("kuota Etherscan habis tidak menghentikan penarikan TRON", async () => {
   assert.equal(r.ringkas.panggilan_per_penyedia.trongrid > 0, true);
   assert.ok(r.ringkas.dicatat >= 2, "transfer TRON tetap dicatat");
 });
+
+test("migrasi normalisasi v2: bagian EVM cache dibuang, TRON dan Bitcoin dipertahankan", async () => {
+  const { migrasiCache } = await import("../scripts/migrasi.mjs");
+  const { cache } = siapkanDirektori();
+  mkdirSync(cache, { recursive: true });
+  writeFileSync(join(cache, "keadaan.json"), JSON.stringify({ alamat: {
+    "ethereum:0xa": { rantai: "ethereum", aliran: {} }, "tron:Tx": { rantai: "tron", aliran: {} } } }));
+  writeFileSync(join(cache, "agregat.json"), JSON.stringify({ versi: 1, transfer: 10,
+    arus: { "2024-01|indodax|ethereum|asing:binance": [1e21, 0, 3, 0, 0, 1], "2024-01|indodax|tron|asing:binance": [5, 0, 4, 0, 0, 0] },
+    aset: { "2024|ethereum|ETH": 1e21, "2024|tron|USDT": 5 }, takBernilai: { "2024|indodax|polygon": 2 }, idid: { "0xabc|a|b|asli|1": 1, "ff|a|b|x|1": 1 } }));
+  const lap = migrasiCache(cache);
+  assert.equal(lap.alamat, 1);
+  assert.equal(lap.transfer, 6);
+  const ag = JSON.parse(readFileSync(join(cache, "agregat.json"), "utf8"));
+  assert.deepEqual(Object.keys(ag.arus), ["2024-01|indodax|tron|asing:binance"]);
+  assert.equal(ag.transfer, 4);
+  assert.deepEqual(Object.keys(ag.idid), ["ff|a|b|x|1"]);
+  const k = JSON.parse(readFileSync(join(cache, "keadaan.json"), "utf8"));
+  assert.deepEqual(Object.keys(k.alamat), ["tron:Tx"]);
+  assert.equal(migrasiCache(cache), null, "migrasi hanya sekali");
+});
