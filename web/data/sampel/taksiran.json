@@ -1,0 +1,80 @@
+{
+ "dibuat": "2026-12-02T09:44:39.883Z",
+ "metode": "Horvitz–Thompson berstrata; rasio dengan galat baku linearisasi",
+ "ringkas": {
+  "baru": 52,
+  "tersimpan": 0,
+  "gagal": 39,
+  "berhenti": null,
+  "strata": 2,
+  "panggilan": {
+   "etherscan": 0,
+   "trongrid": 0,
+   "mempool": 340
+  }
+ },
+ "taksiran": {
+  "2026|bitcoin|keluar": {
+   "total": 8641639.162971426,
+   "kelas": {
+    "pribadi": {
+     "total": 7451404.002849725,
+     "rasio": 0.8622674312505733,
+     "se": 0
+    },
+    "pribadi_id:rendah": {
+     "total": 5633927.403346743,
+     "rasio": 0.6519512440981763,
+     "se": 0
+    },
+    "pribadi_id:tengah": {
+     "total": 6505817.265355384,
+     "rasio": 0.7528452811628807,
+     "se": 0
+    },
+    "pribadi_id:tinggi": {
+     "total": 7158723.934120063,
+     "rasio": 0.8283988487733313,
+     "se": 0
+    },
+    "layanan_asing": {
+     "total": 1190235.160121701,
+     "rasio": 0.1377325687494268,
+     "se": 0
+    }
+   },
+   "n": 12,
+   "n_rencana": 90,
+   "n_pasti": 12,
+   "n_acak": 0,
+   "N_acak": 1228,
+   "lengkap": false,
+   "N": 1258,
+   "nilai_kerangka": 72054753.18130271
+  },
+  "2026|bitcoin|masuk": {
+   "total": 0,
+   "kelas": {},
+   "n": 0,
+   "n_rencana": 1,
+   "n_pasti": 0,
+   "n_acak": 0,
+   "N_acak": 0,
+   "lengkap": false,
+   "N": 1,
+   "nilai_kerangka": 3250.974965743631
+  }
+ },
+ "peran": {
+  "2026|bitcoin|keluar": {
+   "pribadi": {
+    "n": 48,
+    "nilai": 7993469.73710603
+   },
+   "setoran-asing": {
+    "n": 4,
+    "nilai": 1198395.5255863026
+   }
+  }
+ }
+}

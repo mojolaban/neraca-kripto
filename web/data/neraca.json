@@ -1,94 +1,279 @@
 {
  "versi": 1,
- "dibuat": "2026-12-02T08:04:13.545Z",
- "status": "kosong",
+ "dibuat": "2026-12-02T10:12:32.777Z",
+ "status": "berisi",
  "satuan": "USD nominal pada tanggal transfer; IDR memakai kurs harian Frankfurter (ECB)",
  "kumulatif": {
   "A": {
    "masuk": {
-    "rendah": 0,
-    "tengah": 0,
-    "tinggi": 0
+    "rendah": 563.7190590599455,
+    "tengah": 741.2222921895477,
+    "tinggi": 994.7983395175509
    },
    "keluar": {
-    "rendah": 0,
-    "tengah": 0,
-    "tinggi": 0
+    "rendah": 12364678.59726506,
+    "tengah": 17808672.263402954,
+    "tinggi": 25078567.201565463
    },
    "bruto": {
-    "rendah": 0,
-    "tengah": 0,
-    "tinggi": 0
+    "rendah": 12365242.316324119,
+    "tengah": 17809413.485695142,
+    "tinggi": 25079561.99990498
    }
   },
   "B": {
    "masuk": {
-    "rendah": 0,
-    "tengah": 0,
-    "tinggi": 0
+    "rendah": 553.9661341627146,
+    "tengah": 731.4693672923167,
+    "tinggi": 985.04541462032
    },
    "keluar": {
-    "rendah": 0,
-    "tengah": 0,
-    "tinggi": 0
+    "rendah": 12166192.872339724,
+    "tengah": 17610186.53847762,
+    "tinggi": 24880081.476640128
    },
    "bruto": {
-    "rendah": 0,
-    "tengah": 0,
-    "tinggi": 0
+    "rendah": 12166746.838473886,
+    "tengah": 17610918.00784491,
+    "tinggi": 24881066.522054747
    }
   }
  },
  "kumulatif_idr": {
   "A": {
    "masuk": {
-    "rendah": 0,
-    "tengah": 0,
-    "tinggi": 0
+    "rendah": 10108696.1382415,
+    "tengah": 13291711.185231037,
+    "tinggi": 17838875.538073234
    },
    "keluar": {
-    "rendah": 0,
-    "tengah": 0,
-    "tinggi": 0
+    "rendah": 221725302307.86322,
+    "tengah": 319347826976.9241,
+    "tinggi": 449712691718.90186
    },
    "bruto": {
-    "rendah": 0,
-    "tengah": 0,
-    "tinggi": 0
+    "rendah": 221735411004.00146,
+    "tengah": 319361118688.1093,
+    "tinggi": 449730530594.43994
    }
   },
   "B": {
    "masuk": {
-    "rendah": 0,
-    "tengah": 0,
-    "tinggi": 0
+    "rendah": 9933805.201593723,
+    "tengah": 13116820.248583259,
+    "tinggi": 17663984.601425458
    },
    "keluar": {
-    "rendah": 0,
-    "tengah": 0,
-    "tinggi": 0
+    "rendah": 218166026018.01288,
+    "tengah": 315788550687.0738,
+    "tinggi": 446153415429.0516
    },
    "bruto": {
-    "rendah": 0,
-    "tengah": 0,
-    "tinggi": 0
+    "rendah": 218175959823.21448,
+    "tengah": 315801667507.3224,
+    "tinggi": 446171079413.653
    }
   }
  },
- "tahunan": [],
- "bulanan": [],
+ "tahunan": [
+  {
+   "tahun": "2026",
+   "A": {
+    "masuk": {
+     "rendah": 563.7190590599455,
+     "tengah": 741.2222921895477,
+     "tinggi": 994.7983395175509
+    },
+    "keluar": {
+     "rendah": 12364678.59726506,
+     "tengah": 17808672.263402954,
+     "tinggi": 25078567.201565463
+    }
+   },
+   "B": {
+    "masuk": {
+     "rendah": 553.9661341627146,
+     "tengah": 731.4693672923167,
+     "tinggi": 985.04541462032
+    },
+    "keluar": {
+     "rendah": 12166192.872339724,
+     "tengah": 17610186.53847762,
+     "tinggi": 24880081.476640128
+    }
+   },
+   "domestik": {
+    "rendah": 46978377.13686439,
+    "tengah": 54248525.65107422,
+    "tinggi": 59692696.82044525
+   },
+   "protokol": {
+    "masuk": 65.01949931487262,
+    "keluar": 0
+   },
+   "berlabel_asing": {
+    "masuk": 0,
+    "keluar": 0
+   },
+   "tak_berlabel": {
+    "masuk": 3250.974965743631,
+    "keluar": 72054753.18130293
+   },
+   "kurs_rata": 17932.152507134848,
+   "sumber_rasio": [
+    "prior",
+    "sampel"
+   ],
+   "n_sampel": 12,
+   "heuristik": [
+    "L1 atribusi langsung dompet pedagang berizin",
+    "L2 alamat setoran (Victor 2020) dan dekomposisi satu lompatan, sampel Horvitz–Thompson",
+    "L2 rasio prior (belum ada sampel)",
+    "L3 pembagian pengguna layanan asing (definisi B)",
+    "L4 inferensi zona waktu Bayes"
+   ],
+   "keyakinan": "sedang",
+   "bukti_sha256": "914a67d639dfdc13b122fec66ba86c8a25743068e789cf3f8ae4f5ca57bbbc6c"
+  }
+ ],
+ "bulanan": [
+  {
+   "bulan": "2026-08",
+   "asing_masuk": 0,
+   "asing_keluar": 0,
+   "id": 0,
+   "protokol": 0,
+   "tak_masuk": 0,
+   "tak_keluar": 19108699.451277345
+  },
+  {
+   "bulan": "2026-09",
+   "asing_masuk": 0,
+   "asing_keluar": 0,
+   "id": 0,
+   "protokol": 0,
+   "tak_masuk": 0,
+   "tak_keluar": 17308227.891924914
+  },
+  {
+   "bulan": "2026-10",
+   "asing_masuk": 0,
+   "asing_keluar": 0,
+   "id": 0,
+   "protokol": 0,
+   "tak_masuk": 3250.974965743631,
+   "tak_keluar": 13414492.24203181
+  },
+  {
+   "bulan": "2026-11",
+   "asing_masuk": 0,
+   "asing_keluar": 0,
+   "id": 0,
+   "protokol": 0,
+   "tak_masuk": 0,
+   "tak_keluar": 21693142.95841396
+  },
+  {
+   "bulan": "2026-12",
+   "asing_masuk": 0,
+   "asing_keluar": 0,
+   "id": 0,
+   "protokol": 0,
+   "tak_masuk": 0,
+   "tak_keluar": 530190.6376549009
+  }
+ ],
  "lawan_terbesar": [],
- "per_rantai": {},
- "per_entitas_id": [],
- "per_aset": [],
+ "per_rantai": {
+  "bitcoin": {
+   "masuk": 3250.974965743631,
+   "keluar": 72054753.18130293,
+   "masuk_idr": 59070215.12756178,
+   "keluar_idr": 1292096049674.839,
+   "n": 2525
+  }
+ },
+ "per_entitas_id": [
+  {
+   "id": "indodax",
+   "nama": "Indodax",
+   "masuk": 3250.974965743631,
+   "keluar": 72054753.18130293,
+   "masuk_idr": 59070215.12756178,
+   "keluar_idr": 1292096049674.839,
+   "n": 2525
+  }
+ ],
+ "per_aset": [
+  {
+   "simbol": "BTC",
+   "usd": 72058004.15626864
+  }
+ ],
  "cakupan": {
-  "transfer_dicatat": 0,
-  "transfer_tak_bernilai": 0,
-  "label_total": null,
-  "label_dibuat": null,
-  "dompet_id": [],
-  "jalan_terakhir": null,
-  "sampel": null
+  "transfer_dicatat": 2532,
+  "transfer_tak_bernilai": 7,
+  "label_total": 42069,
+  "label_dibuat": "2026-12-02T09:37:33.539Z",
+  "dompet_id": [
+   {
+    "id": "indodax",
+    "nama": "Indodax",
+    "alamat": 50,
+    "selesai": 1,
+    "transfer": 2574,
+    "galat": 0
+   },
+   {
+    "id": "tokocrypto",
+    "nama": "Tokocrypto",
+    "alamat": 18,
+    "selesai": 0,
+    "transfer": 0,
+    "galat": 0
+   },
+   {
+    "id": "reku",
+    "nama": "Reku (Rekeningku)",
+    "alamat": 3,
+    "selesai": 0,
+    "transfer": 0,
+    "galat": 0
+   },
+   {
+    "id": "pluang",
+    "nama": "Pluang",
+    "alamat": 3,
+    "selesai": 0,
+    "transfer": 0,
+    "galat": 0
+   }
+  ],
+  "jalan_terakhir": {
+   "transfer": 2559,
+   "dicatat": 2532,
+   "internal": 27,
+   "ganda": 0,
+   "panggilan": 104,
+   "panggilan_per_penyedia": {
+    "etherscan": 4,
+    "trongrid": 0,
+    "mempool": 120
+   },
+   "selesai": "2026-12-02T09:44:39.826Z"
+  },
+  "sampel": {
+   "baru": 52,
+   "tersimpan": 0,
+   "gagal": 39,
+   "berhenti": null,
+   "strata": 2,
+   "panggilan": {
+    "etherscan": 0,
+    "trongrid": 0,
+    "mempool": 340
+   }
+  }
  },
  "pembanding": [
   {
@@ -143,6 +328,7 @@
     {
      "periode": "Jul 2024–Jun 2025",
      "nilai": null,
+     "nilai_teks": "naik 103% dari periode sebelumnya",
      "catatan": "naik 103% dibanding periode sebelumnya; angka absolut tidak dipublikasikan dalam ringkasan terbuka",
      "url": "https://investortrust.id/market/80162/indonesia-jadi-pasar-kripto-terbesar-kedua-di-asia-pasifik-adopsi-melonjak-103"
     }
@@ -409,5 +595,5 @@
    }
   ]
  },
- "bukti_sha256": "059f8303e6c304871c18bcf00f9b6c9990a0785ba9529024d35ddfe8020c8b45"
+ "bukti_sha256": "68ad14701a391764a2ff9c7f387a7311d6b1b330f383518257a4a13f272155b0"
 }
