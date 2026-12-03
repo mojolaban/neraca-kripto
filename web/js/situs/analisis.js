@@ -3,6 +3,7 @@
 // di peramban dari data/arus.json (agregat bulanan, tanpa alamat individual).
 import { rupiah, dolar, sumbu, bilangan, persen, el, svg, ambilJson, buatTip, barisTip } from "./umum.js";
 import { pasang, ikon, pasangSegmen, pasangUngkap, saatTerlihat, hitungNaik, muat, salin } from "./antarmuka.js";
+import { grafikGaris, formatPorsi, namaBulan } from "./tren.js";
 import { saring, jaringan, metrikJaringan, perYurisdiksi, perPeriode, kalender, kategoriAset, konsentrasiTahunan, paparanRisiko, jenisLawan } from "../inti/analisis.js";
 
 const $ = (id) => document.getElementById(id);
@@ -501,6 +502,32 @@ function gambarSumber() {
     el("button", { class: "tombol-ikon salin-tautan", type: "button", "aria-label": `Salin tautan ${h}`, onclick: (e) => { e.stopPropagation(); salin(new URL(h, location.href).href, "Tautan berhasil disalin"); } }, ikon("tautan", 17)))));
 }
 
+// Minat pencarian Google Trends (data/osint/tren.json). Tidak bergantung pada arus.json.
+async function gambarTren(periode) {
+  let T = null;
+  try { T = await ambilJson("data/osint/tren.json"); } catch { T = null; }
+  const g = T?.kelompok?.find((k) => k.id === "exchange");
+  if (!g?.turunan) {
+    $("panel-tren").replaceChildren(el("div", { class: "kosong tunggal" }, el("div", {}, el("h3", {}, "Data minat pencarian belum tersedia"),
+      el("p", { class: "bantu" }, "Indikator ini diambil dari Google Trends melalui SerpApi setiap bulan. Data akan tampil setelah workflow tren pencarian dijalankan untuk pertama kali."))));
+    return;
+  }
+  const t = g.turunan, n = g.bulan.length;
+  const rata = (arr, a, b) => { const x = arr.slice(a, b).filter((v) => v != null); return x.length ? x.reduce((p, q) => p + q, 0) / x.length : null; };
+  const kini = rata(t.porsi_asing, n - 12, n), lalu = rata(t.porsi_asing, n - 24, n - 12);
+  $("kpi-tren").replaceChildren(
+    el("div", { class: "metrik-kartu" }, el("span", {}, "Porsi minat ke exchange luar negeri"), el("b", {}, kini == null ? "–" : persen(kini, 0)), el("small", {}, "rata-rata 12 bulan terakhir")),
+    el("div", { class: "metrik-kartu" }, el("span", {}, "12 bulan sebelumnya"), el("b", {}, lalu == null ? "–" : persen(lalu, 0)), el("small", {}, kini != null && lalu != null ? `${kini >= lalu ? "naik" : "turun"} ${Math.round(Math.abs(kini - lalu) * 100)} poin persentase` : "")),
+    el("div", { class: "metrik-kartu" }, el("span", {}, "Periode data"), el("b", {}, `${namaBulan(g.bulan[0])} – ${namaBulan(g.bulan[n - 1])}`), el("small", {}, "resolusi bulanan")));
+  const seri = [{ nama: "Exchange luar negeri", nilai: t.porsi_asing, warna: "var(--masuk)" }];
+  $("legenda-tren").replaceChildren(el("span", {}, el("i", { style: "background:var(--masuk)" }), "Porsi minat ke exchange luar negeri"), el("span", { class: "kanan" }, "Garis putus-putus menandai perubahan ketentuan pajak"));
+  const penanda = (periode?.peristiwa || []).filter((p) => /PMK/.test(p.nama)).map((p) => ({ bulan: p.tanggal.slice(0, 7), label: p.nama.replace(" mulai berlaku", "") }));
+  const gambar = () => grafikGaris($("grafik-tren"), { bulan: g.bulan, seri, penanda, format: formatPorsi, maks: 1, aria: "Porsi minat pencarian exchange luar negeri di Indonesia per bulan" });
+  saatTerlihat($("grafik-tren"), gambar);
+  addEventListener("resize", () => { clearTimeout(gambarTren.t); gambarTren.t = setTimeout(gambar, 180); });
+  $("ket-tren").replaceChildren(`Sumber: ${T.sumber}, wilayah Indonesia, diperbarui ${new Date(T.dibuat).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}. Kueri: ${g.kueri.map((k) => k.q).join(", ")}. Tingkat keyakinan: ${T.keyakinan}. `, el("a", { href: "data/osint/tren.json" }, "Unduh tren.json"));
+}
+
 async function mulai() {
   pasang({ halaman: "analisis" });
   document.querySelectorAll("[data-ikon]").forEach((x) => x.prepend(ikon(x.dataset.ikon, 16)));
@@ -512,6 +539,7 @@ async function mulai() {
   try { arus = await ambilJson("data/arus.json"); } catch { arus = null; }
   muat.selesai();
   gambarSumber();
+  gambarTren(periode);
   if (!arus || !arus.baris?.length) {
     $("panel-kosong").hidden = false;
     $("ikon-kosong").append(ikon("jam", 24));

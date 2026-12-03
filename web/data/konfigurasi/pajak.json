@@ -32,22 +32,22 @@
       "dasar": "PMK 50 Tahun 2025",
       "pph_dalam": 0.0021, "ppn_dalam": 0, "pph_luar": 0.01, "ppn_luar": 0,
       "ringkas": "Aset kripto disetarakan dengan surat berharga sehingga penyerahannya tidak lagi dikenai PPN. Penjual dikenai PPh Pasal 22 final sebesar 0,21% apabila bertransaksi melalui platform dalam negeri dan 1% apabila melalui platform luar negeri. Pajak 1% tersebut dipungut oleh platform luar negeri yang ditunjuk atau disetor sendiri oleh wajib pajak. Penghasilan penambang dikenai tarif umum mulai tahun pajak 2026.",
-      "sumber": "https://www.pajak.go.id/sites/default/files/2025-08/SP_18_2025_PEMERINTAH_PERKUAT_PENGATURAN_PAJAK_ASET_KRIPTO.pdf"
+      "sumber": "https://www.pajak.go.id/id/siaran-pers/pemerintah-perkuat-pengaturan-pajak-aset-kripto"
     }
   ],
   "penerimaan": {
     "nama": "Realisasi penerimaan pajak atas transaksi aset kripto",
     "satuan": "IDR",
-    "sumber": "DJP, Siaran Pers SP-21/2026",
-    "url": "https://pajak.go.id/sites/default/files/2026-09/SP-21_2026%20DJP%20CATAT%20PENERIMAAN%20PAJAK%20EKONOMI%20DIGITAL%20RP57%2C23%20TRILIUN.pdf",
+    "sumber": "DJP, Siaran Pers SP-27/2026",
+    "url": "https://www.pajak.go.id/id/siaran-pers/pajak-ekonomi-digital-tembus-rp5875-triliun-hingga-september-2026",
     "per_tahun": [
       { "tahun": "2022", "nilai": 246.54e9, "catatan": "Mei–Desember" },
       { "tahun": "2023", "nilai": 220.89e9 },
       { "tahun": "2024", "nilai": 620.38e9 },
       { "tahun": "2025", "nilai": 796.74e9 },
-      { "tahun": "2026", "nilai": 268.95e9, "catatan": "Januari–Agustus" }
+      { "tahun": "2026", "nilai": 300.28e9, "catatan": "Januari–September" }
     ],
-    "kumulatif": { "sampai": "2026-08-31", "total": 2.15e12, "pph22": 1.27e12, "ppn_dn": 881.82e9 }
+    "kumulatif": { "sampai": "2026-09-30", "total": 2.18e12, "pph22": 1.30e12, "ppn_dn": 881.82e9 }
   },
   "simulasi": {
     "catatan": "Asumsi untuk simulasi potensi pajak atas dana yang dipindahkan ke exchange luar negeri. Perputaran adalah nilai transaksi beli ditambah jual per satu satuan dana yang dipindahkan dalam setahun. Porsi jual dipakai untuk PPh (dikenakan atas penjualan), sisanya untuk PPN (dikenakan atas pembelian).",

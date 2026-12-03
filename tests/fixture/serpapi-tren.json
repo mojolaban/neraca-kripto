@@ -1,0 +1,10 @@
+{
+  "search_metadata": { "status": "Success" },
+  "interest_over_time": {
+    "timeline_data": [
+      { "date": "Jan 2024", "timestamp": "1704067200", "values": [ { "query": "Indodax", "value": "40", "extracted_value": 40 }, { "query": "Binance", "value": "60", "extracted_value": 60 } ] },
+      { "date": "Feb 2024", "timestamp": "1706745600", "values": [ { "query": "Indodax", "value": "0", "extracted_value": 0 }, { "query": "Binance", "value": "0", "extracted_value": 0 } ] },
+      { "date": "Mar 2024", "timestamp": "1709251200", "values": [ { "query": "Indodax", "value": "30", "extracted_value": 30 }, { "query": "Binance", "value": "30", "extracted_value": 30 } ] }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "catatan": "Kueri Google Trends (melalui SerpApi) untuk indikator minat pencarian di Indonesia. Nilai Trends bersifat relatif (0–100) dalam satu permintaan, sehingga kueri yang ingin dibandingkan harus berada dalam kelompok yang sama (maksimal 5). Minat pencarian bukan ukuran jumlah pengguna atau nilai transaksi; gunakan sebagai indikasi arah.",
+  "sumber": "Google Trends melalui SerpApi",
+  "url_dokumentasi": "https://serpapi.com/google-trends-api",
+  "geo": "ID",
+  "tz": -420,
+  "mulai": "2016-01-01",
+  "kelompok": [
+    {
+      "id": "exchange",
+      "judul": "Minat pencarian nama exchange di Indonesia",
+      "kueri": [
+        { "q": "Indodax", "jenis": "lokal" },
+        { "q": "Tokocrypto", "jenis": "lokal" },
+        { "q": "Binance", "jenis": "asing" },
+        { "q": "Bybit", "jenis": "asing" },
+        { "q": "OKX", "jenis": "asing" }
+      ]
+    },
+    {
+      "id": "pajak",
+      "judul": "Minat pencarian topik pajak kripto di Indonesia",
+      "kueri": [
+        { "q": "pajak kripto" },
+        { "q": "pajak bitcoin" }
+      ]
+    }
+  ]
+}
