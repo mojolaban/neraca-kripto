@@ -268,38 +268,236 @@ function gambarCakupan() {
     el("tbody", {}, N.per_aset.slice(0, 8).map((a) => { const p = total ? a.usd / total : 0; return el("tr", {}, el("td", { class: "nama" }, a.simbol), el("td", { class: "ka" }, el("div", { class: "batang-sel" }, persen(p, 1), el("i", { style: `width:${Math.max(2, p * 120)}px;background:var(--tinta-2)` })))); })));
 }
 
+// ---------------------------------------------------------------------------
+// Pembanding: dari nilai transaksi OJK ke arus lintas negara
+
+const kebalikan = { rendah: "tinggi", tengah: "tengah", tinggi: "rendah" };
+const K = { parameter: null, pembanding: null, entitas: null, taksiran: null, label: null };
+const seriPembanding = () => K.pembanding?.seri || N?.pembanding || [];
+const paramM = () => K.parameter?.pangsa_volume_tercakup || null;
+const keUang = (idr, kurs) => (keadaan.mata === "idr" ? idr : kurs ? idr / kurs : null);
+const tampil = (x) => (x == null || !Number.isFinite(x) ? el("span", { class: "redup" }, "–") : uang(x));
+const rentangUang = (a, b) => `${uang(a)} – ${uang(b)}`;
+
+/** Bruto on-chain teramati per tahun (IDR) dan faktor untuk memotong tahun berjalan sampai bulan tertentu. */
+function brutoTahun(th, sampai = null) {
+  const t = N.tahunan.find((x) => x.tahun === th);
+  if (!t) return null;
+  const bln = (N.bulanan || []).filter((b) => b.bulan.startsWith(th));
+  const total = (b) => b.asing_masuk + b.asing_keluar + b.id + b.protokol + b.tak_masuk + b.tak_keluar;
+  const semua = bln.reduce((a, b) => a + total(b), 0);
+  const potong = sampai ? bln.filter((b) => b.bulan <= sampai).reduce((a, b) => a + total(b), 0) : semua;
+  const f = semua > 0 ? potong / semua : 1;
+  const usd = (t.bruto_teramati?.usd ?? semua) * f;
+  return { t, f, usd, idr: (t.bruto_teramati?.idr ?? semua * (t.kurs_rata || 0)) * f };
+}
+
+function barisBanding() {
+  const ojk = seriPembanding().find((x) => x.id === "ojk-transaksi");
+  const m = paramM();
+  if (!ojk) return [];
+  return ojk.nilai.map((v) => {
+    const b = brutoTahun(v.periode, v.sampai || null);
+    if (!b || !b.t.kurs_rata) return { tahun: v.periode, v, ada: false };
+    const t = b.t, kurs = t.kurs_rata;
+    const X = Object.fromEntries(SK.map((s) => [s, (t[keadaan.def].masuk[s] + t[keadaan.def].keluar[s]) * kurs * b.f]));
+    const pasar = m ? Object.fromEntries(SK.map((s) => [s, X[s] / m[s]])) : null;
+    return { tahun: v.periode, v, ada: true, kurs, V: v.nilai, G: b.idr, X, pasar, m, catatan: v.catatan || null };
+  });
+}
+
+function gambarTangga(r) {
+  const wadah = $("tangga-banding");
+  if (!r?.ada) { wadah.replaceChildren(el("li", { class: "kosong-tabel" }, "Data on-chain untuk tahun ini belum tersedia.")); $("simpul-banding").hidden = true; return; }
+  const k = r.kurs, m = r.m;
+  const langkah = [
+    { nama: "Nilai transaksi di seluruh exchange berizin", ket: `Laporan OJK${r.catatan ? `, ${r.catatan}` : ""}. Sebagian besar terjadi di order book, bukan di blockchain.`, x: r.V, warna: "var(--banding)" },
+    m && { nama: "Bagian yang terjadi di exchange dengan wallet berlabel", ket: `Indodax, Reku, dan Pluang, sekitar ${persen(m.tengah, 0)} dari volume nasional (asumsi, keyakinan rendah).`, x: r.V * m.tengah, warna: "#C79BC4" },
+    { nama: "Arus on-chain bruto di wallet exchange tersebut", ket: "Seluruh setoran dan penarikan yang tercatat di blockchain, dari dan ke pihak mana pun.", x: r.G, warna: "var(--tinta-2)" },
+    { nama: "Estimasi arus lintas negara dari wallet yang teramati", ket: `Definisi ${keadaan.def === "A" ? "lokasi exchange" : "domisili pengguna"}, skenario tengah.`, x: r.X.tengah, warna: "var(--masuk)" },
+    r.pasar && { nama: "Estimasi arus lintas negara untuk seluruh pasar", ket: `Lintas negara teramati dibagi porsi pasar yang tercakup. Rentang ${rentangUang(keUang(r.pasar.rendah, k), keUang(r.pasar.tinggi, k))}.`, x: r.pasar.tengah, rendah: r.pasar.rendah, tinggi: r.pasar.tinggi, warna: "var(--keluar)", sorot: true },
+  ].filter(Boolean);
+  const maks = Math.log10(r.V), min = Math.log10(Math.max(1, Math.min(...langkah.map((l) => l.rendah || l.x))) / 3);
+  const lebar = (x) => `${Math.max(1.5, ((Math.log10(Math.max(x, 1)) - min) / (maks - min)) * 100)}%`;
+  wadah.replaceChildren(...langkah.map((l, i) => el("li", { class: l.sorot ? "sorot" : "", style: `--i:${i}` },
+    el("div", { class: "tangga-teks" }, el("b", {}, l.nama), el("small", {}, l.ket)),
+    el("div", { class: "tangga-batang" },
+      el("div", { class: "rel" },
+        l.rendah ? el("span", { class: "rentang", style: `left:${lebar(l.rendah)};width:calc(${lebar(l.tinggi)} - ${lebar(l.rendah)})` }) : null,
+        el("i", { style: `--w:${lebar(l.x)};background:${l.warna}` }))),
+    el("div", { class: "tangga-nilai" }, el("b", {}, uang(keUang(l.x, k))), el("small", {}, i === 0 ? "100%" : `${persenKecil(l.x / r.V)} dari nilai transaksi`)))));
+  requestAnimationFrame(() => wadah.classList.add("jalan"));
+  const s = $("simpul-banding");
+  s.hidden = false;
+  s.replaceChildren(el("p", {},
+    el("strong", {}, `Pada ${r.tahun}, `),
+    `arus on-chain yang teramati setara ${persenKecil(r.G / (r.V * (m?.tengah || 1)))} dari nilai transaksi exchange yang tercakup. Selisih sebesar ini terutama berasal dari perbedaan konsep: jual beli di order book tidak menyentuh blockchain. `,
+    r.pasar ? `Setelah diskalakan ke seluruh pasar, arus lintas negara diperkirakan ${rentangUang(keUang(r.pasar.rendah, k), keUang(r.pasar.tinggi, k))}, atau ${persenKecil(r.pasar.rendah / r.V)}–${persenKecil(r.pasar.tinggi / r.V)} dari nilai transaksi nasional. Angka ini adalah indikasi dengan keyakinan rendah karena bergantung pada asumsi porsi pasar.` : ""));
+}
+const persenKecil = (x) => (x >= 0.1 ? persen(x, 0) : x >= 0.01 ? persen(x, 1) : persen(x, 2));
+
 function gambarBanding() {
-  const ojk = N.pembanding.find((s) => s.id === "ojk-transaksi");
-  const per = new Map(N.tahunan.map((t) => [t.tahun, t]));
+  const R = barisBanding();
+  const pilih = $("pilih-tahun-banding");
+  if (!pilih.options.length) {
+    const ada = R.filter((r) => r.ada);
+    const lengkap = ada.filter((r) => !r.catatan);
+    pilih.replaceChildren(...ada.map((r) => el("option", { value: r.tahun }, r.catatan ? `${r.tahun} (${r.catatan})` : r.tahun)));
+    pilih.value = (lengkap.at(-1) || ada.at(-1))?.tahun || "";
+    pilih.addEventListener("change", () => gambarTangga(barisBanding().find((r) => r.tahun === pilih.value)));
+  }
+  gambarTangga(R.find((r) => r.tahun === pilih.value));
+  const ojk = seriPembanding().find((x) => x.id === "ojk-transaksi");
   $("tabel-banding").replaceChildren(
-    el("caption", {}, `${ojk.nama} menurut ${ojk.sumber}. Estimasi on-chain menggunakan skenario tengah dengan definisi ${keadaan.def === "A" ? "lokasi exchange" : "domisili pengguna"}.`),
-    el("thead", {}, el("tr", {}, el("th", {}, "Tahun"), el("th", { class: "ka" }, "Nilai transaksi exchange berizin"), el("th", { class: "ka" }, "Estimasi on-chain lintas negara"), el("th", { class: "ka" }, "Rasio"), el("th", {}, "Sumber"))),
-    el("tbody", {}, ojk.nilai.map((v) => {
-      const t = per.get(v.periode);
-      const est = t && t.kurs_rata ? (t[keadaan.def].masuk.tengah + t[keadaan.def].keluar.tengah) * t.kurs_rata : null;
-      return el("tr", {}, el("td", { class: "nama" }, v.periode), el("td", { class: "ka" }, rupiah(v.nilai)),
-        el("td", { class: "ka" }, est == null ? el("span", { class: "redup" }, "belum tersedia") : rupiah(est)),
-        el("td", { class: "ka" }, est == null ? "–" : el("div", { class: "batang-sel" }, persen(est / v.nilai, 0), el("i", { style: `width:${Math.min(90, (est / v.nilai) * 90)}px;background:var(--banding)` }))),
-        el("td", {}, el("a", { href: v.url, rel: "noopener" }, new URL(v.url).hostname.replace(/^www\./, ""))));
+    el("caption", {}, `Nilai transaksi menurut ${ojk?.sumber || "OJK"}. Estimasi on-chain memakai definisi ${keadaan.def === "A" ? "lokasi exchange" : "domisili pengguna"}; ${keadaan.mata === "idr" ? "nilai dolar dikonversi dengan kurs rata-rata tahunan" : "nilai rupiah dikonversi ke dolar dengan kurs rata-rata tahunan"}. Untuk 2026, arus on-chain dipotong sampai September agar periodenya sama dengan data OJK.`),
+    el("thead", {}, el("tr", {}, el("th", {}, "Tahun"), el("th", { class: "ka" }, "Nilai transaksi exchange berizin"), el("th", { class: "ka" }, "Arus on-chain teramati"), el("th", { class: "ka" }, "Lintas negara teramati"), el("th", { class: "ka" }, "Lintas negara, seluruh pasar"), el("th", { class: "ka" }, "Terhadap nilai transaksi"), el("th", {}, "Sumber"))),
+    el("tbody", {}, R.map((r) => {
+      const k = r.kurs;
+      return el("tr", {}, el("td", { class: "nama" }, r.tahun, r.catatan ? el("small", { class: "sub-sel" }, r.catatan) : null),
+        el("td", { class: "ka" }, keadaan.mata === "idr" ? rupiah(r.v.nilai) : k ? dolar(r.v.nilai / k) : el("span", { class: "redup" }, "–")),
+        el("td", { class: "ka" }, r.ada ? tampil(keUang(r.G, k)) : el("span", { class: "redup" }, "belum tersedia")),
+        el("td", { class: "ka" }, r.ada ? tampil(keUang(r.X.tengah, k)) : "–"),
+        el("td", { class: "ka" }, r.ada && r.pasar ? el("span", {}, el("b", {}, uang(keUang(r.pasar.tengah, k))), el("small", { class: "sub-sel" }, rentangUang(keUang(r.pasar.rendah, k), keUang(r.pasar.tinggi, k)))) : "–"),
+        el("td", { class: "ka" }, r.ada && r.pasar ? el("div", { class: "batang-sel" }, persenKecil(r.pasar.tengah / r.V), el("i", { style: `width:${Math.min(90, (r.pasar.tengah / r.V) * 900)}px;background:var(--keluar)` })) : "–"),
+        el("td", {}, el("a", { href: r.v.url, rel: "noopener" }, new URL(r.v.url).hostname.replace(/^www\./, ""))));
     })));
-  $("tabel-banding-lain").replaceChildren(
-    el("thead", {}, el("tr", {}, el("th", {}, "Ukuran"), el("th", {}, "Periode"), el("th", { class: "ka" }, "Nilai"), el("th", {}, "Sumber"))),
-    el("tbody", {}, N.pembanding.filter((s) => s.id !== "ojk-transaksi").flatMap((s) => s.nilai.map((v) => el("tr", {},
-      el("td", {}, s.nama), el("td", { style: "white-space:nowrap" }, v.periode),
-      el("td", { class: "ka" }, v.nilai == null ? v.nilai_teks || "–" : s.satuan === "USD" ? dolar(v.nilai) : rupiah(v.nilai)),
-      el("td", {}, el("a", { href: v.url, rel: "noopener" }, s.sumber)))))));
+  gambarSebab(R);
+  gambarBandingLain();
+}
+
+function gambarSebab(R) {
+  const r = R.filter((x) => x.ada && !x.catatan).at(-1);
+  const lokal = (K.entitas?.entitas || []).filter((e) => e.yurisdiksi === "ID" && e.jenis === "pedagang" && e.izin && !/tidak tercantum/.test(e.izin));
+  const d = N.cakupan?.dompet_id || [];
+  const berlabel = d.filter((x) => x.alamat > 0);
+  const selesai = d.reduce((a, x) => a + x.selesai, 0), total = d.reduce((a, x) => a + x.alamat, 0);
+  const chain = K.pembanding?.cakupan_chain;
+  const butir = [
+    ["Beda konsep", `Nilai transaksi OJK menghitung setiap jual beli di order book, termasuk perdagangan berulang dengan dana yang sama. Hanya setoran dan penarikan yang tercatat di blockchain. ${r ? `Pada ${r.tahun}, arus on-chain teramati hanya ${persenKecil(r.G / (r.V * (r.m?.tengah || 1)))} dari nilai transaksi exchange yang tercakup.` : ""} Bagian ini bukan kekurangan data, melainkan sifat datanya.`],
+    ["Cakupan exchange", `Baru ${berlabel.length} dari ${lokal.length || 29} exchange berizin yang wallet-nya memiliki label publik. Tokocrypto menyimpan aset di wallet Binance sejak 2023, sementara aset nasabah exchange lain semakin banyak dititipkan di kustodian (ICC dan Tennet) yang wallet-nya belum berlabel.`],
+    ["Cakupan chain", chain?.teks || "Situs ini belum menarik data BNB Chain, Solana, XRP Ledger, dan Dogecoin, padahal exchange lokal juga memakai chain tersebut."],
+    ["Kelengkapan riwayat", total ? `Riwayat transaksi sudah lengkap untuk ${bilangan(selesai)} dari ${bilangan(total)} wallet berlabel (${persen(selesai / total, 0)}). Sisanya ditarik bertahap setiap hari.` : "Riwayat transaksi masih ditarik bertahap setiap hari."],
+    ["Saluran di luar exchange lokal", "Transaksi P2P, kartu, dan pembelian langsung di exchange luar negeri tidak pernah menyentuh wallet exchange lokal sehingga tidak terlihat dengan metode ini. Bagian ini didekati terpisah di halaman Pajak dengan pendekatan pangsa platform."],
+  ];
+  $("sebab-selisih").replaceChildren(...butir.map(([j, t]) => el("li", {}, el("b", {}, j), el("p", {}, t))),
+    el("li", { class: "solusi" }, el("b", {}, "Yang dilakukan"), el("p", {}, "Estimasi kini diskalakan ke seluruh pasar memakai porsi volume exchange yang tercakup, dengan rentang dan tingkat keyakinan yang jelas. Untuk menutup selisih cakupan secara permanen, langkah paling efektif adalah meminta daftar wallet dari OJK, exchange, dan kustodian, atau menambahkannya lewat formulir usulan label.")));
+}
+
+function gambarBandingLain() {
+  const tahun = new Map(N.tahunan.map((t) => [t.tahun, t]));
+  const kursRata = (...th) => { const k = th.map((x) => tahun.get(x)?.kurs_rata).filter(Boolean); return k.length ? k.reduce((a, b) => a + b, 0) / k.length : null; };
+  const seri = seriPembanding().filter((x) => !["ojk-transaksi"].includes(x.id));
+  $("ket-banding-lain").textContent = `Semua nilai ditampilkan dalam ${keadaan.mata === "idr" ? "rupiah" : "dolar AS"} sesuai pilihan mata uang di atas. Konversi memakai kurs rata-rata periode yang sama, dan nilai aslinya ditampilkan di bawah angka.`;
+  const kartu = [];
+  for (const sr of seri) for (const v of sr.nilai) {
+    let kurs = null, est = null, ketEst = null;
+    if (sr.id === "chainalysis-diterima") {
+      kurs = kursRata("2023", "2024");
+      const t23 = tahun.get("2023"), t24 = tahun.get("2024");
+      if (t23 && t24 && v.nilai) {
+        const m = (t) => t[keadaan.def].masuk.tengah;
+        est = (m(t23) + m(t24)) / 2; // perkiraan Jul 2023–Jun 2024 dari dua setengah tahun
+        ketEst = `Arus masuk lintas negara situs ini pada periode yang kira-kira sama (separuh 2023 ditambah separuh 2024): ${uang(keadaan.mata === "idr" ? est * kurs : est)}, atau ${persenKecil(est / v.nilai)} dari angka Chainalysis.`;
+      }
+    } else if (sr.id === "ppatk-judol") kurs = kursRata(v.periode);
+    const asli = sr.satuan === "USD" ? dolar(v.nilai) : sr.satuan === "IDR" ? rupiah(v.nilai) : null;
+    const nilaiTampil = v.nilai == null ? (v.nilai_teks || "–")
+      : sr.satuan === "orang" ? `${bilangan(v.nilai / 1e6)} juta orang`
+      : sr.satuan === "USD" ? (keadaan.mata === "idr" ? (kurs ? rupiah(v.nilai * kurs) : asli) : asli)
+      : (keadaan.mata === "idr" ? asli : kurs ? dolar(v.nilai / kurs) : asli);
+    const dikonversi = v.nilai != null && kurs && ((sr.satuan === "USD" && keadaan.mata === "idr") || (sr.satuan === "IDR" && keadaan.mata === "usd"));
+    kartu.push(el("li", {},
+      el("div", { class: "kb-kepala" }, el("span", { class: "kb-periode" }, v.periode), el("a", { href: v.url, rel: "noopener" }, sr.sumber)),
+      el("b", { class: "kb-nilai" }, nilaiTampil),
+      dikonversi ? el("small", { class: "kb-asli" }, `nilai asli ${asli}, kurs rata-rata Rp${bilangan(Math.round(kurs))} per dolar`) : null,
+      el("p", {}, sr.nama),
+      ketEst ? el("p", { class: "kb-banding" }, ketEst) : sr.id === "ppatk-judol" ? el("p", { class: "kb-banding" }, "Tidak sebanding langsung dengan estimasi situs ini karena mencakup aset kripto yang dibeli di dalam negeri.") : sr.id === "ojk-konsumen" ? el("p", { class: "kb-banding" }, "Dipakai sebagai salah satu dasar asumsi residensi wallet tanpa label.") : null));
+  }
+  $("tabel-banding-lain").replaceChildren(...kartu);
+}
+
+// ---------------------------------------------------------------------------
+// Asumsi
+
+function asal(teks, rujukan = []) {
+  return el("div", { class: "asal-asumsi" }, el("p", {}, el("b", {}, "Asal angka. "), teks),
+    rujukan.length ? el("ul", {}, ...rujukan.map((r) => el("li", {}, el("a", { href: r.url, rel: "noopener" }, r.judul)))) : null);
+}
+
+function rataSampel(kelas) {
+  const T = K.taksiran?.taksiran || {};
+  const out = { masuk: { n: 0, t: 0, x: 0 }, keluar: { n: 0, t: 0, x: 0 } };
+  for (const [kunci, v] of Object.entries(T)) {
+    const arah = kunci.split("|")[2];
+    if (!out[arah] || !(v.total > 0)) continue;
+    out[arah].n += 1; out[arah].t += v.total; out[arah].x += (v.kelas?.[kelas]?.total || 0);
+  }
+  return { masuk: out.masuk.t ? out.masuk.x / out.masuk.t : null, keluar: out.keluar.t ? out.keluar.x / out.keluar.t : null, n: out.masuk.n + out.keluar.n };
 }
 
 function gambarAsumsi() {
-  const P = N.parameter;
-  const kepala = (pertama) => el("thead", {}, el("tr", {}, el("th", {}, pertama), ...SK.map((s) => el("th", { class: "ka" }, `Skenario ${s}`))));
-  $("tabel-asumsi").replaceChildren(kepala("Layanan"), el("tbody", {}, P.p_id_layanan.map((l) => el("tr", {}, el("td", { class: "nama" }, l.nama), ...SK.map((s) => el("td", { class: "ka" }, persen(l.p_id?.[s], 1)))))));
+  const P = K.parameter || N.parameter;
+  const SKN = P.skenario || {};
+  const ikonSk = { rendah: "↓", tengah: "•", tinggi: "↑" };
+  $("kartu-skenario").replaceChildren(...SK.map((s) => el("li", { "data-s": s },
+    el("span", { class: "sk-ikon", "aria-hidden": "true" }, ikonSk[s]),
+    el("b", {}, `Skenario ${s}`), el("p", {}, SKN[s] || ""))));
+  $("catatan-skenario").textContent = SKN.catatan || "";
+  const kepala = (pertama, tambahan = []) => el("thead", {}, el("tr", {}, el("th", {}, pertama), ...SK.map((s) => el("th", { class: "ka" }, `Skenario ${s}`)), ...tambahan.map((t) => el("th", {}, t))));
+  const ent = K.entitas?.entitas?.filter((e) => e.yurisdiksi !== "ID") || P.p_id_layanan || [];
+  $("tabel-asumsi").replaceChildren(
+    el("caption", {}, "Nilai yang dipakai di setiap skenario. Semakin besar porsi pengguna Indonesia, semakin kecil arus yang dihitung lintas negara, sehingga skenario rendah memakai porsi terbesar."),
+    kepala("Exchange", ["Dasar"]),
+    el("tbody", {}, ent.map((l) => el("tr", {}, el("td", { class: "nama" }, l.nama), ...SK.map((s) => el("td", { class: "ka" }, persen(l.p_id?.[kebalikan[s]], 1))), el("td", { class: "kecil" }, l.dasar_p || "")))));
+  const pn = P.p_nasabah;
+  let sa = 0, sb = 0;
+  for (const v of Object.values(K.taksiran?.taksiran || {})) { sa += v.kelas?.["pribadi_id:tengah"]?.total || 0; sb += v.kelas?.pribadi?.total || 0; }
+  const empiris = sb > 0 ? sa / sb : null;
+  $("asal-asumsi-p").replaceChildren(asal(pn.dasar, pn.rujukan || []));
   $("tabel-asumsi-p").replaceChildren(kepala("Parameter"), el("tbody", {},
-    el("tr", {}, el("td", { class: "nama" }, "Wallet pribadi yang pernah bertransaksi dengan exchange lokal"), ...SK.map((s) => el("td", { class: "ka" }, persen(P.p_nasabah[s], 0)))),
-    el("tr", {}, el("td", { class: "nama" }, "Wallet tanpa label pada umumnya"), ...SK.map((s) => el("td", { class: "ka" }, persen(P.p_tak_berlabel[s], 0))))));
-  $("tabel-asumsi-r").replaceChildren(el("thead", {}, el("tr", {}, el("th", {}, "Asal atau tujuan dana"), el("th", { class: "ka" }, "Arus masuk"), el("th", { class: "ka" }, "Arus keluar"))),
-    el("tbody", {}, Object.entries({ layanan_asing: "Exchange luar negeri", layanan_id: "Exchange lokal lain", protokol: "Protokol", pribadi: "Wallet pribadi" }).map(([k, nama]) =>
-      el("tr", {}, el("td", { class: "nama" }, nama), el("td", { class: "ka" }, persen(P.rasio_prior.masuk[k], 0)), el("td", { class: "ka" }, persen(P.rasio_prior.keluar[k], 0))))));
+    el("tr", {}, el("td", { class: "nama" }, "Peluang awal sebelum koreksi zona waktu"), ...SK.map((s) => el("td", { class: "ka" }, persen(pn[kebalikan[s]], 0)))),
+    empiris ? el("tr", { class: "baris-empiris" }, el("td", { class: "nama" }, "Hasil sampling setelah koreksi zona waktu (rata-rata tertimbang nilai)"), el("td", { class: "ka", colspan: 3 }, persen(empiris, 0))) : null));
+  const rp = P.rasio_prior;
+  $("asal-asumsi-r").replaceChildren(asal(rp.dasar));
+  const KELAS = { layanan_asing: "Exchange luar negeri", layanan_id: "Exchange lokal lain", protokol: "Protokol", pribadi: "Wallet pribadi" };
+  $("tabel-asumsi-r").replaceChildren(
+    el("thead", {}, el("tr", {}, el("th", {}, "Asal atau tujuan akhir dana"), el("th", { class: "ka" }, "Prior masuk"), el("th", { class: "ka" }, "Sampling masuk"), el("th", { class: "ka" }, "Prior keluar"), el("th", { class: "ka" }, "Sampling keluar"))),
+    el("tbody", {}, Object.entries(KELAS).map(([k, nama]) => {
+      const e = rataSampel(k);
+      return el("tr", {}, el("td", { class: "nama" }, nama), el("td", { class: "ka" }, persen(rp.masuk[k], 0)), el("td", { class: "ka" }, e.masuk == null ? "–" : persen(e.masuk, 0)), el("td", { class: "ka" }, persen(rp.keluar[k], 0)), el("td", { class: "ka" }, e.keluar == null ? "–" : persen(e.keluar, 0)));
+    })),
+    el("caption", {}, `Kolom sampling adalah rata-rata tertimbang nilai dari ${bilangan(rataSampel("pribadi").n)} kombinasi tahun, chain, dan arah yang sudah memiliki sampel. Prior hanya dipakai untuk kombinasi yang belum memiliki sampel.`));
+  const m = P.pangsa_volume_tercakup;
+  if (m) {
+    $("asal-asumsi-m").replaceChildren(asal(m.dasar, m.rujukan || []));
+    $("tabel-asumsi-m").replaceChildren(kepala("Parameter"), el("tbody", {}, el("tr", {}, el("td", { class: "nama" }, "Porsi volume nasional di exchange yang wallet-nya berlabel"), ...SK.map((s) => el("td", { class: "ka" }, persen(m[s], 0))))));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Cakupan exchange lokal
+
+function gambarCakupanLokal() {
+  const lokal = (K.entitas?.entitas || []).filter((e) => e.yurisdiksi === "ID" && e.jenis !== "penerbit" && !/tidak tercantum/.test(e.izin || ""));
+  if (!lokal.length) { $("cakupan-lokal").hidden = true; return; }
+  const d = new Map((N?.cakupan?.dompet_id || []).map((x) => [x.id, x]));
+  const per = K.label?.per_entitas || {};
+  const arus = new Map((N?.per_entitas_id || []).map((x) => [x.id, x]));
+  const baris = lokal.map((e) => {
+    const x = d.get(e.id), jumlah = x?.alamat || Object.values(per[e.id] || {}).reduce((a, b) => a + b, 0);
+    const a = arus.get(e.id);
+    return { e, jumlah, selesai: x?.selesai || 0, rantai: Object.keys(per[e.id] || {}), nilai: a ? (keadaan.mata === "idr" ? a.masuk_idr + a.keluar_idr : a.masuk + a.keluar) : 0 };
+  }).sort((a, b) => b.jumlah - a.jumlah || a.e.nama.localeCompare(b.e.nama));
+  const ada = baris.filter((b) => b.jumlah > 0);
+  const pedagang = lokal.filter((e) => e.jenis === "pedagang" && !/tidak tercantum/.test(e.izin || ""));
+  $("ringkas-cakupan-lokal").textContent = `${ada.length} dari ${lokal.length} entitas memiliki wallet berlabel publik. Daftar mengikuti whitelist OJK (${pedagang.length} exchange) ditambah dua kustodian. Entitas tanpa label tetap tercatat di registri, sehingga label yang ditemukan kemudian langsung terpakai.`;
+  $("kisi-cakupan-lokal").replaceChildren(...baris.map((b, i) => el("div", { class: `ent-cakupan${b.jumlah ? " ada" : ""}`, style: `--i:${i}` },
+    el("div", { class: "ent-atas" }, el("b", {}, b.e.nama), el("span", { class: "ent-jenis" }, b.e.jenis === "kustodian" ? "Kustodian" : /CPAKD/.test(b.e.izin || "") ? "CPAKD" : "PAKD")),
+    b.jumlah
+      ? el("div", { class: "ent-isi" }, el("span", {}, `${bilangan(b.jumlah)} wallet`), b.nilai ? el("span", {}, uang(b.nilai)) : null)
+      : el("button", { type: "button", class: "ent-usul", "data-usul-label": "", "data-entitas": b.e.nama }, ikon("label", 14), "Belum ada label publik. Usulkan"),
+    b.jumlah ? el("div", { class: "meter tipis" }, el("i", { style: `width:${b.jumlah ? (b.selesai / b.jumlah) * 100 : 0}%` })) : null)));
+  $("ket-cakupan-lokal").textContent = "Batang tipis menunjukkan porsi wallet yang riwayatnya sudah selesai ditarik. Nilai adalah total arus teramati di wallet tersebut sepanjang waktu.";
 }
 
 function gambarUnduh() {
@@ -327,9 +525,10 @@ async function mulai() {
   pasang({ halaman: "ringkasan" });
   document.querySelectorAll("[data-ikon]").forEach((s) => s[s.classList.contains("panah") ? "append" : "prepend"](ikon(s.dataset.ikon, s.classList.contains("panah") ? 18 : s.classList.contains("ikon-fitur") ? 22 : 16)));
   document.querySelector(".cari-tabel").append(ikon("cari", 17));
-  $("tautan-label").href = `https://github.com/${REPO}/blob/main/web/data/konfigurasi/alamat-manual.csv`;
   muat.mulai();
   try { N = await ambilJson("data/neraca.json"); } catch { N = null; }
+  const [kp, kb, ke, kt, kl] = await Promise.allSettled(["data/konfigurasi/parameter.json", "data/konfigurasi/pembanding.json", "data/konfigurasi/entitas.json", "data/sampel/taksiran.json", "data/label/ringkas.json"].map((u) => ambilJson(u)));
+  Object.assign(K, { parameter: kp.value || null, pembanding: kb.value || null, entitas: ke.value || null, taksiran: kt.value || null, label: kl.value || null });
   muat.selesai();
   const st = await statusData(N?.status === "berisi" ? N.dibuat : null);
   const berisi = N?.status === "berisi";
@@ -367,12 +566,13 @@ async function mulai() {
         el("p", {}, el("strong", {}, "Estimasi sementara. "), `Riwayat transaksi baru terkumpul lengkap untuk ${bilangan(selesai)} dari ${bilangan(total)} wallet exchange lokal yang diketahui (${persen(selesai / total, 0)}). Dengan demikian, angka di halaman ini masih merupakan batas bawah dan belum mencerminkan seluruh arus. Cakupannya akan bertambah setiap kali data diperbarui.`));
       $("panel-grafik").before(p);
     }
-    gambarTahunan(); gambarBulanan(); gambarTabelTahunan(); gambarAsal(); gambarLawan(); gambarCakupan();
+    gambarTahunan(); gambarBulanan(); gambarTabelTahunan(); gambarAsal(); gambarLawan(); gambarCakupan(); gambarCakupanLokal();
   }
-  gambarBanding(); gambarAsumsi(); gambarUnduh();
+  if (berisi) gambarBanding(); else $("bagian-banding").hidden = true;
+  gambarAsumsi(); gambarUnduh();
   pasangUngkap();
 
-  const ubah = () => { if (berisi) gambarData(); gambarBanding(); };
+  const ubah = () => { if (berisi) { gambarData(); gambarCakupanLokal(); gambarBanding(); } };
   pasangSegmen($("seg-def"), (b) => { keadaan.def = b.dataset.def; ubah(); });
   pasangSegmen($("seg-mata"), (b) => { keadaan.mata = b.dataset.mata; ubah(); });
   pasangTab(document.querySelector('[role="tablist"]'), (id) => { if (id === "tab-bulanan" && berisi) gambarBulanan(); });

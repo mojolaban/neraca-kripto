@@ -109,6 +109,8 @@ async function main() {
     (perEntitas[k] ||= {})[l.rantai] = ((perEntitas[k] ||= {})[l.rantai] || 0) + 1;
   }
   tulis(join(TERBIT, "label", "alamat.json"), { dibuat: new Date().toISOString(), sumber: laporan, jumlah: semua.length, per_entitas: perEntitas, label: semua }, { rapi: false });
+  // Ringkasan kecil untuk halaman web (alamat.json berukuran beberapa megabita).
+  tulis(join(TERBIT, "label", "ringkas.json"), { dibuat: new Date().toISOString(), sumber: laporan, jumlah: semua.length, per_entitas: perEntitas }, { rapi: false });
   log(`label: ${semua.length} alamat`, JSON.stringify(laporan));
 }
 
