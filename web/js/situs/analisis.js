@@ -13,9 +13,9 @@ const NEGARA = {
   GLOBAL: "Global", SC: "Seychelles", AE: "Uni Emirat Arab", SG: "Singapura", US: "Amerika Serikat", KR: "Korea Selatan",
   TH: "Thailand", GB: "Inggris", VG: "British Virgin Islands", LU: "Luksemburg", IN: "India", HK: "Hong Kong", ID: "Indonesia", "?": "Tidak diketahui",
 };
-const WARNA = { asing: "#1F6FD1", id: "#0E9384", protokol: "#8E5CD9", risiko: "#B42318", tak: "#8392A7", lain: "#B9C3D0" };
+const WARNA = { asing: "#1F6FD1", id: "#0E9384", protokol: "#A44EA0", risiko: "#B42318", tak: "#8392A7", lain: "#B9C3D0" };
 const NAMA_JENIS = { asing: "Exchange luar negeri", id: "Exchange lokal lain", protokol: "Protokol (DeFi, bridge, mixer)", risiko: "Alamat berisiko", tak: "Wallet tanpa label", lain: "Lainnya" };
-const WARNA_ASET = { "stablecoin-usd": "#1F6FD1", "stablecoin-idr": "#0E9384", btc: "#E0651F", eth: "#8E5CD9", lain: "#8392A7" };
+const WARNA_ASET = { "stablecoin-usd": "#1F6FD1", "stablecoin-idr": "#0E9384", btc: "#E0651F", eth: "#A44EA0", lain: "#8392A7" };
 
 const S = { periode: "semua", rantai: null, mata: "usd", arah: "total", pilih: null };
 let D = null; // { baris, aset, entitas, periode, asetKonf, neraca }

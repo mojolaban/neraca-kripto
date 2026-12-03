@@ -1568,10 +1568,10 @@ span.verif-sumber{color:var(--tinta-3)}
 .prosa ol.jalur-tx{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;position:relative;z-index:1}
 .prosa ol.jalur-tx li{margin:0}
 .jalur-tx button{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 4px;border:0;background:none;color:rgba(255,255,255,.65);cursor:pointer;font:inherit}
-.ikon-tx{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:var(--malam-3);border:2px solid rgba(255,255,255,.14);transition:transform var(--sedang) var(--lentur),background var(--cepat),border-color var(--cepat)}
+.ikon-tx{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#8FC2FF;background:var(--malam-3);border:2px solid rgba(255,255,255,.14);transition:transform var(--sedang) var(--lentur),background var(--cepat),border-color var(--cepat)}
 .jalur-tx b{font-size:12.5px;text-align:center;line-height:1.3}
 .jalur-tx li.lewat .ikon-tx{border-color:var(--masuk-gelap)}
-.jalur-tx li.aktif .ikon-tx{background:var(--masuk);border-color:#fff;transform:scale(1.15);box-shadow:0 0 0 6px rgba(76,155,255,.2)}
+.jalur-tx li.aktif .ikon-tx{color:#fff;background:var(--masuk);border-color:#fff;transform:scale(1.15);box-shadow:0 0 0 6px rgba(76,155,255,.2)}
 .jalur-tx li.aktif button{color:#fff}
 .jalur-tx button:focus-visible .ikon-tx{outline:2px solid #fff;outline-offset:3px}
 .rel-tx::before{content:"";position:absolute;left:8.3%;right:8.3%;top:42px;height:2px;background:rgba(255,255,255,.14)}
@@ -1632,17 +1632,13 @@ span.verif-sumber{color:var(--tinta-3)}
 .prosa .catatan-sumber{font-size:13px;color:var(--tinta-3);margin-top:-12px}
 
 /* ---- Lencana ikon dan kisi kartu berikon ---- */
-.lencana-ikon{flex:none;width:40px;height:40px;border-radius:11px;display:inline-grid;place-items:center;background:#E8F0FB;color:var(--masuk)}
+.lencana-ikon{flex:none;width:40px;height:40px;border-radius:12px;display:inline-grid;place-items:center;background:var(--malam);color:#8FC2FF;transition:transform .35s var(--lentur)}
 .lencana-ikon svg{width:21px;height:21px}
-.lencana-ikon.hijau{background:var(--hijau-bg);color:var(--hijau)}
-.lencana-ikon.oranye{background:#FCEFE6;color:#B5501A}
-.lencana-ikon.ungu{background:#F4EAF4;color:var(--banding)}
-.lencana-ikon.merah{background:var(--merah-bg);color:var(--merah)}
 .prosa ul.kisi-ikon{list-style:none;padding:0;margin:18px 0 20px;display:grid;gap:10px}
 .prosa ul.kisi-ikon.dua{grid-template-columns:repeat(2,minmax(0,1fr))}
 .prosa ul.kisi-ikon li{margin:0;display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border:1px solid var(--garis);border-radius:var(--r);background:var(--putih);font-size:14.5px;line-height:1.6;color:var(--tinta-2);transition:border-color var(--cepat),box-shadow var(--cepat)}
 .prosa ul.kisi-ikon li:hover{border-color:#C9D2DE;box-shadow:var(--bayang-1)}
-.prosa ul.kisi-ikon li strong{display:block;color:var(--tinta);font-size:15px;margin-bottom:2px}
+.prosa ul.kisi-ikon li strong{color:var(--tinta);font-size:15px}
 @media (max-width:760px){.prosa ul.kisi-ikon.dua{grid-template-columns:1fr}}
 
 /* tiga sifat blockchain */
@@ -1669,6 +1665,7 @@ span.verif-sumber{color:var(--tinta-3)}
 .prosa .kartu-guna li{margin:0;counter-increment:guna}
 .kartu-guna a{position:relative;display:flex;flex-direction:column;gap:6px;height:100%;padding:16px;border:1px solid var(--garis);border-radius:var(--r);background:var(--putih);text-decoration:none;color:var(--tinta-2);transition:border-color var(--cepat),box-shadow var(--cepat),transform var(--cepat)}
 .kartu-guna a:hover{border-color:var(--masuk);box-shadow:var(--bayang-2);transform:translateY(-2px)}
+.kartu-guna a:hover .lencana-ikon,.prosa ul.kisi-ikon li:hover .lencana-ikon{transform:rotate(-6deg) scale(1.06)}
 .kartu-guna a:focus-visible{outline:2px solid var(--fokus);outline-offset:2px}
 .kartu-guna b{color:var(--tinta);font-size:15.5px;margin-top:4px}
 .kartu-guna span:not(.lencana-ikon){font-size:13.5px;line-height:1.55}
@@ -1739,3 +1736,10 @@ ol.kartu-guna a::after{content:counter(guna);position:absolute;top:14px;right:16
 .peraga .ket-catat p{font-size:14px;line-height:1.6;margin:6px 0 0;color:rgba(255,255,255,.86)}
 @media (max-width:760px){.ket-catat{grid-template-columns:1fr}}
 .siap-muncul:not(.muncul) .batang-porsi i{animation:none;transform:scaleX(0)}
+.prosa dl.legenda-porsi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 0;grid-column:1/-1}
+.legenda-porsi>div{padding:10px 12px;border-radius:10px;background:var(--sorot);border:1px solid var(--garis-2)}
+.legenda-porsi dt{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--tinta)}
+.legenda-porsi dt i{width:12px;height:12px;border-radius:3px;flex:none}
+.prosa .legenda-porsi dd{margin:4px 0 0 20px;font-size:12.5px;line-height:1.5;color:var(--tinta-2)}
+@media (max-width:760px){.prosa dl.legenda-porsi{grid-template-columns:1fr}}
+abbr[title]{text-decoration:none;cursor:help}
