@@ -273,7 +273,7 @@ const TEKNIK = [
   { id: "nominee", tingkat: 4, nama: "Akun pinjam nama", sulit: 4, kerja: "Akun exchange dibuka memakai identitas orang lain, sehingga KYC menunjuk ke orang yang salah.", terlihat: "Banyak akun berbeda menarik ke alamat yang sama, atau memakai perangkat dan rekening bank yang sama.", telusur: "Analisis jaringan akun bersama exchange dan OJK: alamat penarikan, perangkat, dan rekening yang dipakai bersama." },
   { id: "lapisan", tingkat: 4, nama: "Lapisan gabungan", sulit: 5, kerja: "Beberapa teknik dirangkai: pecah ke banyak alamat, swap, bridge, mixer, lalu masuk exchange luar negeri.", terlihat: "Setiap lapisan meninggalkan jejaknya sendiri. Makin banyak lapisan, makin banyak titik yang bisa dicocokkan.", telusur: "Telusuri per lapisan dengan teknik masing-masing, lalu gabungkan dengan data off-chain di titik masuk dan keluar." },
 ];
-const WARNA_ASAL = ["#4C9BFF", "#E46A2E", "#2FC4AE", "#C77DFF", "#F5C542"];
+const WARNA_ASAL = ["#4C9BFF", "#E46A2E", "#2FC4AE", "#D08ACB", "#F5C542"];
 
 export function peragaPengaburan(figura) {
   const isi = bingkai(figura, { judul: "Teknik pengaburan jejak" });
@@ -344,16 +344,16 @@ export function peragaPengaburan(figura) {
       lbl("Saldo makin kecil di setiap hop", 500 * k, 20);
     } else if (id === "swap") {
       const pool = { x: 500 * k, y: H / 2 }, R = 58 * k;
-      bulatan(ctx, pool.x, pool.y, R, "rgba(199,125,255,.08)", "rgba(199,125,255,.5)");
+      bulatan(ctx, pool.x, pool.y, R, "rgba(208,138,203,.08)", "rgba(208,138,203,.5)");
       lbl("Pool DEX", pool.x, pool.y - 8, { warna: WARNA.teks }); lbl("ETH ⇄ USDT", pool.x, pool.y + 12);
       const a = { x: 120 * k, y: H / 2 }, z = { x: 880 * k, y: H / 2 };
       bulatan(ctx, a.x, a.y, 10 * k + 3, "#22344B", WARNA.garis); bulatan(ctx, z.x, z.y, 10 * k + 3, "#22344B", WARNA.garis);
       lbl("Wallet", a.x, a.y + 28 * k + 8); lbl("Wallet yang sama", z.x, z.y + 28 * k + 8);
       const t = f(3.6);
-      if (t < 0.45) partikel(ctx, { x: a.x + (pool.x - R - a.x) * lembut(t / 0.45), y: a.y }, "#8FA3FF", 1, 4);
-      else if (t < 0.55) { const u = (t - 0.45) / 0.1; partikel(ctx, { x: pool.x + Math.cos(u * 6.3) * R * 0.5, y: pool.y + Math.sin(u * 6.3) * R * 0.5 }, u < 0.5 ? "#8FA3FF" : WARNA.fiat, 1, 4); }
+      if (t < 0.45) partikel(ctx, { x: a.x + (pool.x - R - a.x) * lembut(t / 0.45), y: a.y }, WARNA.ungu, 1, 4);
+      else if (t < 0.55) { const u = (t - 0.45) / 0.1; partikel(ctx, { x: pool.x + Math.cos(u * 6.3) * R * 0.5, y: pool.y + Math.sin(u * 6.3) * R * 0.5 }, u < 0.5 ? WARNA.ungu : WARNA.fiat, 1, 4); }
       else partikel(ctx, { x: pool.x + R + (z.x - pool.x - R) * lembut((t - 0.55) / 0.45), y: z.y }, WARNA.fiat, 1, 4);
-      lbl("ETH masuk", 300 * k, H / 2 - 22 * k, { warna: "#8FA3FF" }); lbl("USDT keluar", 700 * k, H / 2 - 22 * k, { warna: WARNA.fiat });
+      lbl("ETH masuk", 300 * k, H / 2 - 22 * k, { warna: WARNA.ungu }); lbl("USDT keluar", 700 * k, H / 2 - 22 * k, { warna: WARNA.fiat });
       lbl("Log event Swap: alamat, jumlah masuk, jumlah keluar", 500 * k, H - 16);
     } else if (id === "hop") {
       const jalur = [{ y: H * 0.3, nama: "Ethereum", w: WARNA.kripto }, { y: H * 0.72, nama: "TRON", w: WARNA.merah }];
@@ -430,7 +430,7 @@ export function peragaPengaburan(figura) {
       akun.forEach((a, i) => { const u = Math.min(1, Math.max(0, t * 1.4 - i * 0.08)); partikel(ctx, { x: a.x + 55 * k + (w.x - a.x - 55 * k) * u, y: a.y + (w.y - a.y) * u }, WARNA.kripto, 1, 2.6); });
       lbl("Pemersatu: alamat penarikan, perangkat, dan rekening bank yang sama", 500 * k, H - 14);
     } else {
-      const tahap = ["Pecah", "Swap", "Bridge", "Mixer", "Exchange LN"], wTahap = [WARNA.kripto, "#8FA3FF", WARNA.fiat, "#9FB0C4", WARNA.keluar];
+      const tahap = ["Pecah", "Swap", "Bridge", "Mixer", "Exchange LN"], wTahap = [WARNA.kripto, WARNA.ungu, WARNA.fiat, "#9FB0C4", WARNA.keluar];
       const x = (i) => (100 + i * 200) * k, y = H * 0.42;
       tahap.forEach((n, i) => { kotak(ctx, x(i) - 70 * k, y - 34 * k, 140 * k, 68 * k, 12 * k, "rgba(255,255,255,.04)", "rgba(255,255,255,.28)"); lbl(n, x(i), y - 8, { warna: WARNA.teks }); lbl(`lapisan ${i + 1}`, x(i), y + 12); if (i) panah(ctx, { x: x(i) - 92 * k, y }, { x: x(i) - 72 * k, y }, "rgba(255,255,255,.4)"); });
       const t = f(8, 0.5), pos = t * (tahap.length - 1), i = Math.min(tahap.length - 2, Math.floor(pos)), u = pos - i;

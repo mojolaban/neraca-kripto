@@ -46,6 +46,7 @@ const JALUR = {
   kunci: "M14.5 9.5a4.5 4.5 0 1 0-4 4.47V21h3v-2h2v-2h-2v-3.03a4.5 4.5 0 0 0 1-8.47z",
   lapis: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",
   timbang: "M12 4v16M6 20h12M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0zM19 8l-2.5 6a3 3 0 0 0 5 0z",
+  pena: "M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4",
   bank: "M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18M12 3l9 5H3z",
   koin: "M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zM12 7v10M14.5 9.5h-3.5a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5",
   orang: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
@@ -292,6 +293,7 @@ export async function statusData(cadanganIso) {
 
 export function pasang({ halaman }) {
   requestAnimationFrame(() => pasangMuncul());
+  import("./singkatan.js").then((m) => { m.pasangSingkatan(); setTimeout(() => m.pasangSingkatan(), 2500); setTimeout(() => m.pasangSingkatan(), 7000); }).catch(() => {});
   const [h, laci] = kepala(halaman);
   document.body.prepend(h, laci);
   document.body.append(kaki());

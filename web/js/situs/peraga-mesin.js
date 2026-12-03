@@ -2,7 +2,7 @@
 import { el } from "./umum.js";
 
 export const WARNA = {
-  kripto: "#4C9BFF", keluar: "#E46A2E", fiat: "#2FC4AE", ungu: "#C77DFF", kuning: "#F5C542", merah: "#FF5A6E",
+  kripto: "#4C9BFF", keluar: "#E46A2E", fiat: "#2FC4AE", ungu: "#D08ACB", kuning: "#F5C542", merah: "#FF5A6E",
   teks: "#DCE6F2", teks2: "rgba(143,163,188,.95)", garis: "rgba(255,255,255,.16)", redup: "rgba(255,255,255,.06)",
 };
 export const kurangi = () => matchMedia("(prefers-reduced-motion: reduce)").matches;

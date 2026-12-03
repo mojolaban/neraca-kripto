@@ -1,6 +1,7 @@
 // Panduan dasar: pengertian dan salah kaprah, alur transaksi tercatat, glosarium yang bisa disaring,
 // dan ekosistem pasar aset kripto Indonesia dibandingkan dengan pasar saham.
 import { el } from "./umum.js";
+import { ikon } from "./antarmuka.js";
 import { bingkai, panggung, pemutar, kartuLangkah, WARNA, kotak, tulis, bulatan, partikel, lembut } from "./peraga-mesin.js";
 
 const kurangi = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -74,12 +75,12 @@ export function mitosFakta(wadah) {
 // 3. Alur transaksi tercatat
 
 const TAHAP_TX = [
-  { n: "Ditandatangani", ikon: "✍", t: "Pemilik wallet menyusun transfer lalu menandatanganinya dengan private key. Tanda tangan ini membuktikan bahwa perintahnya sah tanpa membuka kuncinya.", dlihat: "Belum ada apa pun di jaringan." },
-  { n: "Disebarkan", ikon: "📡", t: "Transaksi dikirim ke satu node, lalu diteruskan dari node ke node sampai menyebar ke seluruh jaringan dalam hitungan detik.", dlihat: "Transaksi muncul sebagai 'pending' di explorer." },
-  { n: "Mengantre", ikon: "⏳", t: "Transaksi menunggu di ruang antre (mempool) bersama ribuan transaksi lain. Penambang atau validator mendahulukan yang membayar biaya lebih tinggi.", dlihat: "Biaya yang ditawarkan terlihat publik." },
-  { n: "Masuk blok", ikon: "📦", t: "Penambang atau validator memilih transaksi, menyusunnya ke dalam blok baru, dan menambahkannya ke rantai sesuai aturan konsensus.", dlihat: "Transaksi mendapat nomor blok dan waktu." },
-  { n: "Dikonfirmasi", ikon: "🔒", t: "Setiap blok baru di atasnya menambah satu konfirmasi. Makin banyak konfirmasi, makin mustahil transaksi dibatalkan. Exchange biasanya menunggu beberapa konfirmasi sebelum saldo bisa dipakai.", dlihat: "Jumlah konfirmasi bertambah seiring waktu." },
-  { n: "Bisa diperiksa", ikon: "🔎", t: "Siapa pun dapat mencari transaksi itu di block explorer lewat hash transaksinya (txid): pengirim, penerima, jumlah, biaya, dan waktunya.", dlihat: "Txid inilah kunci untuk mencocokkan data exchange, bank, dan blockchain." },
+  { n: "Ditandatangani", ikon: "pena", t: "Pemilik wallet menyusun transfer lalu menandatanganinya dengan private key. Tanda tangan ini membuktikan bahwa perintahnya sah tanpa membuka kuncinya.", dlihat: "Belum ada apa pun di jaringan." },
+  { n: "Disebarkan", ikon: "jaringan", t: "Transaksi dikirim ke satu node, lalu diteruskan dari node ke node sampai menyebar ke seluruh jaringan dalam hitungan detik.", dlihat: "Transaksi muncul sebagai 'pending' di explorer." },
+  { n: "Mengantre", ikon: "jam", t: "Transaksi menunggu di ruang antre (mempool) bersama ribuan transaksi lain. Penambang atau validator mendahulukan yang membayar biaya lebih tinggi.", dlihat: "Biaya yang ditawarkan terlihat publik." },
+  { n: "Masuk blok", ikon: "lapis", t: "Penambang atau validator memilih transaksi, menyusunnya ke dalam blok baru, dan menambahkannya ke rantai sesuai aturan konsensus.", dlihat: "Transaksi mendapat nomor blok dan waktu." },
+  { n: "Dikonfirmasi", ikon: "kunci", t: "Setiap blok baru di atasnya menambah satu konfirmasi. Makin banyak konfirmasi, makin mustahil transaksi dibatalkan. Exchange biasanya menunggu beberapa konfirmasi sebelum saldo bisa dipakai.", dlihat: "Jumlah konfirmasi bertambah seiring waktu." },
+  { n: "Bisa diperiksa", ikon: "cari", t: "Siapa pun dapat mencari transaksi itu di block explorer lewat hash transaksinya (txid): pengirim, penerima, jumlah, biaya, dan waktunya.", dlihat: "Txid inilah kunci untuk mencocokkan data exchange, bank, dan blockchain." },
 ];
 
 export function alurTercatat(wadah) {
@@ -96,7 +97,7 @@ export function alurTercatat(wadah) {
     const x = TAHAP_TX[i];
     ket.replaceChildren(el("small", {}, `Langkah ${i + 1} dari ${TAHAP_TX.length}`), el("h4", {}, x.n), el("p", {}, x.t), el("p", { class: "terlihat" }, el("b", {}, "Yang terlihat publik: "), x.dlihat));
   };
-  TAHAP_TX.forEach((x, i) => jalur.append(el("li", {}, el("button", { type: "button", onclick: () => pilih(i, true) }, el("span", { class: "ikon-tx", "aria-hidden": "true" }, x.ikon), el("b", {}, x.n)))));
+  TAHAP_TX.forEach((x, i) => jalur.append(el("li", {}, el("button", { type: "button", onclick: () => pilih(i, true) }, el("span", { class: "ikon-tx", "aria-hidden": "true" }, ikon(x.ikon, 22)), el("b", {}, x.n)))));
   const gambarTombol = () => { tombol.textContent = S.jalan ? "Jeda" : "Putar"; };
   tombol.addEventListener("click", () => { S.jalan = !S.jalan; gambarTombol(); });
   wadah.replaceChildren(el("div", { class: "rel-tx" }, jalur, paket), el("div", { class: "bawah-tx" }, ket, tombol));
@@ -117,7 +118,7 @@ const KELOMPOK_KONSEP = {
 
 export function glosarium(ul) {
   const kartu = [...ul.querySelectorAll("li")];
-  const kel = (nama) => Object.entries(KELOMPOK_KONSEP).find(([, d]) => d.includes(nama))?.[0] || "Dasar";
+  const kel = (nama) => Object.entries(KELOMPOK_KONSEP).find(([, d]) => d.some((x) => nama === x || nama.startsWith(`${x} (`)))?.[0] || "Dasar";
   kartu.forEach((li) => { const n = li.querySelector("b")?.textContent.trim() || ""; li.dataset.k = kel(n); li.prepend(el("span", { class: "label-konsep", "data-k": li.dataset.k }, li.dataset.k)); });
   const S = { k: "Semua", q: "" };
   const cari = el("input", { type: "search", placeholder: "Cari istilah, misalnya stablecoin", "aria-label": "Cari istilah" });
@@ -169,7 +170,7 @@ export function ekosistemSro(wadah) {
       el("div", { class: "baris-sro dua" }, kotakPeran(P.pedagang), kotakPeran(P.penunjang)),
       el("div", { class: "garis-sro", "aria-hidden": "true" }),
       el("div", { class: "baris-sro atas" }, kotakPeran(P.nasabah)),
-      S.mode === "kripto" ? el("div", { class: "keluar-sro" }, el("span", {}, "Wallet pribadi dan exchange luar negeri"), el("small", {}, "di luar jangkauan pengawasan dalam negeri")) : null);
+      ...(S.mode === "kripto" ? [el("div", { class: "keluar-sro" }, el("span", {}, "Wallet pribadi dan exchange luar negeri"), el("small", {}, "di luar jangkauan pengawasan dalam negeri"))] : []));
     diag.querySelectorAll(".kotak-sro").forEach((b) => b.classList.toggle("aktif", b.dataset.id === S.aktif));
     const p = P[S.aktif];
     ket.replaceChildren(el("h4", {}, p[S.mode].n), el("p", {}, p.t), el("p", { class: "banding" }, el("b", {}, S.mode === "kripto" ? "Padanan di pasar saham: " : "Padanan di pasar kripto: "), S.mode === "kripto" ? p.saham.n : p.kripto.n));
@@ -196,7 +197,7 @@ const ALUR_SRO = [
     t: "Lembaga kliring (KKI atau Pranata Karya Solusi) menjamin transaksi selesai: rupiah pembeli berpindah ke penjual di rekening terpisah, dan hak atas aset kripto berpindah ke pembeli. Kliring, kustodian, dan bursa mencocokkan catatan mereka secara berkala.",
     jejak: "Off-chain: pembukuan kliring dan rekonsiliasi antarlembaga.", pajak: "Bukti potong PPh disusun dari catatan pedagang, bukan dari blockchain." },
   { j: "Aset disimpan: 70% di kustodian", aktif: ["kustodian", "hot", "dingin", "cold"],
-    t: "Koin yang sebenarnya ada di blockchain, di wallet gabungan milik pedagang dan kustodian. Sedikitnya 70% aset kripto konsumen wajib disimpan kustodian (ICC atau Arganis). Pedagang boleh memegang paling banyak 30%, dan dari bagian itu sedikitnya 70% harus offline (cold wallet). Jadi yang online di hot wallet paling banyak sekitar 9% dari seluruh aset konsumen. Batas ini berlaku untuk saldo simpanan, bukan per transaksi.",
+    t: "Koin yang sebenarnya ada di blockchain, di wallet gabungan milik pedagang dan kustodian. Sedikitnya 70% aset kripto konsumen wajib disimpan kustodian (ICC atau Arganis). Pedagang boleh memegang paling banyak 30%. Dari bagian pedagang itu, paling banyak 30% boleh online di hot wallet dan sisanya (sedikitnya 70%) harus offline di cold wallet. Jadi hot wallet paling banyak memegang 30% × 30% = 9% dari seluruh aset konsumen. Batas ini berlaku untuk saldo simpanan, bukan per transaksi.",
     jejak: "On-chain: transfer gabungan antara hot wallet, cold wallet pedagang, dan wallet kustodian.", pajak: "Transfer internal ini bukan transaksi jual-beli." },
   { j: "Ditarik ke luar", aktif: ["nasabah", "hot", "pribadi", "luar"],
     t: "Ketika nasabah menarik asetnya, pedagang mengirim koin dari hot wallet ke alamat tujuan. Barulah di sini nasabah memegang private key sendiri. Tujuannya bisa wallet pribadi atau exchange luar negeri.",
@@ -308,22 +309,22 @@ export function peragaAlurSro(figura) {
       kunci(P.cold.x + 18 * kk, P.cold.y - 18 * kk); kunci(P.dingin.x + 18 * kk, P.dingin.y - 18 * kk); kunci(P.hot.x + 18 * kk, P.hot.y - 18 * kk);
       // batang porsi simpanan
       const bx = W * 0.13, by = H * 0.4, bwid = W * 0.44, bhgt = 16 * kk, u2 = lembut(Math.min(1, f * 1.2));
-      const bagian = [[0.7, WARNA.kripto, "Kustodian ≥70%"], [0.21, WARNA.ungu, "Cold pedagang"], [0.09, WARNA.keluar, "Hot ≤9%"]];
+      const bagian = [[0.7, WARNA.kripto], [0.21, WARNA.ungu], [0.09, WARNA.keluar]];
       let x0 = bx;
       kotak(ctx, bx - 10, by - 6 * kk, bwid + 20, bhgt + 52 * kk, 10, "#0E2238", "rgba(255,255,255,.16)");
       x0 = bx;
-      for (const [p, w, n] of bagian) {
+      for (const [p, w] of bagian) {
         const lw = bwid * p * u2;
         kotak(ctx, x0, by + 18 * kk, Math.max(0, lw - 2), bhgt, 4, w);
         x0 += lw;
       }
-      [[0, "Kustodian ≥70%"], [0.42, "Cold pedagang ≥21%"], [0.79, "Hot ≤9%"]].forEach(([px, n], i) => {
+      [[0, "Kustodian, minimal 70%"], [0.47, "Cold wallet pedagang"], [0.8, "Hot wallet, maks. 9%"]].forEach(([px, n], i) => {
         ctx.globalAlpha = Math.max(0, (u2 - 0.6) / 0.4);
         bulatan(ctx, bx + bwid * px + 4, by + 18 * kk + bhgt + 12 * kk, 4, bagian[i][1]);
         tulis(ctx, n, bx + bwid * px + 12, by + 18 * kk + bhgt + 12 * kk, { ukuran: Math.max(9, 9.5 * k), warna: WARNA.teks, rata: "left" });
         ctx.globalAlpha = 1;
       });
-      tulis(ctx, "Batas simpanan aset kripto konsumen", bx, by + 8 * kk, { ukuran: Math.max(9.5, 10.5 * k), tebal: 700, warna: WARNA.teks, rata: "left" });
+      tulis(ctx, "Batas simpanan bila pedagang memakai jatah 30%", bx, by + 8 * kk, { ukuran: Math.max(9.5, 10.5 * k), tebal: 700, warna: WARNA.teks, rata: "left" });
       if (f >= 1) ket("Satu transfer gabungan mewakili aset banyak nasabah", WARNA.kripto);
     } else if (S.i === 5) {
       keping(sepanjang([P.hot, { x: (P.hot.x + P.pribadi.x) / 2, y: P.hot.y - 26 * kk }, P.pribadi], f), "₿", WARNA.kuning);
@@ -337,7 +338,7 @@ export function peragaAlurSro(figura) {
 // 7. Animasi: cara saldo dicatat (UTXO, akun, kontrak token, buku internal exchange)
 
 const MODEL_CATAT = [
-  { id: "utxo", n: "UTXO (Bitcoin)", t: "Tidak ada saldo per alamat. Yang ada adalah kepingan koin yang belum dibelanjakan (UTXO). Untuk membayar, kepingan lama dihabiskan seluruhnya sebagai input, lalu dibuat kepingan baru sebagai output: untuk penerima, kembalian untuk pengirim, dan sisanya menjadi biaya untuk penambang.",
+  { id: "utxo", n: "UTXO (Bitcoin)", t: "Tidak ada saldo per alamat. Yang ada adalah kepingan koin yang belum dibelanjakan, disebut UTXO (Unspent Transaction Output). Untuk membayar, kepingan lama dihabiskan seluruhnya sebagai input, lalu dibuat kepingan baru sebagai output: untuk penerima, kembalian untuk pengirim, dan sisanya menjadi biaya untuk penambang.",
     analisis: "Satu transaksi bisa punya banyak pengirim dan penerima, jadi tidak ada pasangan tunggal. Input yang dibelanjakan bersama hampir pasti dikuasai pemilik yang sama; heuristik inilah yang dipakai situs ini untuk menemukan wallet exchange lain." },
   { id: "akun", n: "Akun (Ethereum, TRON)", t: "Setiap alamat punya saldo seperti rekening. Transaksi mengurangi saldo pengirim, menambah saldo penerima, dan menaikkan nomor urut (nonce) pengirim supaya transaksi yang sama tidak bisa diulang.",
     analisis: "Pengirim dan penerima selalu jelas, tetapi orang mudah membuat banyak alamat. Exchange membuat deposit address untuk tiap nasabah lalu menyapu saldonya ke hot wallet." },

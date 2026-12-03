@@ -20,7 +20,7 @@ function wallet(ctx, x, y, r, label, k, warna = WARNA.kripto) {
   tulis(ctx, label, x, y + r + 14 * Math.max(0.8, k), { ukuran: Math.max(11, 13 * k) });
 }
 function kontrak(ctx, x, y, w, h, judul, k, warna = WARNA.ungu) {
-  kotak(ctx, x - w / 2, y - h / 2, w, h, 12 * k, "rgba(199,125,255,.10)", warna);
+  kotak(ctx, x - w / 2, y - h / 2, w, h, 12 * k, "rgba(208,138,203,.10)", warna);
   tulis(ctx, judul, x, y, { ukuran: Math.max(11, 14 * k), tebal: 700, warna: WARNA.teks });
 }
 function koin(ctx, x, y, r, warna, teks) {
@@ -236,33 +236,33 @@ export function siklusToken(figura) {
         const f = siklus(6);
         val.forEach((v, i) => wallet(ctx, v.x, v.y, 20 * kk, v.n, k, i === 2 && f > 0.25 ? WARNA.merah : WARNA.kripto));
         const sisaC = f < 0.45 ? 3 : 2;
-        for (let i = 0; i < 8; i++) { const milikC = i >= 5; if (milikC && i - 5 >= sisaC) continue; koin(ctx, brankas.x - 70 * kk + (i % 4) * 46 * kk, brankas.y + (i < 4 ? 4 : 32) * kk, 9 * kk, milikC ? "#FF8A99" : WARNA.kripto); }
+        for (let i = 0; i < 8; i++) { const milikC = i >= 5; if (milikC && i - 5 >= sisaC) continue; koin(ctx, brankas.x - 70 * kk + (i % 4) * 46 * kk, brankas.y + (i < 4 ? 4 : 32) * kk, 9 * kk, milikC ? WARNA.merah : WARNA.kripto); }
         if (f > 0.1 && f < 0.45) {
           // dua blok berbeda di ketinggian yang sama
           [0, 1].forEach((j) => kotak(ctx, val[2].x - 50 * kk + j * 54 * kk, val[2].y - 80 * kk, 44 * kk, 30 * kk, 6, "rgba(255,90,110,.15)", WARNA.merah));
-          tulis(ctx, "Blok #100 versi A dan B", val[2].x, val[2].y - 98 * kk, { ukuran: Math.max(10, 11.5 * k), warna: "#FF9AA7" });
+          tulis(ctx, "Blok #100 versi A dan B", val[2].x, val[2].y - 98 * kk, { ukuran: Math.max(10, 11.5 * k), warna: WARNA.merah });
         }
         if (f >= 0.45) {
           const u = Math.min(1, (f - 0.45) / 0.3);
           const p = gerak({ x: brankas.x + 92 * kk, y: brankas.y + 32 * kk }, { x: brankas.x + 92 * kk, y: H * 0.98 }, u, 0);
-          koin(ctx, p.x, p.y, 9 * kk, "#FF8A99");
+          koin(ctx, p.x, p.y, 9 * kk, WARNA.merah);
           for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; partikel(ctx, { x: val[2].x + Math.cos(a) * u * 46, y: val[2].y + Math.sin(a) * u * 46 }, WARNA.merah, 1 - u, 3); }
         }
-        tulis(ctx, f < 0.45 ? "Validator C menandatangani dua blok berbeda" : "Sebagian jaminan Validator C dipotong dan dikeluarkan", brankas.x, H * 0.93, { ukuran: ukur, warna: "#FF8A99", tebal: 700 });
+        tulis(ctx, f < 0.45 ? "Validator C menandatangani dua blok berbeda" : "Sebagian jaminan Validator C dipotong dan dikeluarkan", brankas.x, H * 0.93, { ukuran: ukur, warna: WARNA.merah, tebal: 700 });
       }
     } else if (S.id === "wrap") {
       const kiri = { x: W * 0.2, y: H * 0.5 }, kust = { x: W * 0.5, y: H * 0.5 }, kanan = { x: W * 0.8, y: H * 0.5 };
-      kotak(ctx, 14, 30, W * 0.36, H - 60, 14, "rgba(247,147,26,.06)", "rgba(247,147,26,.4)");
+      kotak(ctx, 14, 30, W * 0.36, H - 60, 14, "rgba(245,197,66,.06)", "rgba(245,197,66,.4)");
       kotak(ctx, W * 0.64 - 14, 30, W * 0.36, H - 60, 14, "rgba(98,126,234,.07)", "rgba(98,126,234,.45)");
-      tulis(ctx, "Chain Bitcoin", W * 0.18, 48, { ukuran: ukur, tebal: 700, warna: "#F7B955" });
-      tulis(ctx, "Chain Ethereum", W * 0.82, 48, { ukuran: ukur, tebal: 700, warna: "#9FB1FF" });
-      wallet(ctx, kiri.x, kiri.y, 22 * kk, "Wallet BTC", k, "#F7931A");
+      tulis(ctx, "Chain Bitcoin", W * 0.18, 48, { ukuran: ukur, tebal: 700, warna: WARNA.kuning });
+      tulis(ctx, "Chain Ethereum", W * 0.82, 48, { ukuran: ukur, tebal: 700, warna: WARNA.kripto });
+      wallet(ctx, kiri.x, kiri.y, 22 * kk, "Wallet BTC", k, WARNA.kuning);
       kontrak(ctx, kust.x, kust.y, 120 * kk, 64 * kk, "Kustodian", k, WARNA.kuning);
-      wallet(ctx, kanan.x, kanan.y, 22 * kk, "Wallet ETH", k, "#627EEA");
+      wallet(ctx, kanan.x, kanan.y, 22 * kk, "Wallet ETH", k, WARNA.kripto);
       const f = siklus(5);
-      if (f < 0.4) koin(ctx, ...Object.values(gerak(kiri, kust, f / 0.4, 25)), 11 * kk, "#F7931A", "₿");
-      else if (f < 0.55) { koin(ctx, kust.x, kust.y + 46 * kk, 10 * kk, "#F7931A", "₿"); tulis(ctx, "BTC dikunci", kust.x, kust.y + 70 * kk, { ukuran: Math.max(10, 11.5 * k) }); }
-      else { koin(ctx, kust.x, kust.y + 46 * kk, 10 * kk, "#F7931A", "₿"); koin(ctx, ...Object.values(gerak(kust, kanan, (f - 0.55) / 0.45, 25)), 11 * kk, "#9FB1FF", "W"); tulis(ctx, "WBTC dicetak 1:1", W * 0.65, H * 0.3, { ukuran: Math.max(10, 11.5 * k), warna: "#9FB1FF" }); }
+      if (f < 0.4) koin(ctx, ...Object.values(gerak(kiri, kust, f / 0.4, 25)), 11 * kk, WARNA.kuning, "₿");
+      else if (f < 0.55) { koin(ctx, kust.x, kust.y + 46 * kk, 10 * kk, WARNA.kuning, "₿"); tulis(ctx, "BTC dikunci", kust.x, kust.y + 70 * kk, { ukuran: Math.max(10, 11.5 * k) }); }
+      else { koin(ctx, kust.x, kust.y + 46 * kk, 10 * kk, WARNA.kuning, "₿"); koin(ctx, ...Object.values(gerak(kust, kanan, (f - 0.55) / 0.45, 25)), 11 * kk, WARNA.kripto, "W"); tulis(ctx, "WBTC dicetak 1:1", W * 0.65, H * 0.3, { ukuran: Math.max(10, 11.5 * k), warna: WARNA.kripto }); }
     } else if (S.id === "fork") {
       const f = siklus(6), n = 14, bw = Math.min(46 * kk, (W - 60) / (n + 1)), y0 = H * 0.5, pecah = 6;
       const tampak = Math.floor(f * (n + 2));
@@ -270,20 +270,20 @@ export function siklusToken(figura) {
         const x = 24 + i * (bw + 8);
         if (i < pecah) { kotak(ctx, x, y0 - bw / 2, bw, bw * 0.8, 6, "rgba(255,255,255,.08)", "rgba(255,255,255,.35)"); }
         else {
-          kotak(ctx, x, y0 - bw * 1.6, bw, bw * 0.8, 6, "rgba(247,147,26,.14)", "#F7931A");
-          kotak(ctx, x, y0 + bw * 0.6, bw, bw * 0.8, 6, "rgba(141,198,63,.14)", "#8DC63F");
+          kotak(ctx, x, y0 - bw * 1.6, bw, bw * 0.8, 6, "rgba(245,197,66,.14)", WARNA.kuning);
+          kotak(ctx, x, y0 + bw * 0.6, bw, bw * 0.8, 6, "rgba(47,196,174,.14)", WARNA.fiat);
         }
       }
       const xp = 24 + pecah * (bw + 8) - 4;
       ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.beginPath(); ctx.moveTo(xp, 40); ctx.lineTo(xp, H - 30); ctx.stroke(); ctx.restore();
       tulis(ctx, "Titik fork: aturan berubah", xp, 30, { ukuran: Math.max(10, 11.5 * k), warna: WARNA.teks });
       tulis(ctx, "Riwayat bersama", 24 + (pecah * (bw + 8)) / 2, y0 + bw * 0.9, { ukuran: Math.max(10, 11.5 * k) });
-      if (tampak > pecah) { tulis(ctx, "Chain lama", xp + 12, y0 - bw * 2, { ukuran: ukur, rata: "left", warna: "#F7B955", tebal: 700 }); tulis(ctx, "Chain baru: saldo ikut tergandakan", xp + 12, y0 + bw * 1.75, { ukuran: ukur, rata: "left", warna: "#B5E07A", tebal: 700 }); }
+      if (tampak > pecah) { tulis(ctx, "Chain lama", xp + 12, y0 - bw * 2, { ukuran: ukur, rata: "left", warna: WARNA.kuning, tebal: 700 }); tulis(ctx, "Chain baru: saldo ikut tergandakan", xp + 12, y0 + bw * 1.75, { ukuran: ukur, rata: "left", warna: "#B5E07A", tebal: 700 }); }
     } else if (S.id === "burn") {
       const sumber = { x: W * 0.1, y: H * 0.42 }, api = { x: W * 0.36, y: H * 0.42 };
       wallet(ctx, sumber.x, sumber.y, 22 * kk, "Penerbit", k);
       kotak(ctx, api.x - 70 * kk, api.y - 34 * kk, 140 * kk, 68 * kk, 12, "rgba(255,90,110,.10)", WARNA.merah);
-      tulis(ctx, "0x000…dEaD", api.x, api.y - 8 * kk, { ukuran: ukur, tebal: 700, warna: "#FF9AA7" });
+      tulis(ctx, "0x000…dEaD", api.x, api.y - 8 * kk, { ukuran: ukur, tebal: 700, warna: WARNA.merah });
       tulis(ctx, "tanpa kunci pribadi", api.x, api.y + 14 * kk, { ukuran: Math.max(10, 11 * k) });
       const f = siklus(3);
       koin(ctx, ...Object.values(gerak(sumber, { x: api.x - 56 * kk, y: api.y }, f, 26)), 9 * kk, WARNA.kuning, "T");
@@ -349,8 +349,8 @@ export function peragaNft(figura) {
     const kreator = { x: W * 0.14, y: H * 0.75 }, pembeli = { x: W * 0.86, y: H * 0.75 }, pasar = { x: W * 0.5, y: H * 0.75 };
     // berkas karya
     const r0 = 36 * kk;
-    kotak(ctx, berkas.x - r0, berkas.y - r0, r0 * 2, r0 * 2, 10, "rgba(199,125,255,.15)", WARNA.ungu);
-    for (let i = 0; i < 3; i++) bulatan(ctx, berkas.x - r0 * 0.4 + i * r0 * 0.4, berkas.y - r0 * 0.1 + (i % 2) * 8, 8 * kk, ["#FF9AA7", "#F5C542", "#2FC4AE"][i]);
+    kotak(ctx, berkas.x - r0, berkas.y - r0, r0 * 2, r0 * 2, 10, "rgba(208,138,203,.15)", WARNA.ungu);
+    for (let i = 0; i < 3; i++) bulatan(ctx, berkas.x - r0 * 0.4 + i * r0 * 0.4, berkas.y - r0 * 0.1 + (i % 2) * 8, 8 * kk, [WARNA.merah, "#F5C542", "#2FC4AE"][i]);
     tulis(ctx, "karya.png (IPFS)", berkas.x, berkas.y + r0 + 14, { ukuran: Math.max(10, 11.5 * k * 1.2) });
     wallet(ctx, kreator.x, kreator.y, 22 * kk, "Kreator", k * 1.2, WARNA.ungu);
     if (S.i >= 1) {
@@ -359,7 +359,7 @@ export function peragaNft(figura) {
       const pemilik = S.i >= 3 ? "Pembeli 2" : S.i >= 2 && (S.i > 2 || f > 0.75) ? "Pembeli" : "Kreator";
       tulis(ctx, `ownerOf(#42) = ${pemilik}`, kon.x, kon.y - 4 * kk, { ukuran: Math.max(10, 12 * k * 1.2), warna: WARNA.kuning });
       tulis(ctx, "tokenURI(#42) → metadata → karya.png", kon.x, kon.y + 20 * kk, { ukuran: Math.max(10, 11 * k * 1.2) });
-      ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = "rgba(199,125,255,.6)"; ctx.beginPath(); ctx.moveTo(kon.x - 160 * kk, kon.y + 20 * kk); ctx.lineTo(berkas.x + r0, berkas.y); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = "rgba(208,138,203,.6)"; ctx.beginPath(); ctx.moveTo(kon.x - 160 * kk, kon.y + 20 * kk); ctx.lineTo(berkas.x + r0, berkas.y); ctx.stroke(); ctx.restore();
       if (S.i === 1) { const p = gerak(kreator, { x: kon.x - 60 * kk, y: kon.y + 50 * kk }, f, 20); kotak(ctx, p.x - 16, p.y - 12, 32, 24, 6, WARNA.ungu); tulis(ctx, "#42", p.x, p.y, { ukuran: 11, tebal: 800, warna: "#0B1B2E" }); }
     }
     if (S.i >= 2) {
