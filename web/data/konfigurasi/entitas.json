@@ -116,7 +116,8 @@
       },
       "dasar_p": "sama dengan Indodax",
       "badan": "PT Tiga Inti Utama",
-      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx"
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "cmc": "triv"
     },
     {
       "id": "tokenomy",
@@ -132,7 +133,8 @@
         "tengah": 0.85,
         "tinggi": 0.95
       },
-      "dasar_p": "melayani pasar regional; asumsi"
+      "dasar_p": "melayani pasar regional; asumsi",
+      "cmc": "tokenomy"
     },
     {
       "id": "idr-stablecoin",
@@ -170,7 +172,8 @@
         "sumber": null,
         "aturan": "tanpa-data",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "zipmex"
     },
     {
       "id": "luno",
@@ -1152,7 +1155,8 @@
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia",
+      "cmc": "bittime"
     },
     {
       "id": "bitwewe",
@@ -1188,7 +1192,8 @@
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia",
+      "cmc": "bitwyre"
     },
     {
       "id": "btse-id",
@@ -1447,7 +1452,8 @@
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia",
+      "cmc": "upbit-indonesia"
     },
     {
       "id": "digitalexchange",
@@ -1547,10 +1553,29 @@
       "badan": "PT Tennet Depository Indonesia",
       "jenis": "kustodian",
       "yurisdiksi": "ID",
-      "izin": "Kustodian berizin OJK",
-      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "izin": "Izin kustodian dicabut OJK (KEP-13/D.07/2026, 12 Maret 2026)",
+      "sumber_izin": "https://ojk.go.id/id/berita-dan-kegiatan/pengumuman/Pages/CIU-PT-Tennet-Depository-Indonesia.aspx",
       "pola": [
         "^tennet depository"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "menyimpan aset nasabah pedagang berizin di Indonesia",
+      "catatan": "Sejak 2023 sebagian besar aset nasabah pedagang berizin wajib disimpan di kustodian. Arus dari dan ke wallet kustodian tidak terlihat sebagai arus exchange selama wallet-nya belum berlabel."
+    },
+    {
+      "id": "arganis",
+      "nama": "Arganis (kustodian)",
+      "badan": "PT Arganis Konsultindo Utama",
+      "jenis": "kustodian",
+      "yurisdiksi": "ID",
+      "izin": "Pengelola Tempat Penyimpanan berizin OJK (KEP-11/D.07/2026, 2 Maret 2026)",
+      "sumber_izin": "https://ojk.go.id/id/berita-dan-kegiatan/pengumuman/Pages/Pemberian-Izin-Usaha-PT-Arganis-Konsultindo-Utama.aspx",
+      "pola": [
+        "^arganis"
       ],
       "p_id": {
         "rendah": 0.9,

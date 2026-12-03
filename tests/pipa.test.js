@@ -175,3 +175,26 @@ test("Bitcoin: Esplora ditolak, riwayat ditarik lewat blockchain.info dan berlan
   const r2 = await tarik({ ambil, env, arg: argB, cache, terbit });
   assert.equal(r2.ringkas.dicatat, 2);
 });
+
+test("perluasan label: input bersama Bitcoin menambah dompet exchange lokal ke registri", async () => {
+  const { jalankan: perluas } = await import("../scripts/perluas.mjs");
+  const { cache, terbit } = siapkanDirektori();
+  const seed = "bc1qsintetisindodaxbenih000000000000000";
+  const baru = "bc1qsintetisindodaxbaru0000000000000000";
+  const reg = { label: [...fx("label").label, { rantai: "bitcoin", alamat: seed, entitas: "indodax", nama: "Indodax", sumber: "manual", keyakinan: "tinggi" }] };
+  writeFileSync(join(terbit, "label", "alamat.json"), JSON.stringify(reg));
+  const txs = [{ txid: "tsintetis1", status: { confirmed: true, block_time: 1700000000 }, vin: [seed, baru].map((a) => ({ prevout: { scriptpubkey_address: a, value: 5e6 } })), vout: [{ scriptpubkey_address: "bc1qluarsintetis", value: 9e6 }] }];
+  const ambil = async (url) => {
+    const u = new URL(url);
+    if (u.hostname === "mempool.space" && u.pathname.includes(seed)) return { ok: true, status: 200, text: async () => JSON.stringify(txs) };
+    if (u.hostname === "mempool.space" || u.hostname === "blockstream.info") return { ok: true, status: 200, text: async () => "[]" };
+    return { ok: false, status: 404, text: async () => "" };
+  };
+  const lap = await perluas({ ambil, env: {}, arg: { menit: 1, qps: 10000 }, cache, terbit });
+  assert.equal(lap.per_entitas.indodax, 1);
+  const turunan = JSON.parse(readFileSync(join(terbit, "label", "turunan.json"), "utf8"));
+  assert.equal(turunan.label[0].alamat, baru);
+  assert.equal(turunan.label[0].sumber, "heuristik:input-bersama");
+  const registri = JSON.parse(readFileSync(join(terbit, "label", "alamat.json"), "utf8"));
+  assert.ok(registri.label.some((l) => l.alamat === baru && l.entitas === "indodax"));
+});

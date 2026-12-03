@@ -397,3 +397,36 @@ test("Bitcoin: penyedia Esplora berkunci ikut digilir dengan header token", asyn
   assert.deepEqual(await mp.txs("bc1qx"), []);
   assert.ok(dipanggil.some(([h, a]) => h === "enterprise.blockstream.info" && a === "Bearer tok"));
 });
+
+test("perluasan label: input bersama Bitcoin, CoinJoin dilewati, dan dompet internal", async () => {
+  const P = await import("../web/js/inti/perluas.js");
+  const tx = (txid, ins, outs) => ({ txid, status: { confirmed: true }, vin: ins.map((a) => ({ prevout: { scriptpubkey_address: a, value: 1000 } })), vout: outs.map(([a, v]) => ({ scriptpubkey_address: a, value: v })) });
+  const milik = new Map([["bc1qsintetisindodax1", "indodax"], ["bc1qsintetisbinance1", "binance"]]);
+  const kl = {};
+  const n = P.inputBersama([
+    tx("t1", ["bc1qsintetisindodax1", "bc1qsintetisbaru1"], [["bc1qluar", 1500]]),
+    tx("t2", ["bc1qsintetisindodax1", "bc1qsintetisbinance1", "bc1qcampur"], [["bc1qluar", 1500]]), // pemilik bertentangan
+    tx("t3", ["bc1qsintetisindodax1", "bc1qcoinjoin"], [["a", 100], ["b", 100], ["c", 100], ["d", 7], ["e", 9]]), // mirip CoinJoin
+  ], milik, kl);
+  assert.equal(n, 1);
+  const lb = P.labelDariKluster(kl);
+  assert.equal(lb.length, 1);
+  assert.equal(lb[0].alamat, "bc1qsintetisbaru1");
+  assert.equal(lb[0].keyakinan, "sedang");
+  assert.deepEqual(lb[0].bukti, ["t1"]);
+
+  const X = "0x00000000000000000000000000000000000000c0";
+  const H = "0x00000000000000000000000000000000000000a1";
+  const U = "0x00000000000000000000000000000000000000b2";
+  const kelas = (r, a) => (a === H ? { kelas: "id", entitas: { id: "indodax" } } : { kelas: "tak-berlabel" });
+  const nilai = (t) => ({ usd: t.jumlah });
+  const tr = (h, dari, ke, jumlah) => ({ rantai: "ethereum", tx: h, dari, ke, jumlah });
+  const internal = P.ujiDompetInternal({ alamat: X, transfer: [tr("h1", H, X, 40000), tr("h2", X, H, 30000), tr("h3", H, X, 20000), tr("h4", X, H, 9000), tr("h5", U, X, 100)], kelas, nilai, minUsd: 50000 });
+  assert.equal(internal.entitas, "indodax");
+  assert.ok(internal.porsi > 0.99);
+  // alamat setoran nasabah: dana datang dari banyak dompet pribadi
+  const setoran = P.ujiDompetInternal({ alamat: X, transfer: [tr("s1", U, X, 30000), tr("s2", U, X, 30000), tr("s3", X, H, 60000), tr("s4", U, X, 1)], kelas, nilai, minUsd: 50000 });
+  assert.equal(setoran, null);
+  const kand = P.pilihKandidat(new Map([["ethereum:" + X, { e: "indodax", t: { 2025: [60000, 40000, 5] } }], ["ethereum:" + U, { e: "indodax", t: { 2025: [100, 0, 1] } }]]), { perEntitas: 5, minUsd: 50000 });
+  assert.deepEqual(kand.map((k) => k.alamat), [X]);
+});
