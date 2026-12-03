@@ -1,5 +1,5 @@
 {
-  "catatan": "Kueri Google Trends (melalui SerpApi) untuk indikator minat pencarian di Indonesia. Nilai Trends relatif (0–100) dalam satu permintaan dan maksimal 5 kueri per permintaan, sehingga daftar exchange dipecah menjadi beberapa kelompok yang masing-masing memuat kueri jangkar yang sama. Setiap kelompok kemudian diskalakan ulang terhadap jangkar di kelompok pertama. Nama exchange yang bermakna umum (misalnya Pintu atau Ajaib) dicari sebagai topik Google Trends melalui autocomplete agar tidak tercampur dengan kata sehari-hari. Minat pencarian bukan ukuran jumlah pengguna atau nilai transaksi; gunakan sebagai indikasi arah.",
+  "catatan": "Kueri Google Trends (melalui SerpApi) untuk indikator minat pencarian di Indonesia. Nilai Trends relatif (0–100) dalam satu permintaan dan maksimal 5 kueri per permintaan, sehingga daftar exchange dipecah menjadi beberapa kelompok yang masing-masing memuat kueri jangkar yang sama. Setiap kelompok kemudian diskalakan ulang terhadap jangkar di kelompok pertama. Nama exchange yang juga kata umum (Pintu, Nobi, Kraken, HTX) tidak dapat dipisahkan dari pencarian sehari-hari. Uji pada Desember 2026 menunjukkan topik Google Trends untuk aplikasi Pintu bernilai nol, sedangkan istilah \"Pintu\" saja didominasi arti pintu rumah. Karena itu nama-nama ini dicari dengan tambahan kata (misalnya \"pintu crypto\") dan ditandai ambigu. Minatnya hampir pasti terhitung jauh lebih rendah daripada kenyataan, sehingga porsi exchange luar negeri dibaca sebagai batas atas. Minat pencarian bukan ukuran jumlah pengguna atau nilai transaksi; gunakan sebagai indikasi arah.",
   "sumber": "Google Trends melalui SerpApi",
   "url_dokumentasi": "https://serpapi.com/google-trends-api",
   "geo": "ID",
@@ -15,17 +15,17 @@
       "kueri": [
         { "q": "Indodax", "jenis": "lokal" },
         { "q": "Tokocrypto", "jenis": "lokal" },
-        { "q": "Pintu", "jenis": "lokal", "topik": true, "petunjuk": "crypto" },
-        { "q": "Reku", "jenis": "lokal", "topik": true },
+        { "q": "Pintu", "jenis": "lokal", "cari": "pintu crypto", "ambigu": true },
+        { "q": "Reku", "jenis": "lokal" },
         { "q": "Pluang", "jenis": "lokal" },
         { "q": "Ajaib Kripto", "jenis": "lokal" },
-        { "q": "Triv", "jenis": "lokal", "topik": true },
+        { "q": "Triv", "jenis": "lokal" },
         { "q": "Upbit Indonesia", "jenis": "lokal" },
         { "q": "Nanovest", "jenis": "lokal" },
         { "q": "Bittime", "jenis": "lokal" },
         { "q": "Mobee", "jenis": "lokal" },
         { "q": "Stockbit Crypto", "jenis": "lokal" },
-        { "q": "Nobi", "jenis": "lokal", "topik": true, "petunjuk": "crypto" },
+        { "q": "Nobi", "jenis": "lokal", "cari": "nobi crypto", "ambigu": true },
         { "q": "Luno", "jenis": "lokal" },
         { "q": "BTSE", "jenis": "lokal" },
         { "q": "Digitalexchange.id", "jenis": "lokal" },
@@ -40,11 +40,11 @@
         { "q": "MEXC", "jenis": "asing" },
         { "q": "Bitget", "jenis": "asing" },
         { "q": "Gate.io", "jenis": "asing" },
-        { "q": "HTX", "jenis": "asing", "topik": true, "petunjuk": "exchange" },
+        { "q": "HTX", "jenis": "asing", "cari": "htx exchange", "ambigu": true },
         { "q": "Crypto.com", "jenis": "asing" },
         { "q": "Coinbase", "jenis": "asing" },
         { "q": "BingX", "jenis": "asing" },
-        { "q": "Kraken", "jenis": "asing", "topik": true, "petunjuk": "exchange" }
+        { "q": "Kraken", "jenis": "asing", "cari": "kraken crypto", "ambigu": true }
       ]
     },
     {

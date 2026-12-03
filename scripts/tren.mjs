@@ -44,7 +44,7 @@ export async function jalankan({ ambil = fetch, env = process.env, kini = new Da
       const bagian = g.jangkar ? pecahKelompok(g.kueri, g.jangkar) : [g.kueri];
       const hasil = [];
       for (const b of bagian) {
-        const q = b.map((k) => topik[k.q]?.mid || k.q).join(",");
+        const q = b.map((k) => k.cari || topik[k.q]?.mid || k.q).join(",");
         const j = await serp(ambil, { engine: "google_trends", data_type: "TIMESERIES", q, geo: K.geo, tz: String(K.tz), date: `${K.mulai} ${sampai}` }, kunci);
         panggilan++;
         const seri = dariSerpApi(j, b.map((k) => k.q));
@@ -56,7 +56,7 @@ export async function jalankan({ ambil = fetch, env = process.env, kini = new Da
       const t = turunan(g.kueri, seri);
       kelompok.push({
         id: g.id, judul: g.judul, jangkar: g.jangkar || null, catatan_daftar: g.catatan_daftar || null, sumber_daftar: g.sumber_daftar || null,
-        kueri: g.kueri.map((k) => ({ q: k.q, jenis: k.jenis, topik: topik[k.q] ? topik[k.q].judul : null })),
+        kueri: g.kueri.map((k) => ({ q: k.q, jenis: k.jenis, cari: k.cari || null, ambigu: !!k.ambigu, topik: topik[k.q] ? topik[k.q].judul : null })),
         bulan: seri.bulan, nilai: seri.nilai, turunan: t,
         porsi_asing_12_bulan: t ? rataTerakhir(t.porsi_asing, 12) : null,
         pangsa_12_bulan: t ? pangsaTerakhir(g.kueri, seri, 12) : null,

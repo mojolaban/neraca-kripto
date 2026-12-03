@@ -324,7 +324,7 @@ function gambarJembatan() {
     ["Pembanding atas: seluruh arus keluar", "Seluruh arus keluar", "Kalibrasi OJK", jumlah(hitungSimulasi({ dasar: "seluruh", mode: "kalibrasi" }))],
   ];
   const pangsa = hitungPangsa();
-  if (pangsa) baris.push(["Pendekatan pangsa platform (Google Trends)", "Nilai transaksi OJK × pangsa minat luar negeri", "Tidak dipakai", pangsa.reduce((a, x) => a + x.pajak, 0)]);
+  if (pangsa) baris.push(["Pendekatan pangsa platform (Google Trends, batas atas)", "Nilai transaksi OJK × pangsa minat luar negeri", "Tidak dipakai", pangsa.reduce((a, x) => a + x.pajak, 0)]);
   S.sk = sk; S.k = kLama;
   const kalibrasiSiap = rinciTersedia();
   $("tabel-jembatan").replaceChildren(

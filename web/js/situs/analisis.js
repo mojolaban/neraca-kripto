@@ -547,10 +547,10 @@ async function gambarTren(periode) {
   const maksP = Math.max(0.0001, ...pangsa.map((x) => x.pangsa));
   $("legenda-pangsa").replaceChildren(el("span", {}, el("i", { style: "background:var(--lokal)" }), "Exchange lokal"), el("span", {}, el("i", { style: "background:var(--masuk)" }), "Exchange luar negeri"));
   $("daftar-pangsa").replaceChildren(...pangsa.map((x) => el("li", { class: x.pangsa < 0.0005 ? "redup" : null },
-    el("span", { class: "nama" }, x.q, g.kueri.find((k) => k.q === x.q)?.topik ? el("small", {}, " topik") : null),
+    el("span", { class: "nama" }, x.q, g.kueri.find((k) => k.q === x.q)?.ambigu ? el("small", { title: `Dicari sebagai "${g.kueri.find((k) => k.q === x.q).cari}" karena namanya juga kata umum` }, " *") : null),
     el("span", { class: "batang-pangsa" }, el("i", { style: `width:${(x.pangsa / maksP) * 100}%;background:${x.jenis === "asing" ? "var(--masuk)" : "var(--lokal)"}` })),
     el("b", {}, x.pangsa < 0.0005 ? "<0,1%" : persen(x.pangsa, 1)))));
-  $("ket-tren").replaceChildren(`Sumber: ${T.sumber}, wilayah Indonesia, diperbarui ${new Date(T.dibuat).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}. ${g.kueri.length} nama exchange, dibandingkan lewat kueri jangkar ${g.jangkar || "–"}. ${g.catatan_daftar || ""} Tingkat keyakinan: ${T.keyakinan}. `, el("a", { href: "data/osint/tren.json" }, "Unduh tren.json"));
+  $("ket-tren").replaceChildren(`Sumber: ${T.sumber}, wilayah Indonesia, diperbarui ${new Date(T.dibuat).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}. ${g.kueri.length} nama exchange, dibandingkan lewat kueri jangkar ${g.jangkar || "–"}. ${g.catatan_daftar || ""} ${g.kueri.some((k) => k.ambigu) ? `Tanda * menandai nama yang juga kata umum (${g.kueri.filter((k) => k.ambigu).map((k) => k.q).join(", ")}). Nama ini dicari dengan tambahan kata seperti "crypto", sehingga minatnya terhitung jauh lebih rendah daripada kenyataan. Pintu termasuk exchange lokal terbesar, jadi porsi exchange luar negeri di sini sebaiknya dibaca sebagai batas atas. ` : ""}Tingkat keyakinan: ${T.keyakinan}. `, el("a", { href: "data/osint/tren.json" }, "Unduh tren.json"));
 }
 
 async function mulai() {
