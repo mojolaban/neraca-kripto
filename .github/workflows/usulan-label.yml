@@ -1,0 +1,68 @@
+name: Periksa usulan label
+
+# Dipicu oleh issue yang dibuat dari formulir "Usulan label wallet" (lihat .github/ISSUE_TEMPLATE).
+# Keamanan: isi issue hanya dibaca oleh scripts/usulan.mjs dari berkas event, tidak pernah disisipkan
+# ke perintah shell. Workflow tidak menggabungkan apa pun ke main; ia hanya membuka pull request
+# yang harus disetujui pengelola. Tidak ada secret yang dipakai selain GITHUB_TOKEN bawaan.
+on:
+  issues:
+    types: [opened, edited, labeled, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: usulan-label-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  periksa:
+    if: contains(github.event.issue.labels.*.name, 'usulan-label') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Hitung usulan terbuka dari akun yang sama
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PENGUSUL: ${{ github.event.issue.user.login }}
+        run: |
+          n=$(gh issue list --label usulan-label --state open --author "$PENGUSUL" --json number --jq length || echo 0)
+          echo "TERBUKA=$n" >> "$GITHUB_ENV"
+      - name: Periksa usulan
+        run: node scripts/usulan.mjs --keluar=keluar --terbuka="$TERBUKA"
+      - name: Tanggapi dan buka pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOMOR: ${{ github.event.issue.number }}
+        run: |
+          status=$(cat keluar/status)
+          gh label create perlu-perbaikan --color D93F0B --description "Usulan label perlu disunting" --force >/dev/null 2>&1 || true
+          if [ "$status" = "lewati" ]; then exit 0; fi
+          if [ "$status" = "tolak" ]; then
+            gh issue comment "$NOMOR" --body-file keluar/komentar.md
+            gh issue edit "$NOMOR" --add-label perlu-perbaikan || true
+            exit 0
+          fi
+          cabang="usulan-label/$NOMOR"
+          git config user.name "neraca-kripto-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$cabang"
+          berkas=web/data/konfigurasi/alamat-manual.csv
+          [ -n "$(tail -c1 "$berkas")" ] && echo >> "$berkas"
+          cat keluar/baris.csv >> "$berkas"
+          git add "$berkas"
+          git commit -m "Label wallet dari usulan #$NOMOR"
+          git push --force origin "$cabang"
+          if ! gh pr view "$cabang" >/dev/null 2>&1; then
+            printf 'Menambahkan satu label wallet dari usulan #%s.\n\nPeriksa dasar atribusi dan buktinya sebelum menyetujui. Label dipakai pada pembaruan data harian berikutnya.\n\nCloses #%s\n' "$NOMOR" "$NOMOR" > keluar/pr.md
+            gh pr create --head "$cabang" --base main --title "$(cat keluar/judul.txt)" --body-file keluar/pr.md --label usulan-label || gh pr create --head "$cabang" --base main --title "$(cat keluar/judul.txt)" --body-file keluar/pr.md
+          fi
+          printf '\n\nPull request: %s\n' "$(gh pr view "$cabang" --json url --jq .url)" >> keluar/komentar.md
+          gh issue comment "$NOMOR" --body-file keluar/komentar.md
+          gh issue edit "$NOMOR" --remove-label perlu-perbaikan || true

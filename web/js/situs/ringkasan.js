@@ -495,7 +495,7 @@ function gambarCakupanLokal() {
     el("div", { class: "ent-atas" }, el("b", {}, b.e.nama), el("span", { class: "ent-jenis" }, b.e.jenis === "kustodian" ? "Kustodian" : /CPAKD/.test(b.e.izin || "") ? "CPAKD" : "PAKD")),
     b.jumlah
       ? el("div", { class: "ent-isi" }, el("span", {}, `${bilangan(b.jumlah)} wallet`), b.nilai ? el("span", {}, uang(b.nilai)) : null)
-      : el("button", { type: "button", class: "ent-usul", "data-usul-label": "", "data-entitas": b.e.nama }, ikon("label", 14), "Belum ada label publik. Usulkan"),
+      : el("button", { type: "button", class: "ent-usul", "data-usul-label": "", "data-entitas": b.e.id }, ikon("label", 14), "Belum ada label publik. Usulkan"),
     b.jumlah ? el("div", { class: "meter tipis" }, el("i", { style: `width:${b.jumlah ? (b.selesai / b.jumlah) * 100 : 0}%` })) : null)));
   $("ket-cakupan-lokal").textContent = "Batang tipis menunjukkan porsi wallet yang riwayatnya sudah selesai ditarik. Nilai adalah total arus teramati di wallet tersebut sepanjang waktu.";
 }

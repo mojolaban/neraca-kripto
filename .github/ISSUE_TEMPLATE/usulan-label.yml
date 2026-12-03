@@ -1,0 +1,62 @@
+name: Usulan label wallet
+description: Usulkan label untuk wallet milik layanan (exchange, kustodian, atau penerbit stablecoin). Sebaiknya diisi dari formulir di situs agar semua kolom terisi benar.
+title: "Usulan label wallet"
+labels: ["usulan-label"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Usulan ini diperiksa otomatis oleh workflow. Bila lolos, workflow membuka pull request yang menambahkan satu baris ke `web/data/konfigurasi/alamat-manual.csv`. Label baru dipakai setelah pengelola menyetujui pull request tersebut.
+        Jangan mengusulkan wallet pribadi seseorang dan jangan memuat data wajib pajak.
+  - type: input
+    id: rantai
+    attributes:
+      label: Chain
+      description: "Salah satu kode: ethereum, tron, bitcoin, polygon, arbitrum, evm"
+    validations:
+      required: true
+  - type: input
+    id: alamat
+    attributes:
+      label: Alamat wallet
+    validations:
+      required: true
+  - type: input
+    id: entitas
+    attributes:
+      label: ID entitas
+      description: ID dari web/data/konfigurasi/entitas.json, misalnya pintu, indodax, icc
+    validations:
+      required: true
+  - type: input
+    id: peran
+    attributes:
+      label: Peran wallet
+      description: "Salah satu kode: hot, cold, setoran, por, lain"
+    validations:
+      required: true
+  - type: input
+    id: dasar
+    attributes:
+      label: Dasar atribusi
+      description: "Salah satu kode: por, resmi, uji, explorer, lain"
+    validations:
+      required: true
+  - type: input
+    id: bukti
+    attributes:
+      label: Bukti
+      description: Tautan https ke sumber, atau hash transaksi uji (64 karakter heksadesimal)
+    validations:
+      required: true
+  - type: textarea
+    id: catatan
+    attributes:
+      label: Catatan
+  - type: checkboxes
+    id: setuju
+    attributes:
+      label: Pernyataan
+      options:
+        - label: Alamat ini milik layanan, bukan wallet pribadi seseorang, dan usulan ini tidak memuat data wajib pajak.
+          required: true
