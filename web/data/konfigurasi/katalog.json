@@ -1,0 +1,32 @@
+{
+  "catatan": "Katalog berkas data yang terbit di situs ini. Dipakai halaman Data untuk menampilkan setiap berkas dengan penjelasan, bukan sebagai masukan model.",
+  "kelompok": [
+    { "id": "hasil", "nama": "Hasil estimasi", "ket": "Disusun otomatis oleh workflow harian dari data blockchain." },
+    { "id": "unduh", "nama": "Tabel siap pakai", "ket": "Ringkasan dalam format CSV untuk spreadsheet atau perangkat statistik." },
+    { "id": "konfigurasi", "nama": "Asumsi dan rujukan", "ket": "Angka yang dipilih manusia beserta dasar dan sumbernya. Mengubah berkas ini mengubah hasil model." },
+    { "id": "osint", "nama": "Indikator pendukung", "ket": "Data terbuka dari pihak ketiga yang dipakai sebagai pembanding atau konteks." }
+  ],
+  "berkas": [
+    { "jalur": "neraca.json", "kelompok": "hasil", "judul": "Estimasi arus lintas negara", "ket": "Estimasi tahunan untuk dua definisi dan tiga skenario, beserta cakupan data, counterparty terbesar, dan evidence hash setiap tahun.", "tampilan": "neraca" },
+    { "jalur": "sampel/taksiran.json", "kelompok": "hasil", "judul": "Hasil sampling dan inferensi zona waktu", "ket": "Untuk setiap kombinasi tahun, chain, dan arah: berapa bagian nilai arus tanpa label yang ternyata menuju wallet pribadi, exchange luar negeri, exchange lokal, atau protokol, lengkap dengan standard error.", "tampilan": "taksiran" },
+    { "jalur": "sampel/acuan.json", "kelompok": "hasil", "judul": "Kurva aktivitas acuan per jam", "ket": "Pola jam setoran pengguna exchange lokal yang dipakai untuk inferensi zona waktu.", "tampilan": "acuan" },
+    { "jalur": "arus.json", "kelompok": "hasil", "judul": "Agregat arus bulanan", "ket": "Arus per bulan menurut exchange lokal, chain, dan counterparty. Sumber seluruh grafik di halaman Analisis.", "tampilan": "umum" },
+    { "jalur": "label/ringkas.json", "kelompok": "hasil", "judul": "Ringkasan registri label", "ket": "Jumlah alamat berlabel menurut sumber dan entitas.", "tampilan": "umum" },
+    { "jalur": "unduh/neraca-tahunan.csv", "kelompok": "unduh", "judul": "Estimasi tahunan", "ket": "Satu baris per tahun: definisi A dan B, tiga skenario, arus domestik, kurs rata-rata, keyakinan, dan evidence hash.", "tampilan": "csv" },
+    { "jalur": "unduh/arus-bulanan.csv", "kelompok": "unduh", "judul": "Arus bulanan teramati", "ket": "Arus bulanan menurut jenis counterparty.", "tampilan": "csv" },
+    { "jalur": "unduh/lawan-berlabel.csv", "kelompok": "unduh", "judul": "Counterparty berlabel terbesar", "ket": "Exchange dan protokol berlabel dengan nilai transfer terbesar.", "tampilan": "csv" },
+    { "jalur": "unduh/jaringan-sisi.csv", "kelompok": "unduh", "judul": "Sisi jaringan", "ket": "Pasangan exchange lokal dan counterparty beserta nilainya.", "tampilan": "csv" },
+    { "jalur": "unduh/yurisdiksi.csv", "kelompok": "unduh", "judul": "Arus per negara", "ket": "Arus dengan exchange luar negeri menurut negara.", "tampilan": "csv" },
+    { "jalur": "unduh/periode.csv", "kelompok": "unduh", "judul": "Arus per periode kebijakan", "ket": "Rata-rata bulanan di setiap periode aturan.", "tampilan": "csv" },
+    { "jalur": "konfigurasi/parameter.json", "kelompok": "konfigurasi", "judul": "Parameter model", "ket": "Seluruh asumsi numerik model beserta nilai rendah, tengah, tinggi dan dasarnya.", "tampilan": "parameter" },
+    { "jalur": "konfigurasi/entitas.json", "kelompok": "konfigurasi", "judul": "Registri entitas", "ket": "Exchange lokal berizin OJK, exchange luar negeri, kustodian, dan penerbit, beserta izin dan porsi pengguna Indonesia.", "tampilan": "entitas" },
+    { "jalur": "konfigurasi/pembanding.json", "kelompok": "konfigurasi", "judul": "Angka pembanding resmi", "ket": "Nilai transaksi OJK, laporan Chainalysis, data PPATK, dan jumlah konsumen.", "tampilan": "umum" },
+    { "jalur": "konfigurasi/pajak.json", "kelompok": "konfigurasi", "judul": "Ketentuan dan penerimaan pajak", "ket": "Rezim tarif dari masa ke masa, realisasi penerimaan, dan asumsi simulasi.", "tampilan": "umum" },
+    { "jalur": "konfigurasi/proses-bisnis.json", "kelompok": "konfigurasi", "judul": "Skenario proses bisnis DJP", "ket": "56 skenario pemajakan kripto per proses bisnis, dengan pasal dan data yang dibutuhkan.", "tampilan": "umum" },
+    { "jalur": "konfigurasi/periode.json", "kelompok": "konfigurasi", "judul": "Periode kebijakan dan peristiwa", "ket": "Batas periode aturan dan peristiwa pasar yang ditandai di grafik.", "tampilan": "umum" },
+    { "jalur": "konfigurasi/aset.json", "kelompok": "konfigurasi", "judul": "Whitelist aset", "ket": "Token yang dinilai beserta alamat kontraknya.", "tampilan": "umum" },
+    { "jalur": "konfigurasi/pembaruan.json", "kelompok": "konfigurasi", "judul": "Jadwal pembaruan", "ket": "Cara, jadwal, dan batas umur setiap sumber konten.", "tampilan": "umum" },
+    { "jalur": "osint/tren.json", "kelompok": "osint", "judul": "Minat pencarian Google Trends", "ket": "Minat pencarian nama exchange di Indonesia, diambil bulanan lewat SerpApi.", "tampilan": "umum" },
+    { "jalur": "osint/pantau.json", "kelompok": "osint", "judul": "Hasil pemantauan sumber", "ket": "Status tautan rujukan, rilis baru di situs sumber, dan umur setiap sumber.", "tampilan": "umum" }
+  ]
+}

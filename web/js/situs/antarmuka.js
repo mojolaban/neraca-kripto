@@ -118,7 +118,7 @@ function kaki() {
         el("div", {}, el("a", { class: "merek", href: "./" }, lambang(), el("span", {}, "Neraca Kripto", el("small", {}, "Indonesia"))),
           el("p", {}, "Alat kajian open-source untuk mendukung analisis Direktorat Jenderal Pajak. Situs ini bukan publikasi resmi pemerintah. Semua datanya berasal dari blockchain publik dan sumber terbuka, tanpa data wajib pajak.")),
         kol("Situs", [["Ringkasan", "./"], ["Analisis", "analisis.html"], ["Potensi pajak", "pajak.html"], ["Panduan dasar", "panduan.html"], ["Metodologi", "metodologi.html"], ["Cek Wallet", "jelajah.html"]]),
-        kol("Data", [["Semua unduhan", "./#data"], ["neraca.json", "data/neraca.json"], ["Estimasi tahunan (CSV)", "data/unduh/neraca-tahunan.csv"], ["Arus bulanan (arus.json)", "data/arus.json"], ["Registri label", "data/label/alamat.json"]]),
+        kol("Data", [["Katalog data terbuka", "data.html"], ["Semua unduhan", "./#data"], ["neraca.json", "data/neraca.json"], ["Estimasi tahunan (CSV)", "data/unduh/neraca-tahunan.csv"], ["Arus bulanan (arus.json)", "data/arus.json"], ["Registri label", "data/label/alamat.json"]]),
         kol("Proyek", [["Source code", GITHUB], ["Status pembaruan data", "metodologi.html#pembaruan"], ["Status workflow", `${GITHUB}/actions`], ["Usulkan label wallet", "./#usul-label"], ["Lisensi MIT", `${GITHUB}/blob/main/LICENSE`]])),
       el("div", { class: "bawah-kaki" },
         el("span", {}, "Semua angka di situs ini adalah estimasi dan indikasi, bukan temuan pasti."),
@@ -314,4 +314,13 @@ export function pasang({ halaman }) {
     bukaUsul({ entitas: t.dataset.entitas || "" });
   });
   if (location.hash === "#usul-label") bukaUsul();
+  // Tautan ke berkas data dibuka di penampil Data terbuka; unduhan (atribut download) dan tautan "mentah" tetap langsung.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href]");
+    if (!a || a.hasAttribute("download") || a.dataset.mentah != null || a.target === "_blank" || e.metaKey || e.ctrlKey) return;
+    const m = a.getAttribute("href").match(/^(?:\.\/)?data\/([a-z0-9\-/]+\.(?:json|csv))$/i);
+    if (!m || /label\/alamat\.json|harga\//.test(m[1])) return;
+    e.preventDefault();
+    location.href = `data.html?berkas=${encodeURIComponent(m[1])}`;
+  });
 }

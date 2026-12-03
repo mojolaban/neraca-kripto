@@ -526,8 +526,8 @@ function gambarUnduh() {
   ];
   $("unduh").replaceChildren(...berkas.map(([jalur, jenis, ket]) => el("li", {},
     el("span", { class: "ikon-berkas", "data-j": jenis.toLowerCase() }, jenis),
-    el("div", {}, el("a", { class: "utama", href: jalur, download: jalur.endsWith(".csv") ? "" : null }, jalur.split("/").pop()), el("small", {}, ket)),
-    el("button", { class: "tombol-ikon salin-tautan", type: "button", "aria-label": `Salin tautan ${jalur}`, onclick: (e) => { e.stopPropagation(); salin(new URL(jalur, location.href).href, "Tautan berhasil disalin"); } }, ikon("tautan", 17)))));
+    el("div", {}, el("a", { class: "utama", href: `data.html?berkas=${encodeURIComponent(jalur.replace(/^data\//, ""))}` }, jalur.split("/").pop()), el("small", {}, ket)),
+    el("a", { class: "tombol-ikon salin-tautan", href: jalur, download: "", "aria-label": `Unduh ${jalur.split("/").pop()}`, title: "Unduh berkas mentah" }, ikon("unduh", 17)), el("button", { class: "tombol-ikon salin-tautan", type: "button", "aria-label": `Salin tautan ${jalur}`, onclick: (e) => { e.stopPropagation(); salin(new URL(jalur, location.href).href, "Tautan berhasil disalin"); } }, ikon("tautan", 17)))));
 }
 
 function gambarData() {
