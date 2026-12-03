@@ -126,6 +126,10 @@ async function main() {
     hasil.push(l); laporan.manual = l.length;
   }
 
+  // Label turunan heuristik on-chain dari jalan sebelumnya (scripts/perluas.mjs) dipertahankan.
+  const turunan = baca(join(TERBIT, "label", "turunan.json"), { label: [] }).label || [];
+  if (turunan.length) { hasil.push(turunan); laporan.turunan = turunan.length; }
+
   let semua = gabung(...hasil);
   // Pengaman: bila satu sumber gagal sehingga jumlah label turun tajam, gabungkan label terbit sebelumnya.
   const lama = baca(join(TERBIT, "label", "alamat.json"), null);

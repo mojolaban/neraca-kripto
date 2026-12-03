@@ -109,6 +109,13 @@
       "blockchain_info": 100,
       "blockcypher": 90,
       "menit": 90
+    },
+    "perluas": {
+      "etherscan": 600,
+      "trongrid": 600,
+      "mempool": 120,
+      "blockstream": 120,
+      "menit": 15
     }
   },
   "batas_pihak_per_rantai": 2000000,
@@ -140,5 +147,15 @@
     "dasar": "Sumber label tambahan. Dune Spellbook (daftar alamat exchange yang dikurasi komunitas) berlisensi Business Source License 1.1 yang tidak mengizinkan pemakaian untuk platform data yang dibuka ke pihak lain; lisensinya berubah menjadi GPL v3 pada 3 Maret 2027, sehingga sumber ini baru dipakai sejak tanggal itu.",
     "spellbook_mulai": "2027-03-03",
     "lisensi_spellbook": "https://github.com/duneanalytics/spellbook/blob/main/LICENSE"
+  },
+  "perluas": {
+    "dasar": "Perluasan label exchange lokal dengan heuristik on-chain. Input bersama (Bitcoin): alamat yang dibelanjakan bersama dompet berlabel dalam satu transaksi dianggap milik pemilik yang sama; transaksi mirip CoinJoin dilewati. Dompet internal (EVM dan TRON): pihak lawan tak berlabel yang sedikitnya ambang_porsi nilai transfernya terjadi dengan satu exchange lokal, bernilai sedikitnya min_usd dan sedikitnya min_transfer kali, dianggap dompet internal exchange itu. Semua label turunan berkeyakinan sedang dan menyimpan txid bukti.",
+    "aktif": true,
+    "halaman_btc": 4,
+    "kandidat_per_entitas": 12,
+    "min_usd": 50000,
+    "ambang_porsi": 0.85,
+    "min_transfer": 4,
+    "min_tx_input_bersama": 1
   }
 }

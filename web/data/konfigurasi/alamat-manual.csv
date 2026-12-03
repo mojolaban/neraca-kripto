@@ -36,3 +36,4 @@ evm,0x1bdac750132eb91e569f6fd2582d2d67f6f1ea0c,zipmex,Zipmex: MultiSig 1,Label p
 evm,0x4a87135693a5b7dd0653c151c16edfa3c524403f,zipmex,Zipmex: MultiSig 2,Label publik Etherscan,2026-12-03,tinggi
 evm,0xb94db18c60a429cb5080fe36c9333c07cd158598,zipmex,Zipmex: MultiSig 3,Label publik Etherscan,2026-12-03,tinggi
 evm,0xcbe3f2e3e5da7e19f973bd07db4d22c28fc71c68,zipmex,Zipmex: Forwarder 1,Label publik Etherscan,2026-12-03,tinggi
+evm,0x2d0c7266ac66690b42bd910535c52d4f48c8232b,triv,TRIV: Hot Wallet 1,"Label publik BscScan (TRIV: Hot Wallet 1); EOA yang sama dapat dipakai di chain EVM lain",2026-12-03,sedang
