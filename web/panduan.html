@@ -86,6 +86,9 @@
           <li><b>On-chain dan off-chain</b><p>Transaksi on-chain tercatat di blockchain. Transaksi off-chain hanya tercatat di pembukuan internal sebuah pihak, misalnya jual-beli di order book exchange.</p><em>Situs ini hanya mengukur sisi on-chain, sehingga angkanya berbeda dari nilai transaksi yang dilaporkan OJK.</em></li>
           <li><b>KYC dan travel rule</b><p>KYC (know your customer) adalah verifikasi identitas nasabah oleh exchange. Travel rule mewajibkan exchange menyertakan identitas pengirim dan penerima ketika memindahkan aset kripto ke pihak lain.</p><em>Kedua kewajiban ini menghasilkan data off-chain yang dapat dipadankan dengan data on-chain.</em></li>
           <li><b>Block explorer</b><p>Situs web untuk menelusuri isi blockchain, seperti Etherscan untuk Ethereum atau Tronscan untuk TRON. Di sana, siapa pun dapat mencari alamat, transaksi, atau token.</p><em>Data situs ini diambil melalui API dari penyedia block explorer.</em></li>
+          <li><b>Maker, taker, dan market maker</b><p>Maker memasang order dengan harga tertentu yang menunggu di order book, sehingga menambah likuiditas. Taker mengambil order yang sudah ada, misalnya lewat tombol beli atau jual instan. Market maker adalah pihak, biasanya perusahaan khusus, yang terus memasang order beli dan jual agar selisih harga sempit.</p><em>Exchange sering memberi biaya maker lebih rendah daripada taker. Transfer besar dan rutin antara exchange dan market maker bisa tampak seperti arus lintas negara.</em></li>
+          <li><b>Hot wallet dan cold wallet</b><p>Hot wallet terhubung ke internet dan dipakai melayani penarikan sehari-hari. Cold wallet disimpan offline untuk simpanan besar. Di Indonesia, pedagang paling banyak menyimpan sendiri 30% aset kripto konsumen, dan dari bagian itu sedikitnya 70% harus offline.</p><em>Hot wallet exchange lokal adalah titik awal penelusuran situs ini, karena arus keluar dan masuk nasabah melewatinya.</em></li>
+          <li><b>UTXO dan model akun</b><p>Bitcoin mencatat kepingan koin yang belum dibelanjakan (UTXO); setiap transaksi menghabiskan kepingan lama dan membuat kepingan baru, termasuk kembalian. Ethereum dan TRON mencatat saldo per alamat seperti rekening.</p><em>Pada Bitcoin, alamat yang dibelanjakan bersama dalam satu transaksi dianggap milik pemilik yang sama. Heuristik ini dipakai untuk menemukan wallet exchange tambahan.</em></li>
           <li><b>Mixer</b><p>Layanan yang mencampur dana dari banyak pengguna agar asal dan tujuan dana sulit dilacak. Penjelasan lebih lengkap tersedia di halaman Potensi pajak.</p><em>Transfer dengan mixer berlabel dipisahkan sebagai arus dengan protokol.</em></li>
         </ul>
       </section>
@@ -96,6 +99,7 @@
         <ol class="peta-belajar">
           <li><a href="#sejarah"><b>Sejarah singkat</b><span>Dari uang digital 1983 sampai CARF 2026</span></a></li>
           <li><a href="#cara-kerja"><b>Cara kerja blockchain</b><span>Hash, blok, dan mengapa sulit dipalsukan</span></a></li>
+          <li><a href="#pencatatan"><b>Cara saldo dicatat</b><span>UTXO, model akun, saldo token di kontrak, dan buku internal exchange</span></a></li>
           <li><a href="#teknologi"><b>Teknologi inti</b><span>Kunci, proof of work, proof of stake, smart contract, Layer 2</span></a></li>
           <li><a href="#nilai"><b>Dari kode menjadi rupiah</b><span>Bagaimana harga terbentuk dan dari mana nilainya</span></a></li>
           <li><a href="#siklus"><b>Siklus hidup token</b><span>Mint, ICO, airdrop, staking, slashing, wrapping, fork, burn</span></a></li>
@@ -112,23 +116,27 @@
         <p>Blockchain adalah buku besar yang disalin di ribuan komputer. Transaksi dikelompokkan ke dalam blok, dan setiap blok dikunci dengan sidik jari (hash) yang juga memuat sidik jari blok sebelumnya. Mengubah satu catatan lama berarti mengubah semua sidik jari sesudahnya, dan itu harus dilakukan lebih cepat daripada seluruh jaringan.</p>
         <figure class="peraga" id="peraga-rantai" aria-label="Peraga rantai blok dengan hash SHA-256"></figure>
 
-        <h3 id="teknologi">3. Teknologi inti</h3>
+        <h3 id="pencatatan">3. Cara saldo dicatat: UTXO, akun, kontrak, dan buku internal</h3>
+        <p>Blockchain tidak semuanya mencatat saldo dengan cara yang sama. Bitcoin memakai kepingan koin (UTXO), Ethereum dan TRON memakai saldo per akun, token seperti USDT dicatat di dalam smart contract, dan exchange mencatat saldo nasabah di database-nya sendiri. Perbedaan ini menentukan apa yang bisa dan tidak bisa dilihat dari blockchain.</p>
+        <figure class="peraga" id="peraga-pencatatan" aria-label="Animasi empat cara saldo dicatat"></figure>
+
+        <h3 id="teknologi">4. Teknologi inti</h3>
         <p>Lima gagasan berikut cukup untuk memahami hampir semua istilah teknis di situs ini.</p>
         <figure class="peraga" id="peraga-teknologi" aria-label="Animasi teknologi inti kripto"></figure>
 
-        <h3 id="nilai">4. Dari kode menjadi rupiah</h3>
+        <h3 id="nilai">5. Dari kode menjadi rupiah</h3>
         <p>Token hanyalah angka di buku besar. Ia bernilai rupiah karena ada orang yang mau menukarnya dengan rupiah, dan kesediaan itu bersumber dari kelangkaan, kegunaan, jaminan, atau sekadar kepercayaan. Peraga berikut memperlihatkan bagaimana harga terbentuk di exchange dan mengapa stablecoin bisa bertahan di dekat patokannya.</p>
         <figure class="peraga" id="peraga-nilai" aria-label="Animasi order book dan pembentukan harga"></figure>
 
-        <h3 id="siklus">5. Siklus hidup token</h3>
+        <h3 id="siklus">6. Siklus hidup token</h3>
         <p>Selain dibeli dan dijual, token bisa dicetak, dibagikan, dikunci, dibungkus, dibelah, dan dibakar. Setiap peristiwa meninggalkan jejak yang berbeda di blockchain dan menimbulkan pertanyaan pajak yang berbeda pula.</p>
         <figure class="peraga" id="peraga-siklus" aria-label="Animasi siklus hidup token"></figure>
 
-        <h3 id="nft">6. NFT</h3>
+        <h3 id="nft">7. NFT</h3>
         <p>NFT (non-fungible token) adalah token yang masing-masing unik, sehingga satu NFT tidak bisa ditukar setara dengan NFT lain seperti satu rupiah ditukar dengan satu rupiah. Peraga berikut menelusuri satu NFT dari dibuat sampai dijual kembali.</p>
         <figure class="peraga" id="peraga-nft" aria-label="Animasi alur NFT"></figure>
 
-        <h3 id="kategori">7. Kategori token</h3>
+        <h3 id="kategori">8. Kategori token</h3>
         <p>Token bisa dikelompokkan dari beberapa sudut pandang. Menurut fungsinya, kategori menentukan cara menilai dan risikonya. Menurut lembaga dan aturan, kategori menentukan siapa yang mengawasi, data apa yang tersedia, dan pajak apa yang berlaku.</p>
         <div id="kategori-token"></div>
       </section>
@@ -139,10 +147,17 @@
         <h3 id="sro">Susunan pasar: cerminan pasar saham</h3>
         <p>Susunan pasar aset kripto berizin meniru pasar modal. Ada bursa, lembaga kliring, kustodian, dan pedagang, masing-masing dengan padanannya di pasar saham. Pilih sebuah kotak untuk melihat perannya, lalu bandingkan dengan pasar saham. Perbedaan terpentingnya ada di bagian bawah: aset kripto bisa keluar dari sistem ini ke wallet pribadi atau exchange luar negeri.</p>
         <figure class="peraga" id="ekosistem-sro" aria-label="Susunan pasar aset kripto Indonesia dan padanannya di pasar saham"></figure>
+        <h4 class="judul-kecil">Berapa yang wajib disimpan di mana</h4>
+        <div class="porsi-simpan">
+          <div><span class="label-porsi">Dana rupiah konsumen</span><div class="batang-porsi"><i class="p-kliring" style="--p:100%"><b>100% di rekening terpisah lembaga kliring</b></i></div></div>
+          <div><span class="label-porsi">Aset kripto konsumen</span><div class="batang-porsi"><i class="p-kustodian" style="--p:70%"><b>≥70% kustodian</b></i><i class="p-dingin" style="--p:21%"><b>cold pedagang</b></i><i class="p-panas" style="--p:9%"><b>hot</b></i></div></div>
+          <p class="catatan-porsi">Batas ini berlaku untuk saldo simpanan, bukan per transaksi. Pedagang paling banyak memegang 30% aset kripto konsumen; dari bagian itu sedikitnya 70% harus offline, sehingga yang online paling banyak sekitar 9% dari total. Dasar: POJK 27/2024 (diubah POJK 23/2025) dan keterangan OJK tentang penempatan dana konsumen di lembaga kliring.</p>
+        </div>
+
         <h3 id="alur-sro">Perjalanan rupiah dan aset kripto</h3>
         <p>Animasi berikut mengikuti satu pembelian dari awal sampai aset ditarik ke luar. Perhatikan bahwa empat langkah pertama terjadi sepenuhnya di pembukuan internal. Blockchain baru tersentuh ketika koin disimpan di kustodian atau ditarik keluar.</p>
         <figure class="peraga" id="peraga-alur-sro" aria-label="Animasi alur setor, beli, kliring, kustodian, dan tarik"></figure>
-        <p class="catatan-sumber">Sumber: OJK, POJK 27/2024; pemberitaan Bisnis.com (Oktober dan Desember 2025, Januari 2026) dan Antara tentang izin CFX, KKI, kustodian, dan jumlah konsumen. Daftar pedagang berubah dari waktu ke waktu; rujuk daftar resmi OJK.</p>
+        <p class="catatan-sumber">Sumber: OJK, POJK 27/2024; pengumuman izin OJK untuk ICEX (KEP-2/D.07/2026), Pranata Karya Solusi (KEP-12/D.07/2026), Arganis Konsultindo Utama (KEP-11/D.07/2026), dan pencabutan izin Tennet Depository (KEP-13/D.07/2026); pemberitaan Bisnis.com, Kontan, dan Antara tentang jumlah konsumen dan pedagang. Daftar pedagang berubah dari waktu ke waktu; rujuk daftar resmi OJK.</p>
         <div class="dua-catatan">
           <div><span class="lencana-ikon biru" data-ikon="bank"></span><p><strong>Bank Indonesia</strong> menegaskan bahwa rupiah adalah satu-satunya alat pembayaran yang sah di Indonesia. Karena itu, aset kripto tidak dapat digunakan untuk membayar barang atau jasa, dan penyelenggara jasa sistem pembayaran dilarang memproses transaksi pembayaran dengan aset kripto. Dengan kata lain, aset kripto di Indonesia diperlakukan sebagai aset untuk diperdagangkan, bukan sebagai uang.</p></div>
           <div><span class="lencana-ikon hijau" data-ikon="pajak"></span><p>Dari sisi perpajakan, transaksi di exchange lokal dikenai PPh final yang dipotong langsung oleh exchange. Ketentuan, realisasi penerimaan, dan potensi pajaknya dibahas tersendiri di halaman <a href="pajak.html">Potensi pajak</a>. Nilai transaksi di exchange berizin mencapai Rp650,61 triliun pada 2024 dan Rp482,23 triliun pada 2025 menurut OJK, sedangkan jumlah yang benar-benar berpindah di blockchain jauh lebih kecil karena sebagian besar jual-beli terjadi di order book internal.</p></div>
