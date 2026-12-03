@@ -4,6 +4,7 @@ import { pasang, ikon, pasangSegmen, pasangUngkap, muat, saatTerlihat } from "./
 import { pasangBacaan } from "./bacaan.js";
 import { el, svg, rupiah, persen, bilangan, ambilJson, buatTip, barisTip, sumbu } from "./umum.js";
 import { grafikGaris } from "./tren.js";
+import { petaRamp, peragaPengaburan } from "./peraga.js";
 
 const $ = (id) => document.getElementById(id);
 const BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
@@ -479,6 +480,7 @@ function gambarProses(P) {
 
 async function mulai() {
   pasang({ halaman: "pajak" });
+  try { petaRamp(document.getElementById("peraga-ramp")); peragaPengaburan(document.getElementById("peraga-kabur")); } catch (e) { console.error(e); }
   document.querySelectorAll("[data-ikon]").forEach((x) => x.prepend(ikon(x.dataset.ikon, x.classList.contains("ikon-fitur") ? 20 : 16)));
   pasangBacaan();
   muat.mulai();
