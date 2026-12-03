@@ -14,18 +14,18 @@ const RANTAI = [
   { id: "evm", nama: "EVM lain", pola: /^0x[0-9a-fA-F]{40}$/, contoh: "0x… (BNB Chain, Base, dan lain-lain)" },
 ];
 const PERAN = [
-  ["hot", "Hot wallet", "Wallet operasional untuk penarikan dan penyetoran harian"],
-  ["cold", "Cold wallet", "Wallet penyimpanan cadangan"],
-  ["setoran", "Deposit address layanan", "Alamat setoran yang diberikan layanan kepada nasabahnya"],
-  ["por", "Wallet Proof of Reserves", "Tercantum dalam daftar Proof of Reserves resmi"],
-  ["lain", "Lainnya", "Peran lain; jelaskan pada catatan"],
+  ["hot", "Hot wallet", "Wallet harian untuk melayani setoran dan penarikan"],
+  ["cold", "Cold wallet", "Wallet simpanan cadangan"],
+  ["setoran", "Deposit address layanan", "Alamat setoran khusus untuk satu nasabah"],
+  ["por", "Wallet Proof of Reserves", "Ada dalam daftar Proof of Reserves resmi"],
+  ["lain", "Lainnya", "Lainnya (jelaskan di catatan)"],
 ];
 const DASAR = [
-  { id: "por", nama: "Daftar Proof of Reserves resmi", ket: "Alamat tercantum di halaman PoR exchange atau agregator PoR yang mengutipnya.", yakin: "tinggi", bukti: "url" },
-  { id: "resmi", nama: "Pengumuman resmi layanan", ket: "Situs, blog, atau akun media sosial resmi menyebut alamat ini.", yakin: "tinggi", bukti: "url" },
-  { id: "uji", nama: "Transaksi uji milik sendiri", ket: "Anda menyetor ke atau menarik dari layanan ini dan melihat alamatnya sendiri.", yakin: "sedang", bukti: "tx" },
-  { id: "explorer", nama: "Label explorer publik", ket: "Etherscan, Tronscan, atau explorer lain memberi label nama layanan.", yakin: "sedang", bukti: "url" },
-  { id: "lain", nama: "Sumber lain", ket: "Jelaskan sumbernya pada catatan agar dapat diverifikasi.", yakin: "rendah", bukti: "url" },
+  { id: "por", nama: "Daftar Proof of Reserves resmi", ket: "Alamatnya ada di halaman PoR exchange atau di situs agregator yang mengutipnya.", yakin: "tinggi", bukti: "url" },
+  { id: "resmi", nama: "Pengumuman resmi layanan", ket: "Alamat ini disebut di situs, blog, atau akun media sosial resmi layanan.", yakin: "tinggi", bukti: "url" },
+  { id: "uji", nama: "Transaksi uji sendiri", ket: "Anda pernah menyetor ke atau menarik dari layanan ini dan melihat alamatnya sendiri.", yakin: "sedang", bukti: "tx" },
+  { id: "explorer", nama: "Label explorer publik", ket: "Etherscan, Tronscan, atau explorer lain sudah melabeli alamat ini dengan nama layanannya.", yakin: "sedang", bukti: "url" },
+  { id: "lain", nama: "Sumber lain", ket: "Tulis sumbernya di catatan supaya bisa kami periksa.", yakin: "rendah", bukti: "url" },
 ];
 const NAMA_YAKIN = { tinggi: "Keyakinan tinggi", sedang: "Keyakinan sedang", rendah: "Keyakinan rendah" };
 
@@ -75,7 +75,7 @@ async function periksaRegistri() {
     info.replaceChildren(ada
       ? el("span", { class: "usul-cek ada" }, ikon("info", 15), `Sudah berlabel sebagai "${ada.nama}" (${ada.sumber}). Usulan tetap dapat dikirim bila labelnya keliru.`)
       : el("span", { class: "usul-cek baru" }, ikon("centang", 15), "Alamat ini belum ada di registri label."));
-  } catch { info.replaceChildren(el("span", { class: "usul-cek" }, "Registri label tidak dapat dimuat; pemeriksaan duplikat dilewati.")); }
+  } catch { info.replaceChildren(el("span", { class: "usul-cek" }, "Registri label gagal dimuat, jadi pengecekan duplikat dilewati.")); }
 }
 
 function gambar() {
@@ -103,7 +103,7 @@ function gambar() {
     lb.textContent = d?.bukti === "tx" ? "Hash transaksi uji" : "Tautan bukti";
     inp.placeholder = d?.bukti === "tx" ? "0x… atau 64 karakter heksadesimal" : "https://…";
     inp.disabled = !d;
-    $d("#usul-status-bukti").textContent = !d ? "Pilih dasar atribusi terlebih dahulu." : S.bukti && !buktiSah() ? (d.bukti === "tx" ? "Hash transaksi harus 64 karakter heksadesimal." : "Masukkan tautan lengkap yang diawali https://") : "";
+    $d("#usul-status-bukti").textContent = !d ? "Pilih dulu dasar atribusinya." : S.bukti && !buktiSah() ? (d.bukti === "tx" ? "Hash transaksi harus 64 karakter heksadesimal." : "Masukkan tautan lengkap yang diawali https://") : "";
   }
   if (L === 3) {
     const d = dasarAktif();
@@ -143,7 +143,7 @@ async function bangun() {
     el("form", { method: "dialog", novalidate: true },
       el("header", { class: "usul-kepala" },
         el("div", {}, el("h2", { id: "usul-judul" }, "Usulkan label wallet"),
-          el("p", {}, "Label untuk wallet milik layanan, seperti exchange, kustodian, atau penerbit stablecoin, membuat estimasi lebih lengkap. Setiap usulan diperiksa sebelum dipakai.")),
+          el("p", {}, "Tahu alamat wallet milik exchange, kustodian, atau penerbit stablecoin? Kirimkan di sini. Makin banyak wallet yang dikenali, makin lengkap estimasinya. Setiap usulan kami periksa dulu sebelum dipakai.")),
         el("button", { class: "tombol-ikon tutup", type: "button", "aria-label": "Tutup formulir", value: "batal" }, ikon("tutup", 18))),
       el("ol", { class: "usul-langkah", "aria-label": "Langkah" }, ...["Alamat", "Atribusi", "Kirim"].map((t, i) => el("li", {}, el("span", {}, String(i + 1)), t))),
       el("div", { class: "usul-badan" },
@@ -175,7 +175,7 @@ async function bangun() {
           el("label", { class: "usul-label", for: "usul-catatan" }, "Catatan ", el("span", { class: "redup" }, "(tidak wajib)")),
           el("textarea", { id: "usul-catatan", class: "usul-input", rows: 2, placeholder: "Misalnya tanggal transaksi uji atau nomor halaman laporan PoR" }),
           el("label", { class: "usul-setuju" }, el("input", { type: "checkbox", id: "usul-setuju" }),
-            el("span", {}, "Saya menyatakan bahwa alamat ini milik layanan, bukan wallet pribadi seseorang, dan tidak memuat data wajib pajak."))),
+            el("span", {}, "Saya menyatakan alamat ini milik sebuah layanan, bukan wallet pribadi seseorang, dan usulan ini tidak memuat data wajib pajak."))),
         // Langkah 3
         el("section", { class: "usul-tahap", "data-l": "3", hidden: true },
           el("dl", { class: "usul-ringkas", id: "usul-ringkas" }),
@@ -185,7 +185,7 @@ async function bangun() {
             el("a", { class: "tombol utama", id: "usul-github", target: "_blank", rel: "noopener" }, ikon("github", 18), "Kirim lewat GitHub"),
             el("button", { class: "tombol kedua", type: "button", id: "usul-salin" }, ikon("salin", 17), "Salin baris"),
             el("button", { class: "tombol kedua", type: "button", id: "usul-unduh" }, ikon("unduh", 17), "Unduh CSV")),
-          el("p", { class: "usul-catatan" }, "Tombol GitHub membuka formulir issue yang sudah terisi; centang pernyataan di sana lalu kirim (membutuhkan akun GitHub). Setelah terkirim, workflow memeriksa usulan secara otomatis dalam satu sampai dua menit dan membuka pull request. Label baru dipakai pada pembaruan data harian setelah pengelola menyetujuinya. Bila tidak memiliki akun GitHub, salin atau unduh barisnya lalu kirim kepada pengelola situs."))),
+          el("p", { class: "usul-catatan" }, "Tombol GitHub membuka formulir issue yang sudah terisi. Centang pernyataannya, lalu kirim (perlu akun GitHub). Dalam satu-dua menit, sistem memeriksa usulan Anda dan menyiapkan pull request. Setelah pengelola menyetujuinya, label baru ikut dipakai pada pembaruan data harian berikutnya. Tidak punya akun GitHub? Salin atau unduh barisnya, lalu kirim ke pengelola situs."))),
       el("footer", { class: "usul-kaki" },
         el("button", { class: "tombol kedua", type: "button", id: "usul-kembali", hidden: true }, "Kembali"),
         el("span", { class: "isi-ruang" }),

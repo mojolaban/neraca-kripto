@@ -307,7 +307,7 @@ function gambarKumulasi(H) {
   });
   s.append(svg("line", { class: "dasar", x1: kiri, x2: W - kanan, y1: Ht - bawah, y2: Ht - bawah }));
   wadah.prepend(s);
-  $("ket-kumulasi").textContent = `Realisasi bersumber dari ${K.penerimaan.sumber}. Angka 2022 mencakup Mei–Desember dan angka tahun berjalan mencakup periode yang sudah dilaporkan, sedangkan potensi tahun berjalan mencakup data on-chain sampai pembaruan terakhir.`;
+  $("ket-kumulasi").textContent = `Realisasi bersumber dari ${K.penerimaan.sumber}. Angka 2022 hanya Mei–Desember. Untuk tahun berjalan, realisasi mencakup periode yang sudah dilaporkan, sedangkan potensi mencakup data on-chain sampai pembaruan terakhir.`;
 }
 
 /** Tabel jembatan: pengaruh tiap perubahan metodologi terhadap potensi kumulatif (skenario tengah). */
@@ -341,7 +341,7 @@ function gambarSemesta(pembanding) {
   const t = N?.tahunan?.find((x) => x.tahun === "2024");
   if (!v || !t?.bruto_teramati) return;
   const rasio = t.bruto_teramati.usd / v.nilai;
-  $("konteks-semesta").replaceChildren(`Sebagai gambaran skala, Chainalysis memperkirakan nilai aset kripto yang diterima pengguna di Indonesia sekitar ${dolarRinci(v.nilai)} pada periode ${v.periode}. Arus on-chain bruto yang teramati situs ini di wallet exchange lokal sepanjang 2024 baru sekitar ${dolarRinci(t.bruto_teramati.usd)}, atau ${persenRasio(rasio)} dari angka tersebut. Kedua angka diukur dengan cara berbeda, sehingga perbandingannya hanya indikasi kasar. ${rasio < 0.5 ? "Selisih sebesar ini menunjukkan bahwa sebagian besar aktivitas kripto pengguna Indonesia belum terlihat dari wallet exchange lokal yang sudah berlabel." : rasio < 1.5 ? "Besarnya sebanding, sehingga cakupan wallet berlabel tampaknya sudah menangkap sebagian besar aktivitas, meskipun komposisinya belum tentu sama." : "Angka situs ini justru lebih besar, kemungkinan karena arus bruto juga menghitung perpindahan internal antar-wallet exchange yang tidak termasuk dalam angka Chainalysis."} `, el("a", { href: c.url || v.url, rel: "noopener" }, "Sumber Chainalysis"), ".");
+  $("konteks-semesta").replaceChildren(`Sebagai gambaran skala, Chainalysis memperkirakan nilai aset kripto yang diterima pengguna di Indonesia sekitar ${dolarRinci(v.nilai)} pada periode ${v.periode}. Arus on-chain bruto yang teramati situs ini di wallet exchange lokal sepanjang 2024 baru sekitar ${dolarRinci(t.bruto_teramati.usd)}, atau ${persenRasio(rasio)} dari angka tersebut. Cara mengukur keduanya berbeda, jadi perbandingan ini hanya gambaran kasar. ${rasio < 0.5 ? "Selisih sebesar ini menandakan sebagian besar aktivitas kripto pengguna Indonesia belum terlihat dari wallet exchange lokal yang sudah berlabel." : rasio < 1.5 ? "Besarnya sebanding. Wallet berlabel tampaknya sudah menangkap sebagian besar aktivitas, meski komposisinya belum tentu sama." : "Angka situs ini justru lebih besar, kemungkinan karena arus bruto ikut menghitung perpindahan internal antar-wallet exchange yang tidak masuk angka Chainalysis."} `, el("a", { href: c.url || v.url, rel: "noopener" }, "Sumber Chainalysis"), ".");
 }
 const dolarRinci = (x) => x >= 1e9 ? `US$${(x / 1e9).toLocaleString("id-ID", { maximumFractionDigits: 1 })} miliar` : `US$${(x / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 1 })} juta`;
 
@@ -358,12 +358,12 @@ function pasangSimulasi() {
   pasangSegmen($("seg-mode"), (b) => { S.mode = b.dataset.mode; $("kendali-manual").hidden = S.mode !== "manual"; gambarSimulasi(); });
   if (!N?.tahunan?.length) {
     $("peringatan-simulasi").hidden = false;
-    $("peringatan-simulasi").replaceChildren(el("p", {}, el("strong", {}, "Estimasi arus belum tersedia. "), "Simulasi akan berjalan setelah workflow data menghasilkan estimasi tahunan."));
+    $("peringatan-simulasi").replaceChildren(el("p", {}, el("strong", {}, "Estimasi arus belum tersedia. "), "Simulasi akan berjalan begitu workflow data menghasilkan estimasi tahunan."));
     return;
   }
   const pesan = [];
   if (!rinciTersedia()) {
-    pesan.push(el("p", {}, el("strong", {}, "Rincian baru belum tersedia. "), "Estimasi yang terbit belum memuat arus ke exchange luar negeri secara terpisah dan arus bruto per tahun. Sampai neraca disusun ulang, dasar \"ke exchange luar negeri\" memakai batas bawah dan perputaran memakai angka manual."));
+    pesan.push(el("p", {}, el("strong", {}, "Rincian baru belum tersedia. "), "Estimasi yang terbit belum memisahkan arus ke exchange luar negeri dan belum memuat arus bruto per tahun. Sampai neraca disusun ulang, dasar \"ke exchange luar negeri\" memakai batas bawah dan perputaran memakai angka manual."));
     S.mode = "manual"; $("kendali-manual").hidden = false;
     $("seg-mode").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === "manual")));
   }
@@ -382,7 +382,7 @@ async function gambarMinat() {
   const g = T?.kelompok?.find((k) => k.id === "pajak");
   if (!g) {
     $("panel-minat").replaceChildren(el("div", { class: "kosong tunggal" }, el("div", {}, el("h3", {}, "Data minat pencarian belum tersedia"),
-      el("p", { class: "bantu" }, "Indikator ini diambil dari Google Trends melalui SerpApi setiap bulan. Data akan tampil setelah workflow tren pencarian dijalankan untuk pertama kali."))));
+      el("p", { class: "bantu" }, "Indikator ini diambil dari Google Trends lewat SerpApi setiap bulan. Grafiknya muncul setelah workflow tren pencarian dijalankan pertama kali."))));
     return;
   }
   const warna = ["var(--banding)", "var(--masuk)", "var(--keluar)"];
@@ -392,7 +392,7 @@ async function gambarMinat() {
   const gambar = () => grafikGaris($("grafik-minat"), { bulan: g.bulan, seri, penanda, maks: 100, aria: "Minat pencarian topik pajak kripto di Indonesia per bulan" });
   saatTerlihat($("grafik-minat"), gambar);
   addEventListener("resize", () => { clearTimeout(gambarMinat.t); gambarMinat.t = setTimeout(gambar, 180); });
-  $("ket-minat").replaceChildren(`Sumber: ${T.sumber}, wilayah Indonesia. Nilai 100 adalah titik minat tertinggi dalam rentang waktu ini. Tingkat keyakinan: ${T.keyakinan}.`);
+  $("ket-minat").replaceChildren(`Sumber: ${T.sumber}, wilayah Indonesia. Nilai 100 adalah puncak minat dalam rentang waktu ini. Tingkat keyakinan: ${T.keyakinan}.`);
 }
 
 // ---------------------------------------------------------------------------
