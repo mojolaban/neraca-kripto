@@ -158,7 +158,10 @@ export function kategoriAset(asetAg, kategori, asetKonf) {
 }
 
 /** HHI counterparty berlabel per tahun. */
-export function konsentrasiTahunan(baris) {
+export function konsentrasiTahunan(baris, entitas = null) {
+  const ent = new Map((entitas?.entitas || []).map((e) => [e.id, e]));
+  const kat = new Map((entitas?.kategori_protokol || []).map((k) => [k.id, k]));
+  const nama = (l) => { const [j, x] = l.split(":"); return (j === "asing" || j === "id" ? ent.get(x)?.nama : kat.get(x)?.nama) || x || l; };
   const per = {};
   for (const b of baris) {
     if (jenisLawan(b[3]) === "tak") continue;
@@ -166,9 +169,15 @@ export function konsentrasiTahunan(baris) {
     (per[th] ||= {})[b[3]] = (per[th][b[3]] || 0) + b[4] + b[7];
   }
   return Object.entries(per).sort().map(([tahun, m]) => {
-    const v = Object.values(m).sort((a, b) => b - a);
+    const urut = Object.entries(m).sort((a, b) => b[1] - a[1]);
+    const v = urut.map((x) => x[1]);
     const t = v.reduce((a, x) => a + x, 0);
-    return { tahun, hhi: hhi(v), porsi_top5: t ? v.slice(0, 5).reduce((a, x) => a + x, 0) / t : 0, lawan: v.length };
+    const pangsa = (i, j) => (t ? v.slice(i, j).reduce((a, x) => a + x, 0) / t : 0);
+    return {
+      tahun, hhi: hhi(v), total: t, lawan: v.length,
+      porsi_top1: pangsa(0, 1), porsi_top5: pangsa(0, 5), porsi_2_5: pangsa(1, 5), porsi_sisa: pangsa(5),
+      teratas: urut.slice(0, 5).map(([k, x]) => ({ kunci: k, nama: nama(k), jenis: jenisLawan(k), pangsa: t ? x / t : 0 })),
+    };
   });
 }
 

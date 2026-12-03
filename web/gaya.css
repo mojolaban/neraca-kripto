@@ -793,3 +793,9 @@ svg .label-rasio{font-size:12.5px;fill:var(--tinta-2);font-weight:600}
 .daftar-pangsa .batang-pangsa i{display:block;height:100%;border-radius:4px;min-width:2px}
 .daftar-pangsa b{text-align:right;font-variant-numeric:tabular-nums;font-weight:650;color:var(--tinta)}
 @media (max-width:860px){.daftar-pangsa{grid-template-columns:1fr}.daftar-pangsa li{grid-template-columns:120px minmax(0,1fr) 52px}}
+
+/* konsentrasi per tahun */
+svg .label-dalam{fill:#fff;font-size:12px;font-weight:650}
+svg .label-tingkat{fill:var(--tinta);font-size:12.5px;font-weight:650}
+svg .label-hhi{fill:var(--tinta-3);font-size:11.5px}
+.lebar-baca{max-width:80ch}

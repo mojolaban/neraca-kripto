@@ -72,16 +72,18 @@
             <aside class="detail-simpul" id="detail-simpul" aria-live="polite"></aside>
           </div>
         </div>
+        <div class="panel isi ungkap" style="margin-top:24px">
+          <h3>Seberapa bergantung exchange lokal pada segelintir mitra</h3>
+          <p class="bantu lebar-baca">Setiap batang mewakili satu tahun dan menunjukkan bagaimana nilai transfer antara exchange lokal dan counterparty berlabel (exchange luar negeri, exchange lokal lain, dan protokol) terbagi. Bagian paling gelap adalah satu counterparty dengan nilai terbesar, bagian tengah adalah empat counterparty berikutnya, dan bagian paling terang adalah seluruh counterparty lainnya. Semakin panjang bagian gelap, semakin besar ketergantungan pada satu pihak.</p>
+          <div class="legenda" id="legenda-hhi"></div>
+          <div class="grafik" id="grafik-hhi"></div>
+          <p class="bantu lebar-baca">Angka di sisi kanan adalah Herfindahl–Hirschman Index (HHI), yaitu ringkasan konsentrasi dalam satu angka antara 0 dan 10.000. HHI bernilai 10.000 apabila seluruh arus mengalir ke satu pihak, dan sekitar 1.000 apabila arus terbagi rata ke sepuluh pihak. Nilai di atas 2.500 lazim disebut sangat terkonsentrasi, sedangkan 1.500–2.500 disebut cukup terkonsentrasi. Bagi pengawasan pajak, konsentrasi yang tinggi berarti permintaan informasi kepada sedikit platform sudah dapat mencakup sebagian besar arus lintas negara. Perlu diingat bahwa angka ini hanya menghitung counterparty yang sudah berlabel, sehingga dapat berubah ketika label bertambah.</p>
+        </div>
         <div class="kisi-2" style="margin-top:24px">
-          <div class="panel isi ungkap">
-            <h3>Konsentrasi dari tahun ke tahun</h3>
-            <p class="bantu">Herfindahl–Hirschman Index (HHI) dihitung atas counterparty berlabel. Nilai di atas 2.500 tergolong sangat terkonsentrasi, sedangkan nilai 1.500–2.500 tergolong sedang.</p>
-            <div class="grafik" id="grafik-hhi"></div>
-          </div>
-          <div class="panel isi ungkap">
+          <div class="panel isi ungkap" style="grid-column:1 / -1">
             <h3>Cara membaca metrik jaringan</h3>
             <dl class="glosarium">
-              <dt>HHI</dt><dd>Jumlah kuadrat pangsa setiap counterparty, dengan skala 0–10.000. Semakin tinggi nilainya, semakin besar ketergantungan pada segelintir counterparty.</dd>
+              <dt>HHI</dt><dd>Jumlah kuadrat pangsa setiap counterparty dalam persen, dengan skala 0–10.000. Contohnya, jika satu pihak menguasai 70% arus dan tiga pihak lain masing-masing 10%, HHI = 70² + 10² + 10² + 10² = 5.200. Semakin tinggi nilainya, semakin besar ketergantungan pada segelintir counterparty.</dd>
               <dt>Porsi lima terbesar</dt><dd>Bagian nilai yang mengalir melalui lima counterparty berlabel dengan nilai terbesar.</dd>
               <dt>Hubungan dua arah</dt><dd>Persentase exchange luar negeri yang menerima sekaligus mengirim dana ke exchange lokal. Arus dua arah umumnya menandakan hubungan likuiditas yang rutin, misalnya rebalancing atau arbitrase.</dd>
               <dt>Kepadatan</dt><dd>Perbandingan antara jumlah hubungan yang benar-benar ada dan seluruh kemungkinan hubungan antara exchange lokal dan counterparty berlabel.</dd>
