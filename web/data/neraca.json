@@ -1,7 +1,7 @@
 {
  "versi": 1,
  "normalisasi": 2,
- "dibuat": "2026-12-03T06:44:43.143Z",
+ "dibuat": "2026-12-03T07:13:29.252Z",
  "status": "berisi",
  "satuan": "USD nominal pada tanggal transfer; IDR memakai kurs harian Frankfurter (ECB)",
  "kumulatif": {
@@ -24,19 +24,19 @@
   },
   "B": {
    "masuk": {
-    "rendah": 1026031869.6177584,
-    "tengah": 1265446328.754063,
-    "tinggi": 1540333678.1750813
+    "rendah": 1028246339.9956188,
+    "tengah": 1270203446.284997,
+    "tinggi": 1543492844.0008814
    },
    "keluar": {
-    "rendah": 503616559.16426194,
-    "tengah": 607095581.2540712,
-    "tinggi": 722883298.2299628
+    "rendah": 503978709.67123574,
+    "tengah": 607857247.3085188,
+    "tinggi": 723385211.8297697
    },
    "bruto": {
-    "rendah": 1529648428.7820203,
-    "tengah": 1872541910.0081341,
-    "tinggi": 2263216976.405044
+    "rendah": 1532225049.6668546,
+    "tengah": 1878060693.5935159,
+    "tinggi": 2266878055.8306513
    }
   }
  },
@@ -60,19 +60,19 @@
   },
   "B": {
    "masuk": {
-    "rendah": 16834006325209.82,
-    "tengah": 20815151906989.133,
-    "tinggi": 25388069028002.832
+    "rendah": 16870041781627.055,
+    "tengah": 20892574328280.43,
+    "tinggi": 25439495684296.434
    },
    "keluar": {
-    "rendah": 8273042282385.662,
-    "tengah": 9990573568070.793,
-    "tinggi": 11912087149576.566
+    "rendah": 8279027898449.893,
+    "tengah": 10003168112925.02,
+    "tinggi": 11920386958174.715
    },
    "bruto": {
-    "rendah": 25107048607595.484,
-    "tengah": 30805725475059.926,
-    "tinggi": 37300156177579.4
+    "rendah": 25149069680076.945,
+    "tengah": 30895742441205.45,
+    "tinggi": 37359882642471.15
    }
   }
  },
@@ -119,6 +119,22 @@
    "tak_berlabel": {
     "masuk": 512755.18606530654,
     "keluar": 683627.4381604244
+   },
+   "ke_exchange_asing": {
+    "masuk": {
+     "rendah": 40492.00023658635,
+     "tengah": 41539.635582906776,
+     "tinggi": 42587.2709292272
+    },
+    "keluar": {
+     "rendah": 5042.872747652042,
+     "tengah": 6278.777151836791,
+     "tinggi": 7514.681556021539
+    }
+   },
+   "bruto_teramati": {
+    "usd": 1196382.624225731,
+    "idr": 15710769916.109426
    },
    "kurs_rata": 13131.89409305994,
    "sumber_rasio": [
@@ -177,6 +193,22 @@
     "masuk": 0,
     "keluar": 85768.51506189856
    },
+   "ke_exchange_asing": {
+    "masuk": {
+     "rendah": 0,
+     "tengah": 0,
+     "tinggi": 0
+    },
+    "keluar": {
+     "rendah": 0,
+     "tengah": 1344.3609983934566,
+     "tinggi": 3273.689844086989
+    }
+   },
+   "bruto_teramati": {
+    "usd": 85768.51506189856,
+    "idr": 1145413483.1952956
+   },
    "kurs_rata": 13354.708104351093,
    "sumber_rasio": [
     "sampel"
@@ -234,6 +266,22 @@
     "masuk": 5941217.739692882,
     "keluar": 268356.72470181965
    },
+   "ke_exchange_asing": {
+    "masuk": {
+     "rendah": 10478.093509287975,
+     "tengah": 10478.093509287975,
+     "tinggi": 10478.093509287975
+    },
+    "keluar": {
+     "rendah": 110151.43993810735,
+     "tengah": 110447.97660456077,
+     "tinggi": 110744.51327101418
+    }
+   },
+   "bruto_teramati": {
+    "usd": 6220052.557903989,
+    "idr": 92471842435.63431
+   },
    "kurs_rata": 14866.730075797806,
    "sumber_rasio": [
     "sampel"
@@ -264,14 +312,14 @@
    },
    "B": {
     "masuk": {
-     "rendah": 413390.43708290055,
-     "tengah": 447489.66726041003,
-     "tinggi": 490914.40826450626
+     "rendah": 413010.46866908314,
+     "tengah": 449149.1133343176,
+     "tinggi": 492121.23065531615
     },
     "keluar": {
-     "rendah": 206585.35122138637,
-     "tengah": 240274.53413778124,
-     "tinggi": 287773.69195641327
+     "rendah": 206401.94854945384,
+     "tengah": 241075.5134634703,
+     "tinggi": 288356.199456968
     }
    },
    "domestik": {
@@ -290,6 +338,22 @@
    "tak_berlabel": {
     "masuk": 602581.3054002835,
     "keluar": 956681.653866988
+   },
+   "ke_exchange_asing": {
+    "masuk": {
+     "rendah": 421161.7678716969,
+     "tengah": 421161.7678716969,
+     "tinggi": 421161.7678716969
+    },
+    "keluar": {
+     "rendah": 203285.82780729744,
+     "tengah": 203285.82780729744,
+     "tinggi": 203285.82780729744
+    }
+   },
+   "bruto_teramati": {
+    "usd": 1980424.7271389684,
+    "idr": 27892287054.32431
    },
    "kurs_rata": 14083.99252549177,
    "sumber_rasio": [
@@ -321,14 +385,14 @@
    },
    "B": {
     "masuk": {
-     "rendah": 9228094.924057405,
-     "tengah": 9947668.775570167,
-     "tinggi": 10789425.644071449
+     "rendah": 9255154.427783817,
+     "tengah": 10005788.196518015,
+     "tinggi": 10827859.45469825
     },
     "keluar": {
-     "rendah": 7783460.476852049,
-     "tengah": 8223486.74612165,
-     "tinggi": 8679840.493763022
+     "rendah": 7806524.101240981,
+     "tengah": 8273023.666975641,
+     "tinggi": 8712598.780134209
     }
    },
    "domestik": {
@@ -347,6 +411,22 @@
    "tak_berlabel": {
     "masuk": 11394078.851832112,
     "keluar": 13031221.408754488
+   },
+   "ke_exchange_asing": {
+    "masuk": {
+     "rendah": 9539607.609954001,
+     "tengah": 9539607.609954001,
+     "tinggi": 9539607.609954001
+    },
+    "keluar": {
+     "rendah": 8130892.90026582,
+     "tengah": 8130892.90026582,
+     "tinggi": 8130892.90026582
+    }
+   },
+   "bruto_teramati": {
+    "usd": 34587724.67054787,
+    "idr": 502266183727.55927
    },
    "kurs_rata": 14521.515610283806,
    "sumber_rasio": [
@@ -378,14 +458,14 @@
    },
    "B": {
     "masuk": {
-     "rendah": 53243770.67316434,
-     "tengah": 55688942.23993349,
-     "tinggi": 58208328.999368526
+     "rendah": 53405004.966137074,
+     "tengah": 56033650.692295454,
+     "tinggi": 58436281.39234763
     },
     "keluar": {
-     "rendah": 612826.7950866193,
-     "tengah": 698725.8802516428,
-     "tinggi": 817832.6147071647
+     "rendah": 614610.5086060092,
+     "tengah": 702542.7800834578,
+     "tinggi": 820358.9706770019
     }
    },
    "domestik": {
@@ -404,6 +484,22 @@
    "tak_berlabel": {
     "masuk": 38680878.968872435,
     "keluar": 2497762.907285242
+   },
+   "ke_exchange_asing": {
+    "masuk": {
+     "rendah": 55598171.73795589,
+     "tengah": 55598171.73795589,
+     "tinggi": 55598171.73795589
+    },
+    "keluar": {
+     "rendah": 615073.6273758024,
+     "tengah": 615629.0051314702,
+     "tinggi": 616184.382887138
+    }
+   },
+   "bruto_teramati": {
+    "usd": 96661591.71876223,
+    "idr": 1378637866027.0066
    },
    "kurs_rata": 14262.519802468863,
    "sumber_rasio": [
@@ -435,14 +531,14 @@
    },
    "B": {
     "masuk": {
-     "rendah": 12825454.8276454,
-     "tengah": 15293831.945189858,
-     "tinggi": 18441852.985194765
+     "rendah": 12861975.425033648,
+     "tengah": 15373430.76597233,
+     "tinggi": 18495496.276218005
     },
     "keluar": {
-     "rendah": 15770469.211086264,
-     "tengah": 19275034.025174152,
-     "tinggi": 23466880.02381675
+     "rendah": 15773980.73556856,
+     "tengah": 19282920.799423,
+     "tinggi": 23472346.34969537
     }
    },
    "domestik": {
@@ -461,6 +557,22 @@
    "tak_berlabel": {
     "masuk": 45464492.05041823,
     "keluar": 49111677.1037138
+   },
+   "ke_exchange_asing": {
+    "masuk": {
+     "rendah": 12593309.444223057,
+     "tengah": 12838519.481043652,
+     "tinggi": 13083729.517864248
+    },
+    "keluar": {
+     "rendah": 15023414.132637838,
+     "tengah": 17039036.348413076,
+     "tinggi": 19054658.564188316
+    }
+   },
+   "bruto_teramati": {
+    "usd": 107094232.64773804,
+    "idr": 1669764913487.616
    },
    "kurs_rata": 15591.548416803409,
    "sumber_rasio": [
@@ -492,14 +604,14 @@
    },
    "B": {
     "masuk": {
-     "rendah": 16122613.408177678,
-     "tengah": 17141941.616129648,
-     "tinggi": 18186171.04826286
+     "rendah": 16170626.788598659,
+     "tengah": 17245066.9157375,
+     "tinggi": 18254681.58743824
     },
     "keluar": {
-     "rendah": 4145308.265527434,
-     "tengah": 6072638.560261175,
-     "tinggi": 8241503.665304999
+     "rendah": 4155704.879334773,
+     "tengah": 6097649.273090453,
+     "tinggi": 8259883.689114658
     }
    },
    "domestik": {
@@ -518,6 +630,22 @@
    "tak_berlabel": {
     "masuk": 14467683.988544554,
     "keluar": 23313000.629908025
+   },
+   "ke_exchange_asing": {
+    "masuk": {
+     "rendah": 16556338.076200364,
+     "tengah": 16633112.83997584,
+     "tinggi": 16709887.603751311
+    },
+    "keluar": {
+     "rendah": 3585039.243909757,
+     "tengah": 4033985.9402061612,
+     "tinggi": 4482932.636502565
+    }
+   },
+   "bruto_teramati": {
+    "usd": 54889528.213528395,
+    "idr": 843505201700.4757
    },
    "kurs_rata": 15367.32468202524,
    "sumber_rasio": [
@@ -549,14 +677,14 @@
    },
    "B": {
     "masuk": {
-     "rendah": 122650100.04462427,
-     "tengah": 155845497.80669332,
-     "tinggi": 191671055.85017633
+     "rendah": 122965005.13980141,
+     "tengah": 156519259.71352845,
+     "tinggi": 192116949.6558013
     },
     "keluar": {
-     "rendah": 116356202.19011505,
-     "tengah": 129353914.42929694,
-     "tinggi": 143467724.60107875
+     "rendah": 116432700.58296281,
+     "tengah": 129500288.10985486,
+     "tinggi": 143560604.64395592
     }
    },
    "domestik": {
@@ -575,6 +703,22 @@
    "tak_berlabel": {
     "masuk": 452011690.219233,
     "keluar": 190371866.55986282
+   },
+   "ke_exchange_asing": {
+    "masuk": {
+     "rendah": 108587963.85419072,
+     "tengah": 108671275.29599579,
+     "tinggi": 108754586.73780085
+    },
+    "keluar": {
+     "rendah": 115884036.65387468,
+     "tengah": 122488256.91270837,
+     "tinggi": 129092477.17154206
+    }
+   },
+   "bruto_teramati": {
+    "usd": 750424655.8691989,
+    "idr": 11847560990455.734
    },
    "kurs_rata": 15787.808806379087,
    "sumber_rasio": [
@@ -606,14 +750,14 @@
    },
    "B": {
     "masuk": {
-     "rendah": 599745954.6541957,
-     "tengah": 718099824.24044,
-     "tinggi": 856452421.8876369
+     "rendah": 601061944.0487679,
+     "tengah": 720913318.8081461,
+     "tinggi": 858312958.6178942
     },
     "keluar": {
-     "rendah": 251332992.28476125,
-     "tengah": 303009033.38006467,
-     "tinggi": 361340562.12625885
+     "rendah": 251424632.28476125,
+     "tengah": 303204953.38006467,
+     "tinggi": 361470122.12625885
     }
    },
    "domestik": {
@@ -632,6 +776,22 @@
    "tak_berlabel": {
     "masuk": 1707184424.7657065,
     "keluar": 529747849.4683754
+   },
+   "ke_exchange_asing": {
+    "masuk": {
+     "rendah": 583492452.0212119,
+     "tengah": 612619546.2383332,
+     "tinggi": 641746640.4554545
+    },
+    "keluar": {
+     "rendah": 249629068.290823,
+     "tengah": 283657712.5200894,
+     "tinggi": 317686356.7493557
+    }
+   },
+   "bruto_teramati": {
+    "usd": 2690721720.638298,
+    "idr": 44311813073909.01
    },
    "kurs_rata": 16468.374538336604,
    "sumber_rasio": [
@@ -663,14 +823,14 @@
    },
    "B": {
     "masuk": {
-     "rendah": 211724701.68581665,
-     "tengah": 292850349.385305,
-     "tinggi": 385892807.4430728
+     "rendah": 212035829.76783302,
+     "tengah": 293532999.0019237,
+     "tinggi": 386355795.87679553
     },
     "keluar": {
-     "rendah": 107243563.31041993,
-     "tengah": 139989540.26000917,
-     "tinggi": 176261735.9025582
+     "rendah": 107399003.35101993,
+     "tengah": 140321860.34680915,
+     "tinggi": 176481495.9599582
     }
    },
    "domestik": {
@@ -689,6 +849,22 @@
    "tak_berlabel": {
     "masuk": 804757248.819713,
     "keluar": 286334578.04065657
+   },
+   "ke_exchange_asing": {
+    "masuk": {
+     "rendah": 192581009.4497552,
+     "tengah": 219940917.3117187,
+     "tinggi": 247300825.1736822
+    },
+    "keluar": {
+     "rendah": 106179567.2547062,
+     "tengah": 127214811.44708498,
+     "tinggi": 148250055.63946372
+    }
+   },
+   "bruto_teramati": {
+    "usd": 1193691779.6603696,
+    "idr": 20706968259904.195
    },
    "kurs_rata": 17346.997451717194,
    "sumber_rasio": [
@@ -1956,7 +2132,7 @@
    "id": "ojk-transaksi",
    "nama": "Nilai transaksi perdagangan aset kripto di pedagang berizin",
    "satuan": "IDR",
-   "sumber": "Bappebti (2020–2023), OJK (2024–2025)",
+   "sumber": "Bappebti (2020–2023), OJK (2024–2026)",
    "nilai": [
     {
      "periode": "2020",
@@ -1987,6 +2163,13 @@
      "periode": "2025",
      "nilai": 482230000000000,
      "url": "https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Documents/Pages/Pembukaan-Bulan-Literasi-Kripto-%28BLK%29-2026/SP%2067-%20OJK%20Minta%20Masyarakat%20Pahami%20Fundamental%20Data%20Sebelum%20Investasi%20Kripto%2c%20Pembukaan%20Bulan%20Literasi%20Kripto%20%28BLK%29%202026.pdf"
+    },
+    {
+     "periode": "2026",
+     "nilai": 224840000000000,
+     "sampai": "2026-09",
+     "catatan": "Januari–September 2026",
+     "url": "https://market.bisnis.com/read/20261123/94/2024871/transaksi-kripto-tembus-rp22484-triliun-disiplin-investor-jadi-tantangan"
     }
    ]
   },
@@ -2008,7 +2191,11 @@
      "catatan": "naik 103% dibanding periode sebelumnya; angka absolut tidak dipublikasikan dalam ringkasan terbuka",
      "url": "https://investortrust.id/market/80162/indonesia-jadi-pasar-kripto-terbesar-kedua-di-asia-pasifik-adopsi-melonjak-103"
     }
-   ]
+   ],
+   "kurs_periode": {
+    "dari": "2023-07",
+    "sampai": "2024-06"
+   }
   },
   {
    "id": "ppatk-judol",
@@ -2022,6 +2209,19 @@
      "url": "https://investortrust.id/national/55938/ppatk-ungkap-rp-28-48-triliun-hasil-judi-online-dialihkan-jadi-aset-kripto"
     }
    ]
+  },
+  {
+   "id": "ojk-konsumen",
+   "nama": "Jumlah konsumen aset kripto di pedagang berizin",
+   "satuan": "orang",
+   "sumber": "OJK",
+   "nilai": [
+    {
+     "periode": "Des 2025",
+     "nilai": 20190000,
+     "url": "https://rri.co.id/keuangan/2166307/ojk-catat-konsumen-kripto-"
+    }
+   ]
   }
  ],
  "parameter": {
@@ -2029,16 +2229,32 @@
    "rendah": 0.8,
    "tengah": 0.9,
    "tinggi": 0.97,
-   "dasar": "dompet pribadi yang menarik dari atau menyetor ke pedagang berizin; ASUMSI sebelum dikoreksi zona waktu"
+   "dasar": "Peluang bahwa wallet pribadi yang menyetor ke atau menarik dari exchange lokal dimiliki penduduk Indonesia, sebelum dikoreksi zona waktu. Exchange lokal wajib menjalankan KYC dengan identitas Indonesia, tetapi dananya bisa saja dikirim ke atau diterima dari pihak lain, misalnya pembeli P2P di luar negeri. Nilai tengah 90% adalah asumsi yang diuji silang dengan hasil sampling. Untuk tahun yang punya sampel, porsi wallet pribadi yang tergolong milik penduduk setelah inferensi zona waktu berkisar 78–91% (skenario tengah), jadi rentang 80–97% tetap dipakai.",
+   "rujukan": [
+    {
+     "judul": "Hasil sampling dan inferensi zona waktu (sampel/taksiran.json)",
+     "url": "data/sampel/taksiran.json"
+    }
+   ]
   },
   "p_tak_berlabel": {
    "rendah": 0.01,
    "tengah": 0.03,
    "tinggi": 0.06,
-   "dasar": "ASUMSI: 20,19 juta konsumen aset kripto Indonesia (OJK, Desember 2025) dibagi perkiraan pemilik aset kripto dunia"
+   "dasar": "Peluang bahwa wallet tanpa label yang tidak pernah bertransaksi dengan exchange lokal dimiliki penduduk Indonesia. Nilai tengah 3% berasal dari 20,19 juta konsumen kripto Indonesia (OJK, Desember 2025) dibagi 741 juta pemilik kripto dunia (Crypto.com, 2025), yaitu 2,7%. Nilai rendah 1% memperhitungkan bahwa satu orang bisa punya akun di beberapa exchange, sehingga jumlah konsumen versi OJK lebih besar dari jumlah orangnya. Nilai tinggi 6% memperhitungkan bahwa Indonesia termasuk negara dengan adopsi kripto on-chain tertinggi menurut Chainalysis. Nilai rendah dan tinggi adalah asumsi.",
+   "rujukan": [
+    {
+     "judul": "OJK: konsumen aset kripto 20,19 juta per Desember 2025",
+     "url": "https://rri.co.id/keuangan/2166307/ojk-catat-konsumen-kripto-"
+    },
+    {
+     "judul": "Crypto.com: pemilik aset kripto dunia 741 juta pada 2025",
+     "url": "https://crypto.com/company-news/global-cryptocurrency-ownership-reaches-741-million-in-2025"
+    }
+   ]
   },
   "rasio_prior": {
-   "dasar": "Dipakai untuk tahun yang belum memiliki sampel lapisan 2. Porsi nilai arus dengan pihak tak berlabel menurut asal atau tujuan akhirnya. ASUMSI.",
+   "dasar": "Hanya dipakai untuk kombinasi tahun, chain, dan arah yang belum punya sampel lapisan 2. Ini asumsi awal yang dibandingkan dengan rata-rata tertimbang hasil sampling di tahun lain (perbandingannya tampil di halaman Ringkasan). Bila hasil sampling berbeda jauh, angka prior sebaiknya diganti dengan rata-rata tersebut.",
    "masuk": {
     "layanan_asing": 0.15,
     "layanan_id": 0.05,
@@ -2084,45 +2300,45 @@
     "id": "binance",
     "nama": "Binance",
     "p_id": {
-     "rendah": 0.01,
-     "tengah": 0.025,
-     "tinggi": 0.05
+     "rendah": 0.0059,
+     "tengah": 0.0188,
+     "tinggi": 0.0471
     }
    },
    {
     "id": "okx",
     "nama": "OKX",
     "p_id": {
-     "rendah": 0.005,
-     "tengah": 0.015,
-     "tinggi": 0.03
+     "rendah": 0.0054,
+     "tengah": 0.0174,
+     "tinggi": 0.0435
     }
    },
    {
     "id": "bybit",
     "nama": "Bybit",
     "p_id": {
-     "rendah": 0.01,
-     "tengah": 0.03,
-     "tinggi": 0.06
+     "rendah": 0.0036,
+     "tengah": 0.0116,
+     "tinggi": 0.0291
     }
    },
    {
     "id": "kucoin",
     "nama": "KuCoin",
     "p_id": {
-     "rendah": 0.01,
-     "tengah": 0.025,
-     "tinggi": 0.05
+     "rendah": 0.0058,
+     "tengah": 0.0186,
+     "tinggi": 0.0465
     }
    },
    {
     "id": "gate",
     "nama": "Gate",
     "p_id": {
-     "rendah": 0.005,
-     "tengah": 0.015,
-     "tinggi": 0.03
+     "rendah": 0.0057,
+     "tengah": 0.0181,
+     "tinggi": 0.0453
     }
    },
    {
@@ -2131,25 +2347,25 @@
     "p_id": {
      "rendah": 0.003,
      "tengah": 0.01,
-     "tinggi": 0.02
+     "tinggi": 0.025
     }
    },
    {
     "id": "bitget",
     "nama": "Bitget",
     "p_id": {
-     "rendah": 0.01,
-     "tengah": 0.03,
-     "tinggi": 0.06
+     "rendah": 0.0057,
+     "tengah": 0.0183,
+     "tinggi": 0.0457
     }
    },
    {
     "id": "mexc",
     "nama": "MEXC",
     "p_id": {
-     "rendah": 0.01,
-     "tengah": 0.03,
-     "tinggi": 0.06
+     "rendah": 0.0045,
+     "tengah": 0.0144,
+     "tinggi": 0.036
     }
    },
    {
@@ -2165,18 +2381,18 @@
     "id": "phemex",
     "nama": "Phemex",
     "p_id": {
-     "rendah": 0.003,
-     "tengah": 0.01,
-     "tinggi": 0.02
+     "rendah": 0.0066,
+     "tengah": 0.0211,
+     "tinggi": 0.0527
     }
    },
    {
     "id": "cryptocom",
     "nama": "Crypto.com",
     "p_id": {
-     "rendah": 0.002,
-     "tengah": 0.008,
-     "tinggi": 0.02
+     "rendah": 0,
+     "tengah": 0.0026,
+     "tinggi": 0.0088
     }
    },
    {
@@ -2184,8 +2400,8 @@
     "nama": "Coinbase",
     "p_id": {
      "rendah": 0,
-     "tengah": 0.001,
-     "tinggi": 0.003
+     "tengah": 0.0022,
+     "tinggi": 0.0074
     }
    },
    {
@@ -2193,8 +2409,8 @@
     "nama": "Kraken",
     "p_id": {
      "rendah": 0,
-     "tengah": 0.001,
-     "tinggi": 0.003
+     "tengah": 0.0057,
+     "tinggi": 0.0192
     }
    },
    {
@@ -2219,27 +2435,27 @@
     "id": "gemini",
     "nama": "Gemini",
     "p_id": {
-     "rendah": 0,
-     "tengah": 0.0005,
-     "tinggi": 0.002
+     "rendah": 0.0164,
+     "tengah": 0.0273,
+     "tinggi": 0.0382
     }
    },
    {
     "id": "upbit",
     "nama": "Upbit (Korea)",
     "p_id": {
-     "rendah": 0,
-     "tengah": 0.001,
-     "tinggi": 0.005
+     "rendah": 0.0034,
+     "tengah": 0.0056,
+     "tinggi": 0.0078
     }
    },
    {
     "id": "bithumb",
     "nama": "Bithumb",
     "p_id": {
-     "rendah": 0,
+     "rendah": 0.0002,
      "tengah": 0.0005,
-     "tinggi": 0.002
+     "tinggi": 0.0013
     }
    },
    {
@@ -2255,9 +2471,9 @@
     "id": "coindcx",
     "nama": "CoinDCX",
     "p_id": {
-     "rendah": 0,
-     "tengah": 0,
-     "tinggi": 0.001
+     "rendah": 0.0071,
+     "tengah": 0.0118,
+     "tinggi": 0.0165
     }
    },
    {
