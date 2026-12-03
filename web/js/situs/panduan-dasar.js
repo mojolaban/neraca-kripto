@@ -150,15 +150,17 @@ const PERAN = [
 
 export function ekosistemSro(wadah) {
   const S = { mode: "kripto", aktif: "bursa" };
-  const seg = el("div", { class: "segmen kecil lensa", role: "group", "aria-label": "Pilih pasar" },
-    el("button", { type: "button", "data-m": "kripto", "aria-pressed": "true" }, "Pasar aset kripto"),
-    el("button", { type: "button", "data-m": "saham", "aria-pressed": "false" }, "Bandingkan: pasar saham"));
+  const seg = el("div", { class: "saklar-pasar", role: "group", "aria-label": "Pilih pasar yang ditampilkan" },
+    el("span", { class: "saklar-geser", "aria-hidden": "true" }),
+    el("button", { type: "button", "data-m": "kripto", "aria-pressed": "true" }, el("b", {}, "Pasar aset kripto"), el("small", {}, "OJK, bursa, kliring, kustodian, PAKD")),
+    el("button", { type: "button", "data-m": "saham", "aria-pressed": "false" }, el("b", {}, "Bandingkan dengan pasar saham"), el("small", {}, "BEI, KPEI, KSEI, broker")));
   const diag = el("div", { class: "diag-sro" });
   const ket = el("div", { class: "ket-sro", "aria-live": "polite" });
   const kotakPeran = (p) => el("button", { type: "button", class: "kotak-sro", "data-id": p.id, onclick: () => { S.aktif = p.id; gambar(); } },
     el("b", {}, p[S.mode].n), el("span", {}, p[S.mode].s));
   const gambar = () => {
     seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === S.mode)));
+    seg.dataset.mode = S.mode;
     const P = Object.fromEntries(PERAN.map((p) => [p.id, p]));
     diag.dataset.mode = S.mode;
     diag.replaceChildren(

@@ -45,7 +45,20 @@ const LEWATI = new Set(["SCRIPT", "STYLE", "CODE", "PRE", "BUTTON", "SVG", "CANV
 const pola = new RegExp(`(?<![\\w-])(${Object.keys(SINGKATAN).join("|")})(?![\\w-])`, "g");
 const sudah = new Set();
 
+const SEBARIS = new Set(["A", "EM", "STRONG", "B", "I", "SPAN"]);
+const BLOK_KALIMAT = new Set(["P", "LI", "DD", "BLOCKQUOTE", "FIGCAPTION"]);
+
+/** Hanya di dalam kalimat utuh: induk blok berupa paragraf atau butir daftar yang cukup panjang,
+ *  bukan lencana, label KPI, judul kartu, atau sel tabel. */
+function dalamKalimat(node) {
+  let p = node.parentElement;
+  while (p && SEBARIS.has(p.tagName) && !(p.tagName === "SPAN" && p.className)) p = p.parentElement;
+  if (!p || !BLOK_KALIMAT.has(p.tagName)) return false;
+  return (p.textContent || "").trim().length >= 60;
+}
+
 function bolehDiproses(node) {
+  if (!dalamKalimat(node)) return false;
   for (let p = node.parentElement; p; p = p.parentElement) {
     if (LEWATI.has(p.tagName.toUpperCase()) || p.matches?.(".peraga, header, footer, .navigasi, [data-tanpa-singkatan], .lambang")) return false;
   }

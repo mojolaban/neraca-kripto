@@ -48,7 +48,14 @@ export function linimasa(wadah) {
   const pilih = (i) => {
     S.i = i; const p = PERISTIWA[i];
     jalur.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(Number(b.dataset.i) === i)));
-    jalur.querySelector(`[data-i="${i}"]`)?.scrollIntoView({ block: "nearest", inline: "center", behavior: kurangi() ? "auto" : "smooth" });
+    // geser hanya wadah linimasa secara horizontal; scrollIntoView ikut menggulung halaman
+    const b = jalur.querySelector(`[data-i="${i}"]`);
+    const wadahGulir = jalur.parentElement;
+    if (b && wadahGulir && wadahGulir.scrollWidth > wadahGulir.clientWidth) {
+      const rb = b.getBoundingClientRect(), rw = wadahGulir.getBoundingClientRect();
+      const kiri = wadahGulir.scrollLeft + (rb.left - rw.left) - (rw.width - rb.width) / 2;
+      wadahGulir.scrollTo({ left: Math.max(0, kiri), behavior: kurangi() ? "auto" : "smooth" });
+    }
     kartu.replaceChildren(el("div", { class: "lini-isi", "data-wil": p.wil }, el("span", { class: "lini-tahun" }, p.th), el("div", {}, el("small", {}, p.wil === "id" ? "Indonesia" : "Dunia"), el("h4", {}, p.j), el("p", {}, p.t))));
   };
   const gambar = () => {
