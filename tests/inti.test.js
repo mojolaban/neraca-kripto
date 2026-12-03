@@ -285,6 +285,9 @@ test("analisis: jaringan, metrik, yurisdiksi, periode, kalender, aset, konsentra
   const ka = kategoriAset(ag.aset, periode.kategori_aset, aset);
   assert.ok(ka[0]["stablecoin-usd"] > 0 && ka[0]["stablecoin-idr"] > 0 && ka[0].eth > 0);
   assert.equal(konsentrasiTahunan(B)[0].tahun, "2024");
+  const k = konsentrasiTahunan(B, entitas)[0];
+  assert.ok(Math.abs(k.porsi_top1 + k.porsi_2_5 + k.porsi_sisa - 1) < 1e-9);
+  assert.ok(k.teratas.length >= 1 && k.teratas[0].nama && k.teratas[0].pangsa === k.porsi_top1);
   const r = paparanRisiko(B, entitas);
   assert.equal(r.length, 1); assert.equal(r[0].kategori, "sanksi");
   assert.equal(hhi([1, 1]), 5000);
