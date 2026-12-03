@@ -74,6 +74,8 @@ export function hitungNeraca({ ag, taksiran = {}, konfigurasi, parameter }) {
     const prot = { masuk: 0, keluar: 0 };
     const berlabel = { masuk: 0, keluar: 0 };
     const tak = { masuk: 0, keluar: 0 };
+    // Arus dengan exchange luar negeri saja (berlabel + deposit address asing hasil sampel), tanpa wallet pribadi.
+    const keAsing = { masuk: nol(), keluar: nol() };
     let usd = 0, idr = 0;
     const sumber = new Set();
     let nSampel = 0;
@@ -85,6 +87,7 @@ export function hitungNeraca({ ag, taksiran = {}, konfigurasi, parameter }) {
           berlabel.masuk += v.masuk; berlabel.keluar += v.keluar;
           for (const s of SK) {
             A.masuk[s] += v.masuk; A.keluar[s] += v.keluar;
+            keAsing.masuk[s] += v.masuk; keAsing.keluar[s] += v.keluar;
             const p = e?.p_id?.[kebalikan[s]] ?? 0; // lintas batas rendah ⇢ porsi pengguna Indonesia tinggi
             B.masuk[s] += v.masuk * (1 - p); B.keluar[s] += v.keluar * (1 - p);
           }
@@ -105,6 +108,7 @@ export function hitungNeraca({ ag, taksiran = {}, konfigurasi, parameter }) {
               const rAsing = Math.max(0, r.asing.r + geser * r.asing.se);
               const pribadiAsing = Math.max(0, r.pribadi.r - r.pribadi_id[kebalikan[s]]);
               A[arah][s] += U * (rAsing + pribadiAsing);
+              keAsing[arah][s] += U * rAsing;
               B[arah][s] += U * (rAsing * (1 - pAsingRata[kebalikan[s]]) + pribadiAsing);
               dom[s] += U * (r.id.r + r.pribadi_id[s]);
             }
@@ -116,6 +120,7 @@ export function hitungNeraca({ ag, taksiran = {}, konfigurasi, parameter }) {
     const kurs = usd > 0 ? idr / usd : null;
     tahunan.push({
       tahun: th, A, B, domestik: dom, protokol: prot, berlabel_asing: berlabel, tak_berlabel: tak,
+      ke_exchange_asing: keAsing, bruto_teramati: { usd, idr },
       kurs_rata: kurs, sumber_rasio: [...sumber], n_sampel: nSampel,
     });
   }

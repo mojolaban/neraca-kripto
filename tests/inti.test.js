@@ -301,3 +301,16 @@ test("normalisasi: jumlah di bawah satu unit dengan 16–18 digit tetap dibagi d
   const tok = dariEtherscanToken("ethereum", [{ hash: "0x2", from: "0xa", to: "0xb", value: "250000000000000000", tokenDecimal: "18", contractAddress: "0xc", tokenSymbol: "LINK", timeStamp: "1", blockNumber: "1" }])[0];
   assert.equal(tok.jumlah, 0.25);
 });
+
+test("model neraca: arus ke exchange luar negeri dan arus bruto teramati per tahun", () => {
+  const konfigurasi = { entitas: [{ id: "binance", jenis: "asing", p_id: { rendah: 0.01, tengah: 0.02, tinggi: 0.04 } }] };
+  const parameter = JSON.parse(readFileSync(new URL("../web/data/konfigurasi/parameter.json", import.meta.url)));
+  const ag = agregatBaru();
+  ag.arus["2024-05|indodax|tron|asing:binance"] = [100, 1600000, 1, 300, 4800000, 2];
+  const { tahunan } = hitungNeraca({ ag, konfigurasi, parameter });
+  const t = tahunan[0];
+  assert.equal(t.ke_exchange_asing.keluar.tengah, 300);
+  assert.equal(t.bruto_teramati.usd, 400);
+  assert.equal(t.bruto_teramati.idr, 6400000);
+  assert.ok(t.A.keluar.tengah - t.B.keluar.tengah < t.ke_exchange_asing.keluar.tengah);
+});

@@ -8,7 +8,10 @@
       "mulai": "2009-01-01",
       "akhir": "2022-04-30",
       "dasar": "UU PPh dan UU PPN",
-      "pph_dalam": 0, "ppn_dalam": 0, "pph_luar": 0, "ppn_luar": 0,
+      "pph_dalam": 0,
+      "ppn_dalam": 0,
+      "pph_luar": 0,
+      "ppn_luar": 0,
       "ringkas": "Belum ada pemungutan pajak khusus atas transaksi kripto. Keuntungan dari kripto tetap merupakan penghasilan yang wajib dilaporkan sendiri dalam SPT Tahunan dan dikenai tarif umum. Karena tidak ada pemungutan di tempat transaksi, simulasi di halaman ini tidak menghitung potensi untuk periode tersebut.",
       "sumber": "https://www.pajak.go.id/id/siaran-pers/usung-keadilan-pemerintah-pajaki-komoditas-kripto"
     },
@@ -19,7 +22,10 @@
       "mulai": "2022-05-01",
       "akhir": "2025-07-31",
       "dasar": "PMK 68/PMK.03/2022, kemudian PMK 81/2024",
-      "pph_dalam": 0.001, "ppn_dalam": 0.0011, "pph_luar": 0.002, "ppn_luar": 0.0022,
+      "pph_dalam": 0.001,
+      "ppn_dalam": 0.0011,
+      "pph_luar": 0.002,
+      "ppn_luar": 0.0022,
       "ringkas": "Penjual dikenai PPh Pasal 22 final sebesar 0,1% apabila bertransaksi melalui pedagang yang terdaftar di Bappebti dan 0,2% apabila melalui pedagang yang tidak terdaftar. Pembeli dikenai PPN sebesar 0,11% atau 0,22% dengan pembedaan yang sama.",
       "sumber": "https://www.pajak.go.id/id/siaran-pers/usung-keadilan-pemerintah-pajaki-komoditas-kripto"
     },
@@ -30,7 +36,10 @@
       "mulai": "2025-08-01",
       "akhir": "2099-12-31",
       "dasar": "PMK 50 Tahun 2025",
-      "pph_dalam": 0.0021, "ppn_dalam": 0, "pph_luar": 0.01, "ppn_luar": 0,
+      "pph_dalam": 0.0021,
+      "ppn_dalam": 0,
+      "pph_luar": 0.01,
+      "ppn_luar": 0,
       "ringkas": "Aset kripto disetarakan dengan surat berharga sehingga penyerahannya tidak lagi dikenai PPN. Penjual dikenai PPh Pasal 22 final sebesar 0,21% apabila bertransaksi melalui platform dalam negeri dan 1% apabila melalui platform luar negeri. Pajak 1% tersebut dipungut oleh platform luar negeri yang ditunjuk atau disetor sendiri oleh wajib pajak. Penghasilan penambang dikenai tarif umum mulai tahun pajak 2026.",
       "sumber": "https://www.pajak.go.id/id/siaran-pers/pemerintah-perkuat-pengaturan-pajak-aset-kripto"
     }
@@ -41,19 +50,57 @@
     "sumber": "DJP, Siaran Pers SP-27/2026",
     "url": "https://www.pajak.go.id/id/siaran-pers/pajak-ekonomi-digital-tembus-rp5875-triliun-hingga-september-2026",
     "per_tahun": [
-      { "tahun": "2022", "nilai": 246.54e9, "catatan": "Mei–Desember" },
-      { "tahun": "2023", "nilai": 220.89e9 },
-      { "tahun": "2024", "nilai": 620.38e9 },
-      { "tahun": "2025", "nilai": 796.74e9 },
-      { "tahun": "2026", "nilai": 300.28e9, "catatan": "Januari–September" }
+      {
+        "tahun": "2022",
+        "nilai": 246540000000.0,
+        "catatan": "Mei–Desember"
+      },
+      {
+        "tahun": "2023",
+        "nilai": 220890000000.0
+      },
+      {
+        "tahun": "2024",
+        "nilai": 620380000000.0
+      },
+      {
+        "tahun": "2025",
+        "nilai": 796740000000.0
+      },
+      {
+        "tahun": "2026",
+        "nilai": 300280000000.0,
+        "catatan": "Januari–September"
+      }
     ],
-    "kumulatif": { "sampai": "2026-09-30", "total": 2.18e12, "pph22": 1.30e12, "ppn_dn": 881.82e9 }
+    "kumulatif": {
+      "sampai": "2026-09-30",
+      "total": 2180000000000.0,
+      "pph22": 1300000000000.0,
+      "ppn_dn": 881820000000.0
+    }
   },
   "simulasi": {
-    "catatan": "Asumsi untuk simulasi potensi pajak atas dana yang dipindahkan ke exchange luar negeri. Perputaran adalah nilai transaksi beli ditambah jual per satu satuan dana yang dipindahkan dalam setahun. Porsi jual dipakai untuk PPh (dikenakan atas penjualan), sisanya untuk PPN (dikenakan atas pembelian).",
-    "perputaran": { "awal": 2, "min": 0.5, "maks": 20, "langkah": 0.5 },
+    "catatan": "Asumsi simulasi potensi pajak atas dana yang dipindahkan ke exchange luar negeri. Dasar 'exchange' = arus keluar ke exchange luar negeri (berlabel ditambah deposit address asing hasil sampel) dikali peluang dana tetap milik pengirim Indonesia (q_milik). Dasar 'batas_bawah' = selisih definisi A dan B (porsi pengguna Indonesia di exchange tujuan, tidak bersyarat). Dasar 'seluruh' = definisi A. Perputaran 'kalibrasi' = nilai transaksi di exchange berizin (OJK/Bappebti) dibagi arus on-chain bruto yang teramati di wallet exchange lokal pada tahun yang sama; rasio ini sekaligus mengoreksi cakupan wallet yang belum lengkap dan frekuensi perdagangan. Porsi jual dipakai untuk PPh (atas penjualan), sisanya untuk PPN (atas pembelian).",
+    "dasar_awal": "exchange",
+    "q_milik": {
+      "rendah": 0.75,
+      "tengah": 0.9,
+      "tinggi": 1.0,
+      "catatan": "Peluang dana yang ditarik dari akun KYC di exchange lokal ke deposit address exchange luar negeri tetap dimiliki orang yang sama. Asumsi; dapat diperbaiki dengan data travel rule."
+    },
+    "mode_perputaran_awal": "kalibrasi",
+    "kalibrasi": {
+      "seri": "ojk-transaksi",
+      "tahun_cadangan": "terakhir"
+    },
+    "perputaran": {
+      "awal": 2,
+      "min": 0.5,
+      "maks": 200,
+      "langkah": 0.5
+    },
     "porsi_jual": 0.5,
-    "dasar_awal": "penduduk",
     "skenario_awal": "tengah"
   },
   "acuan": {

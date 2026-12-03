@@ -11,6 +11,9 @@ on:
       paksa:
         description: Timpa neraca terbit walau cakupan turun (true/false)
         default: "false"
+      hanya_olah:
+        description: Hanya susun ulang neraca dari keadaan tersimpan, tanpa menarik data baru (true/false)
+        default: "false"
 
 permissions:
   contents: write
@@ -43,18 +46,22 @@ jobs:
           restore-keys: keadaan-
 
       - name: Registri label
+        if: inputs.hanya_olah != 'true'
         run: node scripts/label.mjs
 
       - name: Harga dan kurs
+        if: inputs.hanya_olah != 'true'
         run: node scripts/harga.mjs
 
       - name: Tahap A, riwayat dompet pedagang Indonesia
+        if: inputs.hanya_olah != 'true'
         env:
           ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
           TRONGRID_API_KEY: ${{ secrets.TRONGRID_API_KEY }}
         run: node scripts/tarik.mjs --menit=${{ inputs.menit_tarik || '210' }}
 
       - name: Tahap B, sampel pihak lawan
+        if: inputs.hanya_olah != 'true'
         env:
           ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
           TRONGRID_API_KEY: ${{ secrets.TRONGRID_API_KEY }}

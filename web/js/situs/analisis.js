@@ -525,7 +525,14 @@ async function gambarTren(periode) {
   const gambar = () => grafikGaris($("grafik-tren"), { bulan: g.bulan, seri, penanda, format: formatPorsi, maks: 1, aria: "Porsi minat pencarian exchange luar negeri di Indonesia per bulan" });
   saatTerlihat($("grafik-tren"), gambar);
   addEventListener("resize", () => { clearTimeout(gambarTren.t); gambarTren.t = setTimeout(gambar, 180); });
-  $("ket-tren").replaceChildren(`Sumber: ${T.sumber}, wilayah Indonesia, diperbarui ${new Date(T.dibuat).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}. Kueri: ${g.kueri.map((k) => k.q).join(", ")}. Tingkat keyakinan: ${T.keyakinan}. `, el("a", { href: "data/osint/tren.json" }, "Unduh tren.json"));
+  const pangsa = g.pangsa_12_bulan || [];
+  const maksP = Math.max(0.0001, ...pangsa.map((x) => x.pangsa));
+  $("legenda-pangsa").replaceChildren(el("span", {}, el("i", { style: "background:var(--lokal)" }), "Exchange lokal"), el("span", {}, el("i", { style: "background:var(--masuk)" }), "Exchange luar negeri"));
+  $("daftar-pangsa").replaceChildren(...pangsa.map((x) => el("li", { class: x.pangsa < 0.0005 ? "redup" : null },
+    el("span", { class: "nama" }, x.q, g.kueri.find((k) => k.q === x.q)?.topik ? el("small", {}, " topik") : null),
+    el("span", { class: "batang-pangsa" }, el("i", { style: `width:${(x.pangsa / maksP) * 100}%;background:${x.jenis === "asing" ? "var(--masuk)" : "var(--lokal)"}` })),
+    el("b", {}, x.pangsa < 0.0005 ? "<0,1%" : persen(x.pangsa, 1)))));
+  $("ket-tren").replaceChildren(`Sumber: ${T.sumber}, wilayah Indonesia, diperbarui ${new Date(T.dibuat).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}. ${g.kueri.length} nama exchange, dibandingkan lewat kueri jangkar ${g.jangkar || "–"}. ${g.catatan_daftar || ""} Tingkat keyakinan: ${T.keyakinan}. `, el("a", { href: "data/osint/tren.json" }, "Unduh tren.json"));
 }
 
 async function mulai() {
