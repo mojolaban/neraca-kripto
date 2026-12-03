@@ -435,6 +435,19 @@ function rataSampel(kelas) {
   return { masuk: out.masuk.t ? out.masuk.x / out.masuk.t : null, keluar: out.keluar.t ? out.keluar.x / out.keluar.t : null, n: out.masuk.n + out.keluar.n };
 }
 
+/** Grafik mini lima negara teratas dan posisi Indonesia untuk satu exchange. */
+function buktiPid(l) {
+  const b = l.bukti_p;
+  if (!b?.lima_besar) return null;
+  const maks = Math.max(...b.lima_besar.map((x) => x[1]));
+  const skala = (v) => `${Math.max(1.5, (Math.sqrt(v) / Math.sqrt(maks)) * 100)}%`;
+  const baris = b.lima_besar.map(([n, v]) => el("li", { class: n === "Indonesia" ? "id" : null }, el("span", {}, n), el("i", { style: `--w:${skala(v)}` }), el("b", {}, `${v.toLocaleString("id-ID")}%`)));
+  if (b.indonesia == null) baris.push(el("li", { class: "id batas" }, el("span", {}, "Indonesia"), el("i", { style: `--w:${skala(b.batas_atas)}` }), el("b", {}, `< ${b.batas_atas.toLocaleString("id-ID")}%`)));
+  return el("details", { class: "bukti-pid" }, el("summary", {}, "Lihat data kunjungan"),
+    el("ol", { class: "lima-besar" }, ...baris),
+    el("p", {}, "Panjang batang memakai skala akar agar negara kecil tetap terlihat. ", el("a", { href: b.url, rel: "noopener" }, `${b.sumber}, ${b.periode}`)));
+}
+
 function gambarAsumsi() {
   const P = K.parameter || N.parameter;
   const SKN = P.skenario || {};
@@ -444,11 +457,13 @@ function gambarAsumsi() {
     el("b", {}, `Skenario ${s}`), el("p", {}, SKN[s] || ""))));
   $("catatan-skenario").textContent = SKN.catatan || "";
   const kepala = (pertama, tambahan = []) => el("thead", {}, el("tr", {}, el("th", {}, pertama), ...SK.map((s) => el("th", { class: "ka" }, `Skenario ${s}`)), ...tambahan.map((t) => el("th", {}, t))));
-  const ent = K.entitas?.entitas?.filter((e) => e.yurisdiksi !== "ID") || P.p_id_layanan || [];
+  const ent = (K.entitas?.entitas?.filter((e) => e.yurisdiksi !== "ID") || P.p_id_layanan || []).slice().sort((a, b) => (b.bukti_p?.lima_besar ? 1 : 0) - (a.bukti_p?.lima_besar ? 1 : 0) || (b.p_id?.tengah || 0) - (a.p_id?.tengah || 0));
   $("tabel-asumsi").replaceChildren(
     el("caption", {}, "Nilai di setiap skenario. Makin besar porsi pengguna Indonesia, makin kecil arus yang dihitung lintas negara. Karena itu skenario rendah memakai porsi terbesar."),
     kepala("Exchange", ["Dasar"]),
-    el("tbody", {}, ent.map((l) => el("tr", {}, el("td", { class: "nama" }, l.nama), ...SK.map((s) => el("td", { class: "ka" }, persen(l.p_id?.[kebalikan[s]], 1))), el("td", { class: "kecil" }, l.dasar_p || "")))));
+    el("tbody", {}, ent.map((l) => el("tr", {}, el("td", { class: "nama" }, l.nama, l.bukti_p ? el("span", { class: "lencana-yakin", "data-y": l.bukti_p.keyakinan }, l.bukti_p.keyakinan) : null), ...SK.map((s) => el("td", { class: "ka" }, persen(l.p_id?.[kebalikan[s]], 1))), el("td", { class: "kecil" }, l.dasar_p || "", buktiPid(l))))));
+  const mp = K.entitas?.metode_p_id;
+  if (mp) $("asal-asumsi-pid").replaceChildren(asal(mp.teks, mp.rujukan || []));
   const pn = P.p_nasabah;
   let sa = 0, sb = 0;
   for (const v of Object.values(K.taksiran?.taksiran || {})) { sa += v.kelas?.["pribadi_id:tengah"]?.total || 0; sb += v.kelas?.pribadi?.total || 0; }

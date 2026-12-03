@@ -163,7 +163,12 @@
         "tengah": 0.2,
         "tinggi": 0.35
       },
-      "dasar_p": "dompet grup melayani Thailand, Indonesia, Singapura, Australia; porsi Indonesia ASUMSI"
+      "dasar_p": "Wallet grup yang dulu melayani Thailand, Indonesia, Singapura, dan Australia. Zipmex berhenti beroperasi pada 2023, sehingga angka ini hanya relevan untuk riwayat sebelum itu.",
+      "bukti_p": {
+        "sumber": null,
+        "aturan": "tanpa-data",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "luno",
@@ -178,7 +183,12 @@
         "tengah": 0.04,
         "tinggi": 0.1
       },
-      "dasar_p": "grup global dengan operasi Indonesia; ASUMSI"
+      "dasar_p": "Grup global yang pernah beroperasi di Indonesia. Tidak ada rincian negara yang terbuka, keyakinan rendah.",
+      "bukti_p": {
+        "sumber": null,
+        "aturan": "tanpa-data",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "btse",
@@ -193,7 +203,12 @@
         "tengah": 0.02,
         "tinggi": 0.05
       },
-      "dasar_p": "ASUMSI"
+      "dasar_p": "Tidak ada rincian negara yang terbuka. Nilai mengikuti exchange global kecil lain, keyakinan rendah.",
+      "bukti_p": {
+        "sumber": null,
+        "aturan": "tanpa-data",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "binance",
@@ -209,11 +224,42 @@
       "por": "binance",
       "bitcoin_book": "binance",
       "p_id": {
-        "rendah": 0.01,
-        "tengah": 0.025,
-        "tinggi": 0.05
+        "rendah": 0.0059,
+        "tengah": 0.0188,
+        "tinggi": 0.0471
       },
-      "dasar_p": "pangsa lalu lintas web Indonesia; ASUMSI AWAL, ganti dengan data Similarweb"
+      "dasar_p": "Indonesia di luar lima besar, jadi pasti di bawah 4,71% (Turki). Nilai tengah 40% dari batas itu.",
+      "bukti_p": {
+        "sumber": "Similarweb, dirangkum Cryip, Crypto Exchange Web Traffic Report for June 2026",
+        "url": "https://cryip.co/?p=15150",
+        "periode": "Juni 2026",
+        "lima_besar": [
+          [
+            "Korea Selatan",
+            9.31
+          ],
+          [
+            "India",
+            7.32
+          ],
+          [
+            "Brasil",
+            5.84
+          ],
+          [
+            "Ukraina",
+            5.3
+          ],
+          [
+            "Turki",
+            4.71
+          ]
+        ],
+        "indonesia": null,
+        "batas_atas": 4.71,
+        "aturan": "batas-global",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "okx",
@@ -229,11 +275,42 @@
       ],
       "bitcoin_book": "okex",
       "p_id": {
-        "rendah": 0.005,
-        "tengah": 0.015,
-        "tinggi": 0.03
+        "rendah": 0.0054,
+        "tengah": 0.0174,
+        "tinggi": 0.0435
       },
-      "dasar_p": "ASUMSI AWAL"
+      "dasar_p": "Indonesia di luar lima besar, jadi pasti di bawah 4,35% (Vietnam). Nilai tengah 40% dari batas itu.",
+      "bukti_p": {
+        "sumber": "Similarweb, dirangkum Cryip, Crypto Exchange Web Traffic Report for June 2026",
+        "url": "https://cryip.co/?p=15150",
+        "periode": "Juni 2026",
+        "lima_besar": [
+          [
+            "Jepang",
+            14.35
+          ],
+          [
+            "Amerika Serikat",
+            8.13
+          ],
+          [
+            "Filipina",
+            5.35
+          ],
+          [
+            "Korea Selatan",
+            4.94
+          ],
+          [
+            "Vietnam",
+            4.35
+          ]
+        ],
+        "indonesia": null,
+        "batas_atas": 4.35,
+        "aturan": "batas-global",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "bybit",
@@ -247,11 +324,42 @@
         "cex/bybit.js"
       ],
       "p_id": {
-        "rendah": 0.01,
-        "tengah": 0.03,
-        "tinggi": 0.06
+        "rendah": 0.0036,
+        "tengah": 0.0116,
+        "tinggi": 0.0291
       },
-      "dasar_p": "ASUMSI AWAL"
+      "dasar_p": "Indonesia di luar lima besar, jadi pasti di bawah 2,91% (Belarus). Nilai tengah 40% dari batas itu.",
+      "bukti_p": {
+        "sumber": "Similarweb, dirangkum Cryip, Crypto Exchange Web Traffic Report for June 2026",
+        "url": "https://cryip.co/?p=15150",
+        "periode": "Juni 2026",
+        "lima_besar": [
+          [
+            "Rusia",
+            28.64
+          ],
+          [
+            "Korea Selatan",
+            9.66
+          ],
+          [
+            "Ukraina",
+            6.23
+          ],
+          [
+            "Amerika Serikat",
+            3.23
+          ],
+          [
+            "Belarus",
+            2.91
+          ]
+        ],
+        "indonesia": null,
+        "batas_atas": 2.91,
+        "aturan": "batas-global",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "kucoin",
@@ -265,11 +373,42 @@
         "projects/kucoin/index.js"
       ],
       "p_id": {
-        "rendah": 0.01,
-        "tengah": 0.025,
-        "tinggi": 0.05
+        "rendah": 0.0058,
+        "tengah": 0.0186,
+        "tinggi": 0.0465
       },
-      "dasar_p": "ASUMSI AWAL"
+      "dasar_p": "Indonesia di luar lima besar, jadi pasti di bawah 4,65% (Singapura). Nilai tengah 40% dari batas itu.",
+      "bukti_p": {
+        "sumber": "Similarweb, dirangkum Cryip, Crypto Exchange Web Traffic Report for June 2026",
+        "url": "https://cryip.co/?p=15150",
+        "periode": "Juni 2026",
+        "lima_besar": [
+          [
+            "Filipina",
+            9.01
+          ],
+          [
+            "India",
+            8.49
+          ],
+          [
+            "Turki",
+            6.25
+          ],
+          [
+            "Amerika Serikat",
+            5.73
+          ],
+          [
+            "Singapura",
+            4.65
+          ]
+        ],
+        "indonesia": null,
+        "batas_atas": 4.65,
+        "aturan": "batas-global",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "gate",
@@ -283,11 +422,42 @@
         "projects/gate-io/index.js"
       ],
       "p_id": {
-        "rendah": 0.005,
-        "tengah": 0.015,
-        "tinggi": 0.03
+        "rendah": 0.0057,
+        "tengah": 0.0181,
+        "tinggi": 0.0453
       },
-      "dasar_p": "ASUMSI AWAL"
+      "dasar_p": "Indonesia di luar lima besar, jadi pasti di bawah 4,53% (Korea Selatan). Nilai tengah 40% dari batas itu.",
+      "bukti_p": {
+        "sumber": "Similarweb, dirangkum Cryip, Crypto Exchange Web Traffic Report for June 2026",
+        "url": "https://cryip.co/?p=15150",
+        "periode": "Juni 2026",
+        "lima_besar": [
+          [
+            "Amerika Serikat",
+            11.28
+          ],
+          [
+            "Filipina",
+            7.4
+          ],
+          [
+            "Turki",
+            5.46
+          ],
+          [
+            "Singapura",
+            5.39
+          ],
+          [
+            "Korea Selatan",
+            4.53
+          ]
+        ],
+        "indonesia": null,
+        "batas_atas": 4.53,
+        "aturan": "batas-global",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "htx",
@@ -304,9 +474,14 @@
       "p_id": {
         "rendah": 0.003,
         "tengah": 0.01,
-        "tinggi": 0.02
+        "tinggi": 0.025
       },
-      "dasar_p": "ASUMSI AWAL"
+      "dasar_p": "Laporan lalu lintas web terbuka tidak memuat rincian negara untuk HTX. Nilai disetarakan dengan exchange global berukuran serupa (median batas atas exchange global dibagi dua), keyakinan rendah.",
+      "bukti_p": {
+        "sumber": null,
+        "aturan": "tanpa-data",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "bitget",
@@ -320,11 +495,42 @@
         "projects/bitget/index.js"
       ],
       "p_id": {
-        "rendah": 0.01,
-        "tengah": 0.03,
-        "tinggi": 0.06
+        "rendah": 0.0057,
+        "tengah": 0.0183,
+        "tinggi": 0.0457
       },
-      "dasar_p": "ASUMSI AWAL"
+      "dasar_p": "Indonesia di luar lima besar, jadi pasti di bawah 4,57% (India). Nilai tengah 40% dari batas itu.",
+      "bukti_p": {
+        "sumber": "Similarweb, dirangkum Cryip, Crypto Exchange Web Traffic Report for June 2026",
+        "url": "https://cryip.co/?p=15150",
+        "periode": "Juni 2026",
+        "lima_besar": [
+          [
+            "Argentina",
+            12.17
+          ],
+          [
+            "Korea Selatan",
+            6.48
+          ],
+          [
+            "Jepang",
+            5.58
+          ],
+          [
+            "Turki",
+            5.21
+          ],
+          [
+            "India",
+            4.57
+          ]
+        ],
+        "indonesia": null,
+        "batas_atas": 4.57,
+        "aturan": "batas-global",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "mexc",
@@ -338,11 +544,42 @@
         "cex/mexc-cex.js"
       ],
       "p_id": {
-        "rendah": 0.01,
-        "tengah": 0.03,
-        "tinggi": 0.06
+        "rendah": 0.0045,
+        "tengah": 0.0144,
+        "tinggi": 0.036
       },
-      "dasar_p": "ASUMSI AWAL"
+      "dasar_p": "Indonesia di luar lima besar, jadi pasti di bawah 3,6% (Uzbekistan). Nilai tengah 40% dari batas itu.",
+      "bukti_p": {
+        "sumber": "Similarweb, dirangkum Cryip, Crypto Exchange Web Traffic Report for June 2026",
+        "url": "https://cryip.co/?p=15150",
+        "periode": "Juni 2026",
+        "lima_besar": [
+          [
+            "Amerika Serikat",
+            8.01
+          ],
+          [
+            "India",
+            6.39
+          ],
+          [
+            "Singapura",
+            6.29
+          ],
+          [
+            "Filipina",
+            6.27
+          ],
+          [
+            "Uzbekistan",
+            3.6
+          ]
+        ],
+        "indonesia": null,
+        "batas_atas": 3.6,
+        "aturan": "batas-global",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "coinex",
@@ -360,7 +597,12 @@
         "tengah": 0.01,
         "tinggi": 0.02
       },
-      "dasar_p": "ASUMSI AWAL"
+      "dasar_p": "Tidak ada rincian negara yang terbuka. Nilai mengikuti exchange global kecil lain, keyakinan rendah.",
+      "bukti_p": {
+        "sumber": null,
+        "aturan": "tanpa-data",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "phemex",
@@ -374,11 +616,42 @@
         "cex/phemex.js"
       ],
       "p_id": {
-        "rendah": 0.003,
-        "tengah": 0.01,
-        "tinggi": 0.02
+        "rendah": 0.0066,
+        "tengah": 0.0211,
+        "tinggi": 0.0527
       },
-      "dasar_p": "ASUMSI AWAL"
+      "dasar_p": "Indonesia di luar lima besar, jadi pasti di bawah 5,27% (Turki). Nilai tengah 40% dari batas itu.",
+      "bukti_p": {
+        "sumber": "Similarweb, dirangkum Cryip, Web Traffic of Cryptocurrency Exchanges Report Q1 2026",
+        "url": "https://cryip.co/web-traffic-of-cryptocurrency-exchanges-report-q1-2026/",
+        "periode": "Januari–Maret 2026",
+        "lima_besar": [
+          [
+            "Rusia",
+            20.28
+          ],
+          [
+            "Korea Selatan",
+            9.38
+          ],
+          [
+            "Jerman",
+            6.18
+          ],
+          [
+            "Inggris",
+            5.59
+          ],
+          [
+            "Turki",
+            5.27
+          ]
+        ],
+        "indonesia": null,
+        "batas_atas": 5.27,
+        "aturan": "batas-global",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "cryptocom",
@@ -390,11 +663,42 @@
         "^crypto-com"
       ],
       "p_id": {
-        "rendah": 0.002,
-        "tengah": 0.008,
-        "tinggi": 0.02
+        "rendah": 0.0,
+        "tengah": 0.0026,
+        "tinggi": 0.0088
       },
-      "dasar_p": "ASUMSI AWAL"
+      "dasar_p": "Indonesia di luar lima besar, jadi pasti di bawah 2,64% (Prancis). Lima besar seluruhnya negara Barat, sehingga nilai tengah sepersepuluh batas itu.",
+      "bukti_p": {
+        "sumber": "Similarweb, dirangkum Cryip, Crypto Exchange Web Traffic Report for June 2026",
+        "url": "https://cryip.co/?p=15150",
+        "periode": "Juni 2026",
+        "lima_besar": [
+          [
+            "Amerika Serikat",
+            46.81
+          ],
+          [
+            "Kanada",
+            7.23
+          ],
+          [
+            "Inggris",
+            5.17
+          ],
+          [
+            "Jerman",
+            3.57
+          ],
+          [
+            "Prancis",
+            2.64
+          ]
+        ],
+        "indonesia": null,
+        "batas_atas": 2.64,
+        "aturan": "batas-barat",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "coinbase",
@@ -405,11 +709,42 @@
         "^coinbase"
       ],
       "p_id": {
-        "rendah": 0,
-        "tengah": 0.001,
-        "tinggi": 0.003
+        "rendah": 0.0,
+        "tengah": 0.0022,
+        "tinggi": 0.0074
       },
-      "dasar_p": "tidak melayani Indonesia secara resmi; ASUMSI"
+      "dasar_p": "Indonesia di luar lima besar, jadi pasti di bawah 2,21% (Kanada). Lima besar seluruhnya negara Barat, sehingga nilai tengah sepersepuluh batas itu.",
+      "bukti_p": {
+        "sumber": "Similarweb, dirangkum Cryip, Crypto Exchange Web Traffic Report for June 2026",
+        "url": "https://cryip.co/?p=15150",
+        "periode": "Juni 2026",
+        "lima_besar": [
+          [
+            "Amerika Serikat",
+            67.3
+          ],
+          [
+            "Inggris",
+            5.36
+          ],
+          [
+            "Jerman",
+            2.74
+          ],
+          [
+            "Prancis",
+            2.24
+          ],
+          [
+            "Kanada",
+            2.21
+          ]
+        ],
+        "indonesia": null,
+        "batas_atas": 2.21,
+        "aturan": "batas-barat",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "kraken",
@@ -420,11 +755,42 @@
         "^kraken"
       ],
       "p_id": {
-        "rendah": 0,
-        "tengah": 0.001,
-        "tinggi": 0.003
+        "rendah": 0.0,
+        "tengah": 0.0057,
+        "tinggi": 0.0192
       },
-      "dasar_p": "ASUMSI"
+      "dasar_p": "Indonesia di luar lima besar, jadi pasti di bawah 5,75% (Jerman). Lima besar seluruhnya negara Barat, sehingga nilai tengah sepersepuluh batas itu.",
+      "bukti_p": {
+        "sumber": "Similarweb, dirangkum Cryip, Crypto Exchange Web Traffic Report for June 2026",
+        "url": "https://cryip.co/?p=15150",
+        "periode": "Juni 2026",
+        "lima_besar": [
+          [
+            "Amerika Serikat",
+            33.06
+          ],
+          [
+            "Inggris",
+            10.53
+          ],
+          [
+            "Kanada",
+            6.59
+          ],
+          [
+            "Prancis",
+            6.24
+          ],
+          [
+            "Jerman",
+            5.75
+          ]
+        ],
+        "indonesia": null,
+        "batas_atas": 5.75,
+        "aturan": "batas-barat",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "bitfinex",
@@ -442,7 +808,12 @@
         "tengah": 0.005,
         "tinggi": 0.01
       },
-      "dasar_p": "ASUMSI"
+      "dasar_p": "Tidak ada rincian negara yang terbuka. Bitfinex melayani terutama pedagang besar dan institusi, sehingga porsinya diasumsikan kecil.",
+      "bukti_p": {
+        "sumber": null,
+        "aturan": "tanpa-data",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "bitstamp",
@@ -460,7 +831,12 @@
         "tengah": 0.001,
         "tinggi": 0.003
       },
-      "dasar_p": "ASUMSI"
+      "dasar_p": "Tidak ada rincian negara yang terbuka. Bitstamp berbasis di Eropa dengan basis pengguna Barat, sehingga porsinya diasumsikan sangat kecil.",
+      "bukti_p": {
+        "sumber": null,
+        "aturan": "tanpa-data",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "gemini",
@@ -474,11 +850,42 @@
         "projects/gemini/index.js"
       ],
       "p_id": {
-        "rendah": 0,
-        "tengah": 0.0005,
-        "tinggi": 0.002
+        "rendah": 0.0164,
+        "tengah": 0.0273,
+        "tinggi": 0.0382
       },
-      "dasar_p": "ASUMSI"
+      "dasar_p": "Indonesia tercatat 2,73% dari kunjungan situs (Juni 2026). Rentang ±40% untuk fluktuasi antarbulan.",
+      "bukti_p": {
+        "sumber": "Similarweb, dirangkum Cryip, Crypto Exchange Web Traffic Report for June 2026",
+        "url": "https://cryip.co/?p=15150",
+        "periode": "Juni 2026",
+        "lima_besar": [
+          [
+            "Amerika Serikat",
+            46.4
+          ],
+          [
+            "India",
+            4.35
+          ],
+          [
+            "Indonesia",
+            2.73
+          ],
+          [
+            "Kanada",
+            1.58
+          ],
+          [
+            "Turki",
+            1.56
+          ]
+        ],
+        "indonesia": 2.73,
+        "batas_atas": null,
+        "aturan": "teramati",
+        "keyakinan": "sedang"
+      }
     },
     {
       "id": "upbit",
@@ -489,11 +896,42 @@
         "^upbit"
       ],
       "p_id": {
-        "rendah": 0,
-        "tengah": 0.001,
-        "tinggi": 0.005
+        "rendah": 0.0034,
+        "tengah": 0.0056,
+        "tinggi": 0.0078
       },
-      "dasar_p": "label publik merujuk Upbit Korea; Upbit Indonesia memakai dompet terpisah yang belum berlabel publik"
+      "dasar_p": "Indonesia tercatat 0,56% dari kunjungan situs (Juni 2026). Rentang ±40% untuk fluktuasi antarbulan.",
+      "bukti_p": {
+        "sumber": "Similarweb, dirangkum Cryip, Crypto Exchange Web Traffic Report for June 2026",
+        "url": "https://cryip.co/?p=15150",
+        "periode": "Juni 2026",
+        "lima_besar": [
+          [
+            "Korea Selatan",
+            96.6
+          ],
+          [
+            "Indonesia",
+            0.56
+          ],
+          [
+            "Turki",
+            0.52
+          ],
+          [
+            "Amerika Serikat",
+            0.45
+          ],
+          [
+            "Norwegia",
+            0.26
+          ]
+        ],
+        "indonesia": 0.56,
+        "batas_atas": null,
+        "aturan": "teramati",
+        "keyakinan": "sedang"
+      }
     },
     {
       "id": "bithumb",
@@ -504,11 +942,42 @@
         "^bithumb"
       ],
       "p_id": {
-        "rendah": 0,
+        "rendah": 0.0002,
         "tengah": 0.0005,
-        "tinggi": 0.002
+        "tinggi": 0.0013
       },
-      "dasar_p": "ASUMSI"
+      "dasar_p": "Indonesia di luar lima besar, jadi pasti di bawah 0,13% (Inggris). Nilai tengah 40% dari batas itu.",
+      "bukti_p": {
+        "sumber": "Similarweb, dirangkum Cryip, Crypto Exchange Web Traffic Report for June 2026",
+        "url": "https://cryip.co/?p=15150",
+        "periode": "Juni 2026",
+        "lima_besar": [
+          [
+            "Korea Selatan",
+            97.57
+          ],
+          [
+            "Amerika Serikat",
+            0.84
+          ],
+          [
+            "Hong Kong",
+            0.34
+          ],
+          [
+            "Malaysia",
+            0.14
+          ],
+          [
+            "Inggris",
+            0.13
+          ]
+        ],
+        "indonesia": null,
+        "batas_atas": 0.13,
+        "aturan": "batas-global",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "bitkub",
@@ -526,7 +995,12 @@
         "tengah": 0.001,
         "tinggi": 0.005
       },
-      "dasar_p": "ASUMSI"
+      "dasar_p": "Exchange khusus Thailand yang mewajibkan KYC Thailand. Porsi Indonesia diasumsikan mendekati nol.",
+      "bukti_p": {
+        "sumber": null,
+        "aturan": "tanpa-data",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "coindcx",
@@ -540,11 +1014,42 @@
         "cex/coindcx.js"
       ],
       "p_id": {
-        "rendah": 0,
-        "tengah": 0,
-        "tinggi": 0.001
+        "rendah": 0.0071,
+        "tengah": 0.0118,
+        "tinggi": 0.0165
       },
-      "dasar_p": "ASUMSI"
+      "dasar_p": "Indonesia tercatat 1,18% dari kunjungan situs (Juni 2026). Rentang ±40% untuk fluktuasi antarbulan.",
+      "bukti_p": {
+        "sumber": "Similarweb, dirangkum Cryip, Crypto Exchange Web Traffic Report for June 2026",
+        "url": "https://cryip.co/?p=15150",
+        "periode": "Juni 2026",
+        "lima_besar": [
+          [
+            "India",
+            82.43
+          ],
+          [
+            "Amerika Serikat",
+            4.55
+          ],
+          [
+            "Indonesia",
+            1.18
+          ],
+          [
+            "Australia",
+            1.09
+          ],
+          [
+            "Norwegia",
+            0.79
+          ]
+        ],
+        "indonesia": 1.18,
+        "batas_atas": null,
+        "aturan": "teramati",
+        "keyakinan": "sedang"
+      }
     },
     {
       "id": "osl",
@@ -563,7 +1068,12 @@
         "tengah": 0.001,
         "tinggi": 0.003
       },
-      "dasar_p": "ASUMSI"
+      "dasar_p": "Exchange berizin Hong Kong yang melayani institusi. Tidak ada rincian negara; porsi diasumsikan sangat kecil.",
+      "bukti_p": {
+        "sumber": null,
+        "aturan": "tanpa-data",
+        "keyakinan": "rendah"
+      }
     },
     {
       "id": "ajaib",
@@ -1106,5 +1616,24 @@
     }
   ],
   "catatan_lokal": "Daftar exchange lokal mengikuti whitelist OJK: 25 PAKD berizin dan 4 CPAKD, ditambah dua kustodian. Pola nama hanya mencocokkan label yang menyebut entitas Indonesia secara eksplisit (misalnya 'Upbit Indonesia', bukan 'Upbit' yang merupakan entitas Korea).",
-  "sumber_lokal": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx"
+  "sumber_lokal": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+  "metode_p_id": {
+    "judul": "Cara menentukan porsi pengguna Indonesia di exchange luar negeri",
+    "teks": "Angka ini meniru cara Chainalysis: nilai transaksi sebuah exchange dibagi ke negara-negara menurut pangsa kunjungan situsnya. Data kunjungan per negara yang terbuka untuk umum hanya mencantumkan lima negara teratas. Karena itu dipakai tiga aturan. Pertama, bila Indonesia masuk lima besar, angkanya dipakai langsung sebagai nilai tengah, dengan rentang ±40%. Kedua, bila Indonesia tidak masuk lima besar, porsinya pasti lebih kecil dari negara peringkat kelima; angka itu menjadi batas atas (skenario rendah), nilai tengah 40% dari batas itu, dan skenario tinggi seperdelapannya. Ketiga, bila kelima negara teratas semuanya negara Barat, nilai tengah diturunkan menjadi sepersepuluh batas atas. Exchange tanpa data negara yang terbuka diberi nilai asumsi dengan keyakinan rendah. Kunjungan situs bukan nilai transaksi, dan aplikasi seluler tidak selalu terhitung, jadi seluruh angka ini tetap indikasi. Angka ini sebaiknya diganti dengan data CARF begitu tersedia mulai 2027.",
+    "rujukan": [
+      {
+        "judul": "Cryip, Crypto Exchange Web Traffic Report for June 2026 (data Similarweb)",
+        "url": "https://cryip.co/?p=15150"
+      },
+      {
+        "judul": "Cryip, Web Traffic of Cryptocurrency Exchanges Report Q1 2026",
+        "url": "https://cryip.co/web-traffic-of-cryptocurrency-exchanges-report-q1-2026/"
+      },
+      {
+        "judul": "Dataset Cryip di GitHub",
+        "url": "https://github.com/Cryip/Webtraffic-of-Crypto-Exchanges-2026-regularly-updated"
+      }
+    ],
+    "diperbarui": "2026-12-03"
+  }
 }
