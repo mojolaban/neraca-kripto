@@ -3,7 +3,7 @@
 // di peramban dari data/arus.json (agregat bulanan, tanpa alamat individual).
 import { rupiah, dolar, sumbu, bilangan, persen, el, svg, ambilJson, buatTip, barisTip } from "./umum.js";
 import { pasang, ikon, pasangSegmen, pasangUngkap, saatTerlihat, hitungNaik, muat, salin } from "./antarmuka.js";
-import { grafikGaris, formatPorsi, namaBulan } from "./tren.js";
+import { namaBulan } from "./tren.js";
 import { saring, jaringan, metrikJaringan, perYurisdiksi, perPeriode, kalender, kategoriAset, konsentrasiTahunan, paparanRisiko, jenisLawan } from "../inti/analisis.js";
 
 const $ = (id) => document.getElementById(id);
@@ -79,7 +79,7 @@ function gambarKpi(B) {
   const total = jar.simpul.filter((s) => s.sisi === "lokal").reduce((a, s) => a + s.masuk + s.keluar, 0);
   const kartu = [
     ["Total arus teramati", total, uang, "seluruh counterparty, masuk dan keluar"],
-    ["Exchange lokal aktif", m.simpul_lokal, bilangan, "yang bertransaksi pada periode ini"],
+    ["Exchange lokal aktif", m.simpul_lokal, bilangan, `dari ${bilangan(jumlahLokal())} yang berizin OJK; hanya yang wallet-nya berlabel yang terlihat`],
     ["Counterparty berlabel", m.simpul_lawan, bilangan, `kepadatan jaringan sebesar ${persen(m.kepadatan, 0)}`],
     ["HHI counterparty", m.hhi_lawan, (x) => bilangan(Math.round(x)), tingkatHhi(m.hhi_lawan)],
     ["Porsi lima terbesar", m.porsi_top5, (x) => persen(x, 0), "dari nilai counterparty berlabel"],
@@ -93,6 +93,36 @@ function gambarKpi(B) {
     hitungNaik(n, v, f, 1100);
     return d;
   }));
+  gambarGlosarium(m);
+}
+
+const jumlahLokal = () => (D.entitas.entitas || []).filter((e) => e.yurisdiksi === "ID" && e.jenis === "pedagang" && !/tidak tercantum/.test(e.izin || "")).length;
+
+function gambarGlosarium(m) {
+  const tingkat = (h) => (h > 2500 ? ["merah", "Sangat terkonsentrasi"] : h >= 1500 ? ["kuning", "Cukup terkonsentrasi"] : ["hijau", "Tersebar"]);
+  const [wh, th] = tingkat(m.hhi_lawan);
+  const kartu = [
+    { nama: "HHI counterparty", nilai: bilangan(Math.round(m.hhi_lawan)), status: [wh, th], skala: m.hhi_lawan / 10000,
+      arti: "Jumlah kuadrat pangsa setiap counterparty berlabel dalam persen, dari 0 sampai 10.000. Contoh: satu pihak 70% dan tiga pihak masing-masing 10% menghasilkan 70² + 10² + 10² + 10² = 5.200.",
+      baca: "Di atas 2.500 berarti arus bergantung pada segelintir pihak, sehingga permintaan data ke sedikit platform sudah mencakup sebagian besar arus." },
+    { nama: "Porsi lima terbesar", nilai: persen(m.porsi_top5, 0), skala: m.porsi_top5,
+      arti: "Bagian nilai yang mengalir melalui lima counterparty berlabel dengan nilai terbesar.",
+      baca: "Mendekati 100% berarti daftar prioritas pengawasan cukup berisi lima nama." },
+    { nama: "Hubungan dua arah", nilai: persen(m.timbal_balik, 0), skala: m.timbal_balik,
+      arti: "Porsi exchange luar negeri yang mengirim sekaligus menerima dana dari exchange lokal.",
+      baca: "Hubungan dua arah yang rutin biasanya menandakan rebalancing likuiditas atau arbitrase antarplatform. Arus keluar ke exchange luar negeri umumnya masuk ke deposit address, sehingga angka ini cenderung rendah." },
+    { nama: "Kepadatan", nilai: persen(m.kepadatan, 0), skala: m.kepadatan,
+      arti: "Jumlah hubungan yang benar-benar ada dibagi seluruh kemungkinan hubungan antara exchange lokal dan counterparty berlabel.",
+      baca: "Kepadatan rendah berarti setiap exchange lokal hanya terhubung ke sebagian kecil counterparty." },
+    { nama: "Melalui wallet tanpa label", nilai: persen(m.porsi_tak_berlabel, 0), skala: m.porsi_tak_berlabel, status: m.porsi_tak_berlabel > 0.8 ? ["kuning", "Perlu sampling"] : null,
+      arti: "Porsi nilai yang mengalir melalui alamat tanpa label, sebagian besar wallet pengguna dan deposit address.",
+      baca: "Semakin besar porsi ini, semakin besar peran sampling dan inferensi zona waktu dalam estimasi. Caranya dijelaskan di halaman Metodologi." },
+  ];
+  $("glosarium-jaringan").replaceChildren(...kartu.map((k, i) => el("article", { class: "kartu-glos", style: `--i:${i}` },
+    el("header", {}, el("span", {}, k.nama), k.status ? el("em", { "data-w": k.status[0] }, k.status[1]) : null),
+    el("b", {}, k.nilai),
+    el("div", { class: "meter tipis" }, el("i", { style: `width:${Math.max(0, Math.min(1, k.skala)) * 100}%` })),
+    el("p", {}, k.arti), el("p", { class: "baca" }, el("strong", {}, "Cara membaca. "), k.baca))));
 }
 
 // ---------------------------------------------------------------------------
@@ -267,7 +297,32 @@ function gambarYurisdiksi(B) {
     return r;
   });
   wadah.replaceChildren(el("div", { class: "kepala-div" }, el("span", {}, "Negara"), el("span", {}, "Keluar"), el("span", {}, "Masuk"), el("span", {}, "Neto")), ...baris, tip.elemen);
+  const tM = Y.reduce((a, y) => a + y.masuk, 0), tK = Y.reduce((a, y) => a + y.keluar, 0);
+  const cat = $("catatan-yurisdiksi");
+  cat.hidden = !(tK < tM * 0.05);
+  const est = estimasiKeluarAsing();
+  cat.replaceChildren(el("p", {}, el("strong", {}, "Mengapa arus keluar hampir nol? "),
+    "Ketika pengguna menarik aset dari exchange lokal ke exchange luar negeri, dana dikirim ke deposit address milik pengguna di exchange tujuan, bukan ke wallet utama exchange yang berlabel. Karena itu arus keluar tidak dapat dikelompokkan per negara hanya dari label. ",
+    est ? `Lewat sampling deposit address, arus keluar ke exchange luar negeri untuk seluruh periode diperkirakan ${uang(est)} (skenario tengah). ` : "Arus keluar ke exchange luar negeri diperkirakan lewat sampling deposit address dan ditampilkan di halaman Ringkasan. ",
+    el("a", { href: "metodologi.html#sampel" }, "Cara kerja sampling")));
   saatTerlihat(wadah, () => baris.forEach((r, i) => setTimeout(() => { r._bk.style.width = `${r._lebar[0] * 100}%`; r._bm.style.width = `${r._lebar[1] * 100}%`; }, kurangiGerak ? 0 : i * 50)));
+}
+
+/** Estimasi arus ke exchange luar negeri termasuk deposit address (neraca, skenario tengah). */
+function estimasiKeluarAsing() {
+  const T = D.neraca?.tahunan || [];
+  if (!T.some((t) => t.ke_exchange_asing)) return null;
+  return T.reduce((a, t) => a + (t.ke_exchange_asing?.keluar?.tengah || 0) * (S.mata === "idr" ? t.kurs_rata || 0 : 1), 0);
+}
+/** Rasio per tahun untuk menaksir bagian arus tanpa label yang sebenarnya berasal dari atau menuju exchange luar negeri. */
+function rasioDeposit() {
+  const out = {};
+  for (const t of D.neraca?.tahunan || []) {
+    if (!t.ke_exchange_asing || !t.tak_berlabel) continue;
+    const r = (arah) => (t.tak_berlabel[arah] > 0 ? Math.max(0, (t.ke_exchange_asing[arah].tengah - t.berlabel_asing[arah]) / t.tak_berlabel[arah]) : 0);
+    out[t.tahun] = { masuk: r("masuk"), keluar: r("keluar") };
+  }
+  return Object.keys(out).length ? out : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -282,62 +337,72 @@ function gambarPeriode() {
   const bulan = [];
   for (let [y, m] = K[0].bulan.split("-").map(Number); `${y}-${String(m).padStart(2, "0")}` <= K[K.length - 1].bulan; m === 12 ? (y++, m = 1) : m++) bulan.push(`${y}-${String(m).padStart(2, "0")}`);
   const per = new Map(K.map((k) => [k.bulan, k]));
-  const data = bulan.map((b) => per.get(b) || { bulan: b, asing_masuk: 0, asing_keluar: 0 });
-  const W = Math.max(320, wadah.clientWidth || 1000), H = W < 600 ? 300 : 360;
-  const kiri = W < 600 ? 46 : 64, kanan = 12, atas = 34, bawah = 30;
-  const maks = Math.max(1, ...data.flatMap((d) => [d.asing_masuk, d.asing_keluar]));
-  const langkah = langkahBulat(maks / 4), puncak = Math.ceil(maks / langkah) * langkah;
+  const R = rasioDeposit();
+  const data = bulan.map((b) => {
+    const k = per.get(b) || { asing_masuk: 0, asing_keluar: 0, tak_masuk: 0, tak_keluar: 0 };
+    const r = R?.[b.slice(0, 4)] || { masuk: 0, keluar: 0 };
+    return { bulan: b, label_masuk: k.asing_masuk, label_keluar: k.asing_keluar, masuk: k.asing_masuk + k.tak_masuk * r.masuk, keluar: k.asing_keluar + k.tak_keluar * r.keluar };
+  });
+  $("legenda-periode").replaceChildren(
+    el("span", {}, el("i", { style: "background:var(--masuk)" }), R ? "Masuk dari exchange luar negeri (estimasi)" : "Masuk dari exchange luar negeri berlabel"),
+    el("span", {}, el("i", { style: "background:var(--keluar)" }), R ? "Keluar ke exchange luar negeri (estimasi)" : "Keluar ke exchange luar negeri berlabel"),
+    el("span", {}, el("i", { class: "penanda-legenda" }), "Peristiwa penting"),
+    el("span", { class: "kanan" }, R ? "Estimasi memasukkan deposit address hasil sampling" : "Belum termasuk deposit address; menunggu neraca diperbarui"));
+  const W = Math.max(320, wadah.clientWidth || 1000), H = W < 600 ? 320 : 400;
+  const kiri = W < 600 ? 52 : 70, kanan = 12, atas = 40, bawah = 30;
+  const maks = Math.max(1, ...data.flatMap((d) => [d.masuk, d.keluar]));
+  const langkah = langkahBulat(maks / 2.5), puncak = Math.ceil(maks / langkah) * langkah;
   const n = data.length;
-  const x = (i) => kiri + (n === 1 ? 0.5 : i / (n - 1)) * (W - kiri - kanan);
+  const lb = (W - kiri - kanan) / n;
+  const x = (i) => kiri + (i + 0.5) * lb;
   const xb = (b) => { const i = bulan.indexOf(b); if (i >= 0) return x(i); return b < bulan[0] ? kiri : W - kanan; };
-  const y = (v) => H - bawah - (v / puncak) * (H - atas - bawah);
-  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Garis waktu arus dengan exchange luar negeri, dilengkapi pita periode kebijakan dan penanda peristiwa penting" });
-  // pita periode
+  const nol = atas + (H - atas - bawah) / 2;
+  const y = (v) => nol - (v / puncak) * ((H - atas - bawah) / 2);
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Arus bulanan dengan exchange luar negeri: masuk di atas garis nol, keluar di bawahnya, dengan pita periode kebijakan dan penanda peristiwa" });
   D.periode.periode.forEach((p, i) => {
     const a = p.mulai.slice(0, 7), z = p.akhir.slice(0, 7);
     if (z < bulan[0] || a > bulan[n - 1]) return;
-    const x0 = xb(a < bulan[0] ? bulan[0] : a), x1 = xb(z > bulan[n - 1] ? bulan[n - 1] : z);
-    s.append(svg("rect", { class: `pita-periode p${i % 2}`, x: x0, y: atas - 22, width: Math.max(1, x1 - x0), height: H - bawah - atas + 22 }));
-    if (x1 - x0 > 46) s.append(svg("text", { class: "label-periode", x: x0 + 6, y: atas - 8 }, p.singkat));
+    const x0 = xb(a < bulan[0] ? bulan[0] : a) - lb / 2, x1 = xb(z > bulan[n - 1] ? bulan[n - 1] : z) + lb / 2;
+    s.append(svg("rect", { class: `pita-periode p${i % 2}`, x: x0, y: atas - 26, width: Math.max(1, x1 - x0), height: H - bawah - atas + 26 }));
+    if (x1 - x0 > 46) s.append(svg("text", { class: "label-periode", x: x0 + 6, y: atas - 12 }, p.singkat));
   });
-  for (let v = 0; v <= puncak + 1e-9; v += langkah) s.append(svg("line", { class: v ? "kisi-garis" : "dasar", x1: kiri, x2: W - kanan, y1: y(v), y2: y(v) }), svg("text", { x: kiri - 10, y: y(v) + 4, "text-anchor": "end" }, sumbu(v, S.mata)));
+  for (let v = -puncak; v <= puncak + 1e-9; v += langkah) s.append(svg("line", { class: v ? "kisi-garis" : "dasar", x1: kiri, x2: W - kanan, y1: y(v), y2: y(v) }), svg("text", { x: kiri - 10, y: y(v) + 4, "text-anchor": "end" }, v === 0 ? "0" : `${v > 0 ? "+" : "−"}${sumbu(Math.abs(v), S.mata)}`));
   let xa = -Infinity;
   bulan.forEach((b, i) => { if (b.endsWith("-01") || i === 0) { if (x(i) - xa < 36) return; xa = x(i); s.append(svg("text", { x: x(i), y: H - 8, "text-anchor": i === 0 ? "start" : "middle" }, b.slice(0, 4))); } });
-  // penanda peristiwa
+  const batang = svg("g", { class: "batang-cermin" });
+  data.forEach((d, i) => {
+    const w = Math.max(1, lb - (lb > 6 ? 1.5 : 0.5));
+    if (d.masuk > 0) batang.append(svg("rect", { class: "bm", x: x(i) - w / 2, y: y(d.masuk), width: w, height: Math.max(0.5, nol - y(d.masuk)), rx: Math.min(2, w / 3), style: `--d:${i * 6}ms` }));
+    if (d.keluar > 0) batang.append(svg("rect", { class: "bk", x: x(i) - w / 2, y: nol, width: w, height: Math.max(0.5, y(-d.keluar) - nol), rx: Math.min(2, w / 3), style: `--d:${i * 6}ms` }));
+  });
+  s.append(batang);
+  s.append(svg("text", { class: "label-arah", x: W - kanan - 4, y: atas + 12, "text-anchor": "end" }, "Masuk"), svg("text", { class: "label-arah", x: W - kanan - 4, y: H - bawah - 6, "text-anchor": "end" }, "Keluar"));
   const peristiwa = D.periode.peristiwa.filter((p) => p.tanggal.slice(0, 7) >= bulan[0] && p.tanggal.slice(0, 7) <= bulan[n - 1]);
   peristiwa.forEach((p, i) => {
     const xx = xb(p.tanggal.slice(0, 7));
     s.append(svg("line", { class: `penanda ${p.jenis}`, x1: xx, x2: xx, y1: atas, y2: H - bawah }),
       svg("g", { class: `pin ${p.jenis}` }, svg("circle", { cx: xx, cy: atas + 2, r: 8 }), svg("text", { x: xx, y: atas + 6, "text-anchor": "middle" }, String(i + 1))));
   });
-  for (const [k, w] of [["asing_masuk", "var(--masuk)"], ["asing_keluar", "var(--keluar)"]]) {
-    const d = data.map((r, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(r[k]).toFixed(1)}`).join("");
-    const p = svg("path", { class: "gambar-garis", d, fill: "none", stroke: w, "stroke-width": 2, "stroke-linejoin": "round" });
-    s.append(p);
-    requestAnimationFrame(() => p.style.setProperty("--p", p.getTotalLength()));
-  }
-  const silang = svg("line", { class: "silang", y1: atas, y2: H - bawah });
-  const tm = svg("circle", { class: "titik-silang", r: 4.5, fill: "var(--masuk)", stroke: "#fff", "stroke-width": 2 });
-  const tk = svg("circle", { class: "titik-silang", r: 4.5, fill: "var(--keluar)", stroke: "#fff", "stroke-width": 2 });
+  const sorot = svg("rect", { class: "sorot-bulan", y: atas, height: H - atas - bawah, width: lb, rx: 2 });
   const tangkap = svg("rect", { x: kiri, y: atas, width: W - kiri - kanan, height: H - atas - bawah, fill: "transparent", tabindex: 0, "aria-label": "Arahkan kursor atau gunakan tombol panah untuk melihat nilai setiap bulan" });
-  s.append(silang, tm, tk, tangkap);
+  s.append(sorot, tangkap);
   wadah.prepend(s);
+  saatTerlihat(wadah, () => batang.classList.add("tumbuh"));
   const tip = buatTip(wadah);
   let aktif = n - 1;
   const tampil = (i) => {
     aktif = Math.max(0, Math.min(n - 1, i));
     const r = data[aktif], xx = x(aktif), skala = wadah.clientWidth / W;
-    silang.setAttribute("x1", xx); silang.setAttribute("x2", xx);
-    tm.setAttribute("cx", xx); tm.setAttribute("cy", y(r.asing_masuk)); tk.setAttribute("cx", xx); tk.setAttribute("cy", y(r.asing_keluar));
+    sorot.setAttribute("x", xx - lb / 2); sorot.style.opacity = 1;
     const p = D.periode.periode.find((q) => r.bulan >= q.mulai.slice(0, 7) && r.bulan <= q.akhir.slice(0, 7));
     const ev = peristiwa.filter((e) => e.tanggal.slice(0, 7) === r.bulan);
     tip.tampil([el("div", { class: "judul" }, new Date(`${r.bulan}-01T00:00:00Z`).toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "UTC" })),
-      barisTip("var(--masuk-gelap)", "Masuk", uang(r.asing_masuk)), barisTip("var(--keluar-gelap)", "Keluar", uang(r.asing_keluar)),
+      barisTip("var(--masuk-gelap)", R ? "Masuk (estimasi)" : "Masuk", uang(r.masuk)), barisTip("var(--keluar-gelap)", R ? "Keluar (estimasi)" : "Keluar", uang(r.keluar)),
+      R ? barisTip("#8392A7", "Dari wallet berlabel saja", `${uang(r.label_masuk)} / ${uang(r.label_keluar)}`) : null,
       el("div", { class: "kaki-tip" }, [p ? `Periode: ${p.nama}.` : "", ...ev.map((e) => ` ${e.nama}.`)].join(""))], xx * skala > wadah.clientWidth / 2 ? xx * skala - 150 : xx * skala + 150, 6);
-    [silang, tm, tk].forEach((e) => (e.style.opacity = 1));
   };
-  const lepas = () => { tip.sembunyi(); [silang, tm, tk].forEach((e) => (e.style.opacity = "")); };
-  tangkap.addEventListener("pointermove", (e) => { const r = s.getBoundingClientRect(); const px = ((e.clientX - r.left) / r.width) * W; tampil(Math.round(((px - kiri) / (W - kiri - kanan)) * (n - 1))); });
+  const lepas = () => { tip.sembunyi(); sorot.style.opacity = ""; };
+  tangkap.addEventListener("pointermove", (e) => { const r = s.getBoundingClientRect(); const px = ((e.clientX - r.left) / r.width) * W; tampil(Math.floor((px - kiri) / lb)); });
   tangkap.addEventListener("pointerleave", lepas);
   tangkap.addEventListener("focus", () => tampil(aktif)); tangkap.addEventListener("blur", lepas);
   tangkap.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); tampil(aktif + (e.key === "ArrowRight" ? 1 : -1)); } });
@@ -346,22 +411,33 @@ function gambarPeriode() {
     el("span", {}, new Date(`${p.tanggal}T00:00:00Z`).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })),
     p.sumber ? el("a", { href: p.sumber, rel: "noopener" }, p.nama) : el("span", {}, p.nama))));
 
-  // kartu perbandingan periode
-  const P = perPeriode(barisSemuaWaktu(), D.periode.periode).filter((p) => p.bulan > 0);
+  // kartu perbandingan periode (memakai deret estimasi yang sama dengan grafik)
+  const P = D.periode.periode.map((q) => {
+    const a = q.mulai.slice(0, 7), z = q.akhir.slice(0, 7);
+    const isi = data.filter((d) => d.bulan >= a && d.bulan <= z);
+    const nb = isi.length;
+    const m = isi.reduce((t, d) => t + d.masuk, 0), k = isi.reduce((t, d) => t + d.keluar, 0);
+    const total = isi.reduce((t, d) => t + (per.get(d.bulan)?.total || 0), 0);
+    return { ...q, bulan: nb, rata_masuk: nb ? m / nb : 0, rata_keluar: nb ? k / nb : 0, porsi: total ? (m + k) / total : 0 };
+  }).filter((p) => p.bulan > 0);
+  const ubah = (a, b) => {
+    if (b == null) return el("em", { class: "netral" }, "periode pertama");
+    if (!(b > 0)) return a > 0 ? el("em", { class: "naik" }, "▲ dari nol") : el("em", { class: "netral" }, "sama-sama nol");
+    const r = a / b;
+    if (!(a > 0)) return el("em", { class: "turun" }, "▼ turun menjadi nol");
+    const teks = r > 20 ? "naik lebih dari 20× periode sebelumnya" : r >= 2 ? `${bilangan(Math.round(r * 10) / 10)}× periode sebelumnya` : r < 0.05 ? "turun lebih dari 95%" : `${persen(Math.abs(r - 1), 0)} dibanding periode sebelumnya`;
+    return el("em", { class: r >= 1 ? "naik" : "turun" }, `${r >= 1 ? "▲" : "▼"} ${teks}`);
+  };
+  const maksRata = Math.max(1, ...P.flatMap((p) => [p.rata_masuk, p.rata_keluar]));
   const kartu = P.map((p, i) => {
     const sebelum = P[i - 1];
-    const delta = (a, b) => (b ? (a - b) / b : null);
-    const dm = sebelum ? delta(p.rata_asing_masuk, sebelum.rata_asing_masuk) : null;
-    const dk = sebelum ? delta(p.rata_asing_keluar, sebelum.rata_asing_keluar) : null;
-    const panah = (d) => d == null ? el("em", { class: "netral" }, "periode pertama") : el("em", { class: d >= 0 ? "naik" : "turun" }, `${d >= 0 ? "▲" : "▼"} ${persen(Math.abs(d), 0)} dibanding periode sebelumnya`);
-    const sumberP = D.periode.periode.find((q) => q.id === p.id);
     return el("article", { class: "kartu-p" },
-      el("header", {}, el("span", { class: "nomor" }, String(i + 1)), el("div", {}, el("h4", {}, p.nama), el("small", {}, `${tgl(p.mulai)} – ${p.akhir.startsWith("2099") ? "sekarang" : tgl(p.akhir)}, data tersedia untuk ${bilangan(p.bulan)} bulan`))),
-      el("p", {}, sumberP.ringkas, " ", sumberP.sumber ? el("a", { href: sumberP.sumber, rel: "noopener" }, "Sumber") : ""),
+      el("header", {}, el("span", { class: "nomor" }, String(i + 1)), el("div", {}, el("h4", {}, p.nama), el("small", {}, `${tgl(p.mulai)} – ${p.akhir.startsWith("2099") ? "sekarang" : tgl(p.akhir)}, ${bilangan(p.bulan)} bulan data`))),
+      el("p", {}, p.ringkas, " ", p.sumber ? el("a", { href: p.sumber, rel: "noopener" }, "Sumber") : ""),
       el("dl", {},
-        el("div", {}, el("dt", {}, "Rata-rata masuk per bulan"), el("dd", {}, uang(p.rata_asing_masuk)), panah(dm)),
-        el("div", {}, el("dt", {}, "Rata-rata keluar per bulan"), el("dd", {}, uang(p.rata_asing_keluar)), panah(dk)),
-        el("div", {}, el("dt", {}, "Porsi exchange luar negeri"), el("dd", {}, persen(p.porsi_asing, 0)))));
+        el("div", {}, el("dt", {}, "Rata-rata masuk per bulan"), el("dd", {}, uang(p.rata_masuk)), el("span", { class: "batang-p" }, el("i", { class: "m", style: `width:${(p.rata_masuk / maksRata) * 100}%` })), ubah(p.rata_masuk, sebelum?.rata_masuk)),
+        el("div", {}, el("dt", {}, "Rata-rata keluar per bulan"), el("dd", {}, uang(p.rata_keluar)), el("span", { class: "batang-p" }, el("i", { class: "k", style: `width:${(p.rata_keluar / maksRata) * 100}%` })), ubah(p.rata_keluar, sebelum?.rata_keluar)),
+        el("div", {}, el("dt", {}, "Porsi lintas negara dari seluruh arus"), el("dd", {}, persen(p.porsi, 0)))));
   });
   $("kartu-periode").replaceChildren(...(kartu.length ? kartu : [el("p", { class: "kosong-tabel" }, "Belum ada data yang masuk ke dalam periode mana pun.")]));
 }
@@ -428,6 +504,14 @@ function gambarAset() {
   });
   wadah.replaceChildren(...baris, tip.elemen);
   saatTerlihat(wadah, () => wadah.classList.add("tampil"));
+  const akhir = A.at(-1), awal = A[0];
+  const dominan = (r) => { const t = id.reduce((a, k) => a + r[k], 0) || 1; const k = id.reduce((a, b) => (r[b] > r[a] ? b : a), id[0]); return [k, r[k] / t]; };
+  const [kA, pA] = dominan(akhir);
+  const stable = (r) => { const t = id.reduce((a, k) => a + r[k], 0) || 1; return (r["stablecoin-usd"] + (r["stablecoin-idr"] || 0)) / t; };
+  const puncakStable = A.reduce((a, r) => (stable(r) > stable(a) ? r : a), A[0]);
+  $("wawasan-aset").replaceChildren(el("strong", {}, `${akhir.tahun}: `), `${kat[kA].nama} mendominasi dengan ${persen(pA, 0)} nilai transfer. `,
+    `Porsi stablecoin tertinggi terjadi pada ${puncakStable.tahun} (${persen(stable(puncakStable), 0)}). `,
+    A.length > 1 ? `Data mencakup ${awal.tahun}–${akhir.tahun}.` : "");
 }
 
 // ---------------------------------------------------------------------------
@@ -478,6 +562,9 @@ function gambarHhi() {
     s.append(g);
   });
   wadah.prepend(s);
+  const semuaTahun = [...new Set(barisSemuaWaktu().map((b) => b[0].slice(0, 4)))].sort();
+  const hilang = semuaTahun.filter((th) => !T.some((t) => t.tahun === th));
+  if (hilang.length) wadah.append(el("p", { class: "bantu kecil-bawah" }, `Tahun ${hilang.join(", ")} tidak tampil karena tidak ada transfer dengan counterparty berlabel pada tahun tersebut. Kemungkinan besar wallet layanan yang aktif pada tahun itu belum masuk registri label; arusnya tetap terhitung lewat sampling deposit address.`));
 }
 
 // ---------------------------------------------------------------------------
@@ -486,6 +573,12 @@ function gambarHhi() {
 function gambarRisiko(B) {
   const R = paparanRisiko(B, D.entitas);
   const total = R.reduce((a, r) => a + r.masuk + r.keluar, 0);
+  const sum = D.labelRingkas?.sumber || {};
+  const nOfac = Object.entries(sum).filter(([k, v]) => k.startsWith("ofac") && typeof v === "number").reduce((a, [, v]) => a + v, 0);
+  const nPhish = typeof sum["mew-darklist"] === "number" ? sum["mew-darklist"] : 0;
+  $("wawasan-risiko").replaceChildren(R.length
+    ? el("span", {}, el("strong", {}, "Ada kecocokan. "), `${bilangan(R.length)} kombinasi exchange dan chain bertransaksi dengan alamat dalam daftar publik. Telaah lanjutan diperlukan sebelum menarik kesimpulan.`)
+    : el("span", {}, el("strong", {}, "Tidak ada kecocokan pada filter ini. "), nOfac || nPhish ? `Setiap counterparty dicocokkan dengan ${bilangan(nOfac)} alamat sanksi OFAC dan ${bilangan(nPhish)} alamat phishing. ` : "Setiap counterparty dicocokkan dengan daftar sanksi OFAC dan darklist phishing. ", "Ketiadaan kecocokan tidak berarti bebas risiko, karena daftar publik hanya memuat sebagian kecil alamat berisiko."));
   const kat = new Set(R.map((r) => r.kategori));
   $("kpi-risiko").replaceChildren(
     el("div", { class: "metrik-kartu" }, el("span", {}, "Nilai transfer dengan alamat berisiko"), el("b", {}, uang(total)), el("small", {}, "masuk dan keluar")),
@@ -521,36 +614,129 @@ function gambarSumber() {
 }
 
 // Minat pencarian Google Trends (data/osint/tren.json). Tidak bergantung pada arus.json.
+function korelasi(x, y) {
+  const n = x.length, mx = x.reduce((a, b) => a + b, 0) / n, my = y.reduce((a, b) => a + b, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < n; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; syy += (y[i] - my) ** 2; }
+  return sxx && syy ? sxy / Math.sqrt(sxx * syy) : null;
+}
+
+function areaPorsi(wadah, { bulan, lokal, asing, penanda }) {
+  wadah.replaceChildren();
+  const W = Math.max(300, wadah.clientWidth || 640), H = W < 520 ? 240 : 300;
+  const kiri = 40, kanan = 10, atas = 26, bawah = 28, n = bulan.length;
+  const x = (i) => kiri + (n === 1 ? 0 : i / (n - 1)) * (W - kiri - kanan);
+  const y = (p) => atas + (1 - p) * (H - atas - bawah);
+  const porsi = bulan.map((_, i) => { const t = lokal[i] + asing[i]; return t > 0 ? asing[i] / t : null; });
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Porsi minat pencarian exchange lokal dan luar negeri per bulan" });
+  for (const p of [0, 0.25, 0.5, 0.75, 1]) s.append(svg("line", { class: p ? "kisi-garis" : "dasar", x1: kiri, x2: W - kanan, y1: y(p), y2: y(p) }), svg("text", { x: kiri - 8, y: y(p) + 4, "text-anchor": "end" }, `${p * 100}%`));
+  const titik = porsi.map((p, i) => [x(i), y(p ?? 0)]);
+  const atasArea = `M${x(0)},${y(1)}` + titik.map(([a, b]) => `L${a.toFixed(1)},${b.toFixed(1)}`).join("") + `L${x(n - 1)},${y(1)}Z`;
+  const bawahArea = `M${x(0)},${y(0)}` + titik.map(([a, b]) => `L${a.toFixed(1)},${b.toFixed(1)}`).join("") + `L${x(n - 1)},${y(0)}Z`;
+  s.append(svg("path", { d: bawahArea, fill: "var(--lokal)", opacity: 0.85, class: "area-masuk" }), svg("path", { d: atasArea, fill: "var(--masuk)", opacity: 0.85, class: "area-masuk" }));
+  s.append(svg("path", { d: titik.map(([a, b], i) => `${i ? "L" : "M"}${a.toFixed(1)},${b.toFixed(1)}`).join(""), fill: "none", stroke: "#fff", "stroke-width": 1.5 }));
+  s.append(svg("line", { class: "garis-separuh", x1: kiri, x2: W - kanan, y1: y(0.5), y2: y(0.5) }));
+  let xa = -Infinity;
+  bulan.forEach((b, i) => { if (b.endsWith("-01") && x(i) - xa > (W < 520 ? 44 : 34)) { xa = x(i); s.append(svg("text", { x: x(i), y: H - 8, "text-anchor": "middle" }, b.slice(0, 4))); } });
+  for (const p of penanda || []) {
+    const i = bulan.indexOf(p.bulan); if (i < 0) continue;
+    s.append(svg("line", { class: "penanda-pajak", x1: x(i), x2: x(i), y1: atas - 8, y2: H - bawah }), svg("text", { class: "label-penanda", x: x(i) + 4, y: atas - 12 }, p.label));
+  }
+  const silang = svg("line", { class: "silang", y1: atas, y2: H - bawah }), tt = svg("circle", { class: "titik-silang", r: 4.5, fill: "#fff", stroke: "var(--tinta)", "stroke-width": 2 });
+  const tangkap = svg("rect", { x: kiri, y: atas, width: W - kiri - kanan, height: H - atas - bawah, fill: "transparent", tabindex: 0, "aria-label": "Gunakan tombol panah untuk melihat porsi setiap bulan" });
+  s.append(silang, tt, tangkap);
+  wadah.append(s);
+  const tip = buatTip(wadah);
+  let aktif = n - 1;
+  const tampil = (i) => {
+    aktif = Math.max(0, Math.min(n - 1, i));
+    const p = porsi[aktif], xx = x(aktif), skala = wadah.clientWidth / W;
+    silang.setAttribute("x1", xx); silang.setAttribute("x2", xx); tt.setAttribute("cx", xx); tt.setAttribute("cy", y(p ?? 0));
+    silang.style.opacity = tt.style.opacity = 1;
+    tip.tampil([el("div", { class: "judul" }, namaBulan(bulan[aktif])), barisTip("var(--masuk)", "Exchange luar negeri", p == null ? "–" : persen(p, 0)), barisTip("var(--lokal)", "Exchange lokal", p == null ? "–" : persen(1 - p, 0))], xx * skala > wadah.clientWidth / 2 ? xx * skala - 120 : xx * skala + 120, 6);
+  };
+  const lepas = () => { tip.sembunyi(); silang.style.opacity = tt.style.opacity = ""; };
+  tangkap.addEventListener("pointermove", (e) => { const r = s.getBoundingClientRect(); tampil(Math.round((((e.clientX - r.left) / r.width) * W - kiri) / ((W - kiri - kanan) / Math.max(1, n - 1)))); });
+  tangkap.addEventListener("pointerleave", lepas); tangkap.addEventListener("focus", () => tampil(aktif)); tangkap.addEventListener("blur", lepas);
+  tangkap.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); tampil(aktif + (e.key === "ArrowRight" ? 1 : -1)); } });
+}
+
+function sebaranValidasi(wadah, titik) {
+  wadah.replaceChildren();
+  const W = Math.max(280, wadah.clientWidth || 420), H = 260, kiri = 56, kanan = 16, atas = 14, bawah = 40;
+  const mx = Math.max(...titik.map((t) => t.x)) * 1.12, my = Math.max(...titik.map((t) => t.y)) * 1.12;
+  const x = (v) => kiri + (v / mx) * (W - kiri - kanan), y = (v) => H - bawah - (v / my) * (H - atas - bawah);
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Sebaran minat pencarian exchange lokal terhadap nilai transaksi OJK per tahun" });
+  const lk = langkahBulat(my / 5);
+  for (let v = 0; v <= my; v += lk) s.append(svg("line", { class: v ? "kisi-garis" : "dasar", x1: kiri, x2: W - kanan, y1: y(v), y2: y(v) }), svg("text", { x: kiri - 8, y: y(v) + 4, "text-anchor": "end" }, `Rp${bilangan(Math.round(v / 1e12))} T`));
+  const lx = langkahBulat(mx / 4);
+  for (let v = 0; v <= mx; v += lx) s.append(svg("text", { x: x(v), y: H - bawah + 16, "text-anchor": "middle" }, bilangan(Math.round(v))));
+  s.append(svg("text", { class: "judul-sumbu", x: (kiri + W - kanan) / 2, y: H - 6, "text-anchor": "middle" }, "Rata-rata minat pencarian exchange lokal (indeks)"));
+  // garis regresi sederhana
+  const n = titik.length, ax = titik.reduce((a, t) => a + t.x, 0) / n, ay = titik.reduce((a, t) => a + t.y, 0) / n;
+  const b = titik.reduce((a, t) => a + (t.x - ax) * (t.y - ay), 0) / (titik.reduce((a, t) => a + (t.x - ax) ** 2, 0) || 1);
+  const x0 = Math.min(...titik.map((t) => t.x)), x1 = Math.max(...titik.map((t) => t.x));
+  s.append(svg("line", { class: "garis-tren", x1: x(x0), y1: y(ay + b * (x0 - ax)), x2: x(x1), y2: y(ay + b * (x1 - ax)) }));
+  titik.forEach((t, i) => s.append(svg("g", { class: "titik-val", style: `--i:${i}` }, svg("circle", { cx: x(t.x), cy: y(t.y), r: 6 }), svg("text", { x: x(t.x) + 9, y: y(t.y) + 4 }, t.label))));
+  wadah.append(s);
+}
+
 async function gambarTren(periode) {
-  let T = null;
-  try { T = await ambilJson("data/osint/tren.json"); } catch { T = null; }
+  let T = null, B = null;
+  try { [T, B] = await Promise.all([ambilJson("data/osint/tren.json"), ambilJson("data/konfigurasi/pembanding.json").catch(() => null)]); } catch { T = null; }
   const g = T?.kelompok?.find((k) => k.id === "exchange");
   if (!g?.turunan) {
-    $("panel-tren").replaceChildren(el("div", { class: "kosong tunggal" }, el("div", {}, el("h3", {}, "Data minat pencarian belum tersedia"),
-      el("p", { class: "bantu" }, "Indikator ini diambil dari Google Trends melalui SerpApi setiap bulan. Data akan tampil setelah workflow tren pencarian dijalankan untuk pertama kali."))));
+    $("panel-tren").replaceChildren(el("div", { class: "panel isi" }, el("div", { class: "kosong tunggal" }, el("div", {}, el("h3", {}, "Data minat pencarian belum tersedia"),
+      el("p", { class: "bantu" }, "Indikator ini diambil dari Google Trends melalui SerpApi setiap bulan. Data akan tampil setelah workflow tren pencarian dijalankan untuk pertama kali.")))));
     return;
   }
-  const t = g.turunan, n = g.bulan.length;
-  const rata = (arr, a, b) => { const x = arr.slice(a, b).filter((v) => v != null); return x.length ? x.reduce((p, q) => p + q, 0) / x.length : null; };
-  const kini = rata(t.porsi_asing, n - 12, n), lalu = rata(t.porsi_asing, n - 24, n - 12);
-  $("kpi-tren").replaceChildren(
-    el("div", { class: "metrik-kartu" }, el("span", {}, "Porsi minat ke exchange luar negeri"), el("b", {}, kini == null ? "–" : persen(kini, 0)), el("small", {}, "rata-rata 12 bulan terakhir")),
-    el("div", { class: "metrik-kartu" }, el("span", {}, "12 bulan sebelumnya"), el("b", {}, lalu == null ? "–" : persen(lalu, 0)), el("small", {}, kini != null && lalu != null ? `${kini >= lalu ? "naik" : "turun"} ${Math.round(Math.abs(kini - lalu) * 100)} poin persentase` : "")),
-    el("div", { class: "metrik-kartu" }, el("span", {}, "Periode data"), el("b", {}, `${namaBulan(g.bulan[0])} – ${namaBulan(g.bulan[n - 1])}`), el("small", {}, "resolusi bulanan")));
-  const seri = [{ nama: "Exchange luar negeri", nilai: t.porsi_asing, warna: "var(--masuk)" }];
-  $("legenda-tren").replaceChildren(el("span", {}, el("i", { style: "background:var(--masuk)" }), "Porsi minat ke exchange luar negeri"), el("span", { class: "kanan" }, "Garis putus-putus menandai perubahan ketentuan pajak"));
+  const t = g.turunan;
+  // Sebelum 2020 volume pencarian sangat kecil sehingga porsi melonjak-lonjak; tampilan dimulai dari 2020.
+  const mulaiTampil = g.bulan.findIndex((b) => b >= "2020-01");
+  const a0 = mulaiTampil < 0 ? 0 : mulaiTampil;
+  const bulan = g.bulan.slice(a0), lokal = t.lokal.slice(a0), asing = t.asing.slice(a0);
+  const n = bulan.length;
+  const rataPorsi = (a, b) => { let l = 0, x = 0; for (let i = Math.max(0, a); i < b; i++) { l += lokal[i]; x += asing[i]; } return l + x > 0 ? x / (l + x) : null; };
+  const kini = rataPorsi(n - 12, n), lalu = rataPorsi(n - 24, n - 12);
+  // validasi: minat lokal tahunan vs nilai transaksi OJK
+  const ojk = (B?.seri || []).find((x) => x.id === "ojk-transaksi");
+  const titik = (ojk?.nilai || []).filter((v) => !v.sampai && v.nilai).map((v) => {
+    const idx = bulan.map((b, i) => (b.startsWith(v.periode) ? i : -1)).filter((i) => i >= 0);
+    return idx.length ? { label: v.periode, x: idx.reduce((a, i) => a + lokal[i], 0) / idx.length, y: v.nilai } : null;
+  }).filter(Boolean);
+  const r = titik.length >= 4 ? korelasi(titik.map((p) => p.x), titik.map((p) => p.y)) : null;
+  const pangsa = g.pangsa_12_bulan || [];
+  const teratas = pangsa[0];
+  const kpi = [
+    ["Porsi minat ke exchange luar negeri", kini == null ? "–" : persen(kini, 0), "12 bulan terakhir, batas atas"],
+    ["Perubahan dalam setahun", kini == null || lalu == null ? "–" : `${kini >= lalu ? "+" : "−"}${Math.round(Math.abs(kini - lalu) * 100)} poin`, lalu == null ? "" : `dari ${persen(lalu, 0)} pada 12 bulan sebelumnya`],
+    ["Exchange paling banyak dicari", teratas ? teratas.q : "–", teratas ? `${persen(teratas.pangsa, 0)} dari seluruh minat` : ""],
+    ["Kesesuaian dengan transaksi OJK", r == null ? "–" : `r = ${bilangan(Math.round(r * 100) / 100)}`, r == null ? "data belum cukup" : r >= 0.7 ? "korelasi kuat" : r >= 0.4 ? "korelasi sedang" : "korelasi lemah"],
+  ];
+  $("kpi-tren").replaceChildren(...kpi.map(([a, b, c]) => el("div", { class: "metrik-kartu" }, el("span", {}, a), el("b", {}, b), el("small", {}, c))));
+  $("legenda-tren").replaceChildren(el("span", {}, el("i", { style: "background:var(--masuk)" }), "Exchange luar negeri"), el("span", {}, el("i", { style: "background:var(--lokal)" }), "Exchange lokal"), el("span", { class: "kanan" }, "Mulai 2020; sebelumnya volume pencarian terlalu kecil"));
   const penanda = (periode?.peristiwa || []).filter((p) => /PMK/.test(p.nama)).map((p) => ({ bulan: p.tanggal.slice(0, 7), label: p.nama.replace(" mulai berlaku", "") }));
-  const gambar = () => grafikGaris($("grafik-tren"), { bulan: g.bulan, seri, penanda, format: formatPorsi, maks: 1, aria: "Porsi minat pencarian exchange luar negeri di Indonesia per bulan" });
+  const gambar = () => { areaPorsi($("grafik-tren"), { bulan, lokal, asing, penanda }); if (titik.length >= 3) sebaranValidasi($("grafik-validasi"), titik); };
   saatTerlihat($("grafik-tren"), gambar);
   addEventListener("resize", () => { clearTimeout(gambarTren.t); gambarTren.t = setTimeout(gambar, 180); });
-  const pangsa = g.pangsa_12_bulan || [];
+  $("wawasan-validasi").replaceChildren(r == null ? "Data nilai transaksi tahunan belum cukup untuk menguji kesesuaian." :
+    el("span", {}, el("strong", {}, `Korelasi ${bilangan(Math.round(r * 100) / 100)}. `), r >= 0.7 ? "Tahun dengan minat pencarian exchange lokal yang tinggi juga tahun dengan nilai transaksi yang tinggi. Minat pencarian layak dipakai sebagai indikasi arah aktivitas, tetapi tidak untuk menaksir nilai rupiah secara langsung." : "Hubungannya belum cukup kuat, sehingga minat pencarian sebaiknya hanya dibaca sebagai indikasi kasar."));
+  // daftar pangsa: yang berarti ditampilkan, sisanya dilipat
   const maksP = Math.max(0.0001, ...pangsa.map((x) => x.pangsa));
-  $("legenda-pangsa").replaceChildren(el("span", {}, el("i", { style: "background:var(--lokal)" }), "Exchange lokal"), el("span", {}, el("i", { style: "background:var(--masuk)" }), "Exchange luar negeri"));
-  $("daftar-pangsa").replaceChildren(...pangsa.map((x) => el("li", { class: x.pangsa < 0.0005 ? "redup" : null },
+  const baris = (x) => el("li", {},
     el("span", { class: "nama" }, x.q, g.kueri.find((k) => k.q === x.q)?.ambigu ? el("small", { title: `Dicari sebagai "${g.kueri.find((k) => k.q === x.q).cari}" karena namanya juga kata umum` }, " *") : null),
-    el("span", { class: "batang-pangsa" }, el("i", { style: `width:${(x.pangsa / maksP) * 100}%;background:${x.jenis === "asing" ? "var(--masuk)" : "var(--lokal)"}` })),
-    el("b", {}, x.pangsa < 0.0005 ? "<0,1%" : persen(x.pangsa, 1)))));
-  $("ket-tren").replaceChildren(`Sumber: ${T.sumber}, wilayah Indonesia, diperbarui ${new Date(T.dibuat).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}. ${g.kueri.length} nama exchange, dibandingkan lewat kueri jangkar ${g.jangkar || "–"}. ${g.catatan_daftar || ""} ${g.kueri.some((k) => k.ambigu) ? `Tanda * menandai nama yang juga kata umum (${g.kueri.filter((k) => k.ambigu).map((k) => k.q).join(", ")}). Nama ini dicari dengan tambahan kata seperti "crypto", sehingga minatnya terhitung jauh lebih rendah daripada kenyataan. Pintu termasuk exchange lokal terbesar, jadi porsi exchange luar negeri di sini sebaiknya dibaca sebagai batas atas. ` : ""}Tingkat keyakinan: ${T.keyakinan}. `, el("a", { href: "data/osint/tren.json" }, "Unduh tren.json"));
+    el("span", { class: "batang-pangsa" }, el("i", { style: `--w:${(x.pangsa / maksP) * 100}%;background:${x.jenis === "asing" ? "var(--masuk)" : "var(--lokal)"}` })),
+    el("b", {}, x.pangsa < 0.0005 ? "<0,1%" : persen(x.pangsa, 1)));
+  const besar = pangsa.filter((x) => x.pangsa >= 0.005), kecil = pangsa.filter((x) => x.pangsa < 0.005);
+  $("legenda-pangsa").replaceChildren(el("span", {}, el("i", { style: "background:var(--lokal)" }), "Exchange lokal"), el("span", {}, el("i", { style: "background:var(--masuk)" }), "Exchange luar negeri"));
+  $("daftar-pangsa").replaceChildren(...besar.map(baris));
+  saatTerlihat($("daftar-pangsa"), () => $("daftar-pangsa").classList.add("tumbuh"));
+  const lain = $("lainnya-pangsa");
+  lain.hidden = !kecil.length;
+  lain.querySelector("summary").textContent = `${kecil.length} exchange lain dengan minat di bawah 0,5% (${kecil.filter((x) => x.jenis === "lokal").length} lokal, ${kecil.filter((x) => x.jenis === "asing").length} luar negeri)`;
+  $("daftar-pangsa-kecil").replaceChildren(...kecil.map(baris));
+  lain.addEventListener("toggle", () => $("daftar-pangsa-kecil").classList.toggle("tumbuh", lain.open));
+  $("ket-tren").replaceChildren(`Sumber: ${T.sumber}, wilayah Indonesia, diperbarui ${new Date(T.dibuat).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}. ${g.kueri.length} nama exchange dibandingkan lewat kueri jangkar ${g.jangkar || "–"}. ${g.catatan_daftar || ""} ${g.kueri.some((k) => k.ambigu) ? `Tanda * menandai nama yang juga kata umum (${g.kueri.filter((k) => k.ambigu).map((k) => k.q).join(", ")}); nama ini dicari dengan tambahan kata seperti "crypto", sehingga minatnya terhitung lebih rendah daripada kenyataan. Karena Pintu termasuk exchange lokal terbesar, porsi exchange luar negeri di sini dibaca sebagai batas atas. ` : ""}Google Trends membulatkan nilai ke bilangan bulat, sehingga exchange yang sangat kecil dapat tampil sebagai <0,1%. Tingkat keyakinan: ${T.keyakinan}. `, el("a", { href: "data/osint/tren.json" }, "Unduh tren.json"));
 }
 
 async function mulai() {
@@ -558,9 +744,9 @@ async function mulai() {
   document.querySelectorAll("[data-ikon]").forEach((x) => x.prepend(ikon(x.dataset.ikon, 16)));
   muat.mulai();
   let arus = null;
-  const [entitas, periode, asetKonf, neraca] = await Promise.all([
+  const [entitas, periode, asetKonf, neraca, labelRingkas] = await Promise.all([
     ambilJson("data/konfigurasi/entitas.json"), ambilJson("data/konfigurasi/periode.json"), ambilJson("data/konfigurasi/aset.json"),
-    ambilJson("data/neraca.json").catch(() => null)]);
+    ambilJson("data/neraca.json").catch(() => null), ambilJson("data/label/ringkas.json").catch(() => null)]);
   try { arus = await ambilJson("data/arus.json"); } catch { arus = null; }
   muat.selesai();
   gambarSumber();
@@ -572,7 +758,7 @@ async function mulai() {
     pasangUngkap();
     return;
   }
-  D = { baris: arus.baris, aset: arus.aset, entitas, periode, asetKonf, neraca };
+  D = { baris: arus.baris, aset: arus.aset, entitas, periode, asetKonf, neraca, labelRingkas };
   $("isi-analisis").hidden = false;
   const d = neraca?.cakupan?.dompet_id || [];
   const total = d.reduce((a, x) => a + x.alamat, 0), selesai = d.reduce((a, x) => a + x.selesai, 0);

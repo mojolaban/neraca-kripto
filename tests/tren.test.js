@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { dariSerpApi, gabungKelompok, pecahKelompok, turunan, rataTerakhir, pangsaTerakhir, pilihTopik } from "../web/js/inti/tren.js";
+import { dariSerpApi, gabungKelompok, pecahKelompok, turunan, rataTerakhir, pangsaTerakhir, pilihTopik, skalakanKe, resolusiRendah } from "../web/js/inti/tren.js";
 import { jalankan } from "../scripts/tren.mjs";
 
 const FX = JSON.parse(readFileSync(new URL("./fixture/serpapi-tren.json", import.meta.url)));
@@ -74,4 +74,15 @@ test("tren: jawaban galat tidak menimpa berkas lama", async () => {
   const ambil = async () => ({ ok: false, status: 401, text: async () => JSON.stringify({ error: "Invalid API key." }) });
   assert.equal(await jalankan({ env: { SERPAPI_API_KEY: "x" }, terbit, ambil }), null);
   assert.ok(!existsSync(join(terbit, "osint", "tren.json")));
+});
+
+test("tren: jangkar berantai memperhalus kueri yang terbulatkan ke nol", () => {
+  const g1 = { bulan: ["m1", "m2"], nilai: { J: [100, 100], K: [20, 10], x: [0, 1] } };
+  assert.deepEqual(resolusiRendah([g1], ["K", "x"]), ["x"]);
+  const acuan = gabungKelompok([g1], "J");
+  const g2 = { bulan: ["m1", "m2"], nilai: { K: [100, 50], x: [40, 30] } }; // K di g2 lima kali skala acuan
+  const s = skalakanKe(acuan, g2, "K");
+  assert.equal(s.faktor, 0.2);
+  assert.deepEqual(s.nilai.x.map((v) => Math.round(v * 100) / 100), [8, 6]);
+  assert.equal(skalakanKe(acuan, { bulan: ["m9"], nilai: { K: [5] } }, "K"), null);
 });

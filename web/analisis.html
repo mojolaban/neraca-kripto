@@ -79,17 +79,10 @@
           <div class="grafik" id="grafik-hhi"></div>
           <p class="bantu lebar-baca">Angka di sisi kanan adalah Herfindahl–Hirschman Index (HHI), yaitu ringkasan konsentrasi dalam satu angka antara 0 dan 10.000. HHI bernilai 10.000 apabila seluruh arus mengalir ke satu pihak, dan sekitar 1.000 apabila arus terbagi rata ke sepuluh pihak. Nilai di atas 2.500 lazim disebut sangat terkonsentrasi, sedangkan 1.500–2.500 disebut cukup terkonsentrasi. Bagi pengawasan pajak, konsentrasi yang tinggi berarti permintaan informasi kepada sedikit platform sudah dapat mencakup sebagian besar arus lintas negara. Perlu diingat bahwa angka ini hanya menghitung counterparty yang sudah berlabel, sehingga dapat berubah ketika label bertambah.</p>
         </div>
-        <div class="kisi-2" style="margin-top:24px">
-          <div class="panel isi ungkap" style="grid-column:1 / -1">
-            <h3>Cara membaca metrik jaringan</h3>
-            <dl class="glosarium">
-              <dt>HHI</dt><dd>Jumlah kuadrat pangsa setiap counterparty dalam persen, dengan skala 0–10.000. Contohnya, jika satu pihak menguasai 70% arus dan tiga pihak lain masing-masing 10%, HHI = 70² + 10² + 10² + 10² = 5.200. Semakin tinggi nilainya, semakin besar ketergantungan pada segelintir counterparty.</dd>
-              <dt>Porsi lima terbesar</dt><dd>Bagian nilai yang mengalir melalui lima counterparty berlabel dengan nilai terbesar.</dd>
-              <dt>Hubungan dua arah</dt><dd>Persentase exchange luar negeri yang menerima sekaligus mengirim dana ke exchange lokal. Arus dua arah umumnya menandakan hubungan likuiditas yang rutin, misalnya rebalancing atau arbitrase.</dd>
-              <dt>Kepadatan</dt><dd>Perbandingan antara jumlah hubungan yang benar-benar ada dan seluruh kemungkinan hubungan antara exchange lokal dan counterparty berlabel.</dd>
-              <dt>Wallet tanpa label</dt><dd>Porsi nilai yang mengalir melalui alamat tanpa label. Sebagian besar alamat ini adalah wallet pengguna dan deposit address. Cara menelaahnya melalui sampling dijelaskan di halaman Metodologi.</dd>
-            </dl>
-          </div>
+        <div class="panel isi ungkap" style="margin-top:24px">
+          <h3>Cara membaca metrik jaringan</h3>
+          <p class="bantu">Setiap kartu menampilkan nilai untuk filter yang sedang aktif, arti angkanya, dan apa yang perlu diperhatikan.</p>
+          <div class="kisi-glosarium" id="glosarium-jaringan"></div>
         </div>
       </section>
 
@@ -101,6 +94,7 @@
             <p>Arus dengan exchange luar negeri berlabel dikelompokkan menurut negara tempat exchange tersebut terdaftar atau beroperasi. Banyak exchange besar tidak memiliki kantor pusat yang jelas, sehingga exchange semacam ini dimasukkan ke kelompok "Global".</p>
           </div>
         </div>
+        <div class="sorotan ungkap" id="catatan-yurisdiksi" hidden style="margin-bottom:18px"></div>
         <div class="panel isi ungkap">
           <div class="legenda"><span><i style="background:var(--keluar)"></i>Keluar ke negara tersebut</span><span><i style="background:var(--masuk)"></i>Masuk dari negara tersebut</span><span class="kanan">Neto adalah arus masuk dikurangi arus keluar</span></div>
           <div class="grafik" id="grafik-yurisdiksi"></div>
@@ -112,15 +106,11 @@
           <div>
             <div class="kicker">Periode kebijakan</div>
             <h2 id="judul-periode">Perubahan pola antarperiode</h2>
-            <p>Garis waktu berikut menampilkan arus dengan exchange luar negeri, lengkap dengan pita untuk setiap periode regulasi dan perpajakan serta penanda peristiwa penting di pasar global. Perbandingan antarperiode ini bersifat deskriptif dan tidak membuktikan hubungan sebab-akibat.</p>
+            <p>Batang di atas garis nol adalah arus masuk dari exchange luar negeri, sedangkan batang di bawahnya adalah arus keluar. Pita abu-abu menandai periode regulasi dan perpajakan, dan nomor bulat menandai peristiwa penting. Perbandingan antarperiode bersifat deskriptif dan tidak membuktikan hubungan sebab-akibat.</p>
           </div>
         </div>
         <div class="panel isi ungkap">
-          <div class="legenda">
-            <span><i class="garis-l" style="background:var(--masuk)"></i>Masuk dari exchange luar negeri</span>
-            <span><i class="garis-l" style="background:var(--keluar)"></i>Keluar ke exchange luar negeri</span>
-            <span><i class="penanda-legenda"></i>Peristiwa penting</span>
-          </div>
+          <div class="legenda" id="legenda-periode"></div>
           <div class="grafik" id="grafik-periode"></div>
           <ol class="daftar-peristiwa" id="daftar-peristiwa"></ol>
         </div>
@@ -141,6 +131,7 @@
           </div>
         </div>
         <div class="panel isi ungkap">
+          <p class="wawasan" id="wawasan-aset"></p>
           <div class="legenda" id="legenda-aset"></div>
           <div class="grafik" id="grafik-aset"></div>
         </div>
@@ -155,6 +146,7 @@
           </div>
         </div>
         <div class="panel isi ungkap">
+          <p class="wawasan" id="wawasan-risiko"></p>
           <div class="kisi-metrik kecil" id="kpi-risiko"></div>
           <div class="gulir" style="margin-top:18px"><table class="data" id="tabel-risiko"></table></div>
         </div>
@@ -176,17 +168,32 @@
         <div>
           <div class="kicker">Minat pencarian</div>
           <h2 id="judul-tren">Exchange lokal dan luar negeri di mata pengguna Indonesia</h2>
-          <p>Bagian ini membandingkan minat pencarian Google di Indonesia terhadap seluruh exchange lokal yang berizin atau terdaftar di OJK dan exchange luar negeri yang banyak dipakai pengguna Indonesia. Minat pencarian bukan ukuran jumlah pengguna atau nilai transaksi, tetapi dapat memberi indikasi pergeseran preferensi platform, misalnya setelah perubahan tarif pajak.</p>
+          <p>Google Trends menunjukkan seberapa sering orang di Indonesia mencari nama sebuah exchange. Angkanya bukan jumlah pengguna atau nilai transaksi, tetapi bagian ini menguji dulu apakah minat pencarian bergerak seiring nilai transaksi resmi, lalu memakainya untuk melihat pergeseran antara exchange lokal dan luar negeri.</p>
         </div>
       </div>
-      <div class="panel isi ungkap" id="panel-tren">
-        <div class="kisi-metrik kecil" id="kpi-tren"></div>
-        <div class="legenda" id="legenda-tren" style="margin-top:16px"></div>
-        <div class="grafik" id="grafik-tren"></div>
-        <h3 class="judul-sub">Pangsa minat per exchange, 12 bulan terakhir</h3>
-        <div class="legenda" id="legenda-pangsa"></div>
-        <ol class="daftar-pangsa" id="daftar-pangsa"></ol>
-        <p class="bantu" id="ket-tren"></p>
+      <div id="panel-tren">
+        <div class="kisi-metrik ungkap" id="kpi-tren"></div>
+        <div class="kisi-2 lebar-kiri" style="margin-top:20px">
+          <div class="panel isi ungkap">
+            <h3>Porsi minat: lokal dan luar negeri</h3>
+            <p class="bantu">Setiap bulan, minat pencarian seluruh exchange dibagi menjadi bagian exchange lokal (bawah) dan exchange luar negeri (atas). Garis putus-putus menandai perubahan ketentuan pajak.</p>
+            <div class="legenda" id="legenda-tren"></div>
+            <div class="grafik" id="grafik-tren"></div>
+          </div>
+          <div class="panel isi ungkap">
+            <h3>Apakah minat mengikuti transaksi?</h3>
+            <p class="bantu">Setiap titik adalah satu tahun: rata-rata minat pencarian exchange lokal dibandingkan nilai transaksi exchange berizin menurut OJK.</p>
+            <div class="grafik" id="grafik-validasi"></div>
+            <p class="wawasan kecil" id="wawasan-validasi"></p>
+          </div>
+        </div>
+        <div class="panel isi ungkap" style="margin-top:20px">
+          <h3>Pangsa minat per exchange, 12 bulan terakhir</h3>
+          <div class="legenda" id="legenda-pangsa"></div>
+          <ol class="daftar-pangsa" id="daftar-pangsa"></ol>
+          <details class="lainnya-pangsa" id="lainnya-pangsa" hidden><summary></summary><ol class="daftar-pangsa" id="daftar-pangsa-kecil"></ol></details>
+          <p class="bantu" id="ket-tren" style="margin-top:18px"></p>
+        </div>
       </div>
     </section>
   </div>
