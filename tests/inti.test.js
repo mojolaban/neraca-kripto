@@ -364,3 +364,36 @@ test("riwayat Bitcoin beralih ke blockchain.info saat kuota mempool habis", asyn
   const tanpaBci = { mp: klien.mp, bci: null };
   await assert.rejects(riwayatPihak({ rantai: "bitcoin", alamat: A, aset: {}, klien: tanpaBci, halaman: 1 }), /Kuota/);
 });
+
+test("label: CMC Proof of Reserves, Spellbook, dan baris manual protokol", async () => {
+  const L = await import("../web/js/inti/label.js");
+  const cmc = L.dariCmcAssets({ data: [
+    { wallet_address: "bc1qsintetis000000000000000000000000000000", platform: { name: "Bitcoin" } },
+    { wallet_address: "0x00000000000000000000000000000000000000aa", platform: { name: "Ethereum" } },
+    { wallet_address: "0x00000000000000000000000000000000000000aa", platform: { name: "Ethereum" } },
+    { wallet_address: "rSintetis", platform: { name: "XRP Ledger" } },
+  ] }, "indodax");
+  assert.equal(cmc.length, 2);
+  assert.ok(cmc.every((x) => x.entitas === "indodax" && x.sumber === "cmc-por"));
+  const cocok = (n) => (/^indodax/i.test(n) ? "indodax" : null);
+  const sb = L.dariSpellbook(`    , (0x00000000000000000000000000000000000000bb, 'Indodax', 'Indodax 1', 'x', date '2022-08-28')
+    , (0x00000000000000000000000000000000000000cc, 'Binance', 'Binance 1', 'x', date '2022-08-28')`, "evm", cocok);
+  assert.equal(sb.length, 1); assert.equal(sb[0].keyakinan, "sedang");
+  const m = L.dariManual([{ rantai: "evm", alamat: "0x00000000000000000000000000000000000000DD", entitas: "protokol:phishing", peran: "Peretas", keyakinan: "tinggi" }]);
+  assert.equal(m[0].protokol, "phishing"); assert.equal(m[0].entitas, undefined);
+});
+
+test("Bitcoin: penyedia Esplora berkunci ikut digilir dengan header token", async () => {
+  const dipanggil = [];
+  const ambil = async (url, o = {}) => {
+    dipanggil.push([new URL(url).hostname, o.headers?.authorization || ""]);
+    if (url.includes("login.blockstream.com")) return { ok: true, status: 200, text: async () => JSON.stringify({ access_token: "tok", expires_in: 300 }) };
+    if (url.includes("mempool.space")) throw new TypeError("fetch failed");
+    return { ok: true, status: 200, text: async () => "[]" };
+  };
+  const { tokenBlockstream, DASAR_BLOCKSTREAM_ENT } = await import("../web/js/inti/sumber.js");
+  const mp = mempool({ ambil, dasar: ["https://mempool.space/api"], batasGagal: 1, pembatas: buatPembatas({ qps: 1000, nama: "uji" }),
+    tambahan: [{ dasar: DASAR_BLOCKSTREAM_ENT, pembatas: buatPembatas({ qps: 1000, nama: "ent" }), header: tokenBlockstream({ ambil, id: "a", rahasia: "b" }) }] });
+  assert.deepEqual(await mp.txs("bc1qx"), []);
+  assert.ok(dipanggil.some(([h, a]) => h === "enterprise.blockstream.info" && a === "Bearer tok"));
+});

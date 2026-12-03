@@ -160,12 +160,14 @@ export function keEsplora(t) {
  * karena keduanya membaca node Bitcoin penuh. `pembatas` boleh satu pembatas bersama atau
  * objek {hostname: pembatas}. Penyedia yang kuotanya habis atau gagal beruntun dilewati.
  */
-export function mempool({ ambil = fetch, pembatas, dasar = DASAR_ESPLORA, batasGagal = 3 }) {
+export function mempool({ ambil = fetch, pembatas, dasar = DASAR_ESPLORA, batasGagal = 3, tambahan = [] }) {
   const daftar = (Array.isArray(dasar) ? dasar : [dasar]).map((d) => {
     const host = new URL(d).hostname;
     const pb = pembatas?.tunggu ? pembatas : pembatas?.[host] || null;
     return { dasar: d, host, pb, habis: false, gagal: 0 };
   });
+  // penyedia Esplora berkunci (misalnya Blockstream Explorer API): {dasar, pembatas, header: async () => ({...})}
+  for (const t of tambahan) daftar.push({ dasar: t.dasar, host: new URL(t.dasar).hostname + (t.nama ? `#${t.nama}` : ""), pb: t.pembatas || null, header: t.header, habis: false, gagal: 0 });
   let giliran = 0;
   const hidup = () => daftar.filter((p) => !p.habis && p.gagal < batasGagal);
   return {
@@ -179,7 +181,7 @@ export function mempool({ ambil = fetch, pembatas, dasar = DASAR_ESPLORA, batasG
         if (p.habis || p.gagal >= batasGagal) continue;
         const url = `${p.dasar}/address/${alamat}/txs/chain${setelah ? "/" + setelah : ""}`;
         try {
-          const j = await panggil(ambil, url, { pembatas: p.pb, percobaan: 3 });
+          const j = await panggil(ambil, url, { pembatas: p.pb, percobaan: 3, header: p.header ? await p.header() : {} });
           p.gagal = 0;
           giliran = (giliran + coba + 1) % daftar.length;
           return j;
@@ -199,13 +201,32 @@ export function mempool({ ambil = fetch, pembatas, dasar = DASAR_ESPLORA, batasG
   };
 }
 
+/**
+ * Token akses Blockstream Explorer API (paket gratis 500.000 panggilan per bulan, perlu registrasi).
+ * Kredensial client_id/client_secret ditukar dengan token OAuth yang berlaku sekitar 5 menit.
+ */
+export const DASAR_BLOCKSTREAM_ENT = "https://enterprise.blockstream.info/api";
+export function tokenBlockstream({ ambil = fetch, id, rahasia, url = "https://login.blockstream.com/realms/blockstream-public/protocol/openid-connect/token" }) {
+  let token = null, kedaluwarsa = 0;
+  return async () => {
+    if (!token || Date.now() > kedaluwarsa) {
+      const r = await ambil(url, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: id, client_secret: rahasia, grant_type: "client_credentials", scope: "openid" }).toString() });
+      if (!r.ok) throw new GalatSumber(`Token Blockstream ditolak (${r.status})`, { status: "tak-terjangkau" });
+      const j = JSON.parse(await r.text());
+      token = j.access_token; kedaluwarsa = Date.now() + Math.max(30, (j.expires_in || 300) - 30) * 1000;
+    }
+    return { authorization: `Bearer ${token}` };
+  };
+}
+
 // BlockCypher, endpoint Address Full: cadangan keempat. Paket gratis tanpa token 3 panggilan/detik
 // dan 100 panggilan/jam (https://www.blockcypher.com/dev/bitcoin/). Paginasi mundur dengan
 // before = tinggi blok; maksimum 50 tx per halaman. Masukan dan keluaran tx besar dipotong
 // BlockCypher, jadi tautan next_inputs/next_outputs diikuti sampai lengkap agar nilai akurat.
 export const HALAMAN_BCY = 50;
-export function blockcypher({ ambil = fetch, pembatas, dasar = "https://api.blockcypher.com/v1/btc/main" } = {}) {
-  const minta = (url) => panggil(ambil, url, { pembatas, percobaan: 3, jedaBatas: 20000 });
+export function blockcypher({ ambil = fetch, pembatas, dasar = "https://api.blockcypher.com/v1/btc/main", token = null } = {}) {
+  // token gratis (registrasi) menaikkan batas dari 100 menjadi sekitar 500 panggilan per jam
+  const minta = (url) => panggil(ambil, token ? `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}` : url, { pembatas, percobaan: 3, jedaBatas: 20000 });
   const lengkapi = async (t) => {
     let n = 0;
     while (t.next_inputs && n++ < 20) { const j = await minta(t.next_inputs); t.inputs.push(...(j.inputs || [])); t.next_inputs = j.next_inputs; }

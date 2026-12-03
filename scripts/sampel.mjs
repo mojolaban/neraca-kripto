@@ -11,7 +11,7 @@
 
 import { join } from "node:path";
 import { konfigurasi, baca, tulis, log, tenggat, argumen, CACHE, TERBIT } from "./umum.mjs";
-import { etherscan, trongrid, mempool, blockchainInfo, blockcypher, buatPembatas, GalatSumber } from "../web/js/inti/sumber.js";
+import { etherscan, trongrid, mempool, blockchainInfo, blockcypher, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber } from "../web/js/inti/sumber.js";
 import { indeks } from "../web/js/inti/label.js";
 import { buatPenilai } from "../web/js/inti/nilai.js";
 import { buatKlasifikasi } from "../web/js/inti/agregat.js";
@@ -103,9 +103,10 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const klien = {
     es: env.ETHERSCAN_API_KEY ? etherscan({ kunci: env.ETHERSCAN_API_KEY, ambil, pembatas: pb.etherscan }) : null,
     tg: trongrid({ kunci: env.TRONGRID_API_KEY, ambil, pembatas: pb.trongrid }),
-    mp: mempool({ ambil, pembatas: { "mempool.space": pb.mempool, "blockstream.info": pb.blockstream } }),
+    mp: mempool({ ambil, pembatas: { "mempool.space": pb.mempool, "blockstream.info": pb.blockstream },
+      tambahan: env.BLOCKSTREAM_CLIENT_ID && env.BLOCKSTREAM_CLIENT_SECRET ? [{ dasar: DASAR_BLOCKSTREAM_ENT, nama: "kunci", pembatas: buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(ang.blockstream_kunci || 0), nama: "blockstream_kunci" }), header: tokenBlockstream({ ambil, id: env.BLOCKSTREAM_CLIENT_ID, rahasia: env.BLOCKSTREAM_CLIENT_SECRET }) }] : [] }),
     bci: (ang.blockchain_info || arg.kuota_bci) ? blockchainInfo({ ambil, pembatas: pb.blockchain_info }) : null,
-    bcy: (ang.blockcypher || arg.kuota_bcy) ? blockcypher({ ambil, pembatas: pb.blockcypher }) : null,
+    bcy: (ang.blockcypher || arg.kuota_bcy) ? blockcypher({ ambil, pembatas: pb.blockcypher, token: env.BLOCKCYPHER_TOKEN || null }) : null,
   };
   const sudahLog = new Set();
   klien.saatBeralih = (e, ke = "blockchain.info") => { if (!sudahLog.has(ke)) { sudahLog.add(ke); log(`sampel: bitcoin beralih ke ${ke} (${e.message})`); } };

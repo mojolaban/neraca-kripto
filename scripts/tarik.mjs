@@ -10,7 +10,7 @@
 import { join } from "node:path";
 import { konfigurasi, baca, tulis, log, tenggat, argumen, CACHE, TERBIT } from "./umum.mjs";
 import { migrasiCache, VERSI_NORMALISASI } from "./migrasi.mjs";
-import { etherscan, trongrid, mempool, blockchainInfo, blockcypher, buatPembatas, GalatSumber, HALAMAN_BCI } from "../web/js/inti/sumber.js";
+import { etherscan, trongrid, mempool, blockchainInfo, blockcypher, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber, HALAMAN_BCI } from "../web/js/inti/sumber.js";
 import { dariEtherscanTx, dariEtherscanToken, dariTronTrc20, dariTronTrx, dariMempool } from "../web/js/inti/normalisasi.js";
 import { indeks } from "../web/js/inti/label.js";
 import { buatPenilai } from "../web/js/inti/nilai.js";
@@ -65,9 +65,14 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const kunciTg = env.TRONGRID_API_KEY;
   const es = kunciEs ? etherscan({ kunci: kunciEs, ambil, pembatas: pb.etherscan }) : null;
   const tg = trongrid({ kunci: kunciTg, ambil, pembatas: pb.trongrid });
-  const mp = mempool({ ambil, pembatas: { "mempool.space": pb.mempool, "blockstream.info": pb.blockstream } });
-  const bcy = blockcypher({ ambil, pembatas: pb.blockcypher });
+  // Blockstream Explorer API berkunci (opsional, gratis 500.000 panggilan/bulan) ikut digilir bersama penyedia publik.
+  const bsEnt = env.BLOCKSTREAM_CLIENT_ID && env.BLOCKSTREAM_CLIENT_SECRET
+    ? [{ dasar: DASAR_BLOCKSTREAM_ENT, nama: "kunci", pembatas: buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(parameter.anggaran.tarik.blockstream_kunci || 0), nama: "blockstream_kunci" }), header: tokenBlockstream({ ambil, id: env.BLOCKSTREAM_CLIENT_ID, rahasia: env.BLOCKSTREAM_CLIENT_SECRET }) }]
+    : [];
+  const mp = mempool({ ambil, pembatas: { "mempool.space": pb.mempool, "blockstream.info": pb.blockstream }, tambahan: bsEnt });
+  const bcy = blockcypher({ ambil, pembatas: pb.blockcypher, token: env.BLOCKCYPHER_TOKEN || null });
   const bcyAktif = Number(arg.kuota_bcy || parameter.anggaran.tarik.blockcypher || 0) > 0;
+  if (bsEnt.length) log("bitcoin: Blockstream Explorer API berkunci aktif");
   const bci = blockchainInfo({ ambil, pembatas: pb.blockchain_info });
   const bciAktif = Number(arg.kuota_bci || parameter.anggaran.tarik.blockchain_info || 0) > 0;
   if (!es) log("ETHERSCAN_API_KEY tidak ada; rantai EVM dilewati.");

@@ -112,10 +112,14 @@ export function dariPorBinance(json) {
 
 /** CSV manual: rantai,alamat,entitas,peran,dasar,tanggal_cek */
 export function dariManual(baris) {
-  return baris.filter((r) => DIDUKUNG.has(r.rantai) && r.alamat && r.entitas).map((r) => ({
-    rantai: r.rantai, alamat: normal(r.alamat), entitas: r.entitas, nama: r.peran || r.entitas,
-    sumber: "manual", keyakinan: r.keyakinan || "tinggi", dasar: r.dasar, tanggal_cek: r.tanggal_cek,
-  }));
+  // entitas "protokol:<id>" menandai alamat protokol atau risiko (misalnya peretas), bukan entitas exchange
+  return baris.filter((r) => DIDUKUNG.has(r.rantai) && r.alamat && r.entitas).map((r) => {
+    const protokol = r.entitas.startsWith("protokol:") ? r.entitas.slice(9) : null;
+    return {
+      rantai: r.rantai, alamat: normal(r.alamat), ...(protokol ? { protokol } : { entitas: r.entitas }), nama: r.peran || r.entitas,
+      sumber: "manual", keyakinan: r.keyakinan || "tinggi", dasar: r.dasar, tanggal_cek: r.tanggal_cek,
+    };
+  });
 }
 
 const URUT_KEYAKINAN = { tinggi: 3, sedang: 2, rendah: 1 };
@@ -196,6 +200,37 @@ export function dariDarklist(json) {
   for (const r of Array.isArray(json) ? json : []) {
     if (!/^0x[0-9a-fA-F]{40}$/.test(r?.address || "")) continue;
     out.push({ rantai: "ethereum", alamat: normal(r.address), protokol: "phishing", nama: String(r.comment || "Darklist").slice(0, 120), sumber: "mew-darklist", keyakinan: "sedang" });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// CoinMarketCap /v1/exchange/assets: dompet Proof of Reserves yang dilaporkan exchange sendiri.
+const PLATFORM_CMC = { ethereum: "ethereum", tron: "tron", bitcoin: "bitcoin", polygon: "polygon", "polygon pos": "polygon", arbitrum: "arbitrum", "arbitrum one": "arbitrum" };
+export function dariCmcAssets(j, entitas) {
+  const out = [];
+  for (const w of j?.data || []) {
+    const p = String(w.platform?.name || "").toLowerCase();
+    const rantai = PLATFORM_CMC[p];
+    if (!rantai || !w.wallet_address) continue;
+    out.push({ rantai, alamat: normal(w.wallet_address), entitas, nama: `${entitas} PoR`, sumber: "cmc-por", keyakinan: "tinggi" });
+  }
+  return [...new Map(out.map((x) => [x.rantai + x.alamat, x])).values()];
+}
+
+// Dune Spellbook (cex_*_addresses.sql): tuple (alamat, 'Entitas', 'Nama', 'penyumbang', date '...').
+// Nama entitas dicocokkan ke daftar entitas situs ini lewat pola nama.
+export function dariSpellbook(teks, rantai, cocok) {
+  const out = [];
+  const re = /\(\s*(0x[0-9a-fA-F]{40}|'[^']+')\s*,\s*'([^']+)'\s*,\s*'([^']*)'/g;
+  for (const m of String(teks || "").matchAll(re)) {
+    const alamat = m[1].replace(/'/g, "");
+    const e = cocok(m[2]) || cocok(m[3]);
+    if (!e) continue;
+    let r = rantai;
+    if (rantai === "auto") r = /^0x/.test(alamat) ? "evm" : /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(alamat) ? "tron" : /^(bc1|[13])/.test(alamat) ? "bitcoin" : null;
+    if (!r) continue;
+    out.push({ rantai: r, alamat: normal(alamat), entitas: e, nama: m[3] || m[2], sumber: "dune-spellbook", keyakinan: "sedang" });
   }
   return out;
 }

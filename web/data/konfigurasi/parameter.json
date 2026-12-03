@@ -94,6 +94,7 @@
       "trongrid": 40000,
       "mempool": 1500,
       "blockstream": 1500,
+      "blockstream_kunci": 9000,
       "blockchain_info": 180,
       "blockcypher": 90,
       "menit": 210,
@@ -104,6 +105,7 @@
       "trongrid": 12000,
       "mempool": 800,
       "blockstream": 800,
+      "blockstream_kunci": 3000,
       "blockchain_info": 100,
       "blockcypher": 90,
       "menit": 90
@@ -133,5 +135,10 @@
     "tengah": "Memakai nilai yang paling didukung sumber yang ada dan rasio sampling apa adanya. Angka utama di seluruh situs memakai skenario ini.",
     "tinggi": "Memakai nilai yang menghasilkan arus lintas negara paling besar: peluang residensi Indonesia paling rendah, rasio sampling ditambah 1,645 standard error, dan porsi pasar tercakup paling kecil. Cocok sebagai batas atas.",
     "catatan": "Rentang rendah–tinggi bukan selang kepercayaan statistik. Rentang ini hasil menjalankan model dengan dua set asumsi ekstrem. Geseran 1,645 standard error mencakup sekitar 90% ketidakpastian sampling."
+  },
+  "sumber_label": {
+    "dasar": "Sumber label tambahan. Dune Spellbook (daftar alamat exchange yang dikurasi komunitas) berlisensi Business Source License 1.1 yang tidak mengizinkan pemakaian untuk platform data yang dibuka ke pihak lain; lisensinya berubah menjadi GPL v3 pada 3 Maret 2027, sehingga sumber ini baru dipakai sejak tanggal itu.",
+    "spellbook_mulai": "2027-03-03",
+    "lisensi_spellbook": "https://github.com/duneanalytics/spellbook/blob/main/LICENSE"
   }
 }
