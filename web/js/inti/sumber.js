@@ -24,15 +24,20 @@ export class GalatSumber extends Error {
 const tidur = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Pembatas laju sederhana: paling banyak `qps` panggilan per detik dan kuota total. */
-export function buatPembatas({ qps, kuota = Infinity, nama }) {
+export function buatPembatas({ qps, kuota = Infinity, nama, batasDitolak = 3 }) {
   let berikut = 0;
   let terpakai = 0;
+  let ditolak = 0; // panggilan beruntun yang tetap 429 setelah semua percobaan ulang
   return {
     nama,
     get terpakai() { return terpakai; },
     get sisa() { return kuota - terpakai; },
+    /** Catat hasil akhir panggilan. Penolakan 429 beruntun berarti kuota harian penyedia habis. */
+    catat(ok, status) { ditolak = ok ? 0 : status === 429 ? ditolak + 1 : ditolak; },
+    get diblokir() { return ditolak >= batasDitolak; },
     async tunggu() {
       if (terpakai >= kuota) throw new GalatSumber(`Kuota ${nama} habis (${kuota}).`, { status: "kuota" });
+      if (ditolak >= batasDitolak) throw new GalatSumber(`Penyedia ${nama} terus menolak (429); kuota harian dianggap habis.`, { status: "kuota" });
       terpakai++;
       const kini = Date.now();
       const giliran = Math.max(kini, berikut);
@@ -54,13 +59,17 @@ async function panggil(ambil, url, { header = {}, pembatas, percobaan = 5, jedaB
       await tidur(tunda); tunda *= 2; continue;
     }
     if (r.status === 429 || r.status === 403 || r.status >= 500) {
-      if (i + 1 >= percobaan) throw new GalatSumber(`Penyedia menjawab ${r.status}`, { status: r.status, dapatDiulang: true });
+      if (i + 1 >= percobaan) {
+        pembatas?.catat?.(false, r.status);
+        throw new GalatSumber(`Penyedia menjawab ${r.status}`, { status: r.status, dapatDiulang: true });
+      }
       // TronGrid dapat menangguhkan key selama ~30 detik setelah batas frekuensi terlampaui;
       // jeda awal yang lebih panjang untuk 429/403 menghindari percobaan ulang yang sia-sia.
       if (r.status < 500) tunda = Math.max(tunda, jedaBatas);
       await tidur(tunda); tunda *= 2; continue;
     }
     if (!r.ok) throw new GalatSumber(`Penyedia menjawab ${r.status} untuk ${url.split("?")[0]}`, { status: r.status });
+    pembatas?.catat?.(true);
     const teks = await r.text();
     try { return JSON.parse(teks); } catch { throw new GalatSumber(`Jawaban bukan JSON dari ${url.split("?")[0]}`); }
   }
