@@ -444,3 +444,12 @@ test("label publik Tronscan dicocokkan dengan pola entitas", async () => {
   assert.ok(h.label.every((l) => l.rantai === "tron" && l.keyakinan === "sedang"));
   assert.deepEqual(h.takDikenal.map((x) => x.tag), ["Exchange Tak Dikenal"]);
 });
+
+test("pembatas: penolakan 429 beruntun dianggap kuota harian habis", async () => {
+  const { buatPembatas, GalatSumber } = await import("../web/js/inti/sumber.js");
+  const pb = buatPembatas({ qps: 1e6, nama: "uji", batasDitolak: 2 });
+  pb.catat(false, 429); pb.catat(true); pb.catat(false, 429);
+  await pb.tunggu();
+  pb.catat(false, 429);
+  await assert.rejects(pb.tunggu(), (e) => e instanceof GalatSumber && e.status === "kuota");
+});
