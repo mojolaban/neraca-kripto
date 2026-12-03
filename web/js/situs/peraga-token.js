@@ -1,0 +1,349 @@
+// Peraga Panduan lanjutan: mengapa token bernilai rupiah, siklus hidup token
+// (mint, penawaran, airdrop, staking, wrapping, fork, burn), dan NFT.
+import { el } from "./umum.js";
+import { WARNA, kurangi, panggung, bingkai, pemutar, lembut, bulatan, partikel, tulis, kotak } from "./peraga-mesin.js";
+
+const acak = (benih) => { let x = benih >>> 0; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; };
+const fmt = (v, d = 0) => v.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/** Tiga kolom penjelasan: apa yang terjadi, jejak on-chain, catatan pajak. */
+function tigaKolom(x) {
+  return el("div", { class: "peraga-ket tiga" },
+    el("div", {}, el("h4", {}, "Apa yang terjadi"), el("p", {}, x.kerja)),
+    el("div", { class: "terlihat" }, el("h4", {}, "Jejak di blockchain"), el("p", {}, x.jejak)),
+    el("div", { class: "telusur" }, el("h4", {}, "Catatan pajak"), el("p", {}, x.pajak)));
+}
+
+// Gambar dasar: wallet (lingkaran berlabel), kontrak (kotak), koin bergerak.
+function wallet(ctx, x, y, r, label, k, warna = WARNA.kripto) {
+  bulatan(ctx, x, y, r, "rgba(255,255,255,.05)", warna, 2);
+  tulis(ctx, label, x, y + r + 14 * Math.max(0.8, k), { ukuran: Math.max(11, 13 * k) });
+}
+function kontrak(ctx, x, y, w, h, judul, k, warna = WARNA.ungu) {
+  kotak(ctx, x - w / 2, y - h / 2, w, h, 12 * k, "rgba(199,125,255,.10)", warna);
+  tulis(ctx, judul, x, y, { ukuran: Math.max(11, 14 * k), tebal: 700, warna: WARNA.teks });
+}
+function koin(ctx, x, y, r, warna, teks) {
+  bulatan(ctx, x, y, r, warna, "rgba(255,255,255,.7)", 1.5);
+  if (teks && r > 7) tulis(ctx, teks, x, y + 0.5, { ukuran: Math.max(8, r * 0.9), tebal: 800, warna: "#0B1B2E" });
+}
+const lerp = (a, b, t) => a + (b - a) * t;
+const gerak = (a, b, t, lengkung = 0) => {
+  const u = lembut(Math.max(0, Math.min(1, t)));
+  return { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u) - Math.sin(Math.PI * u) * lengkung };
+};
+
+// ---------------------------------------------------------------------------
+// 1. Dari kode menjadi rupiah
+
+const SUMBER_NILAI = [
+  { id: "langka", n: "Kelangkaan yang bisa diperiksa", t: "Jumlah Bitcoin dibatasi 21 juta dan jadwal penerbitannya tertulis di kode. Siapa pun bisa memeriksa total pasokan langsung di blockchain, sehingga kelangkaannya tidak bergantung pada janji siapa pun." },
+  { id: "guna", n: "Kegunaan di jaringan", t: "Untuk memakai Ethereum atau TRON, pengguna wajib membayar biaya dengan ETH atau TRX. Makin ramai jaringan dipakai, makin banyak orang yang membutuhkan token itu." },
+  { id: "jamin", n: "Jaminan dan hak tebus", t: "Stablecoin seperti USDT bernilai sekitar 1 dolar karena penerbit berjanji menebusnya 1:1 dengan cadangan kas dan surat berharga. Bila harga pasar menyimpang, pelaku arbitrase menarik harganya kembali." },
+  { id: "percaya", n: "Kepercayaan dan ekspektasi", t: "Pada akhirnya harga adalah kesepakatan pembeli dan penjual. Memecoin hampir hanya bertumpu pada sentimen, sehingga harganya bisa naik atau jatuh berlipat dalam hitungan hari." },
+];
+
+export function nilaiFiat(figura) {
+  const isi = bingkai(figura, { judul: "Dari kode menjadi rupiah" });
+  const S = { jenis: "kripto", tekanan: 0, harga: 1000, riwayat: [], jam: 0, order: [], transaksi: [], sisa: 0, arb: [] };
+  const pilih = el("div", { class: "peraga-pilih", role: "tablist" });
+  [["kripto", "Token biasa (mis. BTC)"], ["stable", "Stablecoin (mis. USDT)"]].forEach(([id, n]) => pilih.append(el("button", { type: "button", role: "tab", "data-id": id, "aria-selected": String(id === S.jenis), onclick: () => setJenis(id) }, n)));
+  const geser = el("input", { type: "range", min: -100, max: 100, value: 0, step: 1, "aria-label": "Tekanan beli atau jual" });
+  const label = el("output", {}, "Seimbang");
+  geser.addEventListener("input", () => { S.tekanan = Number(geser.value) / 100; label.textContent = S.tekanan > 0.15 ? "Lebih banyak pembeli" : S.tekanan < -0.15 ? "Lebih banyak penjual" : "Seimbang"; });
+  const kejut = (v) => { S.tekanan = v; geser.value = String(v * 100); geser.dispatchEvent(new Event("input")); };
+  const tombol = el("div", { class: "peraga-pilih kedua" },
+    el("button", { type: "button", onclick: () => kejut(0.8) }, "Kabar baik: pembeli berdatangan"),
+    el("button", { type: "button", onclick: () => kejut(-0.8) }, "Panik: semua ingin menjual"),
+    el("button", { type: "button", onclick: () => kejut(0) }, "Kembali seimbang"));
+  const kanvas = el("canvas", { class: "peraga-kanvas", role: "img", "aria-label": "Animasi order book: pesanan beli dan jual bertemu dan membentuk harga" });
+  const ket = el("p", { class: "peraga-ringkas besar", "aria-live": "polite" });
+  const kartu = el("ul", { class: "kartu-nilai" }, ...SUMBER_NILAI.map((s) => el("li", { "data-id": s.id }, el("b", {}, s.n), el("p", {}, s.t))));
+  isi.append(el("p", { class: "peraga-ringkas" }, "Blockchain hanya mencatat siapa memegang berapa token; di dalamnya tidak ada harga rupiah. Harga lahir di luar blockchain, di exchange, ketika orang yang ingin membeli bertemu orang yang ingin menjual. Geser tekanan pasar dan lihat harga terbentuk."),
+    pilih, el("div", { class: "zona-kendali" }, el("label", { class: "geser" }, "Tekanan pasar ", label, geser), tombol), el("div", { class: "peraga-layar" }, kanvas), ket, kartu);
+  const tulisKet = () => {
+    ket.textContent = S.jenis === "stable"
+      ? "Stablecoin juga diperdagangkan bebas, tetapi bila harganya naik di atas Rp16.000 (setara 1 dolar), pelaku arbitrase membeli dari penerbit lalu menjual di pasar; bila turun, mereka membeli murah di pasar lalu menebusnya ke penerbit. Arus inilah (titik kuning) yang menarik harga kembali ke patokan, selama penerbit dipercaya sanggup menebus."
+      : "Setiap titik hijau adalah pesanan beli dan setiap titik oranye pesanan jual. Saat keduanya bertemu di harga yang sama, terjadi transaksi dan harga terakhir itulah yang disebut harga pasar. Inilah harga yang dipakai situs ini untuk mengubah jumlah token menjadi dolar dan rupiah, dengan harga harian dari penyedia data harga.";
+    kartu.querySelectorAll("li").forEach((li) => li.classList.toggle("sorot", S.jenis === "stable" ? li.dataset.id === "jamin" : li.dataset.id !== "jamin"));
+  };
+  const setJenis = (id) => { S.jenis = id; S.harga = id === "stable" ? 16000 : 1000; S.riwayat = []; S.order = []; pilih.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.id === id))); tulisKet(); };
+  const r = acak(5);
+  tulisKet();
+  panggung(kanvas, (s, dt) => {
+    const { ctx, W, H, k } = s;
+    S.jam += dt;
+    const patok = 16000;
+    // dinamika harga
+    if (!kurangi()) {
+      const derau = (r() - 0.5) * 0.004;
+      if (S.jenis === "stable") {
+        S.harga *= 1 + derau * 0.4 + S.tekanan * 0.0025 * dt * 10;
+        const selisih = (S.harga - patok) / patok;
+        S.harga -= selisih * patok * Math.min(1, dt * 1.6); // arbitrase menarik ke patokan
+        if (Math.abs(selisih) > 0.002 && r() < dt * 6) S.arb.push({ t: 0, naik: selisih > 0 });
+      } else S.harga *= 1 + derau + S.tekanan * 0.012 * dt;
+      S.sisa += dt;
+      if (S.sisa > 0.22) { S.sisa = 0; S.riwayat.push(S.harga); if (S.riwayat.length > 90) S.riwayat.shift(); }
+      // pesanan baru
+      const laju = 9 * dt;
+      if (r() < laju * (0.5 + Math.max(0, S.tekanan) * 0.8)) S.order.push({ sisi: "beli", t: 0, y: r() });
+      if (r() < laju * (0.5 + Math.max(0, -S.tekanan) * 0.8)) S.order.push({ sisi: "jual", t: 0, y: r() });
+    }
+    ctx.clearRect(0, 0, W, H);
+    const lebarBuku = Math.min(W * 0.46, 420 * Math.max(1, k)), x0 = 24, tengah = x0 + lebarBuku / 2, atas = 34, bawah = H - 24;
+    const yHarga = (atas + bawah) / 2;
+    tulis(ctx, "Order book di exchange", x0, atas - 18, { ukuran: Math.max(11, 13 * k), rata: "left", tebal: 700, warna: WARNA.teks });
+    // tingkat harga
+    const n = 9, tinggiTingkat = (bawah - atas) / (n * 2 + 1);
+    const desimal = S.jenis === "stable" ? 0 : 0;
+    const langkah = S.jenis === "stable" ? 20 : Math.max(1, S.harga * 0.004);
+    for (let i = -n; i <= n; i++) {
+      if (i === 0) continue;
+      const y = yHarga + i * tinggiTingkat;
+      const jual = i < 0;
+      const tekan = jual ? Math.max(0, -S.tekanan) : Math.max(0, S.tekanan);
+      const dalam = (0.35 + 0.65 * Math.abs(Math.sin(i * 1.7 + S.jam * 0.6))) * (1 + tekan * 1.4) / (1 + Math.abs(i) * 0.12);
+      const pj = Math.min(lebarBuku / 2 - 6, dalam * lebarBuku * 0.28);
+      kotak(ctx, jual ? tengah + 4 : tengah - 4 - pj, y - tinggiTingkat * 0.38, pj, tinggiTingkat * 0.76, 3, jual ? "rgba(228,106,46,.55)" : "rgba(47,196,174,.55)");
+      tulis(ctx, `Rp${fmt(S.harga - i * langkah, desimal)}`, jual ? tengah - 8 : tengah + 8, y, { ukuran: Math.max(9, 10.5 * k), rata: jual ? "right" : "left" });
+    }
+    kotak(ctx, x0, yHarga - tinggiTingkat * 0.55, lebarBuku, tinggiTingkat * 1.1, 6, "rgba(245,197,66,.14)", WARNA.kuning);
+    tulis(ctx, `Harga terakhir Rp${fmt(S.harga, 0)}`, tengah, yHarga, { ukuran: Math.max(11, 13.5 * k), tebal: 800, warna: WARNA.kuning });
+    tulis(ctx, "Pembeli (bid)", tengah - lebarBuku / 4, bawah + 12, { ukuran: Math.max(10, 11.5 * k), warna: WARNA.fiat });
+    tulis(ctx, "Penjual (ask)", tengah + lebarBuku / 4, atas + 4, { ukuran: Math.max(10, 11.5 * k), warna: WARNA.keluar });
+    // pesanan bergerak ke garis harga
+    S.order = S.order.filter((o) => {
+      o.t += dt * 0.8;
+      const yAwal = o.sisi === "beli" ? bawah : atas;
+      const xx = x0 + 20 + o.y * (lebarBuku - 40);
+      const yy = lerp(yAwal, yHarga, lembut(Math.min(1, o.t)));
+      partikel(ctx, { x: xx, y: yy }, o.sisi === "beli" ? WARNA.fiat : WARNA.keluar, 1 - Math.max(0, o.t - 1) * 3, 3);
+      if (o.t > 1 && !o.cocok) { o.cocok = true; S.transaksi.push({ x: xx, t: 0 }); }
+      return o.t < 1.3;
+    });
+    S.transaksi = S.transaksi.filter((t) => { t.t += dt * 2; bulatan(ctx, t.x, yHarga, 4 + t.t * 14, null, `rgba(245,197,66,${Math.max(0, 0.8 - t.t * 0.8)})`, 2); return t.t < 1; });
+    // grafik harga di kanan
+    const gx = x0 + lebarBuku + 40 * k, gw = W - gx - 20, gy = atas, gh = bawah - atas;
+    tulis(ctx, "Riwayat harga", gx, atas - 18, { ukuran: Math.max(11, 13 * k), rata: "left", tebal: 700, warna: WARNA.teks });
+    kotak(ctx, gx, gy, gw, gh, 10, "rgba(255,255,255,.03)", "rgba(255,255,255,.08)");
+    const R = S.riwayat.length ? S.riwayat : [S.harga];
+    const lo = Math.min(...R, S.jenis === "stable" ? patok * 0.985 : Infinity), hi = Math.max(...R, S.jenis === "stable" ? patok * 1.015 : -Infinity);
+    const span = Math.max(hi - lo, S.harga * (S.jenis === "stable" ? 0.03 : 0.08)) * 1.1;
+    const py = (v) => gy + gh - 12 - ((v - (lo + hi) / 2 + span / 2) / span) * (gh - 24);
+    if (S.jenis === "stable") {
+      ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.beginPath(); ctx.moveTo(gx, py(patok)); ctx.lineTo(gx + gw, py(patok)); ctx.stroke(); ctx.restore();
+      tulis(ctx, "Patokan 1 dolar", gx + gw - 8, py(patok) - 10, { ukuran: Math.max(10, 11 * k), rata: "right" });
+    }
+    ctx.strokeStyle = WARNA.kuning; ctx.lineWidth = 2.2; ctx.beginPath();
+    R.forEach((v, i) => { const xx = gx + 8 + (i / 89) * (gw - 16); i ? ctx.lineTo(xx, py(v)) : ctx.moveTo(xx, py(v)); }); ctx.stroke();
+    if (S.jenis === "stable") {
+      S.arb = S.arb.filter((a) => {
+        a.t += dt * 0.7;
+        const dari = a.naik ? { x: gx + gw / 2, y: bawah + 10 } : { x: gx + gw / 2, y: py(S.harga) };
+        const ke = a.naik ? { x: gx + gw / 2, y: py(S.harga) } : { x: gx + gw / 2, y: bawah + 10 };
+        partikel(ctx, gerak(dari, ke, a.t, 30), WARNA.kuning, 1 - a.t, 3);
+        return a.t < 1;
+      });
+      tulis(ctx, "Penerbit (cetak dan tebus 1:1)", gx + gw / 2, bawah + 14, { ukuran: Math.max(10, 11 * k), warna: WARNA.kuning });
+    }
+  }, { rasio: (w, p) => (p ? 0.5 : 0.52), tinggiMaya: 420, figura, lebarMin: 680 });
+}
+
+// ---------------------------------------------------------------------------
+// 2. Siklus hidup token
+
+const SIKLUS = [
+  { id: "mint", n: "Penerbitan (mint)", kerja: "Token baru dibuat oleh kontrak pintar penerbitnya, atau oleh jaringan sebagai imbalan bagi penambang dan validator. Pasokan total bertambah dan token langsung tercatat di alamat penerima.", jejak: "Transfer dari alamat nol (0x000…0000) ke penerima. Pasokan total dan setiap penerimaan terlihat di explorer.", pajak: "Penerbitan itu sendiri belum menghasilkan penghasilan bagi pemegang. Imbalan menambang adalah penghasilan; sejak 2026 dikenai tarif umum, dan jasa verifikasi penambang dikenai PPN (PMK 50/2025)." },
+  { id: "tawar", n: "Penawaran perdana: ICO, IEO, IDO", kerja: "Proyek menjual token baru untuk menghimpun dana. Pada ICO pembeli mengirim dana langsung ke kontrak proyek; pada IEO penjualan dilakukan lewat exchange terpusat yang memeriksa KYC; pada IDO lewat DEX atau launchpad tanpa perantara.", jejak: "ICO dan IDO meninggalkan jejak lengkap: dana masuk ke kontrak penjualan dan token keluar ke pembeli. IEO sebagian besar terjadi di pembukuan internal exchange.", pajak: "Bagi proyek, dana yang dihimpun perlu ditelaah: penjualan aset, utang, atau setoran modal. Bagi pembeli, harga perolehan menjadi dasar menghitung keuntungan saat token dijual." },
+  { id: "airdrop", n: "Airdrop", kerja: "Proyek membagikan token gratis ke banyak alamat, biasanya berdasarkan potret (snapshot) pemegang token lain atau pengguna aktif. Sebagian dikirim langsung, sebagian harus diklaim.", jejak: "Satu kontrak mengirim jumlah kecil ke ratusan atau ribuan alamat dalam waktu berdekatan. Pola ini mudah dikenali dan sering dipakai untuk mengelompokkan alamat.", pajak: "Token yang diterima gratis pada prinsipnya tambahan kemampuan ekonomis menurut UU PPh. Aturan khususnya belum ada, jadi nilai wajar saat diterima menjadi acuan yang lazim." },
+  { id: "stake", n: "Staking dan slashing", kerja: "Pemegang mengunci token pada jaringan proof of stake agar ikut memvalidasi transaksi dan menerima imbalan. Validator yang curang atau lalai dihukum dengan pemotongan sebagian jaminan (slashing).", jejak: "Setoran ke kontrak staking dan aliran imbalan berkala terlihat di chain. Di exchange, staking hanya tercatat di pembukuan internal.", pajak: "DJP menyatakan imbalan staking adalah objek pajak; PMK 50/2025 belum mengaturnya secara khusus, sehingga berlaku ketentuan umum. Jaminan yang terpotong dapat menjadi kerugian." },
+  { id: "wrap", n: "Wrapping (token terbungkus)", kerja: "Aset dari satu chain dikunci pada kustodian atau kontrak, lalu versi setaranya dicetak di chain lain, misalnya BTC menjadi WBTC di Ethereum. Saat dibuka, WBTC dibakar dan BTC dilepas kembali.", jejak: "Terlihat dua sisi: BTC masuk ke alamat kustodian di Bitcoin dan WBTC dicetak di Ethereum. Menghubungkan keduanya butuh data kustodian.", pajak: "Membungkus dan membuka bungkus tidak mengubah pemilik manfaat, sehingga umumnya bukan penjualan. Namun proses ini sering disertai swap yang menimbulkan keuntungan." },
+  { id: "fork", n: "Fork (percabangan chain)", kerja: "Ketika aturan jaringan berubah, chain bisa bercabang. Soft fork tetap kompatibel; hard fork yang tidak disepakati semua pihak memecah chain menjadi dua, seperti Bitcoin dan Bitcoin Cash pada 2017. Pemegang lama mendapat saldo di kedua chain.", jejak: "Riwayat sebelum titik pecah sama persis di kedua chain. Setelahnya, alamat yang sama memiliki saldo terpisah di dua jaringan.", pajak: "Koin baru hasil hard fork diterima tanpa membayar. Perlakuannya mirip airdrop: perlu ditentukan saat dan nilai pengakuannya, termasuk harga perolehan untuk penjualan berikutnya." },
+  { id: "burn", n: "Pembakaran (burn)", kerja: "Token dikirim ke alamat yang tidak bisa dibelanjakan atau dihapus oleh kontrak, sehingga pasokan berkurang secara permanen. Ada yang otomatis dari biaya transaksi (Ethereum sejak 2021) dan ada yang lewat pembelian kembali oleh penerbit.", jejak: "Transfer ke alamat nol atau alamat 0x…dEaD, dan penurunan pasokan total. Mudah dihitung dari explorer.", pajak: "Pembakaran tidak menimbulkan penghasilan bagi pemegang lain, meskipun harga bisa naik karena pasokan turun. Bagi penerbit yang membeli kembali lalu membakar, transaksi pembeliannya perlu dicatat." },
+];
+
+export function siklusToken(figura) {
+  const isi = bingkai(figura, { judul: "Siklus hidup token" });
+  const pilih = el("div", { class: "peraga-pilih", role: "tablist" });
+  const kanvas = el("canvas", { class: "peraga-kanvas", role: "img", "aria-label": "Animasi peristiwa dalam siklus hidup token" });
+  const ket = el("div");
+  const S = { id: "mint", t: 0, pasok: 1000 };
+  SIKLUS.forEach((x, i) => pilih.append(el("button", { type: "button", role: "tab", "data-id": x.id, onclick: () => set(x.id) }, el("b", {}, String(i + 1)), x.n)));
+  isi.append(el("p", { class: "peraga-ringkas" }, "Urutannya mengikuti perjalanan sebuah token: diciptakan, dijual pertama kali, dibagikan, dikunci untuk menghasilkan imbalan, dipindah ke chain lain, terbelah karena perubahan aturan, sampai dimusnahkan."), pilih, el("div", { class: "peraga-layar" }, kanvas), ket);
+  let pg;
+  const set = (id) => { S.id = id; S.t = 0; S.pasok = id === "burn" ? 1000 : 1000; pilih.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.id === id))); ket.replaceChildren(tigaKolom(SIKLUS.find((x) => x.id === id))); pg?.gambarUlang(); };
+  set("mint");
+  pg = panggung(kanvas, (s, dt) => {
+    const { ctx, W, H, k } = s;
+    S.t += kurangi() ? 0 : dt;
+    ctx.clearRect(0, 0, W, H);
+    const kk = Math.max(0.95, k * 1.3), ukur = Math.max(12, 15 * k);
+    const siklus = (p) => (kurangi() ? 0.6 : (S.t % p) / p);
+    if (S.id === "mint") {
+      const c = { x: W * 0.25, y: H / 2 };
+      kontrak(ctx, c.x, c.y, 170 * kk, 70 * kk, "Kontrak token", k);
+      const tujuan = [0, 1, 2, 3].map((i) => ({ x: W * 0.75, y: H * (0.2 + i * 0.2) }));
+      tujuan.forEach((p, i) => wallet(ctx, p.x, p.y, 20 * kk, `Penerima ${i + 1}`, k));
+      const f = siklus(4);
+      tujuan.forEach((p, i) => { for (let j = 0; j < 3; j++) { const t = f * 4 - i * 0.6 - j * 0.12; if (t > 0 && t < 1) koin(ctx, ...Object.values(gerak({ x: c.x + 85 * kk, y: c.y }, p, t, 30)), (9 - j * 2) * kk, WARNA.kuning, j ? null : "+"); } if (f * 4 - i * 0.6 >= 1) koin(ctx, p.x - 34 * kk, p.y, 8 * kk, WARNA.kuning, "+"); });
+      S.pasok = 1000 + Math.floor(f * 4) * 250;
+      tulis(ctx, `Pasokan total: ${fmt(S.pasok)} token`, c.x, c.y + 70 * kk, { ukuran: ukur, warna: WARNA.kuning, tebal: 700 });
+      tulis(ctx, "dari alamat 0x000…0000", c.x, c.y - 55 * kk, { ukuran: Math.max(10, 11.5 * k) });
+    } else if (S.id === "tawar") {
+      const baris = [["ICO", "langsung ke kontrak proyek", null], ["IEO", "lewat exchange (dengan KYC)", "Exchange"], ["IDO", "lewat DEX atau launchpad", "DEX"]];
+      baris.forEach(([nama, sub, perantara], i) => {
+        const y = H * (0.2 + i * 0.3), a = { x: W * 0.12, y }, m = { x: W * 0.45, y }, b = { x: W * 0.8, y };
+        wallet(ctx, a.x, a.y, 18 * kk, "Pembeli", k, WARNA.fiat);
+        if (perantara) kotak(ctx, m.x - 50 * kk, y - 18 * kk, 100 * kk, 36 * kk, 8, "rgba(76,155,255,.12)", WARNA.kripto), tulis(ctx, perantara, m.x, y, { ukuran: ukur, tebal: 700, warna: WARNA.teks });
+        kontrak(ctx, b.x, b.y, 130 * kk, 44 * kk, "Kontrak proyek", k);
+        tulis(ctx, nama, W * 0.02, y - 28 * kk, { ukuran: Math.max(12, 15 * k), tebal: 800, rata: "left", warna: WARNA.teks });
+        tulis(ctx, sub, W * 0.02 + 40 * kk, y - 28 * kk, { ukuran: Math.max(10, 11.5 * k), rata: "left" });
+        const f = siklus(3.2 + i * 0.3);
+        if (f < 0.5) koin(ctx, ...Object.values(gerak({ x: a.x + 20, y }, { x: b.x - 65 * kk, y }, f * 2, 10)), 7 * kk, WARNA.fiat, "$");
+        else koin(ctx, ...Object.values(gerak({ x: b.x - 65 * kk, y: y + 6 }, { x: a.x + 20, y: y + 6 }, (f - 0.5) * 2, -10)), 7 * kk, WARNA.kuning, "T");
+      });
+    } else if (S.id === "airdrop") {
+      const c = { x: W / 2, y: H * 0.18 };
+      kontrak(ctx, c.x, c.y, 170 * kk, 50 * kk, "Kontrak airdrop", k);
+      const r = acak(3), n = 18, f = siklus(4.5);
+      for (let i = 0; i < n; i++) {
+        const p = { x: W * (0.06 + (i / (n - 1)) * 0.88), y: H * (0.68 + (i % 3) * 0.1) };
+        const klaim = i % 4 !== 3;
+        bulatan(ctx, p.x, p.y, 9 * kk, "rgba(255,255,255,.05)", klaim ? WARNA.kripto : "rgba(255,255,255,.25)", 1.5);
+        const t = f * 1.6 - i * 0.03 - r() * 0.2;
+        if (klaim && t > 0 && t < 1) koin(ctx, ...Object.values(gerak({ x: c.x, y: c.y + 25 * kk }, p, t, -20)), 5 * kk, WARNA.kuning);
+        if (klaim && t >= 1) koin(ctx, p.x, p.y, 5 * kk, WARNA.kuning);
+      }
+      tulis(ctx, "Alamat dalam snapshot; abu-abu belum mengklaim", W / 2, H * 0.97, { ukuran: Math.max(10, 11.5 * k) });
+    } else if (S.id === "stake") {
+      const brankas = { x: W * 0.5, y: H * 0.45 };
+      kotak(ctx, brankas.x - 110 * kk, brankas.y - 55 * kk, 220 * kk, 110 * kk, 14, "rgba(47,196,174,.10)", WARNA.fiat);
+      tulis(ctx, "Kontrak staking", brankas.x, brankas.y - 30 * kk, { ukuran: ukur, tebal: 700, warna: WARNA.teks });
+      const val = [{ x: W * 0.14, y: H * 0.25, n: "Validator A" }, { x: W * 0.14, y: H * 0.7, n: "Validator B" }, { x: W * 0.86, y: H * 0.45, n: "Validator C" }];
+      const f = siklus(6);
+      val.forEach((v, i) => {
+        wallet(ctx, v.x, v.y, 20 * kk, v.n, k, i === 2 && f > 0.6 ? WARNA.merah : WARNA.kripto);
+        if (f < 0.3) koin(ctx, ...Object.values(gerak(v, brankas, f / 0.3, 20)), 8 * kk, WARNA.kripto);
+        if (f > 0.35 && f < 0.6 && i < 2) koin(ctx, ...Object.values(gerak(brankas, v, (f - 0.35) / 0.25, 20)), 6 * kk, WARNA.kuning, "+");
+      });
+      for (let i = 0; i < 3; i++) koin(ctx, brankas.x - 30 * kk + i * 30 * kk, brankas.y + 15 * kk, 9 * kk, WARNA.kripto);
+      if (f > 0.6) {
+        const u = (f - 0.6) / 0.4;
+        tulis(ctx, "Validator C menandatangani dua blok berbeda: jaminan dipotong", brankas.x, H * 0.92, { ukuran: ukur, warna: "#FF8A99", tebal: 700 });
+        for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; partikel(ctx, { x: val[2].x + Math.cos(a) * u * 50, y: val[2].y + Math.sin(a) * u * 50 }, WARNA.merah, 1 - u, 3); }
+      } else if (f > 0.35) tulis(ctx, "Imbalan staking dibagikan", brankas.x, H * 0.92, { ukuran: ukur, warna: WARNA.kuning, tebal: 700 });
+      else tulis(ctx, "Validator mengunci token sebagai jaminan", brankas.x, H * 0.92, { ukuran: ukur });
+    } else if (S.id === "wrap") {
+      const kiri = { x: W * 0.2, y: H * 0.5 }, kust = { x: W * 0.5, y: H * 0.5 }, kanan = { x: W * 0.8, y: H * 0.5 };
+      kotak(ctx, 14, 30, W * 0.36, H - 60, 14, "rgba(247,147,26,.06)", "rgba(247,147,26,.4)");
+      kotak(ctx, W * 0.64 - 14, 30, W * 0.36, H - 60, 14, "rgba(98,126,234,.07)", "rgba(98,126,234,.45)");
+      tulis(ctx, "Chain Bitcoin", W * 0.18, 48, { ukuran: ukur, tebal: 700, warna: "#F7B955" });
+      tulis(ctx, "Chain Ethereum", W * 0.82, 48, { ukuran: ukur, tebal: 700, warna: "#9FB1FF" });
+      wallet(ctx, kiri.x, kiri.y, 22 * kk, "Wallet BTC", k, "#F7931A");
+      kontrak(ctx, kust.x, kust.y, 120 * kk, 64 * kk, "Kustodian", k, WARNA.kuning);
+      wallet(ctx, kanan.x, kanan.y, 22 * kk, "Wallet ETH", k, "#627EEA");
+      const f = siklus(5);
+      if (f < 0.4) koin(ctx, ...Object.values(gerak(kiri, kust, f / 0.4, 25)), 11 * kk, "#F7931A", "₿");
+      else if (f < 0.55) { koin(ctx, kust.x, kust.y + 46 * kk, 10 * kk, "#F7931A", "₿"); tulis(ctx, "BTC dikunci", kust.x, kust.y + 70 * kk, { ukuran: Math.max(10, 11.5 * k) }); }
+      else { koin(ctx, kust.x, kust.y + 46 * kk, 10 * kk, "#F7931A", "₿"); koin(ctx, ...Object.values(gerak(kust, kanan, (f - 0.55) / 0.45, 25)), 11 * kk, "#9FB1FF", "W"); tulis(ctx, "WBTC dicetak 1:1", W * 0.65, H * 0.3, { ukuran: Math.max(10, 11.5 * k), warna: "#9FB1FF" }); }
+    } else if (S.id === "fork") {
+      const f = siklus(6), n = 14, bw = Math.min(46 * kk, (W - 60) / (n + 1)), y0 = H * 0.5, pecah = 6;
+      const tampak = Math.floor(f * (n + 2));
+      for (let i = 0; i < Math.min(tampak, n); i++) {
+        const x = 24 + i * (bw + 8);
+        if (i < pecah) { kotak(ctx, x, y0 - bw / 2, bw, bw * 0.8, 6, "rgba(255,255,255,.08)", "rgba(255,255,255,.35)"); }
+        else {
+          kotak(ctx, x, y0 - bw * 1.6, bw, bw * 0.8, 6, "rgba(247,147,26,.14)", "#F7931A");
+          kotak(ctx, x, y0 + bw * 0.6, bw, bw * 0.8, 6, "rgba(141,198,63,.14)", "#8DC63F");
+        }
+      }
+      const xp = 24 + pecah * (bw + 8) - 4;
+      ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.beginPath(); ctx.moveTo(xp, 40); ctx.lineTo(xp, H - 30); ctx.stroke(); ctx.restore();
+      tulis(ctx, "Titik fork: aturan berubah", xp, 30, { ukuran: Math.max(10, 11.5 * k), warna: WARNA.teks });
+      tulis(ctx, "Riwayat bersama", 24 + (pecah * (bw + 8)) / 2, y0 + bw * 0.9, { ukuran: Math.max(10, 11.5 * k) });
+      if (tampak > pecah) { tulis(ctx, "Chain lama", xp + 12, y0 - bw * 2, { ukuran: ukur, rata: "left", warna: "#F7B955", tebal: 700 }); tulis(ctx, "Chain baru: saldo ikut tergandakan", xp + 12, y0 + bw * 1.75, { ukuran: ukur, rata: "left", warna: "#B5E07A", tebal: 700 }); }
+    } else if (S.id === "burn") {
+      const sumber = { x: W * 0.18, y: H * 0.45 }, api = { x: W * 0.72, y: H * 0.45 };
+      wallet(ctx, sumber.x, sumber.y, 24 * kk, "Pemegang atau penerbit", k);
+      kotak(ctx, api.x - 90 * kk, api.y - 40 * kk, 180 * kk, 80 * kk, 12, "rgba(255,90,110,.10)", WARNA.merah);
+      tulis(ctx, "0x000…dEaD", api.x, api.y - 8 * kk, { ukuran: ukur, tebal: 700, warna: "#FF9AA7" });
+      tulis(ctx, "tidak punya kunci pribadi", api.x, api.y + 14 * kk, { ukuran: Math.max(10, 11 * k) });
+      const f = siklus(3);
+      koin(ctx, ...Object.values(gerak(sumber, { x: api.x - 70 * kk, y: api.y }, f, 30)), 10 * kk, WARNA.kuning, "T");
+      for (let i = 0; i < 6; i++) partikel(ctx, { x: api.x + (i - 2.5) * 14 * kk, y: api.y - 46 * kk - ((S.t * 40 + i * 13) % 30) }, i % 2 ? WARNA.keluar : WARNA.merah, 0.7, 3);
+      const pasok = 1000 - Math.floor((S.t / 3) % 40) * 5;
+      tulis(ctx, `Pasokan total: ${fmt(pasok)} token`, W / 2, H * 0.88, { ukuran: ukur, tebal: 700, warna: WARNA.kuning });
+    }
+  }, { rasio: (w, p) => (p ? 0.46 : 0.46), tinggiMaya: 420, figura, lebarMin: 700 });
+}
+
+// ---------------------------------------------------------------------------
+// 3. NFT
+
+const LANGKAH_NFT = [
+  { j: "Karya dibuat di luar blockchain", t: "Gambar, musik, atau tiket disimpan sebagai berkas di server atau jaringan penyimpanan seperti IPFS. Blockchain tidak menyimpan berkasnya karena terlalu mahal.", jejak: "Belum ada apa pun di chain.", pajak: "Belum ada transaksi." },
+  { j: "Mint: token unik dicatat", t: "Kreator memanggil kontrak NFT. Kontrak mencatat token ID #42 milik alamat kreator dan menyimpan tautan (tokenURI) ke metadata yang menunjuk ke berkas karya.", jejak: "Transfer dari alamat nol ke kreator dengan token ID #42, lengkap dengan alamat kontraknya.", pajak: "Belum ada penghasilan; biaya gas mint menjadi bagian harga perolehan kreator." },
+  { j: "Dijual di marketplace", t: "Pembeli membayar 1 ETH. Kontrak marketplace membagi pembayaran secara otomatis: sebagian besar ke penjual, sebagian kecil untuk biaya marketplace, dan royalti untuk kreator bila diatur. Token #42 berpindah ke pembeli.", jejak: "Dalam satu transaksi terlihat ETH masuk ke kontrak marketplace, terbagi ke tiga alamat, dan NFT #42 berpindah pemilik.", pajak: "Bagi kreator, hasil penjualan pertama adalah penghasilan. Nilai NFT sulit dibandingkan karena setiap token unik, sehingga transaksi pembanding sedikit." },
+  { j: "Dijual kembali", t: "Pemilik baru menjual lagi dengan harga lebih tinggi. Kreator kembali menerima royalti dari setiap penjualan berikutnya, selama marketplace menghormati aturan royalti itu.", jejak: "Rantai kepemilikan #42 bisa ditelusuri dari mint sampai pemilik terakhir.", pajak: "Selisih harga jual dan harga perolehan adalah keuntungan penjual. Royalti adalah penghasilan kreator. Perhatikan juga kemungkinan wash trading, yaitu jual-beli antaralamat milik orang yang sama untuk menggelembungkan harga." },
+  { j: "Yang sebenarnya dimiliki", t: "Pemilik NFT memiliki satu baris di kontrak: ownerOf(42) = alamatnya. Hak cipta atas karya tidak otomatis ikut berpindah, dan bila server penyimpan berkas mati, gambarnya bisa hilang meskipun tokennya tetap ada.", jejak: "Kepemilikan token tercatat permanen; berkas karya tidak.", pajak: "NFT dilaporkan sebagai harta. Penilaiannya bisa merujuk harga transaksi terakhir atau penilaian khusus." },
+];
+
+export function peragaNft(figura) {
+  const isi = bingkai(figura, { judul: "NFT: token yang masing-masing unik" });
+  const kanvas = el("canvas", { class: "peraga-kanvas", role: "img", "aria-label": "Animasi alur NFT dari mint sampai jual-beli" });
+  const kartu = el("div", { class: "peraga-kartu-wadah", "aria-live": "polite" });
+  const S = { i: 0, t: 0 };
+  const pm = pemutar({ jumlah: LANGKAH_NFT.length, ubah: (i) => { S.i = i; S.t = 0; tulisK(); } });
+  isi.append(el("div", { class: "peraga-badan" }, el("div", { class: "peraga-layar" }, kanvas), el("div", { class: "peraga-samping satu nft-samping" }, pm.akar, kartu)));
+  pm.pasangKunci(figura);
+  const tulisK = () => { const x = LANGKAH_NFT[S.i]; kartu.replaceChildren(el("div", { class: "pm-kartu" }, el("h4", {}, `${S.i + 1}. ${x.j}`), el("p", {}, x.t), el("dl", {}, el("dt", {}, "Jejak"), el("dd", {}, x.jejak), el("dt", {}, "Pajak"), el("dd", {}, x.pajak)))); };
+  tulisK();
+  panggung(kanvas, (s, dt) => {
+    const { ctx, W, H, k } = s;
+    S.t += kurangi() ? 1 : dt;
+    if (!kurangi() && pm.S.jalan && S.t > 6.5 / pm.S.cepat) pm.maju();
+    ctx.clearRect(0, 0, W, H);
+    const kk = Math.max(0.75, k), ukur = Math.max(11, 14 * k);
+    const f = Math.min(1, S.t / 2.2);
+    const berkas = { x: W * 0.14, y: H * 0.3 }, kon = { x: W * 0.5, y: H * 0.3 };
+    const kreator = { x: W * 0.14, y: H * 0.75 }, pembeli = { x: W * 0.86, y: H * 0.75 }, pasar = { x: W * 0.5, y: H * 0.75 };
+    // berkas karya
+    const r0 = 36 * kk;
+    kotak(ctx, berkas.x - r0, berkas.y - r0, r0 * 2, r0 * 2, 10, "rgba(199,125,255,.15)", WARNA.ungu);
+    for (let i = 0; i < 3; i++) bulatan(ctx, berkas.x - r0 * 0.4 + i * r0 * 0.4, berkas.y - r0 * 0.1 + (i % 2) * 8, 8 * kk, ["#FF9AA7", "#F5C542", "#2FC4AE"][i]);
+    tulis(ctx, "karya.png (IPFS)", berkas.x, berkas.y + r0 + 14, { ukuran: Math.max(10, 11.5 * k * 1.2) });
+    wallet(ctx, kreator.x, kreator.y, 22 * kk, "Kreator", k * 1.2, WARNA.ungu);
+    if (S.i >= 1) {
+      kotak(ctx, kon.x - 160 * kk, kon.y - 50 * kk, 320 * kk, 100 * kk, 12, "rgba(76,155,255,.10)", WARNA.kripto);
+      tulis(ctx, "Kontrak NFT", kon.x, kon.y - 30 * kk, { ukuran: ukur, tebal: 700, warna: WARNA.teks });
+      const pemilik = S.i >= 3 ? "Pembeli 2" : S.i >= 2 && (S.i > 2 || f > 0.75) ? "Pembeli" : "Kreator";
+      tulis(ctx, `ownerOf(#42) = ${pemilik}`, kon.x, kon.y - 4 * kk, { ukuran: Math.max(10, 12 * k * 1.2), warna: WARNA.kuning });
+      tulis(ctx, "tokenURI(#42) → metadata → karya.png", kon.x, kon.y + 20 * kk, { ukuran: Math.max(10, 11 * k * 1.2) });
+      ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = "rgba(199,125,255,.6)"; ctx.beginPath(); ctx.moveTo(kon.x - 160 * kk, kon.y + 20 * kk); ctx.lineTo(berkas.x + r0, berkas.y); ctx.stroke(); ctx.restore();
+      if (S.i === 1) { const p = gerak(kreator, { x: kon.x - 60 * kk, y: kon.y + 50 * kk }, f, 20); kotak(ctx, p.x - 16, p.y - 12, 32, 24, 6, WARNA.ungu); tulis(ctx, "#42", p.x, p.y, { ukuran: 11, tebal: 800, warna: "#0B1B2E" }); }
+    }
+    if (S.i >= 2) {
+      kontrak(ctx, pasar.x, pasar.y, 170 * kk, 54 * kk, "Marketplace", k * 1.2, WARNA.kripto);
+      wallet(ctx, pembeli.x, pembeli.y, 22 * kk, S.i >= 3 ? "Pembeli 2" : "Pembeli", k * 1.2, WARNA.fiat);
+      const t = f;
+      if (t < 0.45) koin(ctx, ...Object.values(gerak(pembeli, { x: pasar.x + 85 * kk, y: pasar.y }, t / 0.45, 20)), 11 * kk, WARNA.fiat, "Ξ");
+      else {
+        const u = Math.min(1, (t - 0.45) / 0.45);
+        const tujuan = [[S.i >= 3 ? { x: W * 0.86, y: H * 0.45 } : kreator, S.i >= 3 ? "Penjual" : "Penjual (kreator)", 0.9], [{ x: pasar.x, y: H * 0.97 }, "Biaya marketplace", 0.025], [kreator, "Royalti", 0.075]];
+        tujuan.forEach(([p, n, porsi], i) => { if (S.i === 2 && i === 2) return; koin(ctx, ...Object.values(gerak({ x: pasar.x, y: pasar.y }, p, u, 20 - i * 10)), Math.max(4, 11 * kk * Math.sqrt(porsi)), WARNA.fiat); });
+        if (u > 0.95) tulis(ctx, S.i >= 3 ? "Royalti ke kreator di setiap penjualan ulang" : "Pembayaran dibagi otomatis oleh kontrak", pasar.x, pasar.y - 46 * kk, { ukuran: ukur, warna: WARNA.kuning, tebal: 700 });
+      }
+    }
+    if (S.i >= 2) {
+      // lencana #42 mengikuti pemiliknya
+      const pindah = S.i === 2 ? Math.max(0, Math.min(1, (f - 0.55) / 0.35)) : 1;
+      const p = S.i === 2 ? gerak({ x: kreator.x, y: kreator.y - 38 * kk }, { x: pembeli.x, y: pembeli.y - 38 * kk }, pindah, 40) : { x: pembeli.x, y: pembeli.y - 38 * kk };
+      kotak(ctx, p.x - 18, p.y - 12, 36, 24, 6, WARNA.ungu); tulis(ctx, "#42", p.x, p.y, { ukuran: 11, tebal: 800, warna: "#0B1B2E" });
+    } else if (S.i === 1 && f >= 1) { kotak(ctx, kreator.x - 18, kreator.y - 50 * kk, 36, 24, 6, WARNA.ungu); tulis(ctx, "#42", kreator.x, kreator.y - 38 * kk, { ukuran: 11, tebal: 800, warna: "#0B1B2E" }); }
+    if (S.i === 4) {
+      kotak(ctx, W * 0.05, H * 0.05, W * 0.9, H * 0.9, 16, null, "rgba(245,197,66,.6)");
+      tulis(ctx, "Yang dimiliki: satu baris di kontrak, bukan berkas gambarnya", W / 2, H * 0.1, { ukuran: ukur, tebal: 700, warna: WARNA.kuning });
+    }
+  }, { rasio: (w, p) => (p ? 0.5 : 0.48), tinggiMaya: 420, figura, lebarMin: 640 });
+}

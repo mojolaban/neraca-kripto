@@ -24,10 +24,11 @@ export function panggung(kanvas, gambar, { rasio = 0.52, tinggiMaya = 520, figur
     const r = kanvas.parentElement.getBoundingClientRect();
     const dpr = Math.min(2, devicePixelRatio || 1);
     const p = figura && penuh(figura);
-    const kunci = `${Math.round(r.width)}|${p}|${innerHeight}|${dpr}`;
+    const kunci = `${Math.round(r.width)}|${p}|${innerHeight}|${innerWidth < 760}|${dpr}`;
     if (kunci === jejak) return;
     jejak = kunci;
-    const sempit = lebarMin > 0 && r.width < lebarMin && !p;
+    // geser ke samping hanya di layar kecil; di desktop kanvas mengikuti kolomnya
+    const sempit = lebarMin > 0 && r.width < lebarMin && !p && innerWidth < 760;
     s.W = sempit ? lebarMin : r.width;
     kanvas.style.width = sempit ? `${lebarMin}px` : "";
     kanvas.parentElement.classList.toggle("gulir-x", sempit);
