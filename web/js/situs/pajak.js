@@ -497,7 +497,9 @@ async function mulai() {
   pasangSimulasi();
   gambarSemesta(pembanding);
   gambarMinat();
-  gambarProses(await ambilJson("data/konfigurasi/proses-bisnis.json").catch(() => null));
+  const PB = await ambilJson("data/konfigurasi/proses-bisnis.json").catch(() => null);
+  gambarProses(PB);
+  if (PB) import("./peraga-pelajaran.js").then((m) => m.alurProses(document.getElementById("alur-proses"), PB, (id) => document.querySelector(`#peta-proses .pilih-tahap[data-t="${id}"]`)?.click())).catch((e) => console.error(e));
   pasangUngkap();
 }
 

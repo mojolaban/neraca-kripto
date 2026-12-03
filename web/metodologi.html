@@ -70,6 +70,7 @@
           <li><b class="k">L4</b><div><strong>Domisili wallet pribadi berdasarkan zona waktu</strong>Wallet pribadi yang menarik dana dari exchange berizin hampir dapat dipastikan dimiliki oleh nasabah yang telah melewati proses KYC di Indonesia, meskipun tetap ada kemungkinan pemiliknya bukan penduduk. Peluang awal ini kemudian dikoreksi dengan pola jam transaksi wallet tersebut (lihat bagian inferensi zona waktu).</div></li>
           <li><b class="k">L5</b><div><strong>Stablecoin rupiah</strong>Transfer IDRT dan XIDR dinilai dengan kurs harian. Penerbit stablecoin rupiah diperlakukan secara terpisah agar kegiatan minting dan redemption tidak terhitung sebagai arus lintas negara.</div></li>
         </ol>
+        <figure class="peraga" id="peraga-alur-model" aria-label="Diagram aliran dari transfer teramati ke estimasi"></figure>
         <p>Untuk tahun t, chain r, dan arah d (masuk atau keluar), U adalah nilai arus dengan counterparty tanpa label, B adalah nilai arus dengan exchange luar negeri berlabel, dan R adalah rasio hasil sampel. Rumusnya adalah sebagai berikut.</p>
         <div class="rumus" tabindex="0">A(t,r,d) = B + U × [ R_asing + R_pribadi − R_pribadi,ID ]
 B(t,r,d) = Σ_exchange B_exchange × (1 − p_ID,exchange)
@@ -85,6 +86,7 @@ Domestik = arus antar-exchange lokal + U × [ R_exchange,ID + R_pribadi,ID ]</di
           <li><strong>Strata pasti</strong> terdiri atas 30 counterparty dengan nilai terbesar yang seluruhnya diambil. Arus kripto sangat terpusat, sehingga segelintir counterparty besar menentukan sebagian besar nilainya.</li>
           <li><strong>Strata acak</strong> terdiri atas 60 counterparty dari sisa populasi yang diambil secara acak tanpa pengembalian. Seed acaknya dibuat tetap agar hasilnya dapat direplikasi.</li>
         </ul>
+        <figure class="peraga" id="peraga-sampling" aria-label="Animasi sampling berstrata"></figure>
         <p>Rasio setiap kelas dihitung dengan estimator Horvitz–Thompson, sedangkan standard error-nya dihitung dengan metode linearisasi yang memperhitungkan koreksi populasi terbatas.</p>
         <div class="rumus" tabindex="0">T̂   = Σ_pasti y_i + (N/m) Σ_acak y_i
 R̂_k = T̂_k / T̂
@@ -99,6 +101,7 @@ SE(R̂_k) = √[ N² (1 − m/N) s²_d / m ] / T̂,   d_i = y_ik − R̂_k y_i</
 L_ID   = Σ_z∈{+7,+8,+9} w_z  Π_h a(h + z)^(λ n_h)
 L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
         <p>Dalam rumus ini, π adalah peluang awal yang diperoleh dari lapisan sebelumnya. Bobot zona Indonesia mengikuti sebaran penduduk di wilayah WIB, WITA, dan WIT, sedangkan bobot zona lain mengikuti perkiraan sebaran pengguna kripto global. Pangkat λ meredam bobot wallet yang sangat aktif, karena transaksi dari satu wallet tidak saling bebas. Wallet dengan kurang dari 8 transaksi tidak dikoreksi.</p>
+        <figure class="peraga" id="peraga-zona" aria-label="Peraga inferensi zona waktu"></figure>
         <p>Kurva acuan dikalibrasi menggunakan data, yaitu jam setoran pengguna ke deposit address exchange lokal yang ditemukan pada lapisan L2, dengan anggapan bahwa pengguna tersebut berada di zona WIB. Kalibrasi baru digunakan setelah terkumpul sedikitnya 500 timestamp. Perlu diingat, zona UTC+7 dan UTC+8 juga mencakup Thailand, Vietnam, Malaysia, Singapura, Filipina, dan Tiongkok. Jadi bukti zona waktu hanya menggeser peluang, tidak pernah memastikan domisili seseorang.</p>
       </section>
 

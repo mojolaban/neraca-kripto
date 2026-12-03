@@ -14,7 +14,8 @@ export const penuh = (wadah) => document.fullscreenElement === wadah || wadah.cl
  * Kanvas yang mengikuti lebar wadahnya. rasio(w, penuh) mengembalikan tinggi/lebar.
  * gambar(s, dt) dipanggil setiap bingkai saat terlihat; s.k = skala x (1000 satuan), s.ky = skala y (s.tinggiMaya satuan).
  */
-export function panggung(kanvas, gambar, { rasio = 0.52, tinggiMaya = 520, figura = null } = {}) {
+/** lebarMin: di layar sempit kanvas tidak diperkecil di bawah lebar ini; wadahnya bisa digeser ke samping. */
+export function panggung(kanvas, gambar, { rasio = 0.52, tinggiMaya = 520, figura = null, lebarMin = 0 } = {}) {
   const ctx = kanvas.getContext("2d");
   const s = { W: 0, H: 0, k: 1, ky: 1, ctx, hidup: true, terlihat: true, t: 0, jeda: false };
   let akhir = 0;
@@ -26,8 +27,11 @@ export function panggung(kanvas, gambar, { rasio = 0.52, tinggiMaya = 520, figur
     const kunci = `${Math.round(r.width)}|${p}|${innerHeight}|${dpr}`;
     if (kunci === jejak) return;
     jejak = kunci;
-    s.W = r.width;
-    let h = r.width * (typeof rasio === "function" ? rasio(r.width, p) : rasio);
+    const sempit = lebarMin > 0 && r.width < lebarMin && !p;
+    s.W = sempit ? lebarMin : r.width;
+    kanvas.style.width = sempit ? `${lebarMin}px` : "";
+    kanvas.parentElement.classList.toggle("gulir-x", sempit);
+    let h = s.W * (typeof rasio === "function" ? rasio(sempit ? r.width : s.W, p) : rasio);
     if (p) h = Math.min(h, Math.max(280, innerHeight - (figura.querySelector(".peraga-atas")?.offsetHeight || 0) - 150));
     s.H = h;
     kanvas.style.height = `${s.H}px`;
