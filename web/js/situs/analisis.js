@@ -433,31 +433,49 @@ function gambarAset() {
 // ---------------------------------------------------------------------------
 // HHI per tahun
 
+const WARNA_KONS = ["#0B1B2E", "#5B7290", "#CBD5E1"];
 function gambarHhi() {
   const wadah = $("grafik-hhi");
   wadah.replaceChildren();
-  const T = konsentrasiTahunan(barisSemuaWaktu());
-  if (!T.length) return;
-  const W = Math.max(300, wadah.clientWidth || 500), H = 220, kiri = 46, kanan = 14, atas = 12, bawah = 28;
-  const x = (i) => kiri + (T.length === 1 ? 0.5 : i / (T.length - 1)) * (W - kiri - kanan);
-  const atasHhi = Math.min(10000, Math.max(3500, Math.ceil((Math.max(...T.map((t) => t.hhi)) * 1.25) / 500) * 500));
-  const y = (v) => H - bawah - (Math.min(v, atasHhi) / atasHhi) * (H - atas - bawah);
-  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "HHI counterparty per tahun" });
-  s.append(svg("rect", { class: "zona-hhi tinggi", x: kiri, y: y(atasHhi), width: W - kiri - kanan, height: y(2500) - y(atasHhi) }), svg("rect", { class: "zona-hhi sedang", x: kiri, y: y(2500), width: W - kiri - kanan, height: y(1500) - y(2500) }));
-  s.append(svg("text", { class: "label-zona", x: W - kanan - 6, y: y(2500) - 6, "text-anchor": "end" }, "sangat terkonsentrasi"), svg("text", { class: "label-zona", x: W - kanan - 6, y: y(1500) - 6, "text-anchor": "end" }, "sedang"));
-  for (const v of [0, 1500, 2500, atasHhi]) s.append(svg("line", { class: v ? "kisi-garis" : "dasar", x1: kiri, x2: W - kanan, y1: y(v), y2: y(v) }), svg("text", { x: kiri - 8, y: y(v) + 4, "text-anchor": "end" }, bilangan(v)));
-  T.forEach((t, i) => s.append(svg("text", { x: x(i), y: H - 8, "text-anchor": "middle" }, t.tahun)));
-  const d = T.map((t, i) => `${i ? "L" : "M"}${x(i)},${y(t.hhi)}`).join("");
-  const p = svg("path", { class: "gambar-garis", d, fill: "none", stroke: "#0B1B2E", "stroke-width": 2 });
-  s.append(p);
-  requestAnimationFrame(() => p.style.setProperty("--p", p.getTotalLength()));
+  const T = konsentrasiTahunan(barisSemuaWaktu(), D.entitas).filter((t) => t.total > 0);
+  $("legenda-hhi").replaceChildren(
+    el("span", {}, el("i", { style: `background:${WARNA_KONS[0]}` }), "Counterparty terbesar"),
+    el("span", {}, el("i", { style: `background:${WARNA_KONS[1]}` }), "Peringkat 2–5"),
+    el("span", {}, el("i", { style: `background:${WARNA_KONS[2]}` }), "Lainnya"));
+  if (!T.length) { wadah.append(el("p", { class: "bantu" }, "Belum ada transfer dengan counterparty berlabel pada filter ini.")); return; }
+  const W = Math.max(300, wadah.clientWidth || 700), sempit = W < 560;
+  const kiri = 48, kanan = sempit ? 78 : 200, tinggi = sempit ? 22 : 30, jarak = sempit ? 30 : 12, atas = sempit ? 22 : 6;
+  const H = atas + T.length * (tinggi + jarak) - (sempit ? 12 : 0);
+  const lebar = W - kiri - kanan;
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Porsi counterparty terbesar, peringkat 2 sampai 5, dan lainnya per tahun" });
   const tip = buatTip(wadah);
   T.forEach((t, i) => {
-    const c = svg("circle", { cx: x(i), cy: y(t.hhi), r: 5, fill: "#0B1B2E", stroke: "#fff", "stroke-width": 2, tabindex: 0, class: "titik-hhi", "aria-label": `${t.tahun}: HHI ${Math.round(t.hhi)}` });
-    const tampil = () => tip.tampil([el("div", { class: "judul" }, t.tahun), barisTip("#fff", "HHI", bilangan(Math.round(t.hhi))), barisTip("#fff", "Porsi top-5", persen(t.porsi_top5, 0)), el("div", { class: "kaki-tip" }, `${bilangan(t.lawan)} counterparty berlabel dengan tingkat ${tingkatHhi(t.hhi)}.`)], (x(i) * wadah.clientWidth) / W, Math.max(0, (y(t.hhi) * wadah.clientWidth) / W - 110));
-    c.addEventListener("pointerenter", tampil); c.addEventListener("focus", tampil);
-    c.addEventListener("pointerleave", () => tip.sembunyi()); c.addEventListener("blur", () => tip.sembunyi());
-    s.append(c);
+    const y = atas + i * (tinggi + jarak);
+    const g = svg("g", { class: "kolom", tabindex: 0, "aria-label": `${t.tahun}: ${t.teratas[0]?.nama} ${persen(t.porsi_top1, 0)}, HHI ${bilangan(Math.round(t.hhi))}` });
+    g.append(svg("text", { x: kiri - 10, y: y + tinggi / 2 + 4, "text-anchor": "end", class: "label-baris" }, t.tahun));
+    let x0 = kiri;
+    [t.porsi_top1, t.porsi_2_5, t.porsi_sisa].forEach((p, k) => {
+      const w = p * lebar;
+      if (w < 0.5) return;
+      g.append(svg("rect", { x: x0, y, width: Math.max(0, w - (k < 2 ? 2 : 0)), height: tinggi, rx: 4, fill: WARNA_KONS[k] }));
+      if (k === 0 && sempit) g.append(svg("text", { x: kiri, y: y - 6, class: "label-hhi" }, `${t.teratas[0].nama} ${persen(p, 0)}`));
+      else if (k === 0 && w > 120) g.append(svg("text", { x: x0 + 10, y: y + tinggi / 2 + 4, class: "label-dalam" }, `${t.teratas[0].nama} ${persen(p, 0)}`));
+      x0 += w;
+    });
+    const tingkat = t.hhi > 2500 ? "Sangat terkonsentrasi" : t.hhi >= 1500 ? "Cukup terkonsentrasi" : "Tersebar";
+    g.append(svg("text", { x: W - kanan + 12, y: y + tinggi / 2 - 2, class: "label-tingkat" }, sempit ? bilangan(Math.round(t.hhi)) : tingkat),
+      svg("text", { x: W - kanan + 12, y: y + tinggi / 2 + 12, class: "label-hhi" }, sempit ? "HHI" : `HHI ${bilangan(Math.round(t.hhi))} · ${bilangan(t.lawan)} pihak`));
+    const tampil = () => {
+      const k = wadah.getBoundingClientRect(), r = g.getBoundingClientRect();
+      tip.tampil([el("div", { class: "judul" }, `Tahun ${t.tahun}`),
+        ...t.teratas.map((x, n) => barisTip(n ? WARNA_KONS[1] : WARNA_KONS[0], x.nama, persen(x.pangsa, 1))),
+        t.porsi_sisa > 0 ? barisTip(WARNA_KONS[2], `${bilangan(t.lawan - 5)} counterparty lainnya`, persen(t.porsi_sisa, 1)) : null,
+        el("div", { class: "kaki-tip" }, `HHI ${bilangan(Math.round(t.hhi))}, ${tingkat.toLowerCase()}. Total ${uang(t.total)}.`)],
+      r.left - k.left + Math.min(r.width / 2, 200), r.top - k.top + 4);
+    };
+    g.addEventListener("pointerenter", tampil); g.addEventListener("focus", tampil);
+    g.addEventListener("pointerleave", () => tip.sembunyi()); g.addEventListener("blur", () => tip.sembunyi());
+    s.append(g);
   });
   wadah.prepend(s);
 }
