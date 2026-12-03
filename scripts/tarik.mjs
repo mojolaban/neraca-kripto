@@ -10,7 +10,7 @@
 import { join } from "node:path";
 import { konfigurasi, baca, tulis, log, tenggat, argumen, CACHE, TERBIT } from "./umum.mjs";
 import { migrasiCache, VERSI_NORMALISASI } from "./migrasi.mjs";
-import { etherscan, trongrid, mempool, blockchainInfo, buatPembatas, GalatSumber, HALAMAN_BCI } from "../web/js/inti/sumber.js";
+import { etherscan, trongrid, mempool, blockchainInfo, blockcypher, buatPembatas, GalatSumber, HALAMAN_BCI } from "../web/js/inti/sumber.js";
 import { dariEtherscanTx, dariEtherscanToken, dariTronTrc20, dariTronTrx, dariMempool } from "../web/js/inti/normalisasi.js";
 import { indeks } from "../web/js/inti/label.js";
 import { buatPenilai } from "../web/js/inti/nilai.js";
@@ -57,13 +57,17 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     etherscan: buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(arg.kuota_etherscan || parameter.anggaran.tarik.etherscan), nama: "etherscan" }),
     trongrid: buatPembatas({ qps: Number(arg.qps || 5), kuota: Number(arg.kuota_trongrid || parameter.anggaran.tarik.trongrid), nama: "trongrid" }),
     mempool: buatPembatas({ qps: Number(arg.qps || 0.5), kuota: Number(arg.kuota_mempool || parameter.anggaran.tarik.mempool), nama: "mempool" }),
+    blockstream: buatPembatas({ qps: Number(arg.qps || 0.5), kuota: Number(arg.kuota_blockstream || parameter.anggaran.tarik.blockstream || 0), nama: "blockstream" }),
+    blockcypher: buatPembatas({ qps: Number(arg.qps || 0.4), kuota: Number(arg.kuota_bcy || parameter.anggaran.tarik.blockcypher || 0), nama: "blockcypher" }),
     blockchain_info: buatPembatas({ qps: Number(arg.qps || 0.2), kuota: Number(arg.kuota_bci || parameter.anggaran.tarik.blockchain_info || 0), nama: "blockchain_info" }),
   };
   const kunciEs = env.ETHERSCAN_API_KEY;
   const kunciTg = env.TRONGRID_API_KEY;
   const es = kunciEs ? etherscan({ kunci: kunciEs, ambil, pembatas: pb.etherscan }) : null;
   const tg = trongrid({ kunci: kunciTg, ambil, pembatas: pb.trongrid });
-  const mp = mempool({ ambil, pembatas: pb.mempool });
+  const mp = mempool({ ambil, pembatas: { "mempool.space": pb.mempool, "blockstream.info": pb.blockstream } });
+  const bcy = blockcypher({ ambil, pembatas: pb.blockcypher });
+  const bcyAktif = Number(arg.kuota_bcy || parameter.anggaran.tarik.blockcypher || 0) > 0;
   const bci = blockchainInfo({ ambil, pembatas: pb.blockchain_info });
   const bciAktif = Number(arg.kuota_bci || parameter.anggaran.tarik.blockchain_info || 0) > 0;
   if (!es) log("ETHERSCAN_API_KEY tidak ada; rantai EVM dilewati.");
@@ -150,14 +154,24 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     for (const a of alamatList) {
       const k = kunciAlamat("bitcoin", a);
       const st = (keadaan.alamat[k] ||= { entitas: idE, rantai: "bitcoin", alamat: a, aliran: {} }).aliran.btc ||= { terlama: null, terbaru: null, mundurSelesai: false, n: 0 };
-      try {
-        await esploraAlamat(a, st);
-      } catch (e) {
-        const takTerjangkau = e instanceof GalatSumber && (e.dapatDiulang || e.status === "tak-terjangkau" || e.status === "kuota");
-        if (!takTerjangkau || !bciAktif) throw e;
-        if (!bciDipakai) { log(`bitcoin: penyedia Esplora tidak dapat dipakai (${e.message}); beralih ke blockchain.info`); bciDipakai = true; }
-        await bciAlamat(a, st, prosesSegar);
+      // Urutan penyedia: Esplora (mempool.space + blockstream.info bergiliran) → blockchain.info → BlockCypher.
+      // Semuanya membaca node Bitcoin penuh; txid yang sudah tercatat dilewati sehingga berpindah penyedia tidak menggandakan.
+      const tangga = [
+        ["Esplora", () => esploraAlamat(a, st), true],
+        ["blockchain.info", () => bciAlamat(a, st, prosesSegar), bciAktif],
+        ["BlockCypher", () => bcyAlamat(a, st, prosesSegar), bcyAktif],
+      ].filter((x) => x[2] && !penyediaBtcMati.has(x[0]));
+      let galat = null;
+      for (const [nama, jalan] of tangga) {
+        try { await jalan(); galat = null; break; } catch (e) {
+          const bolehPindah = e instanceof GalatSumber && (e.dapatDiulang || e.status === "tak-terjangkau" || e.status === "kuota");
+          if (!bolehPindah) throw e;
+          galat = e;
+          if (e.status === "kuota" || e.status === "tak-terjangkau") penyediaBtcMati.add(nama);
+          log(`bitcoin: ${nama} tidak dapat dipakai untuk ${a.slice(0, 8)}… (${e.message}); beralih ke penyedia berikutnya`);
+        }
       }
+      if (galat) throw galat;
     }
     } finally {
       btcTerlihat[idE] = [...sudah];
@@ -198,7 +212,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
 
   // Cadangan blockchain.info. Mundur: pindai dari atas dengan offset; offset dikoreksi bila
   // ada transaksi baru (n_tx bertambah) sejak halaman sebelumnya. Txid yang sudah tercatat dilewati.
-  let bciDipakai = false;
+  const penyediaBtcMati = new Set();
   async function bciAlamat(a, st, prosesSegar) {
     const terkonfirmasi = (txs) => txs.find((t) => t.status.confirmed)?.txid || null;
     if (st.mundurSelesai && st.terbaru) {
@@ -233,6 +247,47 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
         if (!st.terbaru) st.terbaru = b.puncak;
       }
     }
+  }
+
+  // Cadangan BlockCypher. Mundur dengan before = tinggi blok. Halaman dimulai dari tinggi blok terakhir + 1
+  // agar tx lain di blok yang sama tidak terlewat; txid ganda dibuang oleh prosesSegar.
+  async function bcyAlamat(a, st, prosesSegar) {
+    const b = (st.bcy ||= { sebelum: null, puncak: null });
+    if (st.mundurSelesai && st.terbaru) {
+      // maju: halaman terbaru sampai bertemu txid terbaru yang tersimpan
+      let sebelum = null, ketemu = false, puncak = null;
+      while (!ketemu && !habis()) {
+        const h = await bcy.alamat(a, sebelum);
+        statistik.panggilan++;
+        const konf = h.txs.filter((t) => t.status.confirmed);
+        if (sebelum == null) puncak = konf[0]?.txid || null;
+        const baru = [];
+        for (const t of konf) { if (t.txid === st.terbaru) { ketemu = true; break; } baru.push(t); }
+        prosesSegar(st, baru);
+        if (!h.adaLagi || !konf.length) { ketemu = true; break; }
+        sebelum = langkahBcy(konf);
+      }
+      if (ketemu && puncak) st.terbaru = puncak;
+      return;
+    }
+    while (!st.mundurSelesai && !habis()) {
+      const h = await bcy.alamat(a, b.sebelum);
+      statistik.panggilan++;
+      const konf = h.txs.filter((t) => t.status.confirmed);
+      if (b.puncak == null) b.puncak = konf[0]?.txid || null;
+      prosesSegar(st, konf);
+      if (!h.adaLagi || !konf.length) {
+        st.mundurSelesai = true;
+        if (!st.terbaru) st.terbaru = b.puncak;
+        break;
+      }
+      b.sebelum = langkahBcy(konf);
+    }
+  }
+  /** Tinggi blok untuk halaman berikutnya: blok terakhir + 1, kecuali seluruh halaman satu blok (hindari berputar). */
+  function langkahBcy(konf) {
+    const akhir = konf[konf.length - 1].status.block_height;
+    return konf[0].status.block_height === akhir ? akhir : akhir + 1;
   }
 
   const habisPenyedia = new Set();

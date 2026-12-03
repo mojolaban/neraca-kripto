@@ -226,20 +226,49 @@ test("Etherscan: batas per detik diulang, kuota harian tidak", async () => {
   assert.ok(Date.now() - t0 >= 1000, "ada jeda sebelum mengulang");
 });
 
-test("Bitcoin: pindah ke penyedia Esplora cadangan saat jaringan gagal, lalu berhenti bila semua gagal", async () => {
+test("Bitcoin: Esplora bergiliran, kuota per penyedia, dan berhenti bila semua gagal", async () => {
   const dipanggil = [];
+  const ok = async (url) => { dipanggil.push(new URL(url).hostname); return { ok: true, status: 200, text: async () => "[]" }; };
+  const pM = buatPembatas({ qps: 1000, kuota: 2, nama: "mempool" }), pB = buatPembatas({ qps: 1000, kuota: 3, nama: "blockstream" });
+  const mp = mempool({ ambil: ok, pembatas: { "mempool.space": pM, "blockstream.info": pB } });
+  for (let i = 0; i < 5; i++) assert.deepEqual(await mp.txs("bc1qx"), []);
+  assert.deepEqual(dipanggil.slice(0, 4), ["mempool.space", "blockstream.info", "mempool.space", "blockstream.info"], "bergiliran");
+  assert.equal(dipanggil.filter((h) => h === "blockstream.info").length, 3, "lanjut di blockstream setelah kuota mempool habis");
+  await assert.rejects(mp.txs("bc1qx"), (e) => e.status === "kuota");
+
+  const gagal = [];
   const ambil = async (url) => {
-    dipanggil.push(new URL(url).hostname);
+    gagal.push(new URL(url).hostname);
     if (url.includes("mempool.space")) throw new TypeError("fetch failed");
     return { ok: true, status: 200, text: async () => "[]" };
   };
-  const mp = mempool({ ambil, pembatas: buatPembatas({ qps: 1000, nama: "uji" }), dasar: ["https://mempool.space/api", "https://blockstream.info/api"] });
-  assert.deepEqual(await mp.txs("bc1qx"), []);
-  assert.ok(dipanggil.includes("blockstream.info"));
-  assert.deepEqual(await mp.txs("bc1qx"), []);
-  assert.equal(dipanggil.filter((h) => h === "mempool.space").length, 3, "penyedia cadangan tetap dipakai setelah berpindah");
+  const mp2 = mempool({ ambil, pembatas: buatPembatas({ qps: 1000, nama: "uji" }), batasGagal: 1 });
+  assert.deepEqual(await mp2.txs("bc1qx"), []);
+  assert.deepEqual(await mp2.txs("bc1qx"), []);
+  assert.equal(gagal.filter((h) => h === "mempool.space").length, 3, "penyedia yang gagal tidak dicoba lagi");
   const mati = mempool({ ambil: async () => { throw new TypeError("fetch failed"); }, pembatas: buatPembatas({ qps: 1000, nama: "uji" }), dasar: ["https://a.test", "https://b.test"], batasGagal: 1 });
   await assert.rejects(mati.txs("bc1qx"), (e) => e.status === "tak-terjangkau");
+});
+
+test("BlockCypher: konversi ke bentuk Esplora dan masukan/keluaran terpotong dilengkapi", async () => {
+  const halaman = {
+    "/addrs/bc1qa/full": { hasMore: false, n_tx: 1, txs: [{ hash: "t1", block_height: 800000, confirmed: "2024-01-01T00:00:00Z",
+      inputs: [{ addresses: ["bc1qlawan"], output_value: 9000 }], outputs: [{ addresses: ["bc1qa"], value: 5000 }],
+      next_outputs: "https://api.blockcypher.com/v1/btc/main/txs/t1?outstart=1" }] },
+    "/txs/t1": { outputs: [{ addresses: ["bc1qkembali"], value: 3900 }] },
+  };
+  const ambil = async (url) => {
+    const u = new URL(url); const k = Object.keys(halaman).find((x) => u.pathname.endsWith(x));
+    return { ok: true, status: 200, text: async () => JSON.stringify(halaman[k]) };
+  };
+  const { blockcypher } = await import("../web/js/inti/sumber.js");
+  const h = await blockcypher({ ambil, pembatas: buatPembatas({ qps: 1000, nama: "bcy" }) }).alamat("bc1qa");
+  assert.equal(h.adaLagi, false);
+  const t = h.txs[0];
+  assert.equal(t.txid, "t1"); assert.equal(t.status.confirmed, true); assert.equal(t.status.block_time, 1704067200);
+  assert.deepEqual(t.vout.map((o) => o.value), [5000, 3900]);
+  const tr = dariMempool(h.txs, new Set(["bc1qa"]));
+  assert.equal(tr.length, 1); assert.equal(tr[0].dari, "bc1qlawan"); assert.equal(tr[0].ke, "bc1qa"); assert.equal(tr[0].jumlah, 0.00005);
 });
 
 test("label OSINT: sanksi OFAC, darklist, etherscan-labels", () => {

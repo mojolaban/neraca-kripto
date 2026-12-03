@@ -154,28 +154,85 @@ export function keEsplora(t) {
     vout: (t.out || []).map((o) => ({ scriptpubkey_address: o.addr, value: o.value })),
   };
 }
+/**
+ * Klien Esplora dengan beberapa penyedia (mempool.space, blockstream.info). Panggilan dibagi
+ * bergiliran agar beban dan kuota tiap penyedia terpisah; kursor txid sama di semua penyedia
+ * karena keduanya membaca node Bitcoin penuh. `pembatas` boleh satu pembatas bersama atau
+ * objek {hostname: pembatas}. Penyedia yang kuotanya habis atau gagal beruntun dilewati.
+ */
 export function mempool({ ambil = fetch, pembatas, dasar = DASAR_ESPLORA, batasGagal = 3 }) {
-  const daftar = Array.isArray(dasar) ? [...dasar] : [dasar];
-  let aktif = 0, gagalBeruntun = 0;
+  const daftar = (Array.isArray(dasar) ? dasar : [dasar]).map((d) => {
+    const host = new URL(d).hostname;
+    const pb = pembatas?.tunggu ? pembatas : pembatas?.[host] || null;
+    return { dasar: d, host, pb, habis: false, gagal: 0 };
+  });
+  let giliran = 0;
+  const hidup = () => daftar.filter((p) => !p.habis && p.gagal < batasGagal);
   return {
-    get dasar() { return daftar[aktif]; },
+    get dasar() { return hidup()[0]?.dasar || daftar[0].dasar; },
+    get penyedia() { return daftar.map(({ host, habis, gagal, pb }) => ({ host, habis, gagal, terpakai: pb?.terpakai ?? null })); },
     /** 25 tx terkonfirmasi, terbaru dahulu; `setelah` = txid terakhir halaman sebelumnya. */
     async txs(alamat, setelah) {
-      if (gagalBeruntun >= batasGagal) throw new GalatSumber("Penyedia Bitcoin tidak terjangkau pada jalan ini.", { status: "tak-terjangkau" });
+      let galatAkhir = null;
       for (let coba = 0; coba < daftar.length; coba++) {
-        const url = `${daftar[aktif]}/address/${alamat}/txs/chain${setelah ? "/" + setelah : ""}`;
+        const p = daftar[(giliran + coba) % daftar.length];
+        if (p.habis || p.gagal >= batasGagal) continue;
+        const url = `${p.dasar}/address/${alamat}/txs/chain${setelah ? "/" + setelah : ""}`;
         try {
-          const j = await panggil(ambil, url, { pembatas, percobaan: 3 });
-          gagalBeruntun = 0;
+          const j = await panggil(ambil, url, { pembatas: p.pb, percobaan: 3 });
+          p.gagal = 0;
+          giliran = (giliran + coba + 1) % daftar.length;
           return j;
         } catch (e) {
-          if (!(e instanceof GalatSumber) || !e.dapatDiulang) throw e;
-          aktif = (aktif + 1) % daftar.length;
+          if (!(e instanceof GalatSumber)) throw e;
+          if (e.status === "kuota") { p.habis = true; galatAkhir = e; continue; }
+          if (!e.dapatDiulang) throw e;
+          p.gagal++; galatAkhir = e;
         }
       }
-      gagalBeruntun++;
-      throw new GalatSumber("Semua penyedia Bitcoin gagal.", { status: gagalBeruntun >= batasGagal ? "tak-terjangkau" : undefined, dapatDiulang: true });
+      if (!hidup().length) {
+        const semuaKuota = daftar.every((p) => p.habis);
+        throw new GalatSumber(semuaKuota ? `Kuota semua penyedia Esplora habis (${daftar.map((p) => `${p.host} ${p.pb?.terpakai ?? "?"}`).join(", ")}).` : "Penyedia Bitcoin Esplora tidak terjangkau pada jalan ini.", { status: semuaKuota ? "kuota" : "tak-terjangkau" });
+      }
+      throw new GalatSumber(`Semua penyedia Esplora gagal untuk panggilan ini (${galatAkhir?.message || "?"}).`, { dapatDiulang: true });
     },
+  };
+}
+
+// BlockCypher, endpoint Address Full: cadangan keempat. Paket gratis tanpa token 3 panggilan/detik
+// dan 100 panggilan/jam (https://www.blockcypher.com/dev/bitcoin/). Paginasi mundur dengan
+// before = tinggi blok; maksimum 50 tx per halaman. Masukan dan keluaran tx besar dipotong
+// BlockCypher, jadi tautan next_inputs/next_outputs diikuti sampai lengkap agar nilai akurat.
+export const HALAMAN_BCY = 50;
+export function blockcypher({ ambil = fetch, pembatas, dasar = "https://api.blockcypher.com/v1/btc/main" } = {}) {
+  const minta = (url) => panggil(ambil, url, { pembatas, percobaan: 3, jedaBatas: 20000 });
+  const lengkapi = async (t) => {
+    let n = 0;
+    while (t.next_inputs && n++ < 20) { const j = await minta(t.next_inputs); t.inputs.push(...(j.inputs || [])); t.next_inputs = j.next_inputs; }
+    n = 0;
+    while (t.next_outputs && n++ < 20) { const j = await minta(t.next_outputs); t.outputs.push(...(j.outputs || [])); t.next_outputs = j.next_outputs; }
+    if (t.next_inputs || t.next_outputs) throw new GalatSumber(`Transaksi ${t.hash} terlalu besar untuk BlockCypher gratis.`);
+    return t;
+  };
+  return {
+    /** Tx terbaru dahulu, dalam bentuk Esplora. `sebelum` = tinggi blok (eksklusif). */
+    async alamat(alamat, sebelum) {
+      const q = new URLSearchParams({ limit: String(HALAMAN_BCY), txlimit: "1000" });
+      if (sebelum != null) q.set("before", String(sebelum));
+      const j = await minta(`${dasar}/addrs/${alamat}/full?${q}`);
+      const txs = [];
+      for (const t of j.txs || []) txs.push(dariBlockcypher(await lengkapi(t)));
+      return { txs, adaLagi: !!j.hasMore, n_tx: j.n_tx ?? null };
+    },
+  };
+}
+export function dariBlockcypher(t) {
+  const terkonfirmasi = (t.block_height ?? -1) > 0;
+  return {
+    txid: t.hash,
+    status: { confirmed: terkonfirmasi, block_height: terkonfirmasi ? t.block_height : undefined, block_time: t.confirmed ? Math.floor(Date.parse(t.confirmed) / 1000) : undefined },
+    vin: (t.inputs || []).map((i) => (i.output_value != null && i.addresses?.length ? { prevout: { scriptpubkey_address: i.addresses[0], value: i.output_value } } : { prevout: null })),
+    vout: (t.outputs || []).map((o) => ({ scriptpubkey_address: o.addresses?.[0], value: o.value })),
   };
 }
 
