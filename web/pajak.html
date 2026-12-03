@@ -27,6 +27,7 @@
       <ol>
         <li><a href="#konteks">Mengapa arus lintas negara penting</a></li>
         <li><a href="#ketentuan">Ketentuan dari masa ke masa</a></li>
+        <li><a href="#minat">Minat publik</a></li>
         <li><a href="#penerimaan">Realisasi penerimaan</a></li>
         <li><a href="#simulasi">Simulasi potensi pajak</a></li>
         <li><a href="#celah">Sumber potensi lainnya</a></li>
@@ -45,7 +46,7 @@
         <p>Sejak Mei 2022, pajak atas transaksi aset kripto dipungut langsung di tempat transaksi terjadi. Exchange lokal berizin memotong pajak setiap kali nasabahnya menjual aset kripto, lalu menyetorkannya ke kas negara. Mekanisme ini efektif selama transaksi berlangsung di dalam negeri. Ketika dana dipindahkan ke exchange luar negeri, pemungutan bergantung pada kesediaan platform asing untuk memungut pajak atau pada kesadaran wajib pajak untuk menyetorkannya sendiri.</p>
         <p>Karena itu, dana yang mengalir dari exchange lokal ke exchange luar negeri menjadi petunjuk awal tentang transaksi yang berpotensi berada di luar jangkauan pemungutan dalam negeri. Situs ini mengukur arus tersebut dari data blockchain publik, sehingga besarnya dapat diperkirakan meskipun transaksi di luar negeri tidak dapat diamati secara langsung.</p>
         <div class="kisi-angka" id="angka-konteks">
-          <div class="kartu-angka"><div class="nama">Penerimaan pajak kripto sampai Agustus 2026</div><div class="nilai" data-k="kumulatif">–</div><div class="sub" data-k="kumulatif-sub"></div></div>
+          <div class="kartu-angka"><div class="nama">Penerimaan pajak kripto sampai September 2026</div><div class="nilai" data-k="kumulatif">–</div><div class="sub" data-k="kumulatif-sub"></div></div>
           <div class="kartu-angka"><div class="nama">Tarif PPh final sejak Agustus 2025</div><div class="nilai">0,21% <span class="pembanding-tarif">dan 1%</span></div><div class="sub">untuk platform dalam negeri dan luar negeri</div></div>
           <div class="kartu-angka"><div class="nama">Pertukaran data CARF pertama</div><div class="nilai">2027</div><div class="sub">mencakup data tahun 2026</div></div>
         </div>
@@ -57,6 +58,16 @@
         <ol class="rezim" id="daftar-rezim"></ol>
         <div class="gulir"><table class="data" id="tabel-tarif"></table></div>
         <p class="bantu">PPh dikenakan kepada penjual atas nilai penjualan, sedangkan PPN dikenakan kepada pembeli atas nilai pembelian. Tarif di atas merupakan tarif efektif terhadap nilai transaksi. Simulasi di bawah hanya menghitung tahun-tahun sejak Mei 2022, ketika pemungutan khusus mulai berlaku.</p>
+      </section>
+
+      <section id="minat">
+        <h2>Minat publik terhadap pajak kripto</h2>
+        <p>Perubahan ketentuan pajak biasanya diikuti lonjakan pencarian informasi oleh masyarakat. Grafik berikut menampilkan minat pencarian Google di Indonesia untuk topik pajak kripto, dengan garis putus-putus pada tanggal berlakunya PMK 68/2022 dan PMK 50/2025. Indikator ini dapat membantu menilai jangkauan sosialisasi ketentuan baru.</p>
+        <div class="panel isi" id="panel-minat">
+          <div class="legenda" id="legenda-minat"></div>
+          <div class="grafik" id="grafik-minat"></div>
+          <p class="bantu" id="ket-minat"></p>
+        </div>
       </section>
 
       <section id="penerimaan">
@@ -74,6 +85,7 @@
       <section id="simulasi">
         <h2>Simulasi potensi pajak</h2>
         <p>Simulasi ini memperkirakan pajak yang semestinya timbul apabila dana yang dipindahkan ke exchange luar negeri kemudian diperdagangkan di sana. Dasar perhitungannya adalah estimasi arus keluar dari halaman Ringkasan. Hasilnya merupakan <strong>indikasi</strong> besaran, bukan perhitungan pajak terutang.</p>
+        <p>Sebagai acuan, setiap tahun hasil simulasi disandingkan dengan realisasi penerimaan pajak kripto yang dilaporkan DJP. Perbandingan ini menunjukkan seberapa besar ruang pengawasan atas transaksi di luar negeri dibandingkan pajak yang sudah terkumpul di dalam negeri. Grafik memakai skala logaritmik karena selisih keduanya bisa mencapai beberapa orde besaran.</p>
         <div class="panel isi simulasi">
           <div class="kendali-simulasi">
             <div class="kolom-kendali">
@@ -103,8 +115,12 @@
               <b id="total-simulasi">–</b>
               <small id="sub-simulasi"></small>
             </div>
-            <div class="grafik" id="grafik-simulasi"></div>
+            <div>
+              <div class="legenda"><span><i style="background:var(--keluar)"></i>Indikasi potensi</span><span><i style="background:var(--keluar);opacity:.3;width:18px"></i>Rentang skenario rendah–tinggi</span><span><i style="background:var(--banding)"></i>Penerimaan DJP</span><span class="kanan">Skala logaritmik</span></div>
+              <div class="grafik" id="grafik-simulasi"></div>
+            </div>
           </div>
+          <div class="acuan-simulasi" id="acuan-simulasi" aria-live="polite"></div>
           <div class="sorotan waspada" id="peringatan-simulasi" hidden></div>
           <div class="gulir"><table class="data" id="tabel-simulasi"></table></div>
         </div>
@@ -215,8 +231,8 @@ s     = porsi nilai transaksi berupa penjualan</div>
       <section id="rujukan">
         <h2>Rujukan</h2>
         <ul class="pustaka">
-          <li>Direktorat Jenderal Pajak (2026). <em>DJP Catat Penerimaan Pajak Ekonomi Digital Rp57,23 Triliun</em>. Siaran Pers SP-21/2026, 17 September 2026. <a href="https://pajak.go.id/sites/default/files/2026-09/SP-21_2026%20DJP%20CATAT%20PENERIMAAN%20PAJAK%20EKONOMI%20DIGITAL%20RP57%2C23%20TRILIUN.pdf">pajak.go.id</a></li>
-          <li>Direktorat Jenderal Pajak (2025). <em>Pemerintah Perkuat Pengaturan Pajak Aset Kripto</em>. Siaran Pers SP-18/2025, 31 Juli 2025. <a href="https://www.pajak.go.id/sites/default/files/2025-08/SP_18_2025_PEMERINTAH_PERKUAT_PENGATURAN_PAJAK_ASET_KRIPTO.pdf">pajak.go.id</a></li>
+          <li>Direktorat Jenderal Pajak (2026). <em>Pajak Ekonomi Digital Tembus Rp58,75 Triliun Hingga September 2026</em>. Siaran Pers SP-27/2026, 31 Oktober 2026. <a href="https://www.pajak.go.id/id/siaran-pers/pajak-ekonomi-digital-tembus-rp5875-triliun-hingga-september-2026">pajak.go.id</a></li>
+          <li>Direktorat Jenderal Pajak (2025). <em>Pemerintah Perkuat Pengaturan Pajak Aset Kripto</em>. Siaran Pers SP-18/2025, 31 Juli 2025. <a href="https://www.pajak.go.id/id/siaran-pers/pemerintah-perkuat-pengaturan-pajak-aset-kripto">pajak.go.id</a></li>
           <li>Direktorat Jenderal Pajak (2022). <em>Usung Keadilan, Pemerintah Pajaki Komoditas Kripto</em>. <a href="https://www.pajak.go.id/id/siaran-pers/usung-keadilan-pemerintah-pajaki-komoditas-kripto">pajak.go.id</a></li>
           <li>Kementerian Keuangan (2025). Peraturan Menteri Keuangan Nomor 108 Tahun 2025 tentang Petunjuk Teknis mengenai Akses Informasi Keuangan untuk Kepentingan Perpajakan. <a href="https://jdih.kemenkeu.go.id/api/download/7b0e2866-b9f7-4b3e-b4c1-2e74da7b2b23/2025pmkeuangan108.pdf">jdih.kemenkeu.go.id</a></li>
           <li>Otoritas Jasa Keuangan (2025). SEOJK 16/SEOJK.07/2025 tentang Penerapan Program APU, PPT, dan PPPSPM bagi Pedagang Aset Keuangan Digital. <a href="https://ojk.go.id/id/regulasi/Pages/SEOJK-16-SEOJK07-2025-Penerapan-Program-APU-PPT-dan-Pencegahan-Pendanaan-Proliferasi-Senjata-Pemusnah-Massal-Pedagang-AKD.aspx">ojk.go.id</a></li>

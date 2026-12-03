@@ -1,0 +1,43 @@
+name: Perbarui tren pencarian
+
+# Google Trends melalui SerpApi. Bulanan karena paket gratis SerpApi terbatas (250 pencarian per bulan);
+# satu jalan memakai satu pencarian per kelompok di konfigurasi/tren.json.
+on:
+  schedule:
+    - cron: "41 2 5 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tren
+  cancel-in-progress: false
+
+jobs:
+  tren:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tarik Google Trends
+        env:
+          SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
+        run: node scripts/tren.mjs
+      - name: Terbitkan
+        run: |
+          git config user.name "neraca-kripto-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/data/osint
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan tren."
+          else
+            git commit -m "Perbarui tren pencarian $(date -u +%Y-%m-%d)"
+            for i in 1 2 3; do
+              git pull --rebase origin main && git push && break
+              sleep 10
+            done
+          fi

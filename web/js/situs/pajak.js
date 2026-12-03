@@ -3,6 +3,7 @@
 import { pasang, ikon, pasangSegmen, pasangUngkap, muat, saatTerlihat } from "./antarmuka.js";
 import { pasangBacaan } from "./bacaan.js";
 import { el, svg, rupiah, persen, bilangan, ambilJson, buatTip, barisTip, sumbu } from "./umum.js";
+import { grafikGaris } from "./tren.js";
 
 const $ = (id) => document.getElementById(id);
 const BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
@@ -82,7 +83,7 @@ function gambarPenerimaan() {
   const gambar = () => batang($("grafik-penerimaan"), data, { warna: "var(--banding)", aria: "Realisasi penerimaan pajak aset kripto per tahun", judulTip: (d) => `Tahun ${d.label}`, namaNilai: "Penerimaan" });
   saatTerlihat($("grafik-penerimaan"), gambar);
   addEventListener("resize", () => { clearTimeout(gambarPenerimaan.t); gambarPenerimaan.t = setTimeout(gambar, 180); });
-  $("ket-penerimaan").replaceChildren("Sumber: ", el("a", { href: P.url, rel: "noopener" }, P.sumber), ". Angka 2022 mencakup Mei–Desember dan angka 2026 mencakup Januari–Agustus.");
+  $("ket-penerimaan").replaceChildren("Sumber: ", el("a", { href: P.url, rel: "noopener" }, P.sumber), ". ", ...P.per_tahun.filter((x) => x.catatan).map((x) => `Angka ${x.tahun} mencakup ${x.catatan}. `));
 
   const nilaiOjk = new Map((OJK?.nilai || []).map((v) => [v.periode, v]));
   const baris = P.per_tahun.filter((x) => nilaiOjk.has(x.tahun)).map((x) => {
@@ -117,30 +118,96 @@ function tarifTahun(tahun) {
 }
 
 function hitungSimulasi() {
+  const penerimaan = new Map(K.penerimaan.per_tahun.map((x) => [x.tahun, x]));
+  const danaSkenario = (t, sk) => {
+    const a = t.A.keluar[sk], b = t.B.keluar[sk];
+    return (S.dasar === "penduduk" ? Math.max(0, a - b) : a) * (t.kurs_rata || 0);
+  };
   return N.tahunan.map((t) => {
-    const a = t.A.keluar[S.sk], b = t.B.keluar[S.sk];
-    const usd = S.dasar === "penduduk" ? Math.max(0, a - b) : a;
-    const dana = usd * (t.kurs_rata || 0);
+    const dana = danaSkenario(t, S.sk);
     const { tarif, rezim } = tarifTahun(t.tahun);
-    return { tahun: t.tahun, dana, tarif, rezim, pajak: dana * S.k * tarif, keyakinan: t.keyakinan };
+    const ujung = ["rendah", "tinggi"].map((sk) => danaSkenario(t, sk) * S.k * tarif);
+    const real = penerimaan.get(t.tahun);
+    return { tahun: t.tahun, dana, tarif, rezim, pajak: dana * S.k * tarif, bawah: Math.min(...ujung), atas: Math.max(...ujung),
+      penerimaan: real?.nilai ?? null, catatanPenerimaan: real?.catatan ?? null,
+      // perputaran yang membuat indikasi potensi setara dengan penerimaan tahun itu
+      kSetara: real && dana * tarif > 0 ? real.nilai / (dana * tarif) : null, keyakinan: t.keyakinan };
   });
 }
+
+/** Dumbbell berskala log: penerimaan DJP (ungu) dan indikasi potensi (jingga, dengan rentang skenario) per tahun. */
+function dumbbell(wadah, H) {
+  wadah.replaceChildren();
+  const baris = H.filter((x) => x.pajak > 0 || x.penerimaan);
+  if (!baris.length) return;
+  const W = Math.max(300, wadah.clientWidth || 640), sempit = W < 440;
+  const kiri = 52, kanan = sempit ? 12 : 132, atas = 30, tinggiBaris = 42, H0 = atas + baris.length * tinggiBaris + 8;
+  const nilai = baris.flatMap((x) => [x.bawah, x.atas, x.pajak, x.penerimaan]).filter((v) => v > 0);
+  const lo = Math.floor(Math.log10(Math.min(...nilai))), hi = Math.ceil(Math.log10(Math.max(...nilai)));
+  const x = (v) => kiri + ((Math.log10(v) - lo) / Math.max(1, hi - lo)) * (W - kiri - kanan);
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H0}`, role: "img", "aria-label": "Perbandingan indikasi potensi pajak dengan realisasi penerimaan pajak kripto per tahun, skala logaritmik" });
+  for (let p = lo; p <= hi; p++) {
+    const xx = x(10 ** p);
+    s.append(svg("line", { class: "kisi-garis", x1: xx, x2: xx, y1: atas - 8, y2: H0 - 6 }),
+      svg("text", { x: xx, y: atas - 14, "text-anchor": "middle" }, sumbu(10 ** p, "idr")));
+  }
+  const tip = buatTip(wadah);
+  baris.forEach((d, i) => {
+    const y = atas + i * tinggiBaris + tinggiBaris / 2;
+    const g = svg("g", { class: "kolom", tabindex: 0, "aria-label": `${d.tahun}: indikasi ${rupiah(d.pajak)}, penerimaan ${d.penerimaan ? rupiah(d.penerimaan) : "tidak tersedia"}` });
+    g.append(svg("rect", { class: "latar", x: kiri - 46, y: y - tinggiBaris / 2 + 3, width: W - kiri + 46 - 4, height: tinggiBaris - 6, rx: 8 }));
+    g.append(svg("text", { x: kiri - 12, y: y + 4, "text-anchor": "end", class: "label-baris" }, d.tahun));
+    if (d.pajak > 0 && d.penerimaan) g.append(svg("line", { x1: x(d.pajak), x2: x(d.penerimaan), y1: y, y2: y, stroke: "var(--garis)", "stroke-width": 2 }));
+    if (d.atas > 0 && d.bawah > 0) g.append(svg("rect", { x: x(d.bawah), y: y - 5, width: Math.max(2, x(d.atas) - x(d.bawah)), height: 10, rx: 5, fill: "var(--keluar)", opacity: 0.22 }));
+    if (d.pajak > 0) g.append(svg("circle", { cx: x(d.pajak), cy: y, r: 6.5, fill: "var(--keluar)", stroke: "var(--putih)", "stroke-width": 2 }));
+    if (d.penerimaan) g.append(svg("circle", { cx: x(d.penerimaan), cy: y, r: 6.5, fill: "var(--banding)", stroke: "var(--putih)", "stroke-width": 2 }));
+    if (!sempit && d.penerimaan && d.pajak > 0) g.append(svg("text", { x: W - kanan + 14, y: y + 4, class: "label-rasio" }, `${persenRasio(d.pajak / d.penerimaan)} dari realisasi`));
+    s.append(g);
+    const tampil = () => {
+      wadah.classList.add("redam");
+      const k = wadah.getBoundingClientRect(), r = g.getBoundingClientRect();
+      tip.tampil([el("div", { class: "judul" }, `Tahun ${d.tahun}`),
+        barisTip("var(--keluar)", "Indikasi potensi", rupiah(d.pajak)),
+        barisTip("var(--keluar)", "Rentang skenario", `${rupiah(d.bawah)} – ${rupiah(d.atas)}`),
+        d.penerimaan ? barisTip("var(--banding)", "Penerimaan DJP", rupiah(d.penerimaan)) : null,
+        d.catatanPenerimaan ? el("div", { class: "kaki-tip" }, `Penerimaan ${d.catatanPenerimaan}`) : null],
+      r.left - k.left + r.width / 2, r.top - k.top + 4);
+    };
+    const sembunyi = () => { wadah.classList.remove("redam"); tip.sembunyi(); };
+    g.addEventListener("pointerenter", tampil); g.addEventListener("focus", tampil);
+    g.addEventListener("pointerleave", sembunyi); g.addEventListener("blur", sembunyi);
+  });
+  wadah.prepend(s);
+}
+const persenRasio = (r) => r >= 0.1 ? persen(r, 0) : r >= 0.001 ? persen(r, 2) : `${(r * 100).toLocaleString("id-ID", { maximumSignificantDigits: 2 })}%`;
 
 function gambarSimulasi() {
   if (!N?.tahunan?.length) return;
   const H = hitungSimulasi().filter((x) => x.tarif > 0);
   const total = H.reduce((a, x) => a + x.pajak, 0), dana = H.reduce((a, x) => a + x.dana, 0);
+  const riil = H.reduce((a, x) => a + (x.penerimaan || 0), 0);
   $("total-simulasi").textContent = rupiah(total);
   $("sub-simulasi").textContent = `dari dana keluar sebesar ${rupiah(dana)} dengan perputaran ${bilangan(S.k)}× per tahun, skenario ${S.sk}`;
   $("nilai-perputaran").textContent = `${bilangan(S.k)}×`;
-  const data = H.map((x) => ({ label: x.tahun, nilai: x.pajak, catatan: `Dana keluar ${rupiah(x.dana)}, tarif rata-rata ${persen(x.tarif, 2)}` }));
-  batang($("grafik-simulasi"), data, { warna: "var(--keluar)", aria: "Indikasi potensi pajak per tahun hasil simulasi", judulTip: (d) => `Tahun ${d.label}`, namaNilai: "Indikasi pajak" });
+  dumbbell($("grafik-simulasi"), H);
+
+  // Acuan penerimaan: rasio terhadap realisasi dan perputaran yang membuat keduanya setara.
+  const acuan = [...H].reverse().find((x) => x.penerimaan && !x.catatanPenerimaan && x.kSetara) || H.find((x) => x.kSetara);
+  $("acuan-simulasi").replaceChildren(
+    el("div", {}, el("span", {}, "Realisasi penerimaan pada tahun yang sama"), el("b", {}, rupiah(riil))),
+    el("div", {}, el("span", {}, "Indikasi potensi dibanding realisasi"), el("b", {}, riil ? persenRasio(total / riil) : "–")),
+    acuan ? el("div", {}, el("span", {}, `Perputaran agar setara penerimaan ${acuan.tahun}`), el("b", {}, `${acuan.kSetara >= 1000 ? Math.round(acuan.kSetara).toLocaleString("id-ID") : bilangan(Math.round(acuan.kSetara * 10) / 10)}×`)) : null);
+
   $("tabel-simulasi").replaceChildren(
-    el("thead", {}, el("tr", {}, el("th", {}, "Tahun"), el("th", { class: "ka" }, S.dasar === "penduduk" ? "Dana milik penduduk yang keluar" : "Seluruh arus keluar"), el("th", {}, "Ketentuan"), el("th", { class: "ka" }, "Tarif rata-rata"), el("th", { class: "ka" }, "Indikasi pajak"), el("th", {}, "Keyakinan"))),
+    el("thead", {}, el("tr", {}, el("th", {}, "Tahun"), el("th", { class: "ka" }, S.dasar === "penduduk" ? "Dana milik penduduk yang keluar" : "Seluruh arus keluar"), el("th", {}, "Ketentuan"), el("th", { class: "ka" }, "Tarif rata-rata"), el("th", { class: "ka" }, "Indikasi pajak"), el("th", { class: "ka" }, "Rentang skenario"), el("th", { class: "ka" }, "Penerimaan DJP"), el("th", { class: "ka" }, "Rasio"), el("th", {}, "Keyakinan"))),
     el("tbody", {}, H.map((x) => el("tr", {}, el("td", { class: "nama" }, x.tahun), el("td", { class: "ka" }, rupiah(x.dana)),
       el("td", {}, x.rezim.join(" dan ")),
-      el("td", { class: "ka" }, persen(x.tarif, 2)), el("td", { class: "ka" }, rupiah(x.pajak)), el("td", {}, x.keyakinan)))),
-    el("tfoot", {}, el("tr", {}, el("td", { class: "nama" }, "Jumlah"), el("td", { class: "ka" }, rupiah(dana)), el("td"), el("td"), el("td", { class: "ka" }, rupiah(total)), el("td"))));
+      el("td", { class: "ka" }, persen(x.tarif, 2)), el("td", { class: "ka" }, rupiah(x.pajak)),
+      el("td", { class: "ka redup" }, `${rupiah(x.bawah)} – ${rupiah(x.atas)}`),
+      el("td", { class: "ka" }, x.penerimaan ? rupiah(x.penerimaan) : "–", x.catatanPenerimaan ? el("small", { class: "catatan-sel" }, x.catatanPenerimaan) : null),
+      el("td", { class: "ka" }, x.penerimaan ? persenRasio(x.pajak / x.penerimaan) : "–"),
+      el("td", {}, x.keyakinan)))),
+    el("tfoot", {}, el("tr", {}, el("td", { class: "nama" }, "Jumlah"), el("td", { class: "ka" }, rupiah(dana)), el("td"), el("td"), el("td", { class: "ka" }, rupiah(total)), el("td"), el("td", { class: "ka" }, rupiah(riil)), el("td", { class: "ka" }, riil ? persenRasio(total / riil) : "–"), el("td"))));
 }
 
 function pasangSimulasi() {
@@ -168,6 +235,25 @@ function pasangSimulasi() {
   addEventListener("resize", () => { clearTimeout(pasangSimulasi.t); pasangSimulasi.t = setTimeout(gambarSimulasi, 180); });
 }
 
+async function gambarMinat() {
+  let T = null, P = null;
+  try { [T, P] = await Promise.all([ambilJson("data/osint/tren.json"), ambilJson("data/konfigurasi/periode.json")]); } catch { T = null; }
+  const g = T?.kelompok?.find((k) => k.id === "pajak");
+  if (!g) {
+    $("panel-minat").replaceChildren(el("div", { class: "kosong tunggal" }, el("div", {}, el("h3", {}, "Data minat pencarian belum tersedia"),
+      el("p", { class: "bantu" }, "Indikator ini diambil dari Google Trends melalui SerpApi setiap bulan. Data akan tampil setelah workflow tren pencarian dijalankan untuk pertama kali."))));
+    return;
+  }
+  const warna = ["var(--banding)", "var(--masuk)", "var(--keluar)"];
+  const seri = g.kueri.map((k, i) => ({ nama: k.q, nilai: g.nilai[k.q] || [], warna: warna[i % warna.length] }));
+  $("legenda-minat").replaceChildren(...seri.map((x) => el("span", {}, el("i", { style: `background:${x.warna}` }), x.nama)), el("span", { class: "kanan" }, "Skala relatif 0–100"));
+  const penanda = (P?.peristiwa || []).filter((p) => /PMK/.test(p.nama)).map((p) => ({ bulan: p.tanggal.slice(0, 7), label: p.nama.replace(" mulai berlaku", "") }));
+  const gambar = () => grafikGaris($("grafik-minat"), { bulan: g.bulan, seri, penanda, maks: 100, aria: "Minat pencarian topik pajak kripto di Indonesia per bulan" });
+  saatTerlihat($("grafik-minat"), gambar);
+  addEventListener("resize", () => { clearTimeout(gambarMinat.t); gambarMinat.t = setTimeout(gambar, 180); });
+  $("ket-minat").replaceChildren(`Sumber: ${T.sumber}, wilayah Indonesia. Nilai 100 adalah titik minat tertinggi dalam rentang waktu ini. Tingkat keyakinan: ${T.keyakinan}.`);
+}
+
 async function mulai() {
   pasang({ halaman: "pajak" });
   document.querySelectorAll("[data-ikon]").forEach((x) => x.prepend(ikon(x.dataset.ikon, x.classList.contains("ikon-fitur") ? 20 : 16)));
@@ -183,6 +269,7 @@ async function mulai() {
   gambarRezim();
   gambarPenerimaan();
   pasangSimulasi();
+  gambarMinat();
   pasangUngkap();
 }
 

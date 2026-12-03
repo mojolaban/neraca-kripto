@@ -60,6 +60,8 @@ tests/              tes unit dan pipa ujung ke ujung dengan fixture sintetis
 
 Hanya data blockchain publik dan sumber terbit. Tidak ada data wajib pajak. Alamat dompet pribadi tak berlabel hanya ada di cache kerja dan tidak pernah diterbitkan. Halaman Cek Wallet mengirim permintaan langsung dari browser ke penyedia API.
 
+Indikator minat pencarian (Google Trends melalui SerpApi) ditarik sebulan sekali oleh `.github/workflows/tren.yml` dengan secret `SERPAPI_API_KEY`; kueri di `konfigurasi/tren.json`, hasil di `web/data/osint/tren.json`. Untuk Bitcoin, bila mempool.space dan blockstream.info menolak runner, pipeline beralih ke blockchain.info (anggaran di `parameter.json`).
+
 ## Lisensi
 
 MIT. Huruf Plus Jakarta Sans (Tokotype) dan IBM Plex Mono berlisensi SIL OFL; berkas lisensi ada di `web/fonts/`. Sistem desain dijelaskan di `DESIGN.md`.
