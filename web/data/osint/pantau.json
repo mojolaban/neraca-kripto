@@ -1,69 +1,45 @@
 {
- "dibuat": "2026-12-03T05:06:57.394Z",
+ "dibuat": "2026-12-03T05:10:05.150Z",
  "heuristik": "Pemeriksaan status HTTP tautan dan pencocokan judul tautan di halaman sumber",
  "keyakinan": "sedang",
  "tautan": {
   "total": 38,
   "rusak": [
    {
-    "url": "https://jdih.kemenkeu.go.id/api/download/7b0e2866-b9f7-4b3e-b4c1-2e74da7b2b23/2025pmkeuangan108.pdf",
-    "status": 0,
-    "galat": "fetch failed",
-    "asal": [
-     "metodologi.html"
-    ]
-   },
-   {
-    "url": "https://crypto.com/us/company-news/global-cryptocurrency-ownership-reaches-741-million-in-2025",
+    "url": "https://crypto.com/company-news/global-cryptocurrency-ownership-reaches-741-million-in-2025",
     "status": 404,
     "asal": [
      "data/konfigurasi/parameter.json",
      "metodologi.html"
     ]
-   },
-   {
-    "url": "https://jdih.kemenkeu.go.id/",
-    "status": 0,
-    "galat": "fetch failed",
-    "asal": [
-     "data/konfigurasi/pantau.json"
-    ]
-   },
-   {
-    "url": "https://www.peraturan.go.id/files/bn1395-2018.pdf",
-    "status": 0,
-    "galat": "fetch failed",
-    "asal": [
-     "data/konfigurasi/periode.json"
-    ]
    }
   ],
-  "tak_terverifikasi": 11
+  "tak_terverifikasi": 10
  },
  "sumber": {
   "djp-siaran-pers": {
    "status": 200,
-   "dicek": "2026-12-03T05:06:57.394Z",
-   "dikenal": []
+   "dicek": "2026-12-03T05:10:05.150Z",
+   "sidik": "f745465c6da13273bac1527380e475767dfbc6cab7b837d26eda9bc3ce0cf999"
   },
   "ojk-siaran-pers": {
    "status": 200,
-   "dicek": "2026-12-03T05:06:57.394Z",
-   "dikenal": []
+   "dicek": "2026-12-03T05:10:05.150Z",
+   "sidik": "f002214b8d0dee0b1390990c7417ba527aa0fceeaf2b58bc9cd70b35285f9409"
   },
   "ojk-whitelist": {
    "status": 200,
-   "dicek": "2026-12-03T05:06:57.394Z",
+   "dicek": "2026-12-03T05:10:05.150Z",
    "sidik": "e6a1f1df5fe1ed16b4773185902bf3beb855b565fd6049e79432c0431ad185a9"
   },
   "jdih-kemenkeu": {
    "status": 200,
-   "dicek": "2026-12-03T05:06:57.394Z",
-   "dikenal": []
+   "dicek": "2026-12-03T05:10:05.150Z",
+   "sidik": "afb958e9f04897c2595f9533fc6050fdba1dd462bcc1fc11ed2159a51076cd13"
   },
   "chainalysis-blog": {
    "status": 200,
-   "dicek": "2026-12-03T05:06:57.394Z",
+   "dicek": "2026-12-03T05:10:05.150Z",
    "dikenal": [
     "https://www.chainalysis.com/reports/the-2026-geography-of-cryptocurrency-report/",
     "https://www.chainalysis.com/blog/eastern-asia-crypto-adoption-2026/",
@@ -72,7 +48,7 @@
   },
   "oecd-carf": {
    "status": 403,
-   "dicek": "2026-12-03T05:06:57.394Z"
+   "dicek": "2026-12-03T05:10:05.150Z"
   }
  }
 }
