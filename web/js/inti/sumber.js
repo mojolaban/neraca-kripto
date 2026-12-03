@@ -132,6 +132,28 @@ export function trongrid({ kunci, ambil = fetch, pembatas, jeda429 = 8000 }) {
 // tidak terjangkau (misalnya memblokir alamat IP runner), yang lain dipakai; bila
 // keduanya gagal berturut-turut, klien berhenti untuk sisa jalan ("tak-terjangkau").
 export const DASAR_ESPLORA = ["https://mempool.space/api", "https://blockstream.info/api"];
+
+// Blockchain.com (blockchain.info) rawaddr: cadangan ketiga untuk Bitcoin bila penyedia Esplora
+// menolak runner GitHub. Paginasi berbasis offset (terbaru dahulu, maksimum 50 tx per halaman);
+// transaksi diubah ke bentuk Esplora agar bisa dibaca dariMempool.
+export const HALAMAN_BCI = 50;
+export function blockchainInfo({ ambil = fetch, pembatas, dasar = "https://blockchain.info" } = {}) {
+  return {
+    async rawaddr(alamat, offset = 0) {
+      const j = await panggil(ambil, `${dasar}/rawaddr/${alamat}?limit=${HALAMAN_BCI}&offset=${offset}`, { pembatas, percobaan: 4, jedaBatas: 15000 });
+      return { n_tx: j.n_tx || 0, txs: (j.txs || []).map(keEsplora) };
+    },
+  };
+}
+export function keEsplora(t) {
+  const terkonfirmasi = t.block_height != null;
+  return {
+    txid: t.hash,
+    status: { confirmed: terkonfirmasi, block_time: t.time, block_height: t.block_height ?? undefined },
+    vin: (t.inputs || []).map((i) => ({ prevout: i.prev_out ? { scriptpubkey_address: i.prev_out.addr, value: i.prev_out.value } : null })),
+    vout: (t.out || []).map((o) => ({ scriptpubkey_address: o.addr, value: o.value })),
+  };
+}
 export function mempool({ ambil = fetch, pembatas, dasar = DASAR_ESPLORA, batasGagal = 3 }) {
   const daftar = Array.isArray(dasar) ? [...dasar] : [dasar];
   let aktif = 0, gagalBeruntun = 0;

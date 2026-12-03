@@ -142,3 +142,36 @@ test("migrasi normalisasi v2: bagian EVM cache dibuang, TRON dan Bitcoin diperta
   assert.deepEqual(Object.keys(k.alamat), ["tron:Tx"]);
   assert.equal(migrasiCache(cache), null, "migrasi hanya sekali");
 });
+
+test("Bitcoin: Esplora ditolak, riwayat ditarik lewat blockchain.info dan berlanjut tanpa ganda", async () => {
+  const { cache, terbit } = siapkanDirektori();
+  const L = JSON.parse(readFileSync(join(terbit, "label", "alamat.json"), "utf8"));
+  const BTC = "bc1qsintetisindodax0000000000000000000000";
+  L.label.push({ rantai: "bitcoin", alamat: BTC, entitas: "indodax", nama: "Indodax (sintetis)", sumber: "uji", keyakinan: "tinggi", sumber_lain: [] });
+  writeFileSync(join(terbit, "label", "alamat.json"), JSON.stringify(L));
+  // 60 tx sintetis, terbaru dahulu; separuh masuk, separuh keluar
+  const buatTx = (i) => ({ hash: `t${String(i).padStart(3, "0")}`, time: 1704067200 + i * 3600, block_height: 820000 + i,
+    inputs: [{ prev_out: { addr: i % 2 ? BTC : "bc1qluar", value: 1e8 } }], out: [{ addr: i % 2 ? "bc1qluar" : BTC, value: 1e8 }] });
+  let semua = Array.from({ length: 60 }, (_, i) => buatTx(59 - i));
+  const host = [];
+  const ambil = async (url) => {
+    const u = new URL(url);
+    host.push(u.hostname);
+    if (u.hostname === "blockchain.info") {
+      const o = Number(u.searchParams.get("offset")), n = Number(u.searchParams.get("limit"));
+      return { ok: true, status: 200, text: async () => JSON.stringify({ n_tx: semua.length, txs: semua.slice(o, o + n) }) };
+    }
+    return { ok: false, status: 503, text: async () => "" };
+  };
+  const argB = { rantai: "bitcoin", menit: 2, qps: 10000 };
+  const r1 = await tarik({ ambil, env, arg: argB, cache, terbit });
+  assert.ok(host.includes("blockchain.info"));
+  assert.equal(r1.ringkas.dicatat, 60);
+  const k = JSON.parse(readFileSync(join(cache, "keadaan.json"), "utf8")).alamat[`bitcoin:${BTC}`].aliran.btc;
+  assert.equal(k.mundurSelesai, true);
+  assert.equal(k.terbaru, "t059");
+  // Dua tx baru muncul; jalan berikutnya hanya mencatat keduanya
+  semua = [buatTx(61), buatTx(60), ...semua];
+  const r2 = await tarik({ ambil, env, arg: argB, cache, terbit });
+  assert.equal(r2.ringkas.dicatat, 2);
+});

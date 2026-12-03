@@ -10,7 +10,7 @@
 import { join } from "node:path";
 import { konfigurasi, baca, tulis, log, tenggat, argumen, CACHE, TERBIT } from "./umum.mjs";
 import { migrasiCache, VERSI_NORMALISASI } from "./migrasi.mjs";
-import { etherscan, trongrid, mempool, buatPembatas, GalatSumber } from "../web/js/inti/sumber.js";
+import { etherscan, trongrid, mempool, blockchainInfo, buatPembatas, GalatSumber, HALAMAN_BCI } from "../web/js/inti/sumber.js";
 import { dariEtherscanTx, dariEtherscanToken, dariTronTrc20, dariTronTrx, dariMempool } from "../web/js/inti/normalisasi.js";
 import { indeks } from "../web/js/inti/label.js";
 import { buatPenilai } from "../web/js/inti/nilai.js";
@@ -54,12 +54,15 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     etherscan: buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(arg.kuota_etherscan || parameter.anggaran.tarik.etherscan), nama: "etherscan" }),
     trongrid: buatPembatas({ qps: Number(arg.qps || 5), kuota: Number(arg.kuota_trongrid || parameter.anggaran.tarik.trongrid), nama: "trongrid" }),
     mempool: buatPembatas({ qps: Number(arg.qps || 0.5), kuota: Number(arg.kuota_mempool || parameter.anggaran.tarik.mempool), nama: "mempool" }),
+    blockchain_info: buatPembatas({ qps: Number(arg.qps || 0.2), kuota: Number(arg.kuota_bci || parameter.anggaran.tarik.blockchain_info || 0), nama: "blockchain_info" }),
   };
   const kunciEs = env.ETHERSCAN_API_KEY;
   const kunciTg = env.TRONGRID_API_KEY;
   const es = kunciEs ? etherscan({ kunci: kunciEs, ambil, pembatas: pb.etherscan }) : null;
   const tg = trongrid({ kunci: kunciTg, ambil, pembatas: pb.trongrid });
   const mp = mempool({ ambil, pembatas: pb.mempool });
+  const bci = blockchainInfo({ ambil, pembatas: pb.blockchain_info });
+  const bciAktif = Number(arg.kuota_bci || parameter.anggaran.tarik.blockchain_info || 0) > 0;
   if (!es) log("ETHERSCAN_API_KEY tidak ada; rantai EVM dilewati.");
   if (!kunciTg) log("TRONGRID_API_KEY tidak ada; TronGrid dipakai tanpa kunci dengan batas ketat.");
 
@@ -135,9 +138,29 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   async function bitcoinEntitas(idE, alamatList) {
     const milik = new Set(alamatList);
     const sudah = new Set(btcTerlihat[idE] || []);
+    const prosesSegar = (st, txs) => {
+      const segar = txs.filter((t) => !sudah.has(t.txid));
+      segar.forEach((t) => sudah.add(t.txid));
+      proses(dariMempool(segar, milik)); st.n += segar.length;
+    };
+    try {
     for (const a of alamatList) {
       const k = kunciAlamat("bitcoin", a);
       const st = (keadaan.alamat[k] ||= { entitas: idE, rantai: "bitcoin", alamat: a, aliran: {} }).aliran.btc ||= { terlama: null, terbaru: null, mundurSelesai: false, n: 0 };
+      try {
+        await esploraAlamat(a, st);
+      } catch (e) {
+        const takTerjangkau = e instanceof GalatSumber && (e.dapatDiulang || e.status === "tak-terjangkau");
+        if (!takTerjangkau || !bciAktif) throw e;
+        if (!bciDipakai) { log(`bitcoin: penyedia Esplora tak terjangkau (${e.message}); beralih ke blockchain.info`); bciDipakai = true; }
+        await bciAlamat(a, st, prosesSegar);
+      }
+    }
+    } finally {
+      btcTerlihat[idE] = [...sudah];
+    }
+
+    async function esploraAlamat(a, st) {
       // maju: halaman terbaru sampai menemukan txid terbaru yang tersimpan
       if (st.terbaru) {
         let setelah = null, ketemu = false, puncak = null;
@@ -168,7 +191,45 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
         st.terlama = txs[txs.length - 1].txid;
       }
     }
-    btcTerlihat[idE] = [...sudah];
+  }
+
+  // Cadangan blockchain.info. Mundur: pindai dari atas dengan offset; offset dikoreksi bila
+  // ada transaksi baru (n_tx bertambah) sejak halaman sebelumnya. Txid yang sudah tercatat dilewati.
+  let bciDipakai = false;
+  async function bciAlamat(a, st, prosesSegar) {
+    const terkonfirmasi = (txs) => txs.find((t) => t.status.confirmed)?.txid || null;
+    if (st.mundurSelesai && st.terbaru) {
+      let o = 0, ketemu = false, puncak = null;
+      while (!ketemu && !habis()) {
+        const h = await bci.rawaddr(a, o);
+        statistik.panggilan++;
+        if (o === 0) puncak = terkonfirmasi(h.txs);
+        const baru = [];
+        for (const t of h.txs) { if (t.txid === st.terbaru) { ketemu = true; break; } baru.push(t); }
+        prosesSegar(st, baru);
+        if (h.txs.length < HALAMAN_BCI) { ketemu = true; break; }
+        o += h.txs.length;
+      }
+      if (ketemu && puncak) st.terbaru = puncak;
+      return;
+    }
+    const b = (st.bci ||= { offset: 0, ntx: null, puncak: null });
+    while (!st.mundurSelesai && !habis()) {
+      let h = await bci.rawaddr(a, b.offset);
+      statistik.panggilan++;
+      if (b.ntx != null && h.n_tx > b.ntx) {
+        b.offset += h.n_tx - b.ntx; b.ntx = h.n_tx;
+        h = await bci.rawaddr(a, b.offset);
+        statistik.panggilan++;
+      }
+      if (b.ntx == null) { b.ntx = h.n_tx; b.puncak = terkonfirmasi(h.txs); }
+      prosesSegar(st, h.txs);
+      b.offset += h.txs.length;
+      if (h.txs.length < HALAMAN_BCI || b.offset >= h.n_tx) {
+        st.mundurSelesai = true;
+        if (!st.terbaru) st.terbaru = b.puncak;
+      }
+    }
   }
 
   const habisPenyedia = new Set();

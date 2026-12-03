@@ -35,12 +35,25 @@ export async function riwayatPihak({ rantai, alamat, aset, klien, halaman, kabar
   } else if (rantai === "bitcoin") {
     let setelah;
     const milik = new Set([alamat]);
-    for (let i = 0; i < halaman * 4; i++) {
-      const txs = await klien.mp.txs(alamat, setelah);
-      out.push(...dariMempool(txs, milik));
-      kabar(out.length);
-      if (txs.length < 25) break;
-      setelah = txs[txs.length - 1].txid;
+    try {
+      for (let i = 0; i < halaman * 4; i++) {
+        const txs = await klien.mp.txs(alamat, setelah);
+        out.push(...dariMempool(txs, milik));
+        kabar(out.length);
+        if (txs.length < 25) break;
+        setelah = txs[txs.length - 1].txid;
+      }
+    } catch (e) {
+      // Penyedia Esplora tak terjangkau: ulangi dari awal lewat blockchain.info bila tersedia.
+      if (!klien.bci || !(e?.dapatDiulang || e?.status === "tak-terjangkau")) throw e;
+      out.length = 0;
+      for (let i = 0, offset = 0; i < halaman * 2; i++) {
+        const h = await klien.bci.rawaddr(alamat, offset);
+        out.push(...dariMempool(h.txs, milik));
+        kabar(out.length);
+        offset += h.txs.length;
+        if (h.txs.length < 50 || offset >= h.n_tx) break;
+      }
     }
   }
   return out;

@@ -11,7 +11,7 @@
 
 import { join } from "node:path";
 import { konfigurasi, baca, tulis, log, tenggat, argumen, CACHE, TERBIT } from "./umum.mjs";
-import { etherscan, trongrid, mempool, buatPembatas, GalatSumber } from "../web/js/inti/sumber.js";
+import { etherscan, trongrid, mempool, blockchainInfo, buatPembatas, GalatSumber } from "../web/js/inti/sumber.js";
 import { indeks } from "../web/js/inti/label.js";
 import { buatPenilai } from "../web/js/inti/nilai.js";
 import { buatKlasifikasi } from "../web/js/inti/agregat.js";
@@ -95,12 +95,14 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const pb = {
     etherscan: buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(arg.kuota_etherscan || ang.etherscan), nama: "etherscan" }),
     trongrid: buatPembatas({ qps: Number(arg.qps || 5), kuota: Number(arg.kuota_trongrid || ang.trongrid), nama: "trongrid" }),
+    blockchain_info: buatPembatas({ qps: Number(arg.qps || 0.2), kuota: Number(arg.kuota_bci || ang.blockchain_info || 0), nama: "blockchain_info" }),
     mempool: buatPembatas({ qps: Number(arg.qps || 0.5), kuota: Number(arg.kuota_mempool || ang.mempool), nama: "mempool" }),
   };
   const klien = {
     es: env.ETHERSCAN_API_KEY ? etherscan({ kunci: env.ETHERSCAN_API_KEY, ambil, pembatas: pb.etherscan }) : null,
     tg: trongrid({ kunci: env.TRONGRID_API_KEY, ambil, pembatas: pb.trongrid }),
     mp: mempool({ ambil, pembatas: pb.mempool }),
+    bci: (ang.blockchain_info || arg.kuota_bci) ? blockchainInfo({ ambil, pembatas: pb.blockchain_info }) : null,
   };
 
   // 1. Rencana sampel per strata
