@@ -4,7 +4,7 @@
     "rendah": 0.01,
     "tengah": 0.03,
     "tinggi": 0.06,
-    "dasar": "Peluang bahwa wallet tanpa label yang tidak pernah bertransaksi dengan exchange lokal dimiliki penduduk Indonesia. Nilai tengah 3% berasal dari 20,19 juta konsumen aset kripto Indonesia (OJK, Desember 2025) dibagi 741 juta pemilik aset kripto dunia (Crypto.com, 2025), yaitu 2,7%. Nilai rendah 1% memperhitungkan bahwa satu orang dapat memiliki akun di beberapa exchange sehingga jumlah konsumen OJK lebih besar daripada jumlah orang. Nilai tinggi 6% memperhitungkan bahwa Indonesia termasuk negara dengan adopsi kripto on-chain tertinggi menurut Chainalysis. Nilai rendah dan tinggi adalah ASUMSI.",
+    "dasar": "Peluang bahwa wallet tanpa label yang tidak pernah bertransaksi dengan exchange lokal dimiliki penduduk Indonesia. Nilai tengah 3% berasal dari 20,19 juta konsumen kripto Indonesia (OJK, Desember 2025) dibagi 741 juta pemilik kripto dunia (Crypto.com, 2025), yaitu 2,7%. Nilai rendah 1% memperhitungkan bahwa satu orang bisa punya akun di beberapa exchange, sehingga jumlah konsumen versi OJK lebih besar dari jumlah orangnya. Nilai tinggi 6% memperhitungkan bahwa Indonesia termasuk negara dengan adopsi kripto on-chain tertinggi menurut Chainalysis. Nilai rendah dan tinggi adalah asumsi.",
     "rujukan": [
       {
         "judul": "OJK: konsumen aset kripto 20,19 juta per Desember 2025",
@@ -20,7 +20,7 @@
     "rendah": 0.8,
     "tengah": 0.9,
     "tinggi": 0.97,
-    "dasar": "Peluang bahwa wallet pribadi yang menyetor ke atau menarik dari exchange lokal dimiliki penduduk Indonesia, sebelum dikoreksi zona waktu. Exchange lokal wajib menerapkan KYC dengan identitas Indonesia, tetapi dana dapat dikirim ke atau diterima dari pihak lain, misalnya pembeli P2P di luar negeri. Nilai tengah 90% adalah ASUMSI yang diuji silang dengan hasil sampling: untuk tahun yang memiliki sampel, porsi wallet pribadi yang diklasifikasikan sebagai milik penduduk setelah inferensi zona waktu berkisar antara 78% dan 91% (skenario tengah), sehingga rentang 80–97% dipertahankan.",
+    "dasar": "Peluang bahwa wallet pribadi yang menyetor ke atau menarik dari exchange lokal dimiliki penduduk Indonesia, sebelum dikoreksi zona waktu. Exchange lokal wajib menjalankan KYC dengan identitas Indonesia, tetapi dananya bisa saja dikirim ke atau diterima dari pihak lain, misalnya pembeli P2P di luar negeri. Nilai tengah 90% adalah asumsi yang diuji silang dengan hasil sampling. Untuk tahun yang punya sampel, porsi wallet pribadi yang tergolong milik penduduk setelah inferensi zona waktu berkisar 78–91% (skenario tengah), jadi rentang 80–97% tetap dipakai.",
     "rujukan": [
       {
         "judul": "Hasil sampling dan inferensi zona waktu (sampel/taksiran.json)",
@@ -64,7 +64,7 @@
     "kalibrasi_minimum": 500
   },
   "rasio_prior": {
-    "dasar": "Dipakai hanya untuk kombinasi tahun, chain, dan arah yang belum memiliki sampel lapisan 2. Angka ini adalah ASUMSI AWAL yang dibandingkan dengan rata-rata tertimbang hasil sampling di tahun lain; perbandingannya ditampilkan di halaman Ringkasan. Bila rata-rata sampling berbeda jauh, angka prior sebaiknya diganti dengan rata-rata tersebut.",
+    "dasar": "Hanya dipakai untuk kombinasi tahun, chain, dan arah yang belum punya sampel lapisan 2. Ini asumsi awal yang dibandingkan dengan rata-rata tertimbang hasil sampling di tahun lain (perbandingannya tampil di halaman Ringkasan). Bila hasil sampling berbeda jauh, angka prior sebaiknya diganti dengan rata-rata tersebut.",
     "masuk": {
       "layanan_asing": 0.15,
       "layanan_id": 0.05,
@@ -109,7 +109,7 @@
     "rendah": 0.3,
     "tengah": 0.2,
     "tinggi": 0.12,
-    "dasar": "Porsi nilai transaksi nasional (OJK) yang terjadi di exchange lokal yang wallet-nya sudah berlabel publik (Indodax, Reku, Pluang; Tokocrypto tidak dihitung karena kustodinya memakai wallet Binance). Nilai tengah 20%: volume 24 jam Indodax di CoinMarketCap pada 3 Desember 2026 sekitar US$11 juta, sedangkan nilai transaksi nasional September 2026 menurut OJK Rp30,56 triliun atau sekitar US$60 juta per hari, sehingga porsi Indodax sekitar 18%, ditambah Reku dan Pluang. Volume yang dilaporkan exchange bersifat swalapor dan berubah dari hari ke hari, sehingga keyakinannya rendah. Skenario rendah memakai porsi yang lebih besar (estimasi skala pasar lebih kecil), skenario tinggi sebaliknya.",
+    "dasar": "Porsi nilai transaksi nasional (OJK) yang terjadi di exchange lokal dengan wallet berlabel publik, yaitu Indodax, Reku, dan Pluang. Tokocrypto tidak dihitung karena asetnya disimpan di wallet Binance. Nilai tengah 20%: volume 24 jam Indodax di CoinMarketCap pada 3 Desember 2026 sekitar US$11 juta, sedangkan nilai transaksi nasional September 2026 menurut OJK Rp30,56 triliun atau sekitar US$60 juta per hari. Porsi Indodax sekitar 18%, ditambah Reku dan Pluang. Volume yang dilaporkan exchange bersifat swalapor dan berubah setiap hari, jadi keyakinannya rendah. Skenario rendah memakai porsi lebih besar (skala pasar lebih kecil), skenario tinggi sebaliknya.",
     "rujukan": [
       {
         "judul": "CoinMarketCap: Indodax, volume 24 jam",
@@ -124,9 +124,9 @@
     "heuristik": "Skala ke seluruh pasar: estimasi lintas negara teramati dibagi porsi volume exchange yang tercakup, dengan anggapan intensitas lintas negara per rupiah volume sama di semua exchange lokal"
   },
   "skenario": {
-    "rendah": "Memakai nilai setiap asumsi yang menghasilkan arus lintas negara paling kecil: peluang residensi Indonesia paling tinggi, rasio hasil sampling dikurangi 1,645 standard error, dan porsi pasar yang tercakup paling besar. Cocok sebagai batas bawah yang konservatif.",
-    "tengah": "Memakai nilai yang paling didukung sumber yang tersedia dan rasio sampling apa adanya. Angka utama di seluruh situs memakai skenario ini.",
-    "tinggi": "Memakai nilai yang menghasilkan arus lintas negara paling besar: peluang residensi Indonesia paling rendah, rasio sampling ditambah 1,645 standard error, dan porsi pasar yang tercakup paling kecil. Cocok sebagai batas atas.",
-    "catatan": "Rentang rendah–tinggi bukan selang kepercayaan statistik, melainkan hasil menjalankan model dengan dua set asumsi ekstrem. Sekitar 90% ketidakpastian sampling tercakup oleh geseran 1,645 standard error."
+    "rendah": "Memakai nilai asumsi yang menghasilkan arus lintas negara paling kecil: peluang residensi Indonesia paling tinggi, rasio sampling dikurangi 1,645 standard error, dan porsi pasar tercakup paling besar. Cocok sebagai batas bawah yang hati-hati.",
+    "tengah": "Memakai nilai yang paling didukung sumber yang ada dan rasio sampling apa adanya. Angka utama di seluruh situs memakai skenario ini.",
+    "tinggi": "Memakai nilai yang menghasilkan arus lintas negara paling besar: peluang residensi Indonesia paling rendah, rasio sampling ditambah 1,645 standard error, dan porsi pasar tercakup paling kecil. Cocok sebagai batas atas.",
+    "catatan": "Rentang rendah–tinggi bukan selang kepercayaan statistik. Rentang ini hasil menjalankan model dengan dua set asumsi ekstrem. Geseran 1,645 standard error mencakup sekitar 90% ketidakpastian sampling."
   }
 }

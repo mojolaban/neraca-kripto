@@ -103,20 +103,20 @@ function gambarGlosarium(m) {
   const [wh, th] = tingkat(m.hhi_lawan);
   const kartu = [
     { nama: "HHI counterparty", nilai: bilangan(Math.round(m.hhi_lawan)), status: [wh, th], skala: m.hhi_lawan / 10000,
-      arti: "Jumlah kuadrat pangsa setiap counterparty berlabel dalam persen, dari 0 sampai 10.000. Contoh: satu pihak 70% dan tiga pihak masing-masing 10% menghasilkan 70² + 10² + 10² + 10² = 5.200.",
-      baca: "Di atas 2.500 berarti arus bergantung pada segelintir pihak, sehingga permintaan data ke sedikit platform sudah mencakup sebagian besar arus." },
+      arti: "Jumlah kuadrat pangsa setiap counterparty berlabel (dalam persen), dari 0 sampai 10.000. Contoh: satu pihak 70% dan tiga pihak masing-masing 10% menghasilkan 70² + 10² + 10² + 10² = 5.200.",
+      baca: "Di atas 2.500 berarti arus bertumpu pada segelintir pihak. Meminta data ke beberapa platform saja sudah mencakup sebagian besar arus." },
     { nama: "Porsi lima terbesar", nilai: persen(m.porsi_top5, 0), skala: m.porsi_top5,
-      arti: "Bagian nilai yang mengalir melalui lima counterparty berlabel dengan nilai terbesar.",
-      baca: "Mendekati 100% berarti daftar prioritas pengawasan cukup berisi lima nama." },
+      arti: "Bagian nilai yang mengalir lewat lima counterparty berlabel terbesar.",
+      baca: "Bila mendekati 100%, daftar prioritas pengawasan cukup berisi lima nama." },
     { nama: "Hubungan dua arah", nilai: persen(m.timbal_balik, 0), skala: m.timbal_balik,
-      arti: "Porsi exchange luar negeri yang mengirim sekaligus menerima dana dari exchange lokal.",
-      baca: "Hubungan dua arah yang rutin biasanya menandakan rebalancing likuiditas atau arbitrase antarplatform. Arus keluar ke exchange luar negeri umumnya masuk ke deposit address, sehingga angka ini cenderung rendah." },
+      arti: "Porsi exchange luar negeri yang mengirim dana ke sekaligus menerima dana dari exchange lokal.",
+      baca: "Hubungan dua arah yang rutin biasanya tanda rebalancing likuiditas atau arbitrase antarplatform. Karena arus keluar ke exchange luar negeri umumnya masuk ke deposit address, angka ini cenderung rendah." },
     { nama: "Kepadatan", nilai: persen(m.kepadatan, 0), skala: m.kepadatan,
-      arti: "Jumlah hubungan yang benar-benar ada dibagi seluruh kemungkinan hubungan antara exchange lokal dan counterparty berlabel.",
-      baca: "Kepadatan rendah berarti setiap exchange lokal hanya terhubung ke sebagian kecil counterparty." },
+      arti: "Jumlah hubungan yang benar-benar ada dibagi semua kemungkinan hubungan antara exchange lokal dan counterparty berlabel.",
+      baca: "Kepadatan rendah berarti tiap exchange lokal hanya terhubung ke sebagian kecil counterparty." },
     { nama: "Melalui wallet tanpa label", nilai: persen(m.porsi_tak_berlabel, 0), skala: m.porsi_tak_berlabel, status: m.porsi_tak_berlabel > 0.8 ? ["kuning", "Perlu sampling"] : null,
-      arti: "Porsi nilai yang mengalir melalui alamat tanpa label, sebagian besar wallet pengguna dan deposit address.",
-      baca: "Semakin besar porsi ini, semakin besar peran sampling dan inferensi zona waktu dalam estimasi. Caranya dijelaskan di halaman Metodologi." },
+      arti: "Porsi nilai yang lewat alamat tanpa label, kebanyakan wallet pengguna dan deposit address.",
+      baca: "Makin besar porsinya, makin besar peran sampling dan inferensi zona waktu dalam estimasi. Caranya dijelaskan di halaman Metodologi." },
   ];
   $("glosarium-jaringan").replaceChildren(...kartu.map((k, i) => el("article", { class: "kartu-glos", style: `--i:${i}` },
     el("header", {}, el("span", {}, k.nama), k.status ? el("em", { "data-w": k.status[0] }, k.status[1]) : null),
@@ -251,7 +251,7 @@ function gambarJaringan() {
 function detail(simpul, sisi, posisi) {
   const panel = $("detail-simpul");
   if (!simpul) {
-    panel.replaceChildren(el("div", { class: "detail-kosong" }, ikon("target", 22), el("p", {}, "Klik salah satu node untuk melihat rincian hubungannya, lalu klik sekali lagi untuk menutupnya.")));
+    panel.replaceChildren(el("div", { class: "detail-kosong" }, ikon("target", 22), el("p", {}, "Klik sebuah node untuk melihat rincian hubungannya. Klik sekali lagi untuk menutup.")));
     return;
   }
   const terkait = sisi.filter((x) => x.dari === simpul.id || x.ke === simpul.id).map((x) => ({ x, lain: posisi.get(x.dari === simpul.id ? x.ke : x.dari).s })).sort((a, b) => nilaiArah(b.x) - nilaiArah(a.x));
@@ -302,7 +302,7 @@ function gambarYurisdiksi(B) {
   cat.hidden = !(tK < tM * 0.05);
   const est = estimasiKeluarAsing();
   cat.replaceChildren(el("p", {}, el("strong", {}, "Mengapa arus keluar hampir nol? "),
-    "Ketika pengguna menarik aset dari exchange lokal ke exchange luar negeri, dana dikirim ke deposit address milik pengguna di exchange tujuan, bukan ke wallet utama exchange yang berlabel. Karena itu arus keluar tidak dapat dikelompokkan per negara hanya dari label. ",
+    "Saat pengguna menarik aset dari exchange lokal ke exchange luar negeri, dananya dikirim ke deposit address milik pengguna di exchange tujuan, bukan ke wallet utama exchange yang berlabel. Karena itu arus keluar tidak bisa dikelompokkan per negara hanya dari label.  ",
     est ? `Lewat sampling deposit address, arus keluar ke exchange luar negeri untuk seluruh periode diperkirakan ${uang(est)} (skenario tengah). ` : "Arus keluar ke exchange luar negeri diperkirakan lewat sampling deposit address dan ditampilkan di halaman Ringkasan. ",
     el("a", { href: "metodologi.html#sampel" }, "Cara kerja sampling")));
   saatTerlihat(wadah, () => baris.forEach((r, i) => setTimeout(() => { r._bk.style.width = `${r._lebar[0] * 100}%`; r._bm.style.width = `${r._lebar[1] * 100}%`; }, kurangiGerak ? 0 : i * 50)));
@@ -564,7 +564,7 @@ function gambarHhi() {
   wadah.prepend(s);
   const semuaTahun = [...new Set(barisSemuaWaktu().map((b) => b[0].slice(0, 4)))].sort();
   const hilang = semuaTahun.filter((th) => !T.some((t) => t.tahun === th));
-  if (hilang.length) wadah.append(el("p", { class: "bantu kecil-bawah" }, `Tahun ${hilang.join(", ")} tidak tampil karena tidak ada transfer dengan counterparty berlabel pada tahun tersebut. Kemungkinan besar wallet layanan yang aktif pada tahun itu belum masuk registri label; arusnya tetap terhitung lewat sampling deposit address.`));
+  if (hilang.length) wadah.append(el("p", { class: "bantu kecil-bawah" }, `Tahun ${hilang.join(", ")} tidak tampil karena tidak ada transfer dengan counterparty berlabel pada tahun tersebut. Kemungkinan besar wallet layanan yang aktif saat itu belum masuk registri label. Arusnya tetap terhitung lewat sampling deposit address.`));
 }
 
 // ---------------------------------------------------------------------------
@@ -578,7 +578,7 @@ function gambarRisiko(B) {
   const nPhish = typeof sum["mew-darklist"] === "number" ? sum["mew-darklist"] : 0;
   $("wawasan-risiko").replaceChildren(R.length
     ? el("span", {}, el("strong", {}, "Ada kecocokan. "), `${bilangan(R.length)} kombinasi exchange dan chain bertransaksi dengan alamat dalam daftar publik. Telaah lanjutan diperlukan sebelum menarik kesimpulan.`)
-    : el("span", {}, el("strong", {}, "Tidak ada kecocokan pada filter ini. "), nOfac || nPhish ? `Setiap counterparty dicocokkan dengan ${bilangan(nOfac)} alamat sanksi OFAC dan ${bilangan(nPhish)} alamat phishing. ` : "Setiap counterparty dicocokkan dengan daftar sanksi OFAC dan darklist phishing. ", "Ketiadaan kecocokan tidak berarti bebas risiko, karena daftar publik hanya memuat sebagian kecil alamat berisiko."));
+    : el("span", {}, el("strong", {}, "Tidak ada kecocokan pada filter ini. "), nOfac || nPhish ? `Setiap counterparty dicocokkan dengan ${bilangan(nOfac)} alamat sanksi OFAC dan ${bilangan(nPhish)} alamat phishing. ` : "Setiap counterparty dicocokkan dengan daftar sanksi OFAC dan darklist phishing. ", "Tidak ada kecocokan bukan berarti bebas risiko, karena daftar publik hanya memuat sebagian kecil alamat berisiko."));
   const kat = new Set(R.map((r) => r.kategori));
   $("kpi-risiko").replaceChildren(
     el("div", { class: "metrik-kartu" }, el("span", {}, "Nilai transfer dengan alamat berisiko"), el("b", {}, uang(total)), el("small", {}, "masuk dan keluar")),
@@ -687,7 +687,7 @@ async function gambarTren(periode) {
   const g = T?.kelompok?.find((k) => k.id === "exchange");
   if (!g?.turunan) {
     $("panel-tren").replaceChildren(el("div", { class: "panel isi" }, el("div", { class: "kosong tunggal" }, el("div", {}, el("h3", {}, "Data minat pencarian belum tersedia"),
-      el("p", { class: "bantu" }, "Indikator ini diambil dari Google Trends melalui SerpApi setiap bulan. Data akan tampil setelah workflow tren pencarian dijalankan untuk pertama kali.")))));
+      el("p", { class: "bantu" }, "Indikator ini diambil dari Google Trends lewat SerpApi setiap bulan. Grafiknya muncul setelah workflow tren pencarian dijalankan pertama kali.")))));
     return;
   }
   const t = g.turunan;
@@ -720,7 +720,7 @@ async function gambarTren(periode) {
   saatTerlihat($("grafik-tren"), gambar);
   addEventListener("resize", () => { clearTimeout(gambarTren.t); gambarTren.t = setTimeout(gambar, 180); });
   $("wawasan-validasi").replaceChildren(r == null ? "Data nilai transaksi tahunan belum cukup untuk menguji kesesuaian." :
-    el("span", {}, el("strong", {}, `Korelasi ${bilangan(Math.round(r * 100) / 100)}. `), r >= 0.7 ? "Tahun dengan minat pencarian exchange lokal yang tinggi juga tahun dengan nilai transaksi yang tinggi. Minat pencarian layak dipakai sebagai indikasi arah aktivitas, tetapi tidak untuk menaksir nilai rupiah secara langsung." : "Hubungannya belum cukup kuat, sehingga minat pencarian sebaiknya hanya dibaca sebagai indikasi kasar."));
+    el("span", {}, el("strong", {}, `Korelasi ${bilangan(Math.round(r * 100) / 100)}. `), r >= 0.7 ? "Tahun dengan minat pencarian exchange lokal yang tinggi juga tahun dengan nilai transaksi yang tinggi. Minat pencarian layak dipakai untuk membaca arah aktivitas, tetapi tidak untuk menaksir nilai rupiahnya." : "Hubungannya belum cukup kuat, jadi minat pencarian sebaiknya dibaca sebagai indikasi kasar saja."));
   // daftar pangsa: yang berarti ditampilkan, sisanya dilipat
   const maksP = Math.max(0.0001, ...pangsa.map((x) => x.pangsa));
   const baris = (x) => el("li", {},
@@ -765,7 +765,7 @@ async function mulai() {
   if (total && selesai / total < 0.9) {
     const p = $("peringatan-cakupan");
     p.hidden = false;
-    p.replaceChildren(el("p", {}, el("strong", {}, "Data belum lengkap. "), `Riwayat transaksi baru terkumpul lengkap untuk ${bilangan(selesai)} dari ${bilangan(total)} wallet exchange lokal yang diketahui (${persen(selesai / total, 0)}). Pola yang terlihat di halaman ini masih dapat berubah cukup jauh seiring bertambahnya data.`));
+    p.replaceChildren(el("p", {}, el("strong", {}, "Data belum lengkap. "), `Riwayat transaksi baru terkumpul lengkap untuk ${bilangan(selesai)} dari ${bilangan(total)} wallet exchange lokal yang diketahui (${persen(selesai / total, 0)}). Pola di halaman ini masih bisa berubah cukup jauh seiring bertambahnya data.`));
   }
   pasangSaring();
   gambarSemua();

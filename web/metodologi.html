@@ -16,8 +16,8 @@
     <div class="wadah">
       <nav class="remah muncul" aria-label="Breadcrumb"><a href="./">Ringkasan</a><span aria-hidden="true">/</span><span>Metodologi</span></nav>
       <h1 id="judul"><span class="baris"><span style="--i:0">Cara angka estimasi</span></span> <span class="baris"><span style="--i:1">disusun</span></span></h1>
-      <p class="lead muncul" style="--i:1">Estimasi arus aset kripto ke dan dari Indonesia disusun dengan model berlapis berbasis data blockchain publik. Halaman ini menjelaskan asumsi yang digunakan, cara menghitung rentang estimasi, serta bagian-bagian yang paling mungkin menimbulkan kekeliruan.</p>
-      <div class="meta-hal muncul" style="--i:2"><span data-ikon="jam">Waktu baca sekitar 14 menit</span><span data-ikon="buku">9 rujukan</span><span data-ikon="kode">Open-source dengan lisensi MIT</span></div>
+      <p class="lead muncul" style="--i:1">Estimasi arus kripto ke dan dari Indonesia disusun dengan model berlapis dari data blockchain publik. Halaman ini menjelaskan asumsi yang dipakai, cara rentang estimasi dihitung, dan bagian yang paling rawan keliru.</p>
+      <div class="meta-hal muncul" style="--i:2"><span data-ikon="jam">Waktu baca sekitar 14 menit</span><span data-ikon="buku">31 rujukan</span><span data-ikon="kode">Open-source dengan lisensi MIT</span></div>
     </div>
   </section>
   <div class="wadah">
@@ -44,27 +44,27 @@
     <div class="prosa">
       <section id="pertanyaan">
         <h2>Apa yang diukur</h2>
-        <p>Pertanyaan pokok situs ini cukup sederhana. Sejak transaksi on-chain pertama yang dapat ditemukan hingga hari ini, berapa nilai aset kripto yang masuk ke Indonesia dari luar negeri, dan berapa nilai yang keluar?</p>
-        <p>Yang diukur adalah <strong>arus</strong>, yaitu nilai transfer pada tanggal transfer itu terjadi, bukan saldo. Hanya transfer yang tercatat di blockchain yang dapat diamati. Transaksi jual-beli di dalam order book exchange tidak pernah tercatat di blockchain sehingga tidak ikut terhitung, padahal justru transaksi semacam inilah yang menyumbang porsi terbesar nilai transaksi yang dilaporkan OJK. Dengan kata lain, angka on-chain dan nilai transaksi versi OJK mengukur dua hal yang berbeda.</p>
+        <p>Pertanyaan pokok situs ini sederhana: sejak transaksi on-chain pertama yang bisa ditemukan sampai hari ini, berapa nilai kripto yang masuk ke Indonesia dari luar negeri, dan berapa yang keluar?</p>
+        <p>Yang diukur adalah <strong>arus</strong>, yaitu nilai transfer pada tanggal transfer itu terjadi, bukan saldo. Hanya transfer yang tercatat di blockchain yang dapat diamati. Jual beli di order book exchange tidak pernah tercatat di blockchain, jadi tidak ikut terhitung. Padahal transaksi seperti itulah penyumbang terbesar nilai transaksi yang dilaporkan OJK. Singkatnya, angka on-chain dan nilai transaksi OJK mengukur dua hal yang berbeda.</p>
         <div class="sorotan"><p>Blockchain tidak menyimpan informasi kewarganegaraan atau domisili siapa pun. Karena itu, setiap atribusi ke Indonesia merupakan <strong>indikasi</strong> yang disusun dari label alamat, pola perilaku, dan sejumlah asumsi yang seluruhnya dibuka untuk umum.</p></div>
       </section>
 
       <section id="definisi">
         <h2>Dua definisi lintas negara</h2>
-        <p>Literatur mengenal dua pendekatan untuk menentukan arus lintas negara, dan hasil keduanya bisa berbeda jauh. Situs ini menampilkan keduanya agar pembaca dapat membandingkannya sendiri.</p>
+        <p>Literatur mengenal dua cara menentukan arus lintas negara, dan hasilnya bisa berbeda jauh. Situs ini menampilkan keduanya supaya pembaca bisa membandingkan sendiri.</p>
         <ul>
           <li><strong>A. Lokasi exchange.</strong> Seluruh arus antara exchange lokal berizin dan exchange yang beroperasi di luar negeri dihitung sebagai arus lintas negara. Lokasi exchange dijadikan proxy domisili, sesuai dengan salah satu pendekatan yang dibahas Cardozo dkk. (IMF WP/24/261). Kerangka yang mereka gunakan mendefinisikan arus kripto lintas negara sebagai perpindahan kepemilikan antara penduduk dan bukan penduduk.</li>
           <li><strong>B. Domisili pengguna.</strong> Dana yang dipindahkan dari exchange lokal ke exchange luar negeri masih menjadi milik penduduk Indonesia apabila penggunanya adalah orang Indonesia. Oleh karena itu, arus dengan exchange luar negeri dikalikan dengan perkiraan porsi pengguna bukan penduduk Indonesia di exchange tersebut. Logika ini serupa dengan cara Chainalysis membagi nilai transaksi ke setiap negara berdasarkan sebaran traffic web masing-masing layanan.</li>
         </ul>
-        <p>Nilai definisi A selalu sama dengan atau lebih besar daripada definisi B. Selisih keduanya menggambarkan besarnya dana di exchange luar negeri yang kemungkinan masih dimiliki penduduk Indonesia. Informasi ini relevan bagi pengawasan kepatuhan pajak, sebagaimana diuraikan di halaman <a href="pajak.html">Potensi pajak</a>.</p>
+        <p>Nilai definisi A selalu sama dengan atau lebih besar dari definisi B. Selisihnya menggambarkan berapa banyak dana di exchange luar negeri yang kemungkinan masih milik penduduk Indonesia. Angka ini penting bagi pengawasan kepatuhan pajak, seperti diuraikan di halaman <a href="pajak.html">Potensi pajak</a>.</p>
       </section>
 
       <section id="lapisan">
         <h2>Model berlapis</h2>
-        <p>Setiap lapisan model menangani satu jenis ketidakpastian. Lapisan paling bawah sepenuhnya didasarkan pada data yang teramati, sedangkan lapisan di atasnya semakin bergantung pada model.</p>
+        <p>Setiap lapisan model menangani satu jenis ketidakpastian. Lapisan terbawah sepenuhnya berisi data yang teramati, dan makin ke atas makin bergantung pada model.</p>
         <ol class="lapisan">
           <li><b class="k">L1</b><div><strong>Atribusi langsung wallet exchange lokal</strong>Alamat hot wallet dan cold wallet milik exchange berizin OJK dihimpun dari label terbuka (adapter exchange DefiLlama, eth-labels, dan etherscan-labels) serta daftar yang disusun secara manual. Seluruh riwayat transfer wallet tersebut kemudian diambil, lalu setiap transfer diklasifikasikan menurut counterparty-nya, yaitu exchange luar negeri berlabel, exchange lokal lain, protokol, alamat berisiko, atau alamat tanpa label. Transfer antar-wallet milik exchange yang sama dianggap transfer internal dan tidak dihitung, sedangkan transfer antar-exchange lokal hanya dicatat satu kali.</div></li>
-          <li><b class="k">L2</b><div><strong>Menelaah counterparty tanpa label</strong>Exchange biasanya memberikan deposit address tersendiri kepada setiap nasabah, lalu memindahkan (sweep) saldonya ke hot wallet. Heuristik deposit address (Victor, 2020) memanfaatkan pola tersebut. Alamat tanpa label yang mengirim dana ke exchange lokal dan meneruskan sebagian besar nilainya ke exchange itu dianggap sebagai deposit address exchange tersebut, sehingga asal dananya dapat ditelusuri satu hop ke belakang. Sebaliknya, alamat yang menerima dana dari exchange lokal lalu meneruskannya ke exchange luar negeri dianggap sebagai deposit address exchange luar negeri, sehingga arusnya tergolong lintas negara. Alamat lainnya diperlakukan sebagai wallet pribadi. Jumlah counterparty semacam ini dapat mencapai jutaan, sehingga hanya sampel berstrata yang diperiksa (lihat bagian berikutnya).</div></li>
+          <li><b class="k">L2</b><div><strong>Menelaah counterparty tanpa label</strong>Exchange biasanya memberikan deposit address tersendiri kepada setiap nasabah, lalu memindahkan (sweep) saldonya ke hot wallet. Heuristik deposit address (Victor, 2020) memanfaatkan pola tersebut. Alamat tanpa label yang mengirim dana ke exchange lokal dan meneruskan sebagian besar nilainya ke exchange itu dianggap sebagai deposit address exchange tersebut, sehingga asal dananya dapat ditelusuri satu hop ke belakang. Sebaliknya, alamat yang menerima dana dari exchange lokal lalu meneruskannya ke exchange luar negeri dianggap sebagai deposit address exchange luar negeri, sehingga arusnya tergolong lintas negara. Alamat lainnya diperlakukan sebagai wallet pribadi. Jumlah counterparty seperti ini bisa mencapai jutaan, jadi yang diperiksa hanya sampel berstrata (lihat bagian berikutnya).</div></li>
           <li><b class="k">L3</b><div><strong>Porsi pengguna Indonesia di exchange luar negeri</strong>Pada definisi B, arus dengan setiap exchange luar negeri dikalikan dengan (1 − p<sub>ID</sub>), dengan p<sub>ID</sub> sebagai perkiraan porsi pengguna Indonesia di exchange tersebut. Nilai awalnya diambil dari pangsa traffic web dan secara tegas ditandai sebagai asumsi.</div></li>
           <li><b class="k">L4</b><div><strong>Domisili wallet pribadi berdasarkan zona waktu</strong>Wallet pribadi yang menarik dana dari exchange berizin hampir dapat dipastikan dimiliki oleh nasabah yang telah melewati proses KYC di Indonesia, meskipun tetap ada kemungkinan pemiliknya bukan penduduk. Peluang awal ini kemudian dikoreksi dengan pola jam transaksi wallet tersebut (lihat bagian inferensi zona waktu).</div></li>
           <li><b class="k">L5</b><div><strong>Stablecoin rupiah</strong>Transfer IDRT dan XIDR dinilai dengan kurs harian. Penerbit stablecoin rupiah diperlakukan secara terpisah agar kegiatan minting dan redemption tidak terhitung sebagai arus lintas negara.</div></li>
@@ -74,31 +74,31 @@
 B(t,r,d) = Σ_exchange B_exchange × (1 − p_ID,exchange)
          + U × [ R_asing × (1 − p̄_ID) + R_pribadi − R_pribadi,ID ]
 Domestik = arus antar-exchange lokal + U × [ R_exchange,ID + R_pribadi,ID ]</div>
-        <p>Arus dengan protokol (bridge, DeFi, dan mixer) serta dengan alamat berisiko tidak memiliki negara yang jelas, sehingga dilaporkan secara terpisah. Pilihan ini sengaja diambil agar estimasi menjadi batas bawah, karena sebagian dana yang melewati bridge atau DeFi pada akhirnya tetap sampai ke luar negeri.</p>
+        <p>Arus dengan protokol (bridge, DeFi, dan mixer) serta dengan alamat berisiko tidak memiliki negara yang jelas, sehingga dilaporkan secara terpisah. Pilihan ini disengaja supaya estimasinya menjadi batas bawah, sebab sebagian dana yang lewat bridge atau DeFi pada akhirnya tetap sampai ke luar negeri.</p>
       </section>
 
       <section id="sampel">
         <h2>Sampling dan estimator</h2>
         <p>Untuk setiap kombinasi tahun, chain, dan arah, seluruh counterparty tanpa label dijadikan sampling frame dengan bobot sesuai nilai arusnya. Sampel kemudian diambil dari dua strata.</p>
         <ul>
-          <li><strong>Strata pasti</strong> terdiri atas 30 counterparty dengan nilai terbesar yang seluruhnya diambil. Arus kripto sangat terkonsentrasi, sehingga segelintir counterparty besar menentukan sebagian besar nilai.</li>
+          <li><strong>Strata pasti</strong> terdiri atas 30 counterparty dengan nilai terbesar yang seluruhnya diambil. Arus kripto sangat terpusat, sehingga segelintir counterparty besar menentukan sebagian besar nilainya.</li>
           <li><strong>Strata acak</strong> terdiri atas 60 counterparty dari sisa populasi yang diambil secara acak tanpa pengembalian. Seed acaknya dibuat tetap agar hasilnya dapat direplikasi.</li>
         </ul>
         <p>Rasio setiap kelas dihitung dengan estimator Horvitz–Thompson, sedangkan standard error-nya dihitung dengan metode linearisasi yang memperhitungkan koreksi populasi terbatas.</p>
         <div class="rumus" tabindex="0">T̂   = Σ_pasti y_i + (N/m) Σ_acak y_i
 R̂_k = T̂_k / T̂
 SE(R̂_k) = √[ N² (1 − m/N) s²_d / m ] / T̂,   d_i = y_ik − R̂_k y_i</div>
-        <p>Apabila kuota API habis sebelum seluruh sampel selesai diperiksa, hanya unit acak pada urutan awal undian yang digunakan, sehingga sampelnya tetap acak. Peluang terpilih setiap unit kemudian dihitung ulang. Tahun yang belum memiliki sampel menggunakan rasio prior dari <a href="data/konfigurasi/parameter.json">parameter.json</a> dan secara otomatis diberi tingkat keyakinan rendah.</p>
+        <p>Bila kuota API habis sebelum semua sampel selesai diperiksa, hanya unit acak di urutan awal undian yang dipakai, sehingga sampelnya tetap acak. Peluang terpilih setiap unit lalu dihitung ulang. Tahun yang belum memiliki sampel menggunakan rasio prior dari <a href="data/konfigurasi/parameter.json">parameter.json</a> dan secara otomatis diberi tingkat keyakinan rendah.</p>
       </section>
 
       <section id="zona">
         <h2>Inferensi zona waktu</h2>
-        <p>Aktivitas transaksi seseorang umumnya mengikuti pola harian, yaitu rendah pada dini hari lalu meningkat pada sore hingga malam hari. Histogram jam UTC dari transaksi yang dikirim sebuah wallet dibandingkan dengan kurva aktivitas acuan yang digeser ke setiap zona waktu. Pola aktivitas per jam telah digunakan sebagai quasi-identifier pengguna dalam riset deanonimisasi Ethereum (Béres dkk., 2021). Pola waktu transaksi juga menjadi salah satu fitur yang digunakan Reuter (IMF WP/25/141) untuk memetakan arus stablecoin antarnegara.</p>
+        <p>Orang biasanya bertransaksi mengikuti ritme harian: sepi saat dini hari, lalu ramai dari sore sampai malam. Histogram jam UTC dari transaksi yang dikirim sebuah wallet dibandingkan dengan kurva aktivitas acuan yang digeser ke setiap zona waktu. Pola aktivitas per jam telah digunakan sebagai quasi-identifier pengguna dalam riset deanonimisasi Ethereum (Béres dkk., 2021). Pola waktu transaksi juga menjadi salah satu fitur yang digunakan Reuter (IMF WP/25/141) untuk memetakan arus stablecoin antarnegara.</p>
         <div class="rumus" tabindex="0">P(ID | jam) = π L_ID / ( π L_ID + (1 − π) L_lain )
 L_ID   = Σ_z∈{+7,+8,+9} w_z  Π_h a(h + z)^(λ n_h)
 L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
-        <p>Dalam rumus ini, π adalah peluang awal yang diperoleh dari lapisan sebelumnya. Bobot zona Indonesia mengikuti sebaran penduduk di wilayah WIB, WITA, dan WIT, sedangkan bobot zona lain mengikuti perkiraan sebaran pengguna kripto global. Pangkat λ berfungsi meredam bobot wallet yang sangat aktif, karena transaksi-transaksi dari satu wallet tidak saling independen. Wallet dengan kurang dari 8 transaksi tidak dikoreksi.</p>
-        <p>Kurva acuan dikalibrasi menggunakan data, yaitu jam setoran pengguna ke deposit address exchange lokal yang ditemukan pada lapisan L2, dengan anggapan bahwa pengguna tersebut berada di zona WIB. Kalibrasi baru digunakan setelah terkumpul sedikitnya 500 timestamp. Perlu dicatat bahwa zona UTC+7 dan UTC+8 juga mencakup Thailand, Vietnam, Malaysia, Singapura, Filipina, dan Tiongkok. Karena itu, bukti zona waktu hanya dapat menggeser peluang dan tidak pernah memastikan domisili seseorang.</p>
+        <p>Dalam rumus ini, π adalah peluang awal yang diperoleh dari lapisan sebelumnya. Bobot zona Indonesia mengikuti sebaran penduduk di wilayah WIB, WITA, dan WIT, sedangkan bobot zona lain mengikuti perkiraan sebaran pengguna kripto global. Pangkat λ meredam bobot wallet yang sangat aktif, karena transaksi dari satu wallet tidak saling bebas. Wallet dengan kurang dari 8 transaksi tidak dikoreksi.</p>
+        <p>Kurva acuan dikalibrasi menggunakan data, yaitu jam setoran pengguna ke deposit address exchange lokal yang ditemukan pada lapisan L2, dengan anggapan bahwa pengguna tersebut berada di zona WIB. Kalibrasi baru digunakan setelah terkumpul sedikitnya 500 timestamp. Perlu diingat, zona UTC+7 dan UTC+8 juga mencakup Thailand, Vietnam, Malaysia, Singapura, Filipina, dan Tiongkok. Jadi bukti zona waktu hanya menggeser peluang, tidak pernah memastikan domisili seseorang.</p>
       </section>
 
       <section id="nilai">
@@ -127,10 +127,10 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
             <tr><td class="nama">MyEtherWallet darklist</td><td>Alamat phishing dan penipuan yang dilaporkan komunitas</td><td>Dataset terbuka</td></tr>
             <tr><td class="nama">Frankfurter</td><td>Kurs harian USD/IDR</td><td>Tanpa key</td></tr>
             <tr><td class="nama">Google Trends melalui SerpApi</td><td>Minat pencarian nama exchange lokal dan luar negeri serta topik pajak kripto di Indonesia, sebagai indikator pendukung di halaman Analisis dan Pajak</td><td>API key SerpApi, 250 pencarian gratis per bulan. Ditarik sebulan sekali.</td></tr>
-            <tr><td class="nama">Regulasi dan siaran pers</td><td>Periodisasi kebijakan berdasarkan Permendag 99/2018, Perba 5/2019, PMK 68/2022, POJK 27/2024, dan PMK 50/2025</td><td>Situs pemerintah dan media. Tautannya tercantum di <a href="data/konfigurasi/periode.json">periode.json</a>.</td></tr>
+            <tr><td class="nama">Regulasi dan siaran pers</td><td>Periodisasi kebijakan berdasarkan Permendag 99/2018, Perba 5/2019, PMK 68/2022, PMK 81/2024, POJK 27/2024, dan PMK 50/2025</td><td>Situs pemerintah dan media. Tautannya tercantum di <a href="data/konfigurasi/periode.json">periode.json</a>.</td></tr>
           </tbody>
         </table></div>
-        <p>Riwayat lengkap dikumpulkan secara bertahap. Setiap pembaruan harian melanjutkan pengambilan data dari blok atau timestamp terakhir yang tersimpan, dengan jumlah call yang dijaga agar tetap di bawah kuota harian penyedia. Data kerja antar-run disimpan di cache GitHub Actions dan tidak dipublikasikan.</p>
+        <p>Riwayat lengkap dikumpulkan bertahap. Setiap pembaruan harian melanjutkan dari blok atau timestamp terakhir yang tersimpan, dengan jumlah call dijaga di bawah kuota harian penyedia. Data kerja antar-run disimpan di cache GitHub Actions dan tidak diterbitkan.</p>
       </section>
 
       <section id="analisis">
@@ -140,16 +140,16 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
           <li><strong>Unit analisis</strong> meliputi exchange lokal, counterparty berlabel, negara exchange luar negeri, chain, kategori aset, bulan, dan periode kebijakan. Semua tampilan dapat disaring berdasarkan periode dan chain.</li>
           <li><strong>Peta jaringan</strong> berbentuk graf bipartit antara exchange lokal dan counterparty, dengan bobot berupa nilai transfer. Metrik yang dihitung meliputi jumlah node, kepadatan (perbandingan antara hubungan yang ada dan hubungan yang mungkin), Herfindahl–Hirschman Index (HHI) counterparty, porsi lima counterparty terbesar, hubungan dua arah (exchange luar negeri yang menerima sekaligus mengirim dana), dan arus neto.</li>
           <li><strong>Konsentrasi</strong> diukur dengan HHI tahunan menggunakan ambang yang lazim dipakai. Nilai di bawah 1.500 tergolong tidak terkonsentrasi, 1.500–2.500 tergolong sedang, dan di atas 2.500 tergolong sangat terkonsentrasi.</li>
-          <li><strong>Periodisasi</strong> membagi data ke dalam lima periode kebijakan yang tidak saling tumpang tindih. Kelimanya adalah masa sebelum aturan teknis Bappebti, era Bappebti sebelum pajak final, masa PMK 68/2022 (PPh final 0,1% dan PPN), masa peralihan pengawasan ke OJK, serta masa PMK 50/2025 (PPh 0,21% melalui exchange lokal dan 1% melalui platform luar negeri). Rata-rata bulanan dihitung atas bulan kalender yang beririsan dengan data agar periode yang panjang dan pendek dapat dibandingkan. Peristiwa penting di pasar global, seperti halving, runtuhnya Terra/LUNA, kebangkrutan FTX, dan persetujuan ETF Bitcoin spot, ditandai sebagai konteks.</li>
+          <li><strong>Periodisasi</strong> membagi data ke dalam lima periode kebijakan yang tidak saling tumpang tindih. Kelimanya adalah masa sebelum aturan teknis Bappebti, era Bappebti sebelum pajak final, masa PMK 68/2022 yang dilanjutkan PMK 81/2024 (PPh final 0,1% dan PPN), masa peralihan pengawasan ke OJK, serta masa PMK 50/2025 (PPh 0,21% melalui exchange lokal dan 1% melalui platform luar negeri). Rata-rata bulanan dihitung dari bulan kalender yang beririsan dengan data, supaya periode panjang dan pendek bisa dibandingkan. Peristiwa penting di pasar global, seperti halving, runtuhnya Terra/LUNA, kebangkrutan FTX, dan persetujuan ETF Bitcoin spot, ditandai sebagai konteks.</li>
           <li><strong>Komposisi aset</strong> mengelompokkan nilai transfer menjadi stablecoin USD, stablecoin rupiah, BTC, ETH, dan token lainnya.</li>
           <li><strong>Paparan risiko</strong> mencatat transfer dengan alamat dalam daftar sanksi OFAC atau darklist phishing sebagai kategori tersendiri, lengkap dengan bulan pertama dan terakhir ditemukannya kecocokan.</li>
         </ul>
-        <div class="sorotan waspada"><p>Perbandingan antarperiode bersifat deskriptif. Perubahan arus setelah suatu aturan berlaku bisa saja dipicu oleh pergerakan harga pasar, perubahan cakupan data, atau peristiwa global. Klaim sebab-akibat memerlukan desain penelitian tersendiri, misalnya difference-in-differences dengan kelompok pembanding.</p></div>
+        <div class="sorotan waspada"><p>Perbandingan antarperiode hanya menggambarkan. Perubahan arus setelah sebuah aturan berlaku bisa saja dipicu harga pasar, perubahan cakupan data, atau peristiwa global. Untuk membuktikan sebab-akibat diperlukan desain penelitian tersendiri, misalnya difference-in-differences dengan kelompok pembanding.</p></div>
       </section>
 
       <section id="rentang">
         <h2>Rentang dan keyakinan</h2>
-        <p>Setiap tahun memiliki tiga skenario. Skenario rendah menghasilkan arus lintas negara yang paling kecil. Pada skenario ini, peluang domisili Indonesia dan porsi pengguna Indonesia di exchange luar negeri diatur pada nilai tertinggi, kemudian rasio sampel dikurangi 1,645 standard error. Skenario tinggi berlaku sebaliknya. Rentang ini sudah memperhitungkan galat sampling dan ketidakpastian asumsi, tetapi belum memperhitungkan kemungkinan kesalahan label.</p>
+        <p>Setiap tahun memiliki tiga skenario. Skenario rendah menghasilkan arus lintas negara yang paling kecil. Pada skenario ini, peluang domisili Indonesia dan porsi pengguna Indonesia di exchange luar negeri diatur pada nilai tertinggi, kemudian rasio sampel dikurangi 1,645 standard error. Skenario tinggi berlaku sebaliknya. Rentang ini sudah memperhitungkan galat sampling dan ketidakpastian asumsi, tetapi belum memperhitungkan kemungkinan label yang keliru.</p>
         <p>Setiap kesimpulan tahunan menyimpan evidence hash (SHA-256 atas seluruh input yang digunakan), daftar heuristik, dan salah satu dari tiga tingkat keyakinan berikut.</p>
         <ul>
           <li><strong>Tinggi</strong> apabila seluruh rasio berasal dari sampel lengkap dengan sedikitnya 60 counterparty.</li>
@@ -172,12 +172,12 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
 
       <section id="privasi">
         <h2>Privasi</h2>
-        <p>Seluruh input berasal dari data blockchain publik dan sumber terbuka. Situs ini tidak menggunakan maupun memublikasikan data wajib pajak. Alamat wallet pribadi tanpa label hanya disimpan di cache kerja untuk keperluan sampling dan tidak pernah dipublikasikan. Data yang diterbitkan hanya berupa agregat, rasio, dan label alamat layanan yang bersumber dari data terbuka.</p>
+        <p>Semua input berasal dari blockchain publik dan sumber terbuka. Situs ini tidak memakai dan tidak menerbitkan data wajib pajak. Alamat wallet pribadi tanpa label hanya disimpan di cache kerja untuk sampling dan tidak pernah diterbitkan. Yang terbit hanya agregat, rasio, dan label alamat layanan dari sumber terbuka.</p>
       </section>
 
       <section id="rujukan">
         <h2>Rujukan</h2>
-        <p>Seluruh rujukan situs ini dihimpun di satu tempat. Angka yang dipakai dalam perhitungan juga tersimpan beserta tautannya di berkas konfigurasi: <a href="data/konfigurasi/pajak.json">pajak.json</a>, <a href="data/konfigurasi/pembanding.json">pembanding.json</a>, <a href="data/konfigurasi/parameter.json">parameter.json</a>, dan <a href="data/konfigurasi/proses-bisnis.json">proses-bisnis.json</a>.</p>
+        <p>Semua rujukan situs ini dikumpulkan di sini. Angka yang dipakai dalam perhitungan juga tersimpan beserta tautannya di berkas konfigurasi: <a href="data/konfigurasi/pajak.json">pajak.json</a>, <a href="data/konfigurasi/pembanding.json">pembanding.json</a>, <a href="data/konfigurasi/parameter.json">parameter.json</a>, dan <a href="data/konfigurasi/proses-bisnis.json">proses-bisnis.json</a>.</p>
         <div class="kelompok-rujukan">
           <h3>Ketentuan dan penerimaan pajak</h3>
           <ul class="pustaka">
@@ -186,6 +186,13 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
             <li>Direktorat Jenderal Pajak (2022). <em>Usung Keadilan, Pemerintah Pajaki Komoditas Kripto</em>. <a href="https://www.pajak.go.id/id/siaran-pers/usung-keadilan-pemerintah-pajaki-komoditas-kripto">pajak.go.id</a></li>
             <li>Kementerian Keuangan (2025). Peraturan Menteri Keuangan Nomor 108 Tahun 2025 tentang Petunjuk Teknis mengenai Akses Informasi Keuangan untuk Kepentingan Perpajakan. <a href="https://jdih.kemenkeu.go.id/api/download/7b0e2866-b9f7-4b3e-b4c1-2e74da7b2b23/2025pmkeuangan108.pdf">jdih.kemenkeu.go.id</a></li>
             <li>OECD (2022). <em>Crypto-Asset Reporting Framework and Amendments to the Common Reporting Standard</em>.</li>
+            <li>Kementerian Keuangan (2025). Peraturan Menteri Keuangan Nomor 50 Tahun 2025 tentang Pajak Pertambahan Nilai dan Pajak Penghasilan atas Transaksi Perdagangan Aset Kripto. Ringkasannya ada dalam Siaran Pers SP-18/2025 di atas.</li>
+            <li>Kementerian Keuangan (2025). Peraturan Menteri Keuangan Nomor 54 Tahun 2025 tentang Perubahan Ketiga atas PMK 81/2024, yang mencabut ketentuan aset kripto dalam PMK 81/2024. <a href="https://jdih.kemenkeu.go.id/dok/pmk-54-tahun-2025">jdih.kemenkeu.go.id</a></li>
+            <li>Kementerian Keuangan (2024). Peraturan Menteri Keuangan Nomor 81 Tahun 2024 tentang Ketentuan Perpajakan dalam Rangka Pelaksanaan Sistem Inti Administrasi Perpajakan. <a href="https://peraturan.bpk.go.id/Details/306614/pmk-no-81-tahun-2024">peraturan.bpk.go.id</a></li>
+            <li>Kementerian Keuangan (2025). Peraturan Menteri Keuangan Nomor 111 Tahun 2025 tentang Pengawasan Kepatuhan Wajib Pajak. <a href="https://pajak.go.id/id/peraturan/pengawasan-kepatuhan-wajib-pajak">pajak.go.id</a></li>
+            <li>Kementerian Keuangan (2023). Peraturan Menteri Keuangan Nomor 172 Tahun 2023 tentang Penerapan Prinsip Kewajaran dan Kelaziman Usaha dalam Transaksi yang Dipengaruhi Hubungan Istimewa. <a href="https://peraturan.bpk.go.id/Details/288349/pmk-no-172-tahun-2023">peraturan.bpk.go.id</a></li>
+            <li>Kementerian Keuangan (2023). Peraturan Menteri Keuangan Nomor 79 Tahun 2023 tentang Tata Cara Penilaian untuk Tujuan Perpajakan. <a href="https://peraturan.bpk.go.id/Details/267382">peraturan.bpk.go.id</a></li>
+            <li>Peraturan Presiden Nomor 159 Tahun 2014 tentang Pengesahan Convention on Mutual Administrative Assistance in Tax Matters, sebagaimana diubah dengan Perpres 56/2024. <a href="https://peraturan.bpk.go.id/Details/41675/perpres-no-159-tahun-2014">peraturan.bpk.go.id</a>, <a href="https://peraturan.bpk.go.id/Details/283613">perubahan</a></li>
           </ul>
           <h3>Regulasi pasar dan pengawasan</h3>
           <ul class="pustaka">
@@ -193,6 +200,7 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
             <li>Otoritas Jasa Keuangan (2024). <em>OJK Terbitkan Aturan Penyelenggaraan Perdagangan Aset Keuangan Digital Termasuk Aset Kripto</em>. Siaran pers, 24 Desember 2024. <a href="https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/POJK-27-Tahun-2024-Penyelenggaraan-Perdagangan-Aset-Keuangan-Digital-Termasuk-Aset-Kripto-AKD-AK.aspx">ojk.go.id</a></li>
             <li>Otoritas Jasa Keuangan. <em>Tanya Jawab POJK 27 Tahun 2024</em>. <a href="https://ojk.go.id/id/regulasi/Documents/Pages/POJK-27-2024-AKD-AK/FAQ%20POJK%2027%202024%20Penyelenggaraan%20Perdagangan%20Aset%20Keuangan%20Digital%20Termasuk%20Aset%20Kripto.pdf">ojk.go.id</a></li>
             <li>Otoritas Jasa Keuangan. <em>Whitelist penyelenggara perdagangan aset keuangan digital dan aset kripto berizin</em>. <a href="https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx">ojk.go.id</a></li>
+            <li>Otoritas Jasa Keuangan (2025). POJK 23 Tahun 2025 tentang Perubahan atas POJK 27 Tahun 2024, termasuk perdagangan derivatif aset keuangan digital. <a href="https://ojk.go.id/id/regulasi/Pages/POJK-23-2025-Perubahan-POJK-27-Tahun-2024-tentang-Penyelenggaraan-Perdagangan-Aset-Keuangan-Digital-Termasuk-Aset-Kripto.aspx">ojk.go.id</a></li>
             <li>Otoritas Jasa Keuangan (2025). SEOJK 16/SEOJK.07/2025 tentang Penerapan Program APU, PPT, dan PPPSPM bagi Pedagang Aset Keuangan Digital. <a href="https://ojk.go.id/id/regulasi/Pages/SEOJK-16-SEOJK07-2025-Penerapan-Program-APU-PPT-dan-Pencegahan-Pendanaan-Proliferasi-Senjata-Pemusnah-Massal-Pedagang-AKD.aspx">ojk.go.id</a></li>
             <li>Office of Foreign Assets Control (2025). <em>Recent Actions, 21 March 2025: Tornado Cash delisting</em>. <a href="https://ofac.treasury.gov/recent-actions/20250321">ofac.treasury.gov</a></li>
           </ul>
