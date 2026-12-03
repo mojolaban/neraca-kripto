@@ -22,14 +22,20 @@ export const PENJELAJAH = {
   bitcoin: (a) => [["mempool.space", `https://mempool.space/address/${a}`], ["Blockchain.com", `https://www.blockchain.com/explorer/addresses/btc/${a}`], ["Blockstream", `https://blockstream.info/address/${a}`], ["Arkham", `https://intel.arkm.com/explorer/address/${a}`], ["OKLink", `https://www.oklink.com/btc/address/${a}`]],
 };
 
-async function ambil(url, ms = 12000) {
+async function ambilSekali(url, ms) {
   const c = new AbortController();
-  const t = setTimeout(() => c.abort(), ms);
+  const t = setTimeout(() => c.abort(new Error("waktu tunggu habis")), ms);
   try {
     const r = await fetch(url, { signal: c.signal, referrerPolicy: "no-referrer" });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.json();
-  } finally { clearTimeout(t); }
+  } catch (e) { throw c.signal.aborted ? new Error("waktu tunggu habis") : e; }
+  finally { clearTimeout(t); }
+}
+/** Satu kali ulang dengan batas waktu lebih longgar; indexer publik kadang lambat menjawab permintaan pertama. */
+async function ambil(url) {
+  try { return await ambilSekali(url, 15000); }
+  catch (e) { if (/HTTP 4\d\d/.test(e.message) && !/HTTP 429/.test(e.message)) throw e; await new Promise((r) => setTimeout(r, 1500)); return ambilSekali(url, 25000); }
 }
 
 const tgl = (s) => new Date(s * 1000).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
