@@ -1,6 +1,6 @@
 exchange_lokal,counterparty,jenis,yurisdiksi,masuk_usd,keluar_usd,transfer
-"Indodax","Wallet belum berlabel","tak","?",3066490348.56,1062051709.98,485354.00
-"Indodax","Binance","asing","GLOBAL",737114530.98,0.00,434.00
+"Indodax","Wallet belum berlabel","tak","?",5223573386.98,2227714439.10,1405922.00
+"Indodax","Binance","asing","GLOBAL",818794601.74,13646548.27,479.00
 "Indodax","Jembatan antarjaringan","protokol","—",0.00,905200.00,2.00
 "Tokocrypto","Wallet belum berlabel","tak","?",10865894.50,12596996.73,670.00
 "Tokocrypto","Bitfinex","asing","VG",33101.11,0.00,3.00
@@ -9,8 +9,12 @@ exchange_lokal,counterparty,jenis,yurisdiksi,masuk_usd,keluar_usd,transfer
 "Tokocrypto","HTX (Huobi)","asing","SC",28000.00,0.00,2.00
 "Tokocrypto","OKX","asing","SC",92221.70,0.00,5.00
 "Tokocrypto","Zipmex (grup)","asing","TH",139997.00,0.00,2.00
-"Reku (Rekeningku)","Wallet belum berlabel","tak","?",3621413.41,21720416.67,4857.00
-"Reku (Rekeningku)","Binance","asing","GLOBAL",20367913.09,0.00,115.00
+"Reku (Rekeningku)","Wallet belum berlabel","tak","?",5385176.58,32421102.26,6775.00
+"Reku (Rekeningku)","Binance","asing","GLOBAL",29572466.92,0.00,147.00
 "Indodax","Reku (Rekeningku)","id","ID",0.00,1.21,1.00
-"Pluang","Wallet belum berlabel","tak","?",39395.42,33267.08,6002.00
-"Indodax","Bitget","asing","SC",0.00,41919.11,2.00
+"Pluang","Wallet belum berlabel","tak","?",39671.26,33935.01,8999.00
+"Indodax","Bitget","asing","SC",0.00,46813.45,3.00
+"Indodax","OKX","asing","SC",10.00,0.00,1.00
+"Indodax","HTX (Huobi)","asing","SC",14897.83,0.00,2.00
+"Indodax","Alamat dalam daftar sanksi OFAC","risiko","—",0.00,190.03,1.00
+"Indodax","KuCoin","asing","SC",156.92,0.00,1.00
