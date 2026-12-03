@@ -146,10 +146,11 @@ function dumbbell(wadah, H) {
   const lo = Math.floor(Math.log10(Math.min(...nilai))), hi = Math.ceil(Math.log10(Math.max(...nilai)));
   const x = (v) => kiri + ((Math.log10(v) - lo) / Math.max(1, hi - lo)) * (W - kiri - kanan);
   const s = svg("svg", { viewBox: `0 0 ${W} ${H0}`, role: "img", "aria-label": "Perbandingan indikasi potensi pajak dengan realisasi penerimaan pajak kripto per tahun, skala logaritmik" });
+  const lompat = Math.max(1, Math.ceil((hi - lo + 1) / (sempit ? 4 : 7)));
   for (let p = lo; p <= hi; p++) {
     const xx = x(10 ** p);
-    s.append(svg("line", { class: "kisi-garis", x1: xx, x2: xx, y1: atas - 8, y2: H0 - 6 }),
-      svg("text", { x: xx, y: atas - 14, "text-anchor": "middle" }, sumbu(10 ** p, "idr")));
+    s.append(svg("line", { class: "kisi-garis", x1: xx, x2: xx, y1: atas - 8, y2: H0 - 6 }));
+    if ((hi - p) % lompat === 0) s.append(svg("text", { x: xx, y: atas - 14, "text-anchor": "middle" }, dekade(p)));
   }
   const tip = buatTip(wadah);
   baris.forEach((d, i) => {
@@ -178,6 +179,11 @@ function dumbbell(wadah, H) {
     g.addEventListener("pointerleave", sembunyi); g.addEventListener("blur", sembunyi);
   });
   wadah.prepend(s);
+}
+/** Label sumbu logaritmik dalam satuan rupiah yang lazim: rb, jt, M (miliar), T (triliun). */
+function dekade(p) {
+  const [n, u] = p >= 12 ? [10 ** (p - 12), "T"] : p >= 9 ? [10 ** (p - 9), "M"] : p >= 6 ? [10 ** (p - 6), "jt"] : p >= 3 ? [10 ** (p - 3), "rb"] : [10 ** p, ""];
+  return `${n.toLocaleString("id-ID")}${u ? " " + u : ""}`;
 }
 const persenRasio = (r) => r >= 0.1 ? persen(r, 0) : r >= 0.001 ? persen(r, 2) : `${(r * 100).toLocaleString("id-ID", { maximumSignificantDigits: 2 })}%`;
 
@@ -231,7 +237,7 @@ function pasangSimulasi() {
     $("peringatan-simulasi").hidden = false;
     $("peringatan-simulasi").replaceChildren(el("p", {}, el("strong", {}, "Hasil masih batas bawah. "), `Riwayat transaksi baru terkumpul lengkap untuk ${bilangan(selesai)} dari ${bilangan(total)} wallet exchange lokal yang diketahui. Nilai simulasi akan bertambah seiring bertambahnya cakupan data.`));
   }
-  saatTerlihat($("grafik-simulasi"), gambarSimulasi);
+  gambarSimulasi();
   addEventListener("resize", () => { clearTimeout(pasangSimulasi.t); pasangSimulasi.t = setTimeout(gambarSimulasi, 180); });
 }
 
