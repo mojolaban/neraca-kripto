@@ -9,6 +9,7 @@ import { peluangIndonesia, zonaTerbaik, histogramJam, ACUAN_BAWAAN } from "../in
 import { normal } from "../inti/kode.js";
 import { dolar, bilangan, persen, el, svg, yakin, ambilJson, buatTip, barisTip } from "./umum.js";
 import { pasang, ikon, roti, pasangUngkap } from "./antarmuka.js";
+import { verifikasiSilang } from "./verifikasi.js";
 
 const $ = (id) => document.getElementById(id);
 const EVM = ["ethereum", "polygon", "arbitrum"];
@@ -89,12 +90,13 @@ async function telusuri(ev) {
     const transfer = await riwayatPihak({ rantai, alamat, aset: d.aset, klien, halaman: HALAMAN, kabar: (n) => kabar(`Mengambil riwayat transaksi (${bilangan(n)} transfer terbaca)`) });
     langkah(1, "selesai"); tahap = 2; langkah(2, "jalan");
     tampilkan(rantai, alamat, transfer, d);
+    $("verif-wadah").replaceChildren(verifikasiSilang({ rantai, alamat, kunci, transfer, labelSendiri: d.cari(rantai, alamat) }));
     langkah(2, "selesai");
     $("hasil").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-    kabar(`Selesai. Sebanyak ${bilangan(transfer.length)} transfer berhasil dibaca (maksimal ${HALAMAN} halaman untuk setiap jenis transaksi).`);
+    kabar(`Selesai. ${bilangan(transfer.length)} transfer terbaca (paling banyak ${HALAMAN} halaman untuk tiap jenis transaksi).`);
   } catch (e) {
     langkah(tahap, "gagal");
-    kabar(`Pemeriksaan gagal (${e.message}). Periksa kembali alamat, chain, dan API key yang dimasukkan. Jika browser memblokir request, cobalah dari jaringan lain.`);
+    kabar(`Pemeriksaan gagal (${e.message}). Periksa lagi alamat, chain, dan API key-nya. Kalau browser memblokir permintaan, coba dari jaringan lain.`);
   } finally {
     $("tombol-cari").disabled = false;
   }
@@ -146,7 +148,7 @@ function tampilkan(rantai, alamat, transfer, d) {
     const jenis = dominan.k.kelas === "id" ? "exchange lokal" : dominan.k.kelas === "asing" ? `exchange luar negeri (${dominan.k.entitas.yurisdiksi})` : "protokol";
     kotak.replaceChildren(el("div", { class: "peran-kartu" }, el("span", { class: "ikon-peran" }, ikon("target", 24)), el("div", {},
       el("h4", {}, `Indikasi deposit address ${namaPihak(dominan.k)}`),
-      el("p", {}, `Sebanyak ${persen(porsi)} nilai keluar diteruskan ke ${jenis} melalui ${bilangan(dominan.n)} transfer. Besar kemungkinan pemilik alamat ini merupakan nasabah exchange tersebut.`),
+      el("p", {}, `Sebanyak ${persen(porsi)} nilai keluar diteruskan ke ${jenis} melalui ${bilangan(dominan.n)} transfer. Kemungkinan besar pemilik alamat ini nasabah exchange tersebut.`),
       yakin(porsi >= 0.95 && dominan.n >= 5 ? "sedang" : "rendah"))));
   } else {
     kotak.replaceChildren(el("div", { class: "peran-kartu netral" }, el("span", { class: "ikon-peran" }, ikon("dompet", 24)), el("div", {},
@@ -159,8 +161,8 @@ function tampilkan(rantai, alamat, transfer, d) {
   const zona = [...new Set([...Object.keys(d.parameter.zona.w_id), ...Object.keys(d.parameter.zona.w_lain)])];
   const terbaik = stempelKeluar.length >= 8 ? zonaTerbaik(stempelKeluar, zona, d.acuan) : null;
   $("ket-zona").textContent = pz.dipakai
-    ? `Berdasarkan ${bilangan(pz.n)} transaksi keluar, zona waktu yang paling sesuai adalah UTC${Number(terbaik) >= 0 ? "+" : ""}${terbaik}. Dengan peluang awal 50%, pola jam transaksinya menghasilkan peluang ${persen(pz.p)} bahwa pemiliknya berada di zona waktu Indonesia (likelihood ratio ${pz.rasio.toFixed(2)}). Karena zona UTC+7 dan UTC+8 juga mencakup negara tetangga, hasil ini hanya merupakan indikasi dan tidak dapat dijadikan bukti domisili.`
-    : `Baru tersedia ${bilangan(pz.n)} transaksi keluar, padahal inferensi zona waktu memerlukan sedikitnya ${d.parameter.zona.min_stempel} transaksi.`;
+    ? `Berdasarkan ${bilangan(pz.n)} transaksi keluar, zona waktu yang paling sesuai adalah UTC${Number(terbaik) >= 0 ? "+" : ""}${terbaik}. Dengan peluang awal 50%, pola jam transaksinya menghasilkan peluang ${persen(pz.p)} bahwa pemiliknya berada di zona waktu Indonesia (likelihood ratio ${pz.rasio.toFixed(2)}). Zona UTC+7 dan UTC+8 juga mencakup negara tetangga, jadi hasil ini hanya indikasi dan bukan bukti domisili.`
+    : `Baru ada ${bilangan(pz.n)} transaksi keluar. Inferensi zona waktu butuh sedikitnya ${d.parameter.zona.min_stempel} transaksi.`;
   gambarJam(histogramJam(stempelKeluar));
   if (pz.dipakai) {
     const r = 26, kel = 2 * Math.PI * r;
