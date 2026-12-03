@@ -1047,3 +1047,51 @@ svg .judul-sumbu{fill:var(--tinta-3);font-size:11.5px}
 .lainnya-pangsa[open] summary::before{content:"− "}
 @media (max-width:1080px){.kisi-2.lebar-kiri{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.batang-cermin rect{transform:none!important;transition:none}.kartu-glos,.titik-val circle{animation:none}}
+
+/* Peta proses bisnis: statistik, alat, grup */
+.ringkas-proses{display:grid;grid-template-columns:1.4fr repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 16px}
+.stat-utama{display:flex;flex-direction:column;justify-content:center;padding:14px 18px;border-radius:14px;background:var(--malam);color:#fff}
+.stat-utama b{font-size:30px;letter-spacing:-.03em;line-height:1}
+.stat-utama span{font-size:13px;color:#B9C7D8;margin-top:4px}
+.stat-k{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--garis);background:var(--putih);cursor:pointer;transition:border-color var(--cepat),box-shadow var(--cepat),transform var(--cepat) var(--lentur)}
+.stat-k:hover{transform:translateY(-1px);box-shadow:var(--bayang-1)}
+.stat-k[aria-pressed="true"]{border-color:var(--masuk);box-shadow:0 0 0 3px #EAF2FC}
+.stat-k i{grid-row:1 / 3;width:12px;height:12px;border-radius:50%}
+.stat-k b{font-size:22px;letter-spacing:-.02em;line-height:1.1}
+.stat-k span{font-size:12.5px;color:var(--tinta-2);font-weight:600}
+.titik-k{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.no-tahap{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--garis-2);color:var(--tinta-2);font-size:11.5px;font-weight:700;margin-right:10px;flex:none}
+.no-tahap.besar{width:34px;height:34px;border-radius:10px;font-size:14px;background:var(--malam);color:#fff;margin:0}
+.pilih-tahap{display:inline-flex;align-items:center}
+.pilih-tahap[aria-pressed="true"] .no-tahap{background:var(--masuk);color:#fff}
+.alat-proses{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:26px 0 8px}
+.cari-proses{flex:1 1 320px;position:relative}
+.cari-proses input{width:100%;height:44px;padding:0 14px 0 40px;border:1px solid var(--garis);border-radius:12px;background:var(--putih) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='%238392A7' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4'/%3E%3C/svg%3E") no-repeat 13px center;font-size:14.5px;transition:border-color var(--cepat),box-shadow var(--cepat)}
+.cari-proses input:focus{outline:none;border-color:var(--masuk);box-shadow:0 0 0 3px #DCEAFB}
+.grup-tahap{margin:22px 0 0;padding:18px 18px 8px;border-radius:18px;background:var(--putih);border:1px solid var(--garis);box-shadow:var(--bayang-1)}
+.grup-tahap>header{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.grup-tahap>header div{flex:1;min-width:0}
+.grup-tahap h3{margin:0;font-size:17px;letter-spacing:-.01em}
+.grup-tahap>header p{margin:2px 0 0;font-size:13.5px;color:var(--tinta-2)}
+.jumlah-tahap{font-size:12.5px;font-weight:650;color:var(--tinta-3);white-space:nowrap}
+.grup-tahap details.skenario{border-radius:12px;margin-bottom:8px;animation:muncul-kartu .4s var(--lentur) both;animation-delay:calc(var(--i,0)*40ms)}
+.grup-tahap details.skenario[open]{background:var(--sorot)}
+.keping-dasar{list-style:none;padding:0!important;margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.keping-dasar li{padding:4px 10px;border-radius:8px;background:var(--putih);border:1px solid var(--garis);font-size:13px}
+.bantuan-situs{color:var(--hijau)}
+mark{background:#FFF1B8;color:inherit;border-radius:3px;padding:0 1px}
+.kosong-proses{margin-top:18px;padding:28px;text-align:center;border:1px dashed var(--garis);border-radius:16px;color:var(--tinta-2)}
+.kosong-proses p{margin:6px 0 0}
+@media (max-width:860px){
+  .ringkas-proses{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat-utama{grid-column:1 / -1}
+  .grup-tahap{padding:14px 12px 4px}
+  .jumlah-tahap{display:none}
+}
+.kelompok-rujukan h3{font-size:16px;margin:26px 0 8px}
+.tautan-rujukan{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:40px 0 0;padding:16px 20px;border:1px solid var(--garis);border-radius:14px;background:var(--putih)}
+.tautan-rujukan p{margin:0!important;color:var(--tinta-2)}
+@media (max-width:640px){
+  #grafik-kalender{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+  #grafik-kalender .kisi-kalender{min-width:560px}
+}
