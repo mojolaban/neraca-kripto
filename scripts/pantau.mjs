@@ -64,8 +64,9 @@ export async function jalankan({ ambil = fetch, konf = KONF, terbit = TERBIT, ak
     const kel = await Promise.all(tautan.slice(i, i + 6).map(async (t) => ({ ...t, ...(await cekSatu(ambil, t.url)) })));
     hasilTautan.push(...kel);
   }
-  const rusak = hasilTautan.filter((t) => t.status === 404 || t.status === 410 || (t.status === 0 && !/waktu habis/.test(t.galat || "")));
-  const takPasti = hasilTautan.filter((t) => abaikan.has(t.status) || /waktu habis/.test(t.galat || ""));
+  // Hanya 404 dan 410 yang pasti rusak. Galat jaringan (misalnya situs pemerintah yang menolak runner di luar negeri) dicatat sebagai tidak terverifikasi.
+  const rusak = hasilTautan.filter((t) => t.status === 404 || t.status === 410);
+  const takPasti = hasilTautan.filter((t) => abaikan.has(t.status) || t.status === 0);
   // 2. Sumber
   const sumber = {}, temuan = [];
   for (const s of K.sumber) {
@@ -74,13 +75,14 @@ export async function jalankan({ ambil = fetch, konf = KONF, terbit = TERBIT, ak
       const r = await ambil(s.url, { headers: { "User-Agent": "Mozilla/5.0 (pemantau sumber neraca-kripto)" } });
       if (!r.ok) { sumber[s.id] = { ...sebelum, status: r.status, dicek: kini.toISOString() }; continue; }
       const html = await r.text();
-      if (s.kata?.length) {
-        const daftar = tautanBerkata(html, s.url, s.kata);
+      const daftar = s.kata?.length ? tautanBerkata(html, s.url, s.kata) : [];
+      if (daftar.length || sebelum.dikenal?.length) {
         const dikenal = new Set(sebelum.dikenal || []);
         const baru = sebelum.dikenal ? daftar.filter((d) => !dikenal.has(d.url)) : [];
         if (baru.length) temuan.push({ sumber: s, baru });
         sumber[s.id] = { status: r.status, dicek: kini.toISOString(), dikenal: [...new Set([...(sebelum.dikenal || []), ...daftar.map((d) => d.url)])].slice(-400) };
       } else {
+        // Halaman tanpa tautan berkata kunci (misalnya dimuat lewat JavaScript): pantau perubahan isinya.
         const sidik = sidikTeks(html);
         if (sebelum.sidik && sebelum.sidik !== sidik) temuan.push({ sumber: s, berubah: true });
         sumber[s.id] = { status: r.status, dicek: kini.toISOString(), sidik };
