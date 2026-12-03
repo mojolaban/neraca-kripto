@@ -181,3 +181,92 @@ export function grafikRezim(wadah, { bulan, seri, rezim = [], mode = "tumpuk", r
   tangkap.addEventListener("pointerleave", lepas); tangkap.addEventListener("focus", () => tampil(aktif)); tangkap.addEventListener("blur", lepas);
   tangkap.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); tampil(aktif + (e.key === "ArrowRight" ? 1 : -1)); } });
 }
+
+/**
+ * Grafik satu porsi (0–1) per bulan: garis bulanan tipis, rata-rata bergerak tebal dengan area lembut,
+ * garis 50% sebagai titik seimbang, latar masa aturan, dan rata-rata setiap masa sebagai garis putus.
+ */
+export function grafikPorsi(wadah, { bulan, porsi, rezim = [], rataMasa = {}, rata = 3, nama = "Porsi", namaLawan = "Sisanya", warna = "var(--masuk)", aria }) {
+  wadah.replaceChildren();
+  const n = bulan.length;
+  if (!n) return;
+  const W = Math.max(300, wadah.clientWidth || 640), sempit = W < 560, H = sempit ? 300 : 360;
+  const kiri = 44, kanan = sempit ? 14 : 96, atas = 52, bawah = 30;
+  const lebarX = W - kiri - kanan, sel = lebarX / Math.max(1, n - 1);
+  const x = (i) => kiri + (n === 1 ? 0 : i / (n - 1)) * lebarX;
+  const y = (v) => atas + (1 - v) * (H - atas - bawah);
+  const id = `gp${Math.random().toString(36).slice(2, 8)}`;
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": aria, class: "grafik-porsi" });
+  s.append(svg("defs", {}, svg("linearGradient", { id, x1: 0, y1: 0, x2: 0, y2: 1 },
+    svg("stop", { offset: "0%", "stop-color": warna, "stop-opacity": 0.22 }), svg("stop", { offset: "100%", "stop-color": warna, "stop-opacity": 0.02 }))));
+  const rataBergerak = porsi.map((_, i) => { const sl = porsi.slice(Math.max(0, i - rata + 1), i + 1).filter((v) => v != null); return sl.length ? sl.reduce((a, b) => a + b, 0) / sl.length : null; });
+  // masa aturan
+  const masa = [];
+  rezim.forEach((r, k) => {
+    const i0 = Math.max(0, bulan.findIndex((b) => b >= r.mulai)), i1 = r.akhir ? bulan.findLastIndex((b) => b <= r.akhir) : n - 1;
+    if (i1 < i0 || bulan[n - 1] < r.mulai) return;
+    const xa = k === 0 ? kiri : x(i0) - sel / 2, xb = i1 === n - 1 ? x(n - 1) : x(i1) + sel / 2;
+    const nilai = porsi.slice(i0, i1 + 1).filter((v) => v != null);
+    masa.push({ ...r, k, i0, i1, xa, xb, rata: rataMasa[r.nama] ?? (nilai.length ? nilai.reduce((a, b) => a + b, 0) / nilai.length : null) });
+  });
+  for (const m of masa) {
+    s.append(svg("rect", { class: `masa m${m.k % 3}`, x: m.xa, y: atas - 40, width: Math.max(0, m.xb - m.xa), height: H - bawah - atas + 40 }));
+    if (m.k > 0) s.append(svg("line", { class: "batas-masa", x1: m.xa, x2: m.xa, y1: atas - 40, y2: H - bawah }));
+    const lebar = m.xb - m.xa;
+    if (lebar > 60) {
+      s.append(svg("text", { class: "nama-masa", x: m.xa + 8, y: atas - 24 }, lebar > 130 || !m.pendek ? m.nama : m.pendek));
+      if (m.ringkas && lebar > 170) s.append(svg("text", { class: "ringkas-masa", x: m.xa + 8, y: atas - 10 }, m.ringkas));
+    }
+  }
+  // kisi dan sumbu
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) {
+    s.append(svg("line", { class: v === 0.5 ? "garis-seimbang" : v ? "kisi" : "dasar", x1: kiri, x2: W - kanan, y1: y(v), y2: y(v) }),
+      svg("text", { class: "sumbu", x: kiri - 8, y: y(v) + 4, "text-anchor": "end" }, `${Math.round(v * 100)}%`));
+  }
+  if (!sempit) s.append(svg("text", { class: "keterangan-seimbang", x: kiri + 6, y: y(0.5) - 6 }, "garis seimbang: separuh minat ke luar negeri"));
+  let xl = -Infinity;
+  bulan.forEach((b, i) => { if (b.endsWith("-01") && x(i) - xl > (sempit ? 46 : 36)) { xl = x(i); s.append(svg("text", { class: "sumbu", x: x(i), y: H - 9, "text-anchor": "middle" }, b.slice(0, 4))); } });
+  // garis dan area
+  const jalur = (a) => { let d = "", mulai = true; a.forEach((v, i) => { if (v == null) { mulai = true; return; } d += `${mulai ? "M" : "L"}${x(i).toFixed(1)},${y(v).toFixed(1)}`; mulai = false; }); return d; };
+  const area = jalur(rataBergerak) + `L${x(n - 1).toFixed(1)},${y(0)}L${x(rataBergerak.findIndex((v) => v != null)).toFixed(1)},${y(0)}Z`;
+  s.append(svg("path", { class: "area-porsi", d: area, fill: `url(#${id})` }),
+    svg("path", { class: "garis-bulan", d: jalur(porsi), style: `stroke:${warna}` }),
+    svg("path", { class: "garis-utama", d: jalur(rataBergerak), style: `stroke:${warna}` }));
+  // rata-rata tiap masa
+  for (const m of masa) {
+    if (m.rata == null || m.xb - m.xa < 40) continue;
+    const xa = Math.max(kiri, m.xa + 4), xb = m.xb - 4, yy = y(m.rata);
+    s.append(svg("line", { class: "rata-masa", x1: xa, x2: xb, y1: yy, y2: yy }));
+    if (m.xb - m.xa > 90) s.append(svg("text", { class: "label-rata-masa", x: xb - 4, y: yy + (m.rata > 0.85 ? 16 : -7), "text-anchor": "end" }, `rata-rata ${persen(m.rata, 0)}`));
+  }
+  // titik akhir
+  const iAkhir = rataBergerak.findLastIndex((v) => v != null);
+  if (iAkhir >= 0) {
+    s.append(svg("circle", { class: "titik-akhir", cx: x(iAkhir), cy: y(rataBergerak[iAkhir]), r: 5, style: `fill:${warna}` }));
+    if (!sempit) s.append(svg("text", { class: "nilai-akhir-porsi", x: W - kanan + 12, y: y(rataBergerak[iAkhir]) + 5, style: `fill:${warna}` }, persen(rataBergerak[iAkhir], 0)),
+      svg("text", { class: "label-akhir-porsi", x: W - kanan + 12, y: y(rataBergerak[iAkhir]) + 22 }, "bulan terakhir"));
+  }
+  const silang = svg("line", { class: "silang", y1: atas, y2: H - bawah });
+  const titik = svg("circle", { class: "titik-tunjuk", r: 4.5, cx: -10, cy: -10, style: `fill:${warna}` });
+  const tangkap = svg("rect", { x: kiri, y: atas - 40, width: lebarX, height: H - atas - bawah + 40, fill: "transparent", tabindex: 0, "aria-label": "Arahkan kursor atau gunakan tombol panah untuk melihat setiap bulan" });
+  s.append(silang, titik, tangkap);
+  wadah.append(s);
+  const tip = buatTip(wadah);
+  let aktif = n - 1;
+  const tampil = (i) => {
+    aktif = Math.max(0, Math.min(n - 1, i));
+    const xx = x(aktif), skala = wadah.clientWidth / W, v = porsi[aktif];
+    silang.setAttribute("x1", xx); silang.setAttribute("x2", xx); silang.style.opacity = 1;
+    if (v != null) { titik.setAttribute("cx", xx); titik.setAttribute("cy", y(v)); titik.style.opacity = 1; }
+    const m = masa.filter((z) => aktif >= z.i0 && aktif <= z.i1).at(-1);
+    tip.tampil([el("div", { class: "judul" }, `${namaBulan(bulan[aktif])}${m ? ` · ${m.pendek || m.nama}` : ""}`),
+      barisTip(warna, nama, v == null ? "–" : persen(v, 0)),
+      barisTip("var(--lokal)", namaLawan, v == null ? "–" : persen(1 - v, 0)),
+      barisTip("transparent", `Rata-rata ${rata} bulan`, rataBergerak[aktif] == null ? "–" : persen(rataBergerak[aktif], 0))],
+      xx * skala > wadah.clientWidth / 2 ? xx * skala - 140 : xx * skala + 140, 40);
+  };
+  const lepas = () => { tip.sembunyi(); silang.style.opacity = ""; titik.style.opacity = ""; };
+  tangkap.addEventListener("pointermove", (e) => { const r = s.getBoundingClientRect(); tampil(Math.round((((e.clientX - r.left) / r.width) * W - kiri) / sel)); });
+  tangkap.addEventListener("pointerleave", lepas); tangkap.addEventListener("focus", () => tampil(aktif)); tangkap.addEventListener("blur", lepas);
+  tangkap.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); tampil(aktif + (e.key === "ArrowRight" ? 1 : -1)); } });
+}

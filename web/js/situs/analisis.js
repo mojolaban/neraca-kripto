@@ -3,7 +3,7 @@
 // di peramban dari data/arus.json (agregat bulanan, tanpa alamat individual).
 import { rupiah, dolar, sumbu, bilangan, persen, el, svg, ambilJson, buatTip, barisTip } from "./umum.js";
 import { pasang, ikon, pasangSegmen, pasangUngkap, saatTerlihat, hitungNaik, muat, salin } from "./antarmuka.js";
-import { namaBulan, grafikRezim } from "./tren.js";
+import { namaBulan, grafikRezim, grafikPorsi } from "./tren.js";
 import { saring, jaringan, metrikJaringan, perYurisdiksi, perPeriode, kalender, kategoriAset, konsentrasiTahunan, paparanRisiko, jenisLawan } from "../inti/analisis.js";
 
 const $ = (id) => document.getElementById(id);
@@ -694,7 +694,7 @@ async function gambarTren(periode) {
     ["Kesesuaian dengan transaksi OJK", r == null ? "–" : `r = ${bilangan(Math.round(r * 100) / 100)}`, r == null ? "data belum cukup" : r >= 0.7 ? "korelasi kuat" : r >= 0.4 ? "korelasi sedang" : "korelasi lemah"],
   ];
   $("kpi-tren").replaceChildren(...kpi.map(([a, b, c]) => el("div", { class: "metrik-kartu" }, el("span", {}, a), el("b", {}, b), el("small", {}, c))));
-  $("legenda-tren").replaceChildren(el("span", {}, el("i", { style: "background:var(--masuk)" }), "Exchange luar negeri"), el("span", {}, el("i", { style: "background:var(--lokal)" }), "Exchange lokal"), el("span", { class: "garis-leg" }, el("i", { class: "putus" }), "Rata-rata 3 bulan"), el("span", { class: "kanan" }, "Mulai 2020; sebelumnya volume pencarian terlalu kecil"));
+  $("legenda-tren").replaceChildren(el("span", { class: "garis-leg" }, el("i", { class: "tipis" }), "Porsi exchange luar negeri per bulan"), el("span", { class: "garis-leg" }, el("i", { class: "tebal" }), "Rata-rata 3 bulan"), el("span", { class: "garis-leg" }, el("i", { class: "putus" }), "Rata-rata per masa aturan"), el("span", { class: "kanan" }, "Mulai 2020; sebelumnya volume pencarian terlalu kecil"));
   const penanda = (periode?.peristiwa || []).filter((p) => /PMK/.test(p.nama)).map((p) => ({ bulan: p.tanggal.slice(0, 7), label: p.nama.replace(" mulai berlaku", "") }));
   // tiga masa aturan pajak sebagai latar
   const rezim = [
@@ -709,7 +709,8 @@ async function gambarTren(periode) {
     el("li", {}, el("b", {}, "Samakan skala. "), `Setiap kelompok memuat ${g.jangkar || "nama jangkar"} sebagai patokan, lalu nilainya diskalakan ulang agar semua nama berada di satu skala.`),
     el("li", {}, el("b", {}, "Hitung porsi. "), "Setiap bulan, minat seluruh exchange luar negeri dibagi minat seluruh exchange. Sisanya adalah porsi exchange lokal."));
   const gambar = () => {
-    grafikRezim($("grafik-tren"), { bulan, seri: [{ nama: "Exchange lokal", nilai: lokal, warna: "var(--lokal)" }, { nama: "Exchange luar negeri", nilai: asing, warna: "var(--masuk)" }], mode: "porsi", rezim, rata: 3, aria: "Porsi minat pencarian exchange lokal dan luar negeri per bulan, dengan latar masa aturan pajak" });
+    const porsiAsing = bulan.map((_, i) => { const t = (lokal[i] || 0) + (asing[i] || 0); return t > 0 ? (asing[i] || 0) / t : null; });
+    grafikPorsi($("grafik-tren"), { bulan, porsi: porsiAsing, rezim, rataMasa: Object.fromEntries(rataRezim.map((z) => [z.nama, z.p])), rata: 3, nama: "Exchange luar negeri", namaLawan: "Exchange lokal", warna: "var(--masuk)", aria: "Porsi minat pencarian exchange luar negeri per bulan, dengan rata-rata tiga bulan dan latar masa aturan pajak" });
     if (titik.length >= 3) sebaranValidasi($("grafik-validasi"), titik, r);
   };
   skalaKorelasi($("skala-korelasi"), r);
