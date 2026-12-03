@@ -121,3 +121,20 @@ export function pilihKandidat(pihak, { perEntitas = 15, minUsd = 50_000 } = {}) 
   for (const daftar of per.values()) out.push(...daftar.sort((x, y) => y.skor - x.skor).slice(0, perEntitas));
   return out;
 }
+
+/**
+ * Label publik Tronscan untuk pihak lawan: jawaban /api/deep/account/relatedAccount atau /api/accountv2.
+ * Hanya label yang cocok dengan entitas atau kategori protokol terdaftar yang dipakai; sisanya dicatat
+ * sebagai label tak dikenal untuk ditinjau.
+ */
+export function dariTronscanTag(baris, cocok, { sumber = "tronscan-tag" } = {}) {
+  const label = [], takDikenal = [];
+  for (const b of baris || []) {
+    const alamat = b.address, tag = (b.addressTag || b.publicTag || b.accountTag || "").trim();
+    if (!alamat || !tag || tag === alamat) continue;
+    const c = cocok(tag);
+    if (!c) { takDikenal.push({ alamat, tag }); continue; }
+    label.push({ rantai: "tron", alamat, ...c, nama: tag, sumber, keyakinan: "sedang", heuristik: "label publik Tronscan" });
+  }
+  return { label, takDikenal };
+}

@@ -430,3 +430,17 @@ test("perluasan label: input bersama Bitcoin, CoinJoin dilewati, dan dompet inte
   const kand = P.pilihKandidat(new Map([["ethereum:" + X, { e: "indodax", t: { 2025: [60000, 40000, 5] } }], ["ethereum:" + U, { e: "indodax", t: { 2025: [100, 0, 1] } }]]), { perEntitas: 5, minUsd: 50000 });
   assert.deepEqual(kand.map((k) => k.alamat), [X]);
 });
+
+test("label publik Tronscan dicocokkan dengan pola entitas", async () => {
+  const { dariTronscanTag } = await import("../web/js/inti/perluas.js");
+  const cocok = (t) => (/^binance/i.test(t) ? { entitas: "binance" } : /^pintu/i.test(t) ? { entitas: "pintu" } : null);
+  const h = dariTronscanTag([
+    { address: "TSintetisA1111111111111111111111111", addressTag: "Binance-Hot 3" },
+    { address: "TSintetisB1111111111111111111111111", addressTag: "Pintu" },
+    { address: "TSintetisC1111111111111111111111111", addressTag: "TSintetisC1111111111111111111111111" },
+    { address: "TSintetisD1111111111111111111111111", addressTag: "Exchange Tak Dikenal" },
+  ], cocok);
+  assert.deepEqual(h.label.map((l) => l.entitas), ["binance", "pintu"]);
+  assert.ok(h.label.every((l) => l.rantai === "tron" && l.keyakinan === "sedang"));
+  assert.deepEqual(h.takDikenal.map((x) => x.tag), ["Exchange Tak Dikenal"]);
+});

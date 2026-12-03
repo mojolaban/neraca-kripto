@@ -115,7 +115,8 @@
       "trongrid": 600,
       "mempool": 120,
       "blockstream": 120,
-      "menit": 15
+      "menit": 15,
+      "tronscan": 300
     }
   },
   "batas_pihak_per_rantai": 2000000,
@@ -149,7 +150,7 @@
     "lisensi_spellbook": "https://github.com/duneanalytics/spellbook/blob/main/LICENSE"
   },
   "perluas": {
-    "dasar": "Perluasan label exchange lokal dengan heuristik on-chain. Input bersama (Bitcoin): alamat yang dibelanjakan bersama dompet berlabel dalam satu transaksi dianggap milik pemilik yang sama; transaksi mirip CoinJoin dilewati. Dompet internal (EVM dan TRON): pihak lawan tak berlabel yang sedikitnya ambang_porsi nilai transfernya terjadi dengan satu exchange lokal, bernilai sedikitnya min_usd dan sedikitnya min_transfer kali, dianggap dompet internal exchange itu. Semua label turunan berkeyakinan sedang dan menyimpan txid bukti.",
+    "dasar": "Perluasan label exchange lokal dengan heuristik on-chain. Input bersama (Bitcoin): alamat yang dibelanjakan bersama dompet berlabel dalam satu transaksi dianggap milik pemilik yang sama; transaksi mirip CoinJoin dilewati. Dompet internal (EVM dan TRON): pihak lawan tak berlabel yang sedikitnya ambang_porsi nilai transfernya terjadi dengan satu exchange lokal, bernilai sedikitnya min_usd dan sedikitnya min_transfer kali, dianggap dompet internal exchange itu. Semua label turunan berkeyakinan sedang dan menyimpan txid bukti. Label publik Tronscan (opsional, TRONSCAN_API_KEY gratis): pihak lawan dompet TRON exchange lokal dan pemegang USDT terbesar yang labelnya cocok dengan pola entitas diberi keyakinan sedang; label lain dicatat di laporan untuk ditinjau.",
     "aktif": true,
     "halaman_btc": 4,
     "kandidat_per_entitas": 12,
