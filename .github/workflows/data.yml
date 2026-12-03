@@ -63,6 +63,7 @@ jobs:
           TRONGRID_API_KEY: ${{ secrets.TRONGRID_API_KEY }}
           BLOCKSTREAM_CLIENT_ID: ${{ secrets.BLOCKSTREAM_CLIENT_ID }}
           BLOCKSTREAM_CLIENT_SECRET: ${{ secrets.BLOCKSTREAM_CLIENT_SECRET }}
+          TRONSCAN_API_KEY: ${{ secrets.TRONSCAN_API_KEY }}
         run: node scripts/perluas.mjs
 
       - name: Tahap A, riwayat dompet pedagang Indonesia

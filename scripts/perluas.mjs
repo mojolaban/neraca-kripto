@@ -16,7 +16,8 @@ import { indeks, gabung } from "../web/js/inti/label.js";
 import { buatPenilai } from "../web/js/inti/nilai.js";
 import { buatKlasifikasi } from "../web/js/inti/agregat.js";
 import { riwayatPihak } from "../web/js/inti/riwayat.js";
-import { inputBersama, labelDariKluster, ujiDompetInternal, pilihKandidat } from "../web/js/inti/perluas.js";
+import { inputBersama, labelDariKluster, ujiDompetInternal, pilihKandidat, dariTronscanTag } from "../web/js/inti/perluas.js";
+import { buatPencocok } from "../web/js/inti/label.js";
 
 export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cache = CACHE, terbit = TERBIT } = {}) {
   const { aset, entitas, parameter } = konfigurasi();
@@ -99,8 +100,45 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   }
   tulis(join(cache, "perluas-diuji.json"), diuji);
 
-  // ---- 3. Gabungkan dan terbitkan
-  const turunan = gabung(lamaTurunan, labelBtc, labelInternal).filter((l) => l.sumber?.startsWith("heuristik:"));
+  // ---- 3. TRON: label publik Tronscan untuk pihak lawan dompet exchange lokal (butuh TRONSCAN_API_KEY gratis)
+  const labelTronscan = [];
+  laporan.tronscan = env.TRONSCAN_API_KEY ? { panggilan: 0, label: 0, tak_dikenal: [] } : "tanpa kunci";
+  if (env.TRONSCAN_API_KEY) {
+    const cocok = buatPencocok(entitas);
+    const pbTs = buatPembatas({ qps: 4, kuota: A.tronscan ?? 300, nama: "tronscan" });
+    const tanya = async (jalur) => {
+      await pbTs.tunggu?.();
+      laporan.tronscan.panggilan++;
+      const r = await ambil(`https://apilist.tronscanapi.com${jalur}`, { headers: { "TRON-PRO-API-KEY": env.TRONSCAN_API_KEY, accept: "application/json" } });
+      if (!r.ok) throw new GalatSumber(`Tronscan menjawab ${r.status}`, { status: r.status === 429 ? "laju" : undefined });
+      return JSON.parse(await r.text());
+    };
+    const seed = semuaLabel.filter((l) => l.rantai === "tron" && idEnt.has(l.entitas)).map((l) => l.alamat);
+    const tak = new Map();
+    for (const a of seed) {
+      if (habis() || laporan.tronscan.panggilan >= (A.tronscan ?? 300)) break;
+      for (const urut of ["amountIn", "amountOut"]) {
+        try {
+          const j = await tanya(`/api/deep/account/relatedAccount?address=${encodeURIComponent(a)}&direction=0&sortby=${urut}&limit=100`);
+          const h = dariTronscanTag(j?.data, cocok);
+          labelTronscan.push(...h.label);
+          for (const x of h.takDikenal) tak.set(x.tag, (tak.get(x.tag) || 0) + 1);
+        } catch (err) { laporan.galat.push(`tronscan ${a.slice(0, 8)}…: ${err.message}`); }
+      }
+    }
+    // pemegang USDT terbesar beserta labelnya: dompet exchange sering ada di sini
+    try {
+      const j = await tanya("/api/stableCoin/holder/top?viewContract=1&sort=USDT&direction=2");
+      const h = dariTronscanTag((j?.data || []).map((d) => ({ address: d.address, accountTag: d.accountTag || d.addressTag })), cocok);
+      labelTronscan.push(...h.label);
+      for (const x of h.takDikenal) tak.set(x.tag, (tak.get(x.tag) || 0) + 1);
+    } catch (err) { laporan.galat.push(`tronscan pemegang USDT: ${err.message}`); }
+    laporan.tronscan.label = labelTronscan.length;
+    laporan.tronscan.tak_dikenal = [...tak.entries()].sort((x, y) => y[1] - x[1]).slice(0, 60).map(([tag, n]) => ({ tag, n }));
+  }
+
+  // ---- 4. Gabungkan dan terbitkan
+  const turunan = gabung(lamaTurunan, labelBtc, labelInternal, labelTronscan).filter((l) => l.sumber?.startsWith("heuristik:") || l.sumber === "tronscan-tag");
   laporan.jumlah = turunan.length;
   laporan.per_entitas = {};
   for (const l of turunan) laporan.per_entitas[l.entitas] = (laporan.per_entitas[l.entitas] || 0) + 1;
