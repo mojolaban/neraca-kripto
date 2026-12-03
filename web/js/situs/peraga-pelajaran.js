@@ -208,7 +208,7 @@ const TEK = [
   { id: "pow", nama: "Proof of work", ket: "Penambang berlomba menebak angka (nonce) sampai hash bloknya memenuhi syarat. Yang pertama menemukan berhak menambah blok dan menerima imbalan. Memalsukan riwayat berarti harus mengalahkan daya hitung seluruh jaringan." },
   { id: "pos", nama: "Proof of stake", ket: "Validator mengunci koin sebagai jaminan. Jaringan memilih validator secara acak dengan peluang sebanding besar jaminannya. Validator yang curang kehilangan sebagian jaminannya (slashing)." },
   { id: "kontrak", nama: "Smart contract", ket: "Program yang tersimpan di blockchain dan berjalan persis seperti kodenya, seperti mesin penjual otomatis: masukkan token, aturan dijalankan, hasil keluar. Tidak ada pihak yang bisa menghentikannya di tengah jalan." },
-  { id: "l2", nama: "Layer 2", ket: "Ribuan transaksi diproses di luar chain utama, lalu diringkas dan dikirim sebagai satu transaksi ke chain utama. Biayanya jauh lebih murah, dan keamanannya tetap menumpang chain utama. Arbitrum yang dipantau situs ini adalah contohnya." },
+  { id: "l2", nama: "Layer 2", ket: "Layer 2 adalah jaringan terpisah yang berjalan di luar chain utama (Layer 1) tetapi tersambung kepadanya lewat kontrak pintar. Layer 2 sendiri juga blockchain, dengan blok dan biaya sendiri. Aset masuk lewat kontrak jembatan, transaksi diproses murah di Layer 2, lalu ringkasan beserta datanya dicatat berkala di chain utama. Karena ringkasan yang salah bisa dibantah di chain utama, keamanannya menumpang Layer 1. Jaringan terpisah yang tidak mencatat bukti ke chain utama disebut sidechain, bukan Layer 2. Arbitrum yang dipantau situs ini adalah Layer 2 Ethereum." },
 ];
 
 export function teknologi(figura) {
@@ -276,17 +276,40 @@ export function teknologi(figura) {
       else if (t > 0.6) partikel(ctx, { x: (670 + 210 * lembut((t - 0.6) / 0.4)) * k, y }, WARNA.kuning, 1, 5);
       lbl("100 USDT masuk", 200 * k, y - 26 * k); lbl("Tiket keluar", 800 * k, y - 26 * k);
     } else {
-      const t = f(4);
-      const xL = 260 * k, yL = H / 2;
-      kotak(ctx, xL - 170 * k, yL - 110 * k, 340 * k, 220 * k, 16 * k, "rgba(40,160,240,.07)", "rgba(40,160,240,.5)");
-      lbl("Layer 2", xL, yL - 92 * k, { warna: WARNA.teks, tebal: 700 });
-      const n = 24, r = acak(7);
-      for (let i = 0; i < n; i++) { const px = xL - 140 * k + r() * 280 * k, py = yL - 60 * k + r() * 150 * k; const kumpul = Math.min(1, Math.max(0, (t - 0.25) / 0.35)); partikel(ctx, { x: px + (xL + 140 * k - px) * kumpul, y: py + (yL - py) * kumpul }, WARNA.kripto, t > 0.62 ? 0 : 1, 2.2); }
-      const xU = 780 * k;
-      [0, 1, 2].forEach((i) => kotak(ctx, xU - 160 * k + i * 110 * k, yL - 36 * k, 96 * k, 72 * k, 10 * k, "rgba(255,255,255,.05)", "rgba(255,255,255,.3)"));
-      lbl("Chain utama", xU, yL - 60 * k, { warna: WARNA.teks, tebal: 700 });
-      if (t > 0.6) partikel(ctx, { x: xL + 140 * k + (xU + 110 * k - xL - 140 * k) * Math.min(1, (t - 0.6) / 0.3), y: yL }, WARNA.kuning, 1, 6);
-      lbl("24 transaksi", xL, yL + 96 * k); lbl("→ 1 ringkasan", xU, yL + 60 * k);
+      // Dua lapisan: Layer 2 (atas) memproses banyak transaksi, Layer 1 (bawah) menerima ringkasan dan bukti.
+      const t = f(6);
+      const x0 = 30 * k, x1 = W - 30 * k, yA = H * 0.08, hA = H * 0.36, yB = H * 0.58, hB = H * 0.3;
+      kotak(ctx, x0, yA, x1 - x0, hA, 14, "rgba(40,160,240,.07)", "rgba(40,160,240,.55)");
+      kotak(ctx, x0, yB, x1 - x0, hB, 14, "rgba(98,126,234,.08)", "rgba(159,177,255,.55)");
+      lbl("Layer 2 (misalnya Arbitrum): blockchain sendiri, murah dan cepat", x0 + 14 * k, yA + 18 * k, { ukuran: Math.max(11, 14 * k), rata: "left", warna: WARNA.teks, tebal: 700 });
+      lbl("Layer 1 (Ethereum): chain utama yang menjadi jangkar keamanan", x0 + 14 * k, yB + 18 * k, { ukuran: Math.max(11, 14 * k), rata: "left", warna: WARNA.teks, tebal: 700 });
+      // kontrak jembatan dan rollup di Layer 1
+      const kj = { x: W * 0.2, y: yB + hB * 0.62 }, kr = { x: W * 0.72, y: yB + hB * 0.62 };
+      kotak(ctx, kj.x - 80 * k, kj.y - 20 * k, 160 * k, 40 * k, 8, "rgba(199,125,255,.12)", WARNA.ungu); lbl("Kontrak jembatan", kj.x, kj.y, { warna: "#E5D4FF" });
+      kotak(ctx, kr.x - 90 * k, kr.y - 20 * k, 180 * k, 40 * k, 8, "rgba(245,197,66,.12)", WARNA.kuning); lbl("Kontrak rollup", kr.x, kr.y, { warna: WARNA.kuning });
+      // blok L1 bergeser pelan
+      for (let i = 0; i < 6; i++) { const bx = x0 + 330 * k + ((i * 70 * k + S.jam * 12 * k) % (380 * k)); kotak(ctx, bx, yB + hB * 0.28, 44 * k, 22 * k, 5, "rgba(255,255,255,.06)", "rgba(255,255,255,.25)"); }
+      // 1) setoran: aset dikunci di jembatan, dicetak di L2
+      if (t < 0.25) { const u = t / 0.25; partikel(ctx, { x: kj.x, y: kj.y - 20 * k - u * (kj.y - 20 * k - (yA + hA * 0.7)) }, WARNA.fiat, 1, 6); lbl("1. Setor: aset dikunci di Layer 1, versi setaranya muncul di Layer 2", W / 2, H * 0.97, { ukuran: Math.max(11, 13.5 * k), warna: WARNA.fiat }); }
+      // 2) banyak transaksi di L2 lalu dikumpulkan jadi satu batch
+      const r = acak(9), n = 30;
+      const kumpul = Math.max(0, Math.min(1, (t - 0.3) / 0.25));
+      for (let i = 0; i < n; i++) {
+        const px = x0 + 40 * k + r() * (x1 - x0 - 120 * k), py = yA + 38 * k + r() * (hA - 56 * k);
+        const tx = kr.x, ty = yA + hA - 18 * k;
+        if (t >= 0.25 && t < 0.62) partikel(ctx, { x: px + (tx - px) * kumpul, y: py + (ty - py) * kumpul }, WARNA.kripto, 1, 2.4);
+      }
+      if (t >= 0.25 && t < 0.62) lbl("2. Ribuan transaksi diproses di Layer 2, lalu digabung menjadi satu ringkasan", W / 2, H * 0.97, { ukuran: Math.max(11, 13.5 * k), warna: "#8FC2FF" });
+      // 3) ringkasan + bukti dikirim ke kontrak rollup
+      if (t >= 0.6 && t < 0.85) {
+        const u = (t - 0.6) / 0.25;
+        const lb = Math.max(118 * k, 108);
+        kotak(ctx, kr.x - lb / 2, yA + hA - 30 * k + u * (kr.y - 20 * k - (yA + hA - 30 * k)), lb, 26 * k, 6, WARNA.kuning);
+        lbl("ringkasan + data", kr.x, yA + hA - 17 * k + u * (kr.y - 20 * k - (yA + hA - 30 * k)), { warna: "#0B1B2E", tebal: 700, ukuran: Math.max(10, 11 * k) });
+        lbl("3. Ringkasan dan datanya dicatat di Layer 1; ringkasan yang salah bisa dibantah dengan bukti", W / 2, H * 0.97, { ukuran: Math.max(11, 13.5 * k), warna: WARNA.kuning });
+      }
+      // 4) penarikan
+      if (t >= 0.85) { const u = (t - 0.85) / 0.15; partikel(ctx, { x: kj.x, y: yA + hA * 0.7 + u * (kj.y - 20 * k - (yA + hA * 0.7)) }, WARNA.fiat, 1, 6); lbl("4. Tarik: aset di Layer 2 dibakar, aset asli dilepas dari jembatan", W / 2, H * 0.97, { ukuran: Math.max(11, 13.5 * k), warna: WARNA.fiat }); }
     }
   }, { rasio: (w, p) => (p ? 0.45 : 0.46), tinggiMaya: 420, figura, lebarMin: 700 });
   set("kunci");

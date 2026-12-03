@@ -157,10 +157,11 @@ const SIKLUS = [
   { id: "mint", n: "Penerbitan (mint)", kerja: "Token baru dibuat oleh kontrak pintar penerbitnya, atau oleh jaringan sebagai imbalan bagi penambang dan validator. Pasokan total bertambah dan token langsung tercatat di alamat penerima.", jejak: "Transfer dari alamat nol (0x000…0000) ke penerima. Pasokan total dan setiap penerimaan terlihat di explorer.", pajak: "Penerbitan itu sendiri belum menghasilkan penghasilan bagi pemegang. Imbalan menambang adalah penghasilan; sejak 2026 dikenai tarif umum, dan jasa verifikasi penambang dikenai PPN (PMK 50/2025)." },
   { id: "tawar", n: "Penawaran perdana: ICO, IEO, IDO", kerja: "Proyek menjual token baru untuk menghimpun dana. Pada ICO pembeli mengirim dana langsung ke kontrak proyek; pada IEO penjualan dilakukan lewat exchange terpusat yang memeriksa KYC; pada IDO lewat DEX atau launchpad tanpa perantara.", jejak: "ICO dan IDO meninggalkan jejak lengkap: dana masuk ke kontrak penjualan dan token keluar ke pembeli. IEO sebagian besar terjadi di pembukuan internal exchange.", pajak: "Bagi proyek, dana yang dihimpun perlu ditelaah: penjualan aset, utang, atau setoran modal. Bagi pembeli, harga perolehan menjadi dasar menghitung keuntungan saat token dijual." },
   { id: "airdrop", n: "Airdrop", kerja: "Proyek membagikan token gratis ke banyak alamat, biasanya berdasarkan potret (snapshot) pemegang token lain atau pengguna aktif. Sebagian dikirim langsung, sebagian harus diklaim.", jejak: "Satu kontrak mengirim jumlah kecil ke ratusan atau ribuan alamat dalam waktu berdekatan. Pola ini mudah dikenali dan sering dipakai untuk mengelompokkan alamat.", pajak: "Token yang diterima gratis pada prinsipnya tambahan kemampuan ekonomis menurut UU PPh. Aturan khususnya belum ada, jadi nilai wajar saat diterima menjadi acuan yang lazim." },
-  { id: "stake", n: "Staking dan slashing", kerja: "Pemegang mengunci token pada jaringan proof of stake agar ikut memvalidasi transaksi dan menerima imbalan. Validator yang curang atau lalai dihukum dengan pemotongan sebagian jaminan (slashing).", jejak: "Setoran ke kontrak staking dan aliran imbalan berkala terlihat di chain. Di exchange, staking hanya tercatat di pembukuan internal.", pajak: "DJP menyatakan imbalan staking adalah objek pajak; PMK 50/2025 belum mengaturnya secara khusus, sehingga berlaku ketentuan umum. Jaminan yang terpotong dapat menjadi kerugian." },
+  { id: "stake", n: "Staking", kerja: "Pemegang mengunci token pada jaringan proof of stake, langsung sebagai validator atau dengan menitipkannya ke validator (delegasi). Validator yang terpilih membuat blok dan menerima imbalan, yang dibagikan ke penitip sesuai porsinya.", jejak: "Setoran ke kontrak staking dan aliran imbalan berkala terlihat di chain. Staking lewat exchange hanya tercatat di pembukuan internal exchange.", pajak: "DJP menyatakan imbalan staking adalah objek pajak; PMK 50/2025 belum mengaturnya secara khusus, sehingga berlaku ketentuan umum UU PPh." },
+  { id: "slash", n: "Slashing", kerja: "Slashing adalah hukuman otomatis bagi validator yang melanggar aturan, misalnya menandatangani dua blok berbeda pada ketinggian yang sama, atau terlalu lama tidak aktif. Sebagian jaminannya dipotong dan validator dapat dikeluarkan. Penitip yang menitipkan token ke validator itu ikut menanggung potongan.", jejak: "Potongan dan pengeluaran validator tercatat sebagai peristiwa protokol di chain, sehingga bisa diperiksa siapa pun.", pajak: "Jaminan yang terpotong dapat menjadi kerugian bagi validator atau penitip. Perlakuan kerugiannya mengikuti ketentuan umum karena belum ada aturan khusus." },
   { id: "wrap", n: "Wrapping (token terbungkus)", kerja: "Aset dari satu chain dikunci pada kustodian atau kontrak, lalu versi setaranya dicetak di chain lain, misalnya BTC menjadi WBTC di Ethereum. Saat dibuka, WBTC dibakar dan BTC dilepas kembali.", jejak: "Terlihat dua sisi: BTC masuk ke alamat kustodian di Bitcoin dan WBTC dicetak di Ethereum. Menghubungkan keduanya butuh data kustodian.", pajak: "Membungkus dan membuka bungkus tidak mengubah pemilik manfaat, sehingga umumnya bukan penjualan. Namun proses ini sering disertai swap yang menimbulkan keuntungan." },
   { id: "fork", n: "Fork (percabangan chain)", kerja: "Ketika aturan jaringan berubah, chain bisa bercabang. Soft fork tetap kompatibel; hard fork yang tidak disepakati semua pihak memecah chain menjadi dua, seperti Bitcoin dan Bitcoin Cash pada 2017. Pemegang lama mendapat saldo di kedua chain.", jejak: "Riwayat sebelum titik pecah sama persis di kedua chain. Setelahnya, alamat yang sama memiliki saldo terpisah di dua jaringan.", pajak: "Koin baru hasil hard fork diterima tanpa membayar. Perlakuannya mirip airdrop: perlu ditentukan saat dan nilai pengakuannya, termasuk harga perolehan untuk penjualan berikutnya." },
-  { id: "burn", n: "Pembakaran (burn)", kerja: "Token dikirim ke alamat yang tidak bisa dibelanjakan atau dihapus oleh kontrak, sehingga pasokan berkurang secara permanen. Ada yang otomatis dari biaya transaksi (Ethereum sejak 2021) dan ada yang lewat pembelian kembali oleh penerbit.", jejak: "Transfer ke alamat nol atau alamat 0x…dEaD, dan penurunan pasokan total. Mudah dihitung dari explorer.", pajak: "Pembakaran tidak menimbulkan penghasilan bagi pemegang lain, meskipun harga bisa naik karena pasokan turun. Bagi penerbit yang membeli kembali lalu membakar, transaksi pembeliannya perlu dicatat." },
+  { id: "burn", n: "Pembakaran (burn)", kerja: "Token dikirim ke alamat yang tidak bisa dibelanjakan atau dihapus oleh kontrak, sehingga pasokan berkurang secara permanen. Ada yang otomatis dari biaya transaksi (Ethereum sejak 2021) dan ada yang lewat pembelian kembali oleh penerbit. Bila permintaan tidak berubah, pasokan yang menyusut membuat setiap token mewakili bagian yang lebih besar, sehingga harganya cenderung naik. Kenaikan itu tidak dijamin, karena harga tetap ditentukan permintaan.", jejak: "Transfer ke alamat nol atau alamat 0x…dEaD, dan penurunan pasokan total. Mudah dihitung dari explorer.", pajak: "Pembakaran tidak menimbulkan penghasilan bagi pemegang lain, meskipun harga bisa naik karena pasokan turun. Bagi penerbit yang membeli kembali lalu membakar, transaksi pembeliannya perlu dicatat." },
 ];
 
 export function siklusToken(figura) {
@@ -170,7 +171,7 @@ export function siklusToken(figura) {
   const ket = el("div");
   const S = { id: "mint", t: 0, pasok: 1000 };
   SIKLUS.forEach((x, i) => pilih.append(el("button", { type: "button", role: "tab", "data-id": x.id, onclick: () => set(x.id) }, el("b", {}, String(i + 1)), x.n)));
-  isi.append(el("p", { class: "peraga-ringkas" }, "Urutannya mengikuti perjalanan sebuah token: diciptakan, dijual pertama kali, dibagikan, dikunci untuk menghasilkan imbalan, dipindah ke chain lain, terbelah karena perubahan aturan, sampai dimusnahkan."), pilih, el("div", { class: "peraga-layar" }, kanvas), ket);
+  isi.append(el("p", { class: "peraga-ringkas" }, "Urutannya mengikuti perjalanan sebuah token: diciptakan, dijual pertama kali, dibagikan, dikunci untuk menghasilkan imbalan, dipotong sebagai hukuman, dipindah ke chain lain, terbelah karena perubahan aturan, sampai dimusnahkan."), pilih, el("div", { class: "peraga-layar" }, kanvas), ket);
   let pg;
   const set = (id) => { S.id = id; S.t = 0; S.pasok = id === "burn" ? 1000 : 1000; pilih.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.id === id))); ket.replaceChildren(tigaKolom(SIKLUS.find((x) => x.id === id))); pg?.gambarUlang(); };
   set("mint");
@@ -216,24 +217,39 @@ export function siklusToken(figura) {
         if (klaim && t >= 1) koin(ctx, p.x, p.y, 5 * kk, WARNA.kuning);
       }
       tulis(ctx, "Alamat dalam snapshot; abu-abu belum mengklaim", W / 2, H * 0.97, { ukuran: Math.max(10, 11.5 * k) });
-    } else if (S.id === "stake") {
+    } else if (S.id === "stake" || S.id === "slash") {
       const brankas = { x: W * 0.5, y: H * 0.45 };
-      kotak(ctx, brankas.x - 110 * kk, brankas.y - 55 * kk, 220 * kk, 110 * kk, 14, "rgba(47,196,174,.10)", WARNA.fiat);
-      tulis(ctx, "Kontrak staking", brankas.x, brankas.y - 30 * kk, { ukuran: ukur, tebal: 700, warna: WARNA.teks });
-      const val = [{ x: W * 0.14, y: H * 0.25, n: "Validator A" }, { x: W * 0.14, y: H * 0.7, n: "Validator B" }, { x: W * 0.86, y: H * 0.45, n: "Validator C" }];
-      const f = siklus(6);
-      val.forEach((v, i) => {
-        wallet(ctx, v.x, v.y, 20 * kk, v.n, k, i === 2 && f > 0.6 ? WARNA.merah : WARNA.kripto);
-        if (f < 0.3) koin(ctx, ...Object.values(gerak(v, brankas, f / 0.3, 20)), 8 * kk, WARNA.kripto);
-        if (f > 0.35 && f < 0.6 && i < 2) koin(ctx, ...Object.values(gerak(brankas, v, (f - 0.35) / 0.25, 20)), 6 * kk, WARNA.kuning, "+");
-      });
-      for (let i = 0; i < 3; i++) koin(ctx, brankas.x - 30 * kk + i * 30 * kk, brankas.y + 15 * kk, 9 * kk, WARNA.kripto);
-      if (f > 0.6) {
-        const u = (f - 0.6) / 0.4;
-        tulis(ctx, "Validator C menandatangani dua blok berbeda: jaminan dipotong", brankas.x, H * 0.92, { ukuran: ukur, warna: "#FF8A99", tebal: 700 });
-        for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; partikel(ctx, { x: val[2].x + Math.cos(a) * u * 50, y: val[2].y + Math.sin(a) * u * 50 }, WARNA.merah, 1 - u, 3); }
-      } else if (f > 0.35) tulis(ctx, "Imbalan staking dibagikan", brankas.x, H * 0.92, { ukuran: ukur, warna: WARNA.kuning, tebal: 700 });
-      else tulis(ctx, "Validator mengunci token sebagai jaminan", brankas.x, H * 0.92, { ukuran: ukur });
+      kotak(ctx, brankas.x - 120 * kk, brankas.y - 60 * kk, 240 * kk, 120 * kk, 14, "rgba(47,196,174,.10)", WARNA.fiat);
+      tulis(ctx, "Kontrak staking", brankas.x, brankas.y - 36 * kk, { ukuran: ukur, tebal: 700, warna: WARNA.teks });
+      const val = [{ x: W * 0.13, y: H * 0.22, n: "Validator A" }, { x: W * 0.13, y: H * 0.68, n: "Penitip (delegator)" }, { x: W * 0.87, y: H * 0.45, n: "Validator C" }];
+      const jaminan = [3, 2, 3];
+      if (S.id === "stake") {
+        const f = siklus(5);
+        val.forEach((v, i) => {
+          wallet(ctx, v.x, v.y, 20 * kk, v.n, k);
+          if (f < 0.35) koin(ctx, ...Object.values(gerak(v, brankas, f / 0.35, 20)), 8 * kk, WARNA.kripto);
+          if (f > 0.5) for (let j = 0; j < 2; j++) { const t = (f - 0.5) / 0.4 - j * 0.25; if (t > 0 && t < 1) koin(ctx, ...Object.values(gerak(brankas, v, t, 20)), 6 * kk, WARNA.kuning, "+"); }
+        });
+        for (let i = 0; i < 8; i++) koin(ctx, brankas.x - 70 * kk + (i % 4) * 46 * kk, brankas.y + (i < 4 ? 4 : 32) * kk, 9 * kk, WARNA.kripto);
+        tulis(ctx, f < 0.5 ? "Token dikunci sebagai jaminan" : "Imbalan staking dibagikan sebanding jaminan", brankas.x, H * 0.93, { ukuran: ukur, warna: f < 0.5 ? WARNA.teks2 : WARNA.kuning, tebal: 700 });
+      } else {
+        const f = siklus(6);
+        val.forEach((v, i) => wallet(ctx, v.x, v.y, 20 * kk, v.n, k, i === 2 && f > 0.25 ? WARNA.merah : WARNA.kripto));
+        const sisaC = f < 0.45 ? 3 : 2;
+        for (let i = 0; i < 8; i++) { const milikC = i >= 5; if (milikC && i - 5 >= sisaC) continue; koin(ctx, brankas.x - 70 * kk + (i % 4) * 46 * kk, brankas.y + (i < 4 ? 4 : 32) * kk, 9 * kk, milikC ? "#FF8A99" : WARNA.kripto); }
+        if (f > 0.1 && f < 0.45) {
+          // dua blok berbeda di ketinggian yang sama
+          [0, 1].forEach((j) => kotak(ctx, val[2].x - 50 * kk + j * 54 * kk, val[2].y - 80 * kk, 44 * kk, 30 * kk, 6, "rgba(255,90,110,.15)", WARNA.merah));
+          tulis(ctx, "Blok #100 versi A dan B", val[2].x, val[2].y - 98 * kk, { ukuran: Math.max(10, 11.5 * k), warna: "#FF9AA7" });
+        }
+        if (f >= 0.45) {
+          const u = Math.min(1, (f - 0.45) / 0.3);
+          const p = gerak({ x: brankas.x + 92 * kk, y: brankas.y + 32 * kk }, { x: brankas.x + 92 * kk, y: H * 0.98 }, u, 0);
+          koin(ctx, p.x, p.y, 9 * kk, "#FF8A99");
+          for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; partikel(ctx, { x: val[2].x + Math.cos(a) * u * 46, y: val[2].y + Math.sin(a) * u * 46 }, WARNA.merah, 1 - u, 3); }
+        }
+        tulis(ctx, f < 0.45 ? "Validator C menandatangani dua blok berbeda" : "Sebagian jaminan Validator C dipotong dan dikeluarkan", brankas.x, H * 0.93, { ukuran: ukur, warna: "#FF8A99", tebal: 700 });
+      }
     } else if (S.id === "wrap") {
       const kiri = { x: W * 0.2, y: H * 0.5 }, kust = { x: W * 0.5, y: H * 0.5 }, kanan = { x: W * 0.8, y: H * 0.5 };
       kotak(ctx, 14, 30, W * 0.36, H - 60, 14, "rgba(247,147,26,.06)", "rgba(247,147,26,.4)");
@@ -264,16 +280,39 @@ export function siklusToken(figura) {
       tulis(ctx, "Riwayat bersama", 24 + (pecah * (bw + 8)) / 2, y0 + bw * 0.9, { ukuran: Math.max(10, 11.5 * k) });
       if (tampak > pecah) { tulis(ctx, "Chain lama", xp + 12, y0 - bw * 2, { ukuran: ukur, rata: "left", warna: "#F7B955", tebal: 700 }); tulis(ctx, "Chain baru: saldo ikut tergandakan", xp + 12, y0 + bw * 1.75, { ukuran: ukur, rata: "left", warna: "#B5E07A", tebal: 700 }); }
     } else if (S.id === "burn") {
-      const sumber = { x: W * 0.18, y: H * 0.45 }, api = { x: W * 0.72, y: H * 0.45 };
-      wallet(ctx, sumber.x, sumber.y, 24 * kk, "Pemegang atau penerbit", k);
-      kotak(ctx, api.x - 90 * kk, api.y - 40 * kk, 180 * kk, 80 * kk, 12, "rgba(255,90,110,.10)", WARNA.merah);
+      const sumber = { x: W * 0.1, y: H * 0.42 }, api = { x: W * 0.36, y: H * 0.42 };
+      wallet(ctx, sumber.x, sumber.y, 22 * kk, "Penerbit", k);
+      kotak(ctx, api.x - 70 * kk, api.y - 34 * kk, 140 * kk, 68 * kk, 12, "rgba(255,90,110,.10)", WARNA.merah);
       tulis(ctx, "0x000…dEaD", api.x, api.y - 8 * kk, { ukuran: ukur, tebal: 700, warna: "#FF9AA7" });
-      tulis(ctx, "tidak punya kunci pribadi", api.x, api.y + 14 * kk, { ukuran: Math.max(10, 11 * k) });
+      tulis(ctx, "tanpa kunci pribadi", api.x, api.y + 14 * kk, { ukuran: Math.max(10, 11 * k) });
       const f = siklus(3);
-      koin(ctx, ...Object.values(gerak(sumber, { x: api.x - 70 * kk, y: api.y }, f, 30)), 10 * kk, WARNA.kuning, "T");
-      for (let i = 0; i < 6; i++) partikel(ctx, { x: api.x + (i - 2.5) * 14 * kk, y: api.y - 46 * kk - ((S.t * 40 + i * 13) % 30) }, i % 2 ? WARNA.keluar : WARNA.merah, 0.7, 3);
-      const pasok = 1000 - Math.floor((S.t / 3) % 40) * 5;
-      tulis(ctx, `Pasokan total: ${fmt(pasok)} token`, W / 2, H * 0.88, { ukuran: ukur, tebal: 700, warna: WARNA.kuning });
+      koin(ctx, ...Object.values(gerak(sumber, { x: api.x - 56 * kk, y: api.y }, f, 26)), 9 * kk, WARNA.kuning, "T");
+      for (let i = 0; i < 5; i++) partikel(ctx, { x: api.x + (i - 2) * 14 * kk, y: api.y - 40 * kk - ((S.t * 40 + i * 13) % 26) }, i % 2 ? WARNA.keluar : WARNA.merah, 0.7, 3);
+      // grafik pasokan dan harga (permintaan dianggap tetap: nilai pasar konstan)
+      const langkah = Math.floor(S.t / 3) % 9, nilaiPasar = 1000;
+      const gx = W * 0.52, gw = W * 0.44, gy = H * 0.12, gh = H * 0.66;
+      kotak(ctx, gx, gy, gw, gh, 10, "rgba(255,255,255,.03)", "rgba(255,255,255,.1)");
+      tulis(ctx, "Bila permintaan tetap", gx + 12, gy + 16, { ukuran: Math.max(10, 12 * k), rata: "left", tebal: 700, warna: WARNA.teks });
+      tulis(ctx, "harga ≈ nilai pasar ÷ pasokan", gx + gw - 12, gy + 16, { ukuran: Math.max(10, 11.5 * k), rata: "right" });
+      const n = 9, bw = (gw - 40) / n, dasar = gy + gh - 22;
+      let titik = [];
+      for (let i = 0; i < n; i++) {
+        const pasok = 1000 - i * 60, harga = nilaiPasar / pasok, tampak = i <= langkah;
+        const tinggiB = (pasok / 1000) * (gh - 80);
+        const x = gx + 20 + i * bw;
+        kotak(ctx, x + 4, dasar - tinggiB, bw - 8, tinggiB, 4, tampak ? "rgba(76,155,255,.45)" : "rgba(255,255,255,.05)");
+        const y = dasar - 20 - ((harga - 1) / 0.95) * (gh - 100);
+        if (tampak) titik.push({ x: x + bw / 2, y, harga, pasok });
+      }
+      ctx.strokeStyle = WARNA.kuning; ctx.lineWidth = 2.5; ctx.beginPath();
+      titik.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.stroke();
+      titik.forEach((p) => bulatan(ctx, p.x, p.y, 4, WARNA.kuning));
+      const akhir = titik.at(-1);
+      if (akhir) tulis(ctx, `Rp${fmt(akhir.harga * 1000)}`, akhir.x, akhir.y - 14, { ukuran: Math.max(10, 12 * k), tebal: 700, warna: WARNA.kuning });
+      tulis(ctx, "Batang: pasokan beredar", gx + 12, dasar + 12, { ukuran: Math.max(9, 10.5 * k), rata: "left", warna: "#8FC2FF" });
+      tulis(ctx, "Garis: harga per token", gx + gw - 12, dasar + 12, { ukuran: Math.max(9, 10.5 * k), rata: "right", warna: WARNA.kuning });
+      tulis(ctx, `Pasokan total: ${fmt(akhir ? akhir.pasok : 1000)} token`, W * 0.23, H * 0.8, { ukuran: ukur, tebal: 700, warna: WARNA.teks });
+      tulis(ctx, "Harga nyata tetap bergantung pada permintaan", W * 0.23, H * 0.9, { ukuran: Math.max(10, 11.5 * k) });
     }
   }, { rasio: (w, p) => (p ? 0.46 : 0.46), tinggiMaya: 420, figura, lebarMin: 700 });
 }
