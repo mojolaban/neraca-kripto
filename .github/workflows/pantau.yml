@@ -1,0 +1,57 @@
+name: Pantau sumber dan tautan
+
+# Mingguan: memeriksa tautan rujukan dan mencari rilis baru di halaman sumber (DJP, OJK, JDIH, Chainalysis, OECD).
+# Temuan dilaporkan dalam satu issue berlabel "pantau" agar angka di konfigurasi diperbarui setelah diperiksa.
+on:
+  schedule:
+    - cron: "23 1 * * 1" # Senin 08.23 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: pantau
+  cancel-in-progress: false
+
+jobs:
+  pantau:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pastikan label tersedia
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create usulan-label --color 1F6FD1 --description "Usulan label wallet dari formulir situs" --force
+          gh label create perlu-perbaikan --color D93F0B --description "Usulan label perlu disunting" --force
+          gh label create pantau --color 0E9384 --description "Laporan pemantauan sumber dan tautan" --force
+      - name: Periksa tautan dan sumber
+        run: node scripts/pantau.mjs
+      - name: Laporkan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -s laporan-pantau.md ]; then
+            nomor=$(gh issue list --label pantau --state open --json number --jq '.[0].number')
+            if [ -n "$nomor" ]; then
+              gh issue comment "$nomor" --body-file laporan-pantau.md
+            else
+              gh issue create --title "Laporan pemantauan sumber dan tautan" --label pantau --body-file laporan-pantau.md
+            fi
+          else
+            echo "Tidak ada temuan."
+          fi
+      - name: Simpan keadaan
+        run: |
+          git config user.name "neraca-kripto-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/data/osint/pantau.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Perbarui keadaan pemantauan $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done

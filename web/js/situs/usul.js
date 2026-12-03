@@ -3,6 +3,7 @@
 // sudah terisi, disalin sebagai baris CSV, atau diunduh. Tidak ada data yang dikirim ke server situs.
 import { el, ambilJson } from "./umum.js";
 import { ikon, salin, roti, REPO } from "./antarmuka.js";
+import { validasi, barisCsv, KEPALA_CSV } from "../inti/usulan.js";
 
 const RANTAI = [
   { id: "ethereum", nama: "Ethereum", pola: /^0x[0-9a-fA-F]{40}$/, contoh: "0x…" },
@@ -28,7 +29,7 @@ const DASAR = [
 ];
 const NAMA_YAKIN = { tinggi: "Keyakinan tinggi", sedang: "Keyakinan sedang", rendah: "Keyakinan rendah" };
 
-let dialog = null, registri = null;
+let dialog = null, registri = null, ENT = [];
 const S = { langkah: 1, rantai: "ethereum", alamat: "", entitas: "", entitasLain: "", peran: "hot", dasar: "", bukti: "", catatan: "", setuju: false };
 
 const $d = (s) => dialog.querySelector(s);
@@ -42,7 +43,7 @@ const kenali = (a) => {
 const rantaiAktif = () => RANTAI.find((r) => r.id === S.rantai);
 const alamatSah = () => rantaiAktif().pola.test(S.alamat);
 const dasarAktif = () => DASAR.find((d) => d.id === S.dasar);
-const namaEntitas = () => (S.entitas === "__lain" ? S.entitasLain.trim() : S.entitas);
+const namaEntitas = () => (S.entitas === "__lain" ? S.entitasLain.trim() : ENT.find((e) => e.id === S.entitas)?.nama || S.entitas);
 const buktiSah = () => {
   const d = dasarAktif();
   if (!d) return false;
@@ -52,11 +53,13 @@ const buktiSah = () => {
 const sahLangkah = (n) => (n === 1 ? alamatSah() : n === 2 ? !!namaEntitas() && !!S.dasar && buktiSah() && S.setuju : true);
 
 function baris() {
+  const h = validasi({ rantai: S.rantai, alamat: S.alamat, entitas: S.entitas, peran: S.peran, dasar: S.dasar, bukti: S.bukti, catatan: S.catatan, setuju: S.setuju }, { entitas: ENT });
+  if (h.entri) return barisCsv(h.entri);
+  // Entitas baru belum ada di registri: baris tetap disusun, pengelola menambahkan entitasnya lebih dulu.
   const d = dasarAktif();
-  const dasar = `${d?.nama || ""}: ${S.bukti.trim()}${S.catatan.trim() ? ` (${S.catatan.trim()})` : ""}`;
   const sel = (x) => (/[",\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x);
   const alamat = S.alamat.startsWith("0x") ? S.alamat.toLowerCase() : S.alamat;
-  return [S.rantai, alamat, namaEntitas(), PERAN.find((p) => p[0] === S.peran)[1], dasar, hariIni(), d?.yakin || "rendah"].map(sel).join(",");
+  return [S.rantai, alamat, namaEntitas(), PERAN.find((p) => p[0] === S.peran)[1], `${d?.nama || ""}: ${S.bukti.trim()}${S.catatan.trim() ? ` (${S.catatan.trim()})` : ""}`, hariIni(), d?.yakin || "rendah"].map(sel).join(",");
 }
 
 async function periksaRegistri() {
@@ -113,20 +116,19 @@ function gambar() {
 }
 
 function tautanIssue() {
-  const judul = `Usulan label wallet: ${namaEntitas()} (${rantaiAktif().nama})`;
-  const isi = [
-    "Usulan dikirim dari formulir di situs Neraca Kripto Indonesia.", "",
-    `- Chain: ${rantaiAktif().nama}`, `- Alamat: \`${S.alamat}\``, `- Entitas: ${namaEntitas()}`, `- Peran: ${PERAN.find((p) => p[0] === S.peran)[1]}`,
-    `- Dasar atribusi: ${dasarAktif().nama}`, `- Bukti: ${S.bukti.trim()}`, `- Catatan: ${S.catatan.trim() || "-"}`, "",
-    "Baris untuk `web/data/konfigurasi/alamat-manual.csv`:", "", "```csv", baris(), "```", "",
-    "Pengusul menyatakan bahwa alamat ini milik layanan, bukan wallet pribadi seseorang.",
-  ].join("\n");
-  return `https://github.com/${REPO}/issues/new?${new URLSearchParams({ title: judul, body: isi })}`;
+  const entitas = S.entitas === "__lain" ? S.entitasLain.trim() : S.entitas;
+  const p = new URLSearchParams({
+    template: "usulan-label.yml", title: `Usulan label wallet: ${namaEntitas()} (${rantaiAktif().nama})`,
+    rantai: S.rantai, alamat: S.alamat, entitas, peran: S.peran, dasar: S.dasar, bukti: S.bukti.trim(),
+    catatan: [S.catatan.trim(), S.entitas === "__lain" ? "Entitas baru, belum ada di registri." : ""].filter(Boolean).join(" "),
+  });
+  return `https://github.com/${REPO}/issues/new?${p}`;
 }
 
 async function bangun() {
   let entitas = [];
   try { entitas = (await ambilJson("data/konfigurasi/entitas.json")).entitas; } catch { /* daftar kosong */ }
+  ENT = entitas;
   const grup = [
     ["Exchange lokal berizin OJK", entitas.filter((e) => e.yurisdiksi === "ID" && e.jenis === "pedagang")],
     ["Kustodian dan penerbit di Indonesia", entitas.filter((e) => e.yurisdiksi === "ID" && e.jenis !== "pedagang")],
@@ -134,7 +136,7 @@ async function bangun() {
   ];
   const pilihan = el("select", { id: "usul-entitas", required: true },
     el("option", { value: "" }, "Pilih entitas"),
-    ...grup.map(([n, xs]) => el("optgroup", { label: n }, ...xs.sort((a, b) => a.nama.localeCompare(b.nama)).map((e) => el("option", { value: e.nama }, e.nama)))),
+    ...grup.map(([n, xs]) => el("optgroup", { label: n }, ...xs.sort((a, b) => a.nama.localeCompare(b.nama)).map((e) => el("option", { value: e.id }, e.nama)))),
     el("option", { value: "__lain" }, "Entitas lain (tulis namanya)"));
 
   dialog = el("dialog", { class: "usul", "aria-labelledby": "usul-judul" },
@@ -183,7 +185,7 @@ async function bangun() {
             el("a", { class: "tombol utama", id: "usul-github", target: "_blank", rel: "noopener" }, ikon("github", 18), "Kirim lewat GitHub"),
             el("button", { class: "tombol kedua", type: "button", id: "usul-salin" }, ikon("salin", 17), "Salin baris"),
             el("button", { class: "tombol kedua", type: "button", id: "usul-unduh" }, ikon("unduh", 17), "Unduh CSV")),
-          el("p", { class: "usul-catatan" }, "Pengiriman lewat GitHub membutuhkan akun GitHub dan membuka issue yang sudah terisi; Anda masih dapat memeriksanya sebelum mengirim. Bila tidak memiliki akun, salin atau unduh barisnya lalu kirim kepada pengelola situs."))),
+          el("p", { class: "usul-catatan" }, "Tombol GitHub membuka formulir issue yang sudah terisi; centang pernyataan di sana lalu kirim (membutuhkan akun GitHub). Setelah terkirim, workflow memeriksa usulan secara otomatis dalam satu sampai dua menit dan membuka pull request. Label baru dipakai pada pembaruan data harian setelah pengelola menyetujuinya. Bila tidak memiliki akun GitHub, salin atau unduh barisnya lalu kirim kepada pengelola situs."))),
       el("footer", { class: "usul-kaki" },
         el("button", { class: "tombol kedua", type: "button", id: "usul-kembali", hidden: true }, "Kembali"),
         el("span", { class: "isi-ruang" }),
@@ -218,7 +220,7 @@ async function bangun() {
   $d("#usul-kembali").addEventListener("click", () => { S.langkah -= 1; gambar(); });
   $d("#usul-salin").addEventListener("click", () => salin(baris(), "Baris CSV berhasil disalin"));
   $d("#usul-unduh").addEventListener("click", () => {
-    const b = new Blob([`rantai,alamat,entitas,peran,dasar,tanggal_cek,keyakinan\n${baris()}\n`], { type: "text/csv" });
+    const b = new Blob([`${KEPALA_CSV}\n${baris()}\n`], { type: "text/csv" });
     const a = el("a", { href: URL.createObjectURL(b), download: `usulan-label-${hariIni()}.csv` });
     document.body.append(a); a.click(); a.remove();
     roti("Berkas CSV diunduh");

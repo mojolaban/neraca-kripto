@@ -62,6 +62,17 @@ Hanya data blockchain publik dan sumber terbit. Tidak ada data wajib pajak. Alam
 
 Indikator minat pencarian (Google Trends melalui SerpApi) ditarik sebulan sekali oleh `.github/workflows/tren.yml` dengan secret `SERPAPI_API_KEY`; kueri di `konfigurasi/tren.json`, hasil di `web/data/osint/tren.json`. Untuk Bitcoin, bila mempool.space dan blockstream.info menolak runner, pipeline beralih ke blockchain.info (anggaran di `parameter.json`).
 
+## Pembaruan otomatis
+
+| Workflow | Jadwal | Isi |
+|---|---|---|
+| `data.yml` | harian | Registri label (eth-labels, Etherscan, DefiLlama, Binance PoR, OFAC, darklist), harga dan kurs, riwayat wallet, sampling, neraca |
+| `tren.yml` | bulanan | Google Trends melalui SerpApi |
+| `pantau.yml` | mingguan | Pemeriksaan semua tautan rujukan dan rilis baru di siaran pers DJP dan OJK, whitelist OJK, JDIH Kemenkeu, Chainalysis, dan OECD. Temuan dilaporkan dalam satu issue berlabel `pantau`; angka model tetap diperbarui lewat pull request yang ditinjau. |
+| `usulan-label.yml` | saat issue usulan dibuat atau disunting | Memeriksa usulan label wallet dari formulir situs dan membuka pull request ke `alamat-manual.csv`. Tidak pernah menggabungkan sendiri ke `main`. |
+
+Agar `usulan-label.yml` dapat membuka pull request, aktifkan *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*. Label `usulan-label`, `perlu-perbaikan`, dan `pantau` dibuat otomatis oleh `pantau.yml`; jalankan workflow itu sekali secara manual sebelum formulir dipakai.
+
 ## Lisensi
 
 MIT. Huruf Plus Jakarta Sans (Tokotype) dan IBM Plex Mono berlisensi SIL OFL; berkas lisensi ada di `web/fonts/`. Sistem desain dijelaskan di `DESIGN.md`.

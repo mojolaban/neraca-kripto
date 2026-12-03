@@ -1,0 +1,15 @@
+{
+  "catatan": "Halaman sumber yang dipantau setiap minggu oleh .github/workflows/pantau.yml. Tautan baru yang judulnya memuat salah satu kata kunci, atau perubahan isi halaman bila kata kunci kosong, dilaporkan sebagai issue agar angka di berkas konfigurasi dapat diperbarui setelah diperiksa. Perubahan angka model tidak pernah diterapkan otomatis.",
+  "sumber": [
+    { "id": "djp-siaran-pers", "nama": "Siaran pers DJP", "url": "https://www.pajak.go.id/id/siaran-pers", "kata": ["kripto", "ekonomi digital"], "bagian": "Realisasi penerimaan pajak kripto (pajak.json)" },
+    { "id": "ojk-siaran-pers", "nama": "Siaran pers OJK", "url": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Default.aspx", "kata": ["kripto", "aset keuangan digital", "RDKB", "asesmen sektor jasa keuangan"], "bagian": "Nilai transaksi dan jumlah konsumen aset kripto (pembanding.json)" },
+    { "id": "ojk-whitelist", "nama": "Whitelist penyelenggara aset kripto OJK", "url": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx", "kata": [], "bagian": "Daftar exchange lokal (entitas.json)" },
+    { "id": "jdih-kemenkeu", "nama": "JDIH Kementerian Keuangan", "url": "https://jdih.kemenkeu.go.id/", "kata": ["kripto", "aset digital", "pertukaran informasi"], "bagian": "Ketentuan pajak (pajak.json, proses-bisnis.json)" },
+    { "id": "chainalysis-blog", "nama": "Chainalysis, laporan geografi", "url": "https://www.chainalysis.com/blog/", "kata": ["geography", "adoption index", "asia"], "bagian": "Pembanding Chainalysis (pembanding.json)" },
+    { "id": "oecd-carf", "nama": "OECD, CARF", "url": "https://www.oecd.org/en/topics/sub-issues/crypto-asset-reporting-framework.html", "kata": ["carf", "crypto-asset reporting", "jurisdictions"], "bagian": "Cakupan CARF (pajak.html, proses-bisnis.json)" }
+  ],
+  "tautan": {
+    "abaikan_status": [401, 403, 405, 429, 503],
+    "catatan": "Situs pemerintah sering menolak permintaan otomatis dari server luar negeri. Status di abaikan_status dilaporkan sebagai tidak dapat diverifikasi, bukan sebagai tautan rusak."
+  }
+}
