@@ -131,21 +131,73 @@ const KATEGORI = [
 ];
 const FUNGSI = { semua: "Semua", nilai: "Penyimpan nilai", bayar: "Alat tukar dan stablecoin", hak: "Hak dan akses" };
 
+const LENSA = {
+  lembaga: {
+    judul: "Menurut lembaga internasional",
+    pengantar: "Setiap lembaga mengelompokkan aset kripto sesuai tugasnya: mencegah pencucian uang, bertukar data pajak, menjaga kesehatan bank, atau melindungi konsumen. Satu token yang sama bisa masuk kelompok berbeda di tiap kerangka.",
+    kartu: [
+      { siapa: "FATF", tugas: "Anti pencucian uang", istilah: "Virtual asset", def: "Representasi digital nilai yang dapat diperdagangkan atau ditransfer secara digital dan dipakai untuk pembayaran atau investasi. Tidak termasuk representasi digital mata uang fiat, efek, dan aset keuangan lain yang sudah diatur; CBDC bukan virtual asset.", kelompok: [["Virtual asset", "BTC, ETH, stablecoin, sebagian NFT yang dipakai untuk pembayaran atau investasi"], ["Bukan virtual asset", "CBDC, saldo rekening bank digital, efek yang sudah diatur"]], kaitan: "Penyedia jasanya disebut VASP dan wajib menerapkan travel rule. Inilah dasar data identitas pengirim dan penerima di exchange.", url: "https://www.fatf-gafi.org/en/publications/fatfrecommendations/documents/guidance-rba-virtual-assets-2021.html" },
+      { siapa: "OECD", tugas: "Pertukaran informasi pajak (CARF)", istilah: "Relevant Crypto-Asset", def: "Aset kripto adalah representasi digital nilai yang bertumpu pada buku besar terdistribusi yang diamankan kriptografi. Yang dilaporkan adalah Relevant Crypto-Asset, yaitu semua aset kripto kecuali yang dikecualikan.", kelompok: [["Dilaporkan lewat CARF", "Aset kripto untuk pembayaran atau investasi, termasuk stablecoin"], ["Dilaporkan lewat CRS", "CBDC dan Specified Electronic Money Products (uang elektronik yang mewakili satu mata uang dan dapat ditebus setara)"], ["Dikecualikan", "Aset kripto yang tidak dapat dipakai untuk pembayaran atau investasi"]], kaitan: "Indonesia mengadopsinya lewat PMK 108/2025. Data transaksi WNI di exchange luar negeri akan mengalir ke DJP melalui pertukaran otomatis.", url: "https://www.oecd.org/en/publications/international-standards-for-automatic-exchange-of-information-in-tax-matters_896d79d1-en/full-report.html" },
+      { siapa: "Basel Committee (BCBS)", tugas: "Kehati-hatian perbankan", istilah: "Kelompok 1 dan 2", def: "Standar modal bank atas eksposur aset kripto, berlaku 1 Januari 2025. Kelompok menentukan seberapa besar modal yang harus disiapkan bank.", kelompok: [["Kelompok 1a", "Aset tradisional yang ditokenisasi"], ["Kelompok 1b", "Stablecoin dengan mekanisme stabilisasi yang efektif"], ["Kelompok 2a", "Kripto tanpa jaminan yang memenuhi kriteria lindung nilai"], ["Kelompok 2b", "Sisanya, dengan bobot risiko 1.250%"]], kaitan: "Eksposur bank ke Kelompok 2 umumnya dibatasi 1% modal Tier 1, sehingga bank cenderung menjaga jarak dari kripto tanpa jaminan.", url: "https://www.bis.org/bcbs/publ/d545.pdf" },
+      { siapa: "Uni Eropa (MiCA)", tugas: "Perlindungan konsumen dan pasar", istilah: "EMT, ART, dan lainnya", def: "Regulasi (EU) 2023/1114 membagi aset kripto menjadi tiga jenis dan mewajibkan izin bagi penerbit serta penyedia jasanya.", kelompok: [["E-money token (EMT)", "Merujuk nilai satu mata uang resmi, misalnya stablecoin dolar atau euro"], ["Asset-referenced token (ART)", "Merujuk nilai atau hak lain, atau gabungannya, misalnya sekeranjang mata uang atau emas"], ["Aset kripto lainnya", "Termasuk utility token dan kripto tanpa jaminan seperti BTC"], ["Di luar MiCA", "Instrumen keuangan, CBDC, dan NFT yang benar-benar unik"]], kaitan: "Exchange global yang melayani pengguna Eropa menyesuaikan produknya dengan MiCA, sehingga daftar stablecoin yang tersedia bisa berbeda antarwilayah.", url: "https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/mica/article-3-definitions" },
+    ],
+  },
+  hukum: {
+    judul: "Menurut hukum Indonesia",
+    pengantar: "Di Indonesia aset kripto adalah aset keuangan digital yang boleh diperdagangkan, bukan mata uang. Status itu ditentukan beberapa aturan yang saling mengisi.",
+    kartu: [
+      { siapa: "UU 4/2023 (P2SK)", tugas: "Undang-undang sektor keuangan", istilah: "Aset keuangan digital", def: "Aset kripto ditempatkan sebagai bagian dari aset keuangan digital, dan pengawasannya dialihkan dari Bappebti ke OJK. Peralihan efektif sejak 10 Januari 2025.", kelompok: [["Sebelum 2025", "Komoditas yang diperdagangkan di pasar fisik di bawah Bappebti"], ["Sejak 2025", "Aset keuangan digital di bawah OJK"]], kaitan: "Exchange lokal kini berizin OJK; nilai transaksi yang dipakai situs ini sebagai pembanding berasal dari OJK.", url: "https://peraturan.bpk.go.id/Details/240203/uu-no-4-tahun-2023" },
+      { siapa: "POJK 27/2024 jo. POJK 23/2025", tugas: "Aturan perdagangan OJK", istilah: "Daftar Aset Keuangan Digital", def: "Aset keuangan digital terdiri atas aset kripto dan aset keuangan digital lainnya, termasuk derivatifnya. Yang boleh diperdagangkan pedagang berizin hanya aset dalam daftar yang ditetapkan bursa dan dievaluasi paling lama tiap tiga bulan.", kelompok: [["Masuk daftar", "Boleh diperdagangkan di exchange berizin di Indonesia"], ["Tidak masuk daftar", "Tidak boleh ditawarkan pedagang berizin, tetapi tetap bisa dibeli di platform luar negeri"]], kaitan: "Token di luar daftar menjadi salah satu alasan pengguna berpindah ke exchange luar negeri, arus yang diukur situs ini.", url: "https://ojk.go.id/id/regulasi/Pages/POJK-27-2024-AKD-AK.aspx" },
+      { siapa: "UU 7/2011 dan Bank Indonesia", tugas: "Mata uang dan sistem pembayaran", istilah: "Bukan alat pembayaran", def: "Rupiah adalah satu-satunya alat pembayaran yang sah di Indonesia. Aset kripto boleh dimiliki dan diperdagangkan, tetapi tidak boleh dipakai untuk membayar barang dan jasa.", kelompok: [["Rupiah dan CBDC", "Alat pembayaran sah, diterbitkan Bank Indonesia"], ["Aset kripto, termasuk stablecoin", "Aset yang diperdagangkan, bukan uang"]], kaitan: "Pembayaran dengan kripto di dalam negeri sekaligus menjadi indikasi pelanggaran dan indikasi transaksi yang tidak tercatat di sistem perbankan.", url: "https://peraturan.bpk.go.id/Details/39182/uu-no-7-tahun-2011" },
+      { siapa: "PMK 50/2025 dan PMK 108/2025", tugas: "Perpajakan dan pelaporan", istilah: "Setara surat berharga", def: "Untuk keperluan pajak, aset kripto didefinisikan ulang sebagai representasi digital nilai yang memakai buku besar terdistribusi dan dipersamakan dengan surat berharga. Penyedia jasa aset kripto wajib melaporkan data pengguna menurut standar CARF.", kelompok: [["Penyerahan aset kripto", "Tidak dikenai PPN"], ["Jasa exchange dan jasa verifikasi penambang", "Tetap dikenai PPN"]], kaitan: "Perubahan status ini yang membuat kolom PPN di tabel ketentuan pajak bernilai nol sejak Agustus 2025.", url: "https://peraturan.bpk.go.id/Details/326291/pmk-no-50-tahun-2025" },
+    ],
+  },
+  pajak: {
+    judul: "Menurut perlakuan pajak",
+    pengantar: "Untuk pajak, yang menentukan bukan jenis tokennya, melainkan peristiwa yang menghasilkan penghasilan: dijual, ditambang, di-stake, atau diterima gratis.",
+    kartu: [
+      { siapa: "Dijual di exchange dalam negeri", tugas: "PMK 50/2025", istilah: "PPh 22 final 0,21%", def: "Termasuk penukaran antaraset kripto. Dipungut oleh exchange berizin dari nilai transaksi, sehingga penjual tidak perlu menghitung untung atau rugi.", kelompok: [["Pemungut", "Exchange dalam negeri"], ["Dasar", "Nilai transaksi"]], kaitan: "Arus wallet exchange lokal yang diukur situs ini menjadi gambaran dasar pemungutan tersebut.", url: "https://peraturan.bpk.go.id/Details/326291/pmk-no-50-tahun-2025" },
+      { siapa: "Dijual di platform luar negeri", tugas: "PMK 50/2025", istilah: "PPh 22 final 1%", def: "Dipungut oleh platform luar negeri yang ditunjuk, atau disetor sendiri oleh wajib pajak bila platform tidak memungut.", kelompok: [["Pemungut", "Platform luar negeri yang ditunjuk, atau setor sendiri"], ["Dasar", "Nilai transaksi"]], kaitan: "Inilah yang diperkirakan bagian simulasi di halaman Potensi pajak.", url: "https://peraturan.bpk.go.id/Details/326291/pmk-no-50-tahun-2025" },
+      { siapa: "Ditambang", tugas: "PMK 50/2025", istilah: "PPh tarif umum dan PPN", def: "Penghasilan penambang dikenai tarif umum mulai tahun pajak 2026. Jasa verifikasi transaksi oleh penambang yang menjadi PKP dikenai PPN dengan besaran tertentu.", kelompok: [["PPh", "Tarif Pasal 17 atas penghasilan neto"], ["PPN", "Atas jasa verifikasi"]], kaitan: "Imbalan blok terlihat di chain sebagai transaksi coinbase ke alamat penambang.", url: "https://www.pajak.go.id/id/artikel/pmk-502025-babak-baru-pemajakan-aset-kripto" },
+      { siapa: "Staking, airdrop, hadiah", tugas: "Ketentuan umum UU PPh", istilah: "Penghasilan, belum diatur khusus", def: "DJP menyatakan imbalan staking adalah objek pajak, tetapi PMK 50/2025 belum mengaturnya secara khusus. Token gratis dari airdrop atau hadiah pada prinsipnya juga tambahan kemampuan ekonomis.", kelompok: [["Dasar", "Pasal 4 ayat (1) UU PPh"], ["Nilai", "Lazimnya nilai wajar saat diterima"]], kaitan: "Pola airdrop dan imbalan staking terlihat di chain, tetapi staking di exchange hanya tercatat di pembukuan exchange.", url: "https://news.ddtc.co.id/berita/nasional/1813118/pmk-502025-tak-muat-aturan-soal-staking-aset-kripto-ini-kata-djp" },
+      { siapa: "Dimiliki", tugas: "SPT Tahunan", istilah: "Harta", def: "Aset kripto yang dimiliki pada akhir tahun dilaporkan sebagai harta dalam SPT, termasuk yang disimpan di wallet pribadi dan di exchange luar negeri.", kelompok: [["Bukti", "Saldo exchange, alamat wallet, riwayat transaksi"]], kaitan: "Data CARF dan penelusuran on-chain membantu menguji kelengkapan harta yang dilaporkan.", url: "https://www.pajak.go.id/id/artikel/pmk-502025-babak-baru-pemajakan-aset-kripto" },
+    ],
+  },
+};
+
 export function kategoriToken(wadah) {
-  const S = { f: "semua", buka: null };
-  const saring = el("div", { class: "keping-pilih" }, ...Object.entries(FUNGSI).map(([v, n]) => el("button", { type: "button", "aria-pressed": String(v === "semua"), onclick: (e) => { S.f = v; saring.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); gambar(); } }, n)));
+  const S = { lensa: "fungsi", f: "semua", buka: null };
+  const lensa = el("div", { class: "segmen lensa", role: "group", "aria-label": "Sudut pandang kategori" },
+    ...[["fungsi", "Menurut fungsi"], ["lembaga", "Lembaga internasional"], ["hukum", "Hukum Indonesia"], ["pajak", "Perpajakan"]].map(([v, n]) => el("button", { type: "button", "data-l": v, "aria-pressed": String(v === "fungsi") }, n)));
+  const badan = el("div");
+  const saring = el("div", { class: "keping-pilih" }, ...Object.entries(FUNGSI).map(([v, n]) => el("button", { type: "button", "aria-pressed": String(v === "semua"), onclick: (e) => { S.f = v; saring.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); gambarFungsi(); } }, n)));
   const kisi = el("ul", { class: "kisi-token" });
-  const gambar = () => {
+  const gambarFungsi = () => {
     kisi.replaceChildren(...KATEGORI.filter((k) => S.f === "semua" || k.fungsi === S.f).map((k) => {
-      const b = el("button", { type: "button", "aria-expanded": String(S.buka === k.id), onclick: () => { S.buka = S.buka === k.id ? null : k.id; gambar(); } },
+      const b = el("button", { type: "button", "aria-expanded": String(S.buka === k.id), onclick: () => { S.buka = S.buka === k.id ? null : k.id; gambarFungsi(); } },
         el("span", { class: "koin", style: `--w:${k.warna}` }, el("i"), el("i"), el("i")),
         el("span", { class: "isi-token" }, el("b", {}, k.nama), el("small", {}, k.contoh)));
       return el("li", { class: S.buka === k.id ? "buka" : null, style: `--w:${k.warna}` }, b,
         S.buka === k.id ? el("dl", {}, el("dt", {}, "Apa itu"), el("dd", {}, k.inti), el("dt", {}, "Cara menilai"), el("dd", {}, k.nilai), el("dt", {}, "Catatan pajak"), el("dd", {}, k.pajak), el("dt", {}, "Risiko"), el("dd", {}, k.risiko)) : null);
     }));
   };
-  wadah.replaceChildren(saring, kisi, el("p", { class: "bantu" }, "Klik sebuah kategori untuk membuka penjelasannya. Satu token bisa masuk lebih dari satu kategori; contoh di atas hanya ilustrasi, bukan rekomendasi."));
-  gambar();
+  const gambarLensa = (id) => {
+    const L = LENSA[id];
+    return el("div", { class: "lensa-isi" }, el("p", { class: "bantu" }, L.pengantar),
+      el("ul", { class: "kartu-lensa" }, ...L.kartu.map((x, i) => el("li", { style: `--i:${i}` },
+        el("header", {}, el("small", {}, x.tugas), el("h4", {}, x.siapa), el("span", { class: "istilah" }, x.istilah)),
+        el("p", {}, x.def),
+        el("dl", {}, ...x.kelompok.flatMap(([a, b]) => [el("dt", {}, a), el("dd", {}, b)])),
+        el("p", { class: "kaitan" }, el("b", {}, "Kaitan dengan situs ini. "), x.kaitan),
+        el("a", { href: x.url, rel: "noopener", target: "_blank" }, "Baca sumber")))));
+  };
+  const tampil = () => {
+    if (S.lensa === "fungsi") { badan.replaceChildren(saring, kisi, el("p", { class: "bantu" }, "Klik sebuah kategori untuk membuka penjelasannya. Satu token bisa masuk lebih dari satu kategori; contoh di atas hanya ilustrasi, bukan rekomendasi.")); gambarFungsi(); }
+    else badan.replaceChildren(gambarLensa(S.lensa));
+  };
+  lensa.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { S.lensa = b.dataset.l; lensa.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); tampil(); }));
+  wadah.replaceChildren(el("div", { class: "alat-lensa" }, el("span", {}, "Kelompokkan"), lensa), badan);
+  tampil();
 }
 
 // ---------------------------------------------------------------------------
@@ -420,35 +472,54 @@ export function peragaZona(figura, acuan) {
   const pilihBenar = el("select", { "aria-label": "Zona waktu pemilik wallet contoh" }, ...[[7, "WIB (UTC+7)"], [8, "WITA, Singapura, Filipina (UTC+8)"], [9, "WIT, Jepang, Korea (UTC+9)"], [1, "Eropa Tengah (UTC+1)"], [-5, "New York (UTC−5)"], [3, "Turki, Rusia barat (UTC+3)"]].map(([v, n]) => el("option", { value: v }, n)));
   const nEl = el("select", { "aria-label": "Jumlah transaksi" }, ...[15, 30, 60, 200].map((v) => el("option", { value: v, selected: v === 60 ? true : null }, `${v} transaksi`)));
   const hasil = el("p", { class: "peraga-ringkas", "aria-live": "polite" });
-  isi.append(el("div", { class: "zona-kendali" }, el("label", {}, "Pemilik wallet contoh berada di ", pilihBenar), el("label", {}, "Jumlah transaksi ", nEl), el("label", { class: "geser" }, "Geser kurva acuan ke zona ", el("output", {}), geserEl)), el("div", { class: "peraga-layar" }, kanvas), hasil);
+  const tombolOto = el("button", { type: "button", class: "tombol-oto", "aria-pressed": String(S.otomatis) }, S.otomatis ? "Jeda sapuan" : "Sapu otomatis");
+  tombolOto.addEventListener("click", () => { S.otomatis = !S.otomatis; if (S.otomatis) S.jam = Math.asin(Math.max(-1, Math.min(1, ((S.z + 8) / 20) * 2 - 1))) / 0.32 + Math.PI / 2 / 0.32; tombolOto.textContent = S.otomatis ? "Jeda sapuan" : "Sapu otomatis"; tombolOto.setAttribute("aria-pressed", String(S.otomatis)); });
+  isi.append(el("div", { class: "zona-kendali" }, el("label", {}, "Pemilik wallet contoh berada di ", pilihBenar), el("label", {}, "Jumlah transaksi ", nEl), el("label", { class: "geser" }, "Geser kurva acuan ke zona ", el("output", {}), geserEl), tombolOto), el("div", { class: "peraga-layar" }, kanvas), hasil);
   const tulisHasil = () => {
     const zs = Array.from({ length: 21 }, (_, i) => i - 8), s = zs.map(skor), m = Math.max(...s);
     const w = s.map((x) => Math.exp(x - m)), tot = w.reduce((a, b) => a + b, 0);
     const pID = [7, 8, 9].reduce((a, z) => a + w[zs.indexOf(z)], 0) / tot;
     const terbaik = zs[s.indexOf(m)];
     hasil.textContent = `Zona paling cocok: UTC${terbaik >= 0 ? "+" : "−"}${Math.abs(terbaik)}. Dengan peluang awal yang sama untuk setiap zona, bobot zona Indonesia (UTC+7 sampai +9) sekitar ${persen(pID, 0)}. Zona yang bertetangga sulit dibedakan, dan makin sedikit transaksi makin lebar keraguannya. Karena itu situs ini memakai hasilnya hanya untuk menggeser peluang, bukan memastikan domisili.`;
-    geserEl.previousSibling.textContent = `UTC${S.z >= 0 ? "+" : "−"}${Math.abs(S.z)}`;
+    const zb = Math.round(S.zT ?? S.z);
+    geserEl.previousSibling.textContent = `UTC${zb >= 0 ? "+" : "−"}${Math.abs(zb)}`;
   };
   const ubah = () => { S.benar = Number(pilihBenar.value); S.n = Number(nEl.value); buatContoh(); tulisHasil(); };
   pilihBenar.addEventListener("change", ubah); nEl.addEventListener("change", ubah);
-  geserEl.addEventListener("input", () => { S.otomatis = false; S.z = Number(geserEl.value); tulisHasil(); });
+  geserEl.addEventListener("input", () => { S.otomatis = false; S.z = Number(geserEl.value); });
   buatContoh(); tulisHasil();
+  // Kurva digeser secara kontinu (interpolasi antarjam) agar gerakannya mulus.
+  const geserF = (z) => { const z0 = Math.floor(z), f = z - z0; return Array.from({ length: 24 }, (_, h) => { const i = h + 7 - z0 + 48; return (1 - f) * ref[i % 24] + f * ref[(i - 1) % 24]; }); };
+  S.zT = S.z; S.histT = hist.slice(); S.zTulis = S.z;
   panggung(kanvas, (s, dt) => {
     const { ctx, W, H, k } = s;
-    if (S.otomatis) { S.jam += dt; const z = Math.round(-8 + ((Math.sin(S.jam * 0.5) + 1) / 2) * 20); if (z !== S.z) { S.z = z; geserEl.value = z; tulisHasil(); } }
+    if (S.otomatis) { S.jam += dt; S.z = -8 + ((Math.sin(S.jam * 0.32 - Math.PI / 2) + 1) / 2) * 20; }
+    const lunak = kurangi() ? 1 : Math.min(1, dt * 5);
+    S.zT += (S.z - S.zT) * lunak;
+    S.histT = S.histT.map((v, i) => v + (hist[i] - v) * Math.min(1, dt * 6 || 1));
+    const zBulat = Math.round(S.zT);
+    if (zBulat !== S.zTulis) { S.zTulis = zBulat; if (S.otomatis) geserEl.value = zBulat; tulisHasil(); }
     ctx.clearRect(0, 0, W, H);
-    const kiri = 40 * k + 10, kanan = W - 20, atas = 20, bawahH = H * 0.62, lebar = (kanan - kiri) / 24;
+    const kiri = 40 * k + 10, kanan = W - 20, atas = 24, bawahH = H * 0.6, lebar = (kanan - kiri) / 24;
     const wib = (arr) => Array.from({ length: 24 }, (_, h) => arr[(h - 7 + 24) % 24]);
-    const hW = wib(hist), maks = Math.max(1, ...hW), pW = wib(geser(S.z)), maksP = Math.max(...pW) * S.n;
-    hW.forEach((n, h) => { const tinggi = (n / Math.max(maks, maksP)) * (bawahH - atas); kotak(ctx, kiri + h * lebar + 2, bawahH - tinggi, lebar - 4, tinggi, 3, "rgba(76,155,255,.75)"); if (h % 3 === 0) tulis(ctx, `${String(h).padStart(2, "0")}.00`, kiri + h * lebar + lebar / 2, bawahH + 12, { ukuran: Math.max(10, 12 * k) }); });
-    ctx.strokeStyle = WARNA.kuning; ctx.lineWidth = 2.5; ctx.beginPath();
-    pW.forEach((p, h) => { const x = kiri + h * lebar + lebar / 2, y = bawahH - ((p * S.n) / Math.max(maks, maksP)) * (bawahH - atas); h ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
-    tulis(ctx, "Jam transaksi keluar (WIB)", kiri, atas - 6, { ukuran: Math.max(11, 13 * k), rata: "left" });
-    tulis(ctx, `Kurva acuan digeser ke UTC${S.z >= 0 ? "+" : "−"}${Math.abs(S.z)}`, kanan, atas - 6, { ukuran: Math.max(11, 13 * k), rata: "right", warna: WARNA.kuning });
+    const hW = wib(S.histT), pW = wib(geserF(S.zT));
+    const skalaMaks = Math.max(1, ...wib(hist), Math.max(...ref) * S.n * 1.1);
+    const yH = (v) => bawahH - (v / skalaMaks) * (bawahH - atas);
+    hW.forEach((n, h) => { const tinggi = bawahH - yH(n); kotak(ctx, kiri + h * lebar + 2, yH(n), lebar - 4, tinggi, 3, "rgba(76,155,255,.7)"); if (h % 3 === 0) tulis(ctx, `${String(h).padStart(2, "0")}.00`, kiri + h * lebar + lebar / 2, bawahH + 13, { ukuran: Math.max(10, 12 * k) }); });
+    // kurva acuan: garis halus dengan isian tipis
+    const titik = pW.map((p, h) => ({ x: kiri + h * lebar + lebar / 2, y: yH(p * S.n) }));
+    const jalur = () => { ctx.beginPath(); ctx.moveTo(titik[0].x, titik[0].y); for (let i = 1; i < titik.length - 1; i++) { const mx = (titik[i].x + titik[i + 1].x) / 2, my = (titik[i].y + titik[i + 1].y) / 2; ctx.quadraticCurveTo(titik[i].x, titik[i].y, mx, my); } ctx.lineTo(titik.at(-1).x, titik.at(-1).y); };
+    jalur(); ctx.lineTo(titik.at(-1).x, bawahH); ctx.lineTo(titik[0].x, bawahH); ctx.closePath(); ctx.fillStyle = "rgba(245,197,66,.10)"; ctx.fill();
+    jalur(); ctx.strokeStyle = WARNA.kuning; ctx.lineWidth = 2.6; ctx.lineJoin = "round"; ctx.stroke();
+    const zTeks = (z) => `UTC${z >= 0 ? "+" : "−"}${Math.abs(z)}`;
+    tulis(ctx, "Jam transaksi keluar wallet contoh (WIB)", kiri, atas - 10, { ukuran: Math.max(11, 13 * k), rata: "left" });
+    tulis(ctx, `Kurva acuan digeser ke ${zTeks(zBulat)}`, kanan, atas - 10, { ukuran: Math.max(11, 13 * k), rata: "right", warna: WARNA.kuning, tebal: 700 });
     const zs = Array.from({ length: 21 }, (_, i) => i - 8), sk = zs.map(skor), m = Math.max(...sk), w = sk.map((x) => Math.exp(x - m));
-    const y0 = H - 22, tinggiBar = H - 22 - (bawahH + 30), lb = (kanan - kiri) / zs.length;
-    zs.forEach((z, i) => { const tt = w[i] * tinggiBar; kotak(ctx, kiri + i * lb + 2, y0 - tt, lb - 4, tt, 2, z >= 7 && z <= 9 ? WARNA.fiat : "rgba(159,176,196,.5)"); if (z === S.z) kotak(ctx, kiri + i * lb, y0 - tinggiBar - 2, lb, tinggiBar + 4, 4, null, WARNA.kuning); tulis(ctx, `${z > 0 ? "+" : ""}${z}`, kiri + i * lb + lb / 2, y0 + 10, { ukuran: Math.max(10, 11.5 * k) }); });
-    tulis(ctx, "Kecocokan dengan tiap zona UTC (relatif); hijau = zona Indonesia", kiri, bawahH + 30, { ukuran: Math.max(11, 13 * k), rata: "left" });
+    const y0 = H - 22, tinggiBar = H - 22 - (bawahH + 40), lb = (kanan - kiri) / zs.length;
+    zs.forEach((z, i) => { const tt = Math.max(1.5, w[i] * tinggiBar); kotak(ctx, kiri + i * lb + 3, y0 - tt, lb - 6, tt, 3, z >= 7 && z <= 9 ? WARNA.fiat : "rgba(159,176,196,.5)"); tulis(ctx, `${z > 0 ? "+" : ""}${z}`, kiri + i * lb + lb / 2, y0 + 11, { ukuran: Math.max(10, 11.5 * k), warna: z === zBulat ? WARNA.kuning : WARNA.teks2 }); });
+    const xs = kiri + (S.zT + 8) * lb;
+    kotak(ctx, xs + 1, y0 - tinggiBar - 4, lb - 2, tinggiBar + 6, 5, "rgba(245,197,66,.08)", WARNA.kuning);
+    tulis(ctx, "Kecocokan dengan tiap zona (relatif); hijau = zona Indonesia", kiri, bawahH + 30, { ukuran: Math.max(11, 13 * k), rata: "left" });
   }, { rasio: (w, p) => (p ? 0.5 : 0.52), tinggiMaya: 420, figura, lebarMin: 640 });
 }
 
@@ -463,24 +534,38 @@ const SUMBER_DATA = [
   { n: "CARF dan mitra P3B", t: ["pelaporan", "pengawasan", "pemeriksaan", "internasional"] },
 ];
 
+const FASE = [
+  { n: "Sebelum dan saat transaksi", ket: "Memastikan pihak yang wajib terdaftar dan pajak terpungut di tempat transaksi.", t: ["pelayanan", "registrasi", "pemungutan"] },
+  { n: "Setelah tahun pajak", ket: "Mencocokkan laporan wajib pajak dengan data pihak ketiga dan blockchain.", t: ["pelaporan", "pengawasan", "pemeriksaan", "afiliasi"] },
+  { n: "Penyelesaian", ket: "Mencairkan utang pajak, menindak, dan menyelesaikan sengketa.", t: ["penagihan", "penegakan", "sengketa"] },
+];
+
 export function alurProses(wadah, P, saatPilih) {
   const hitung = (id) => P.skenario.filter((x) => x.tahap === id).length;
-  const S = { sorot: null };
-  const daftar = el("ol", { class: "alur-proses" }, ...P.tahap.map((t, i) => el("li", { "data-t": t.id, style: `--i:${i}` },
-    el("button", { type: "button", onclick: () => saatPilih?.(t.id), onmouseenter: () => sorot(t.id), onmouseleave: () => sorot(null), onfocus: () => sorot(t.id), onblur: () => sorot(null) },
-      el("span", { class: "no" }, String(i + 1)), el("b", {}, t.nama), el("small", {}, `${hitung(t.id)} skenario`)))));
-  const sumber = el("ul", { class: "alur-sumber" }, ...SUMBER_DATA.map((s) => el("li", { "data-t": s.t.join(" "), onmouseenter: () => sorotSumber(s), onmouseleave: () => sorot(null) }, s.n)));
-  const ket = el("p", { class: "bantu", "aria-live": "polite" }, "Arahkan kursor ke sebuah tahap untuk melihat data yang dipakainya, atau ke sebuah sumber data untuk melihat tahap yang memakainya. Klik tahap untuk menyaring daftar skenario di bawah.");
-  const sorot = (id) => {
-    daftar.querySelectorAll("li").forEach((li) => li.classList.toggle("redup", !!id && li.dataset.t !== id));
-    sumber.querySelectorAll("li").forEach((li) => li.classList.toggle("nyala", !!id && li.dataset.t.split(" ").includes(id)));
-    const t = P.tahap.find((x) => x.id === id);
-    ket.textContent = t ? `${t.nama}: ${t.ringkas}` : "Arahkan kursor ke sebuah tahap untuk melihat data yang dipakainya, atau ke sebuah sumber data untuk melihat tahap yang memakainya. Klik tahap untuk menyaring daftar skenario di bawah.";
+  const maks = Math.max(1, ...P.tahap.map((t) => hitung(t.id)));
+  const nomor = Object.fromEntries(P.tahap.map((t, i) => [t.id, i + 1]));
+  const kartuTahap = (id) => {
+    const t = P.tahap.find((x) => x.id === id); if (!t) return null;
+    return el("button", { type: "button", class: "kartu-tahap", "data-t": id, onclick: () => saatPilih?.(id),
+      onmouseenter: () => sorot({ tahap: id }), onmouseleave: () => sorot(null), onfocus: () => sorot({ tahap: id }), onblur: () => sorot(null) },
+      el("span", { class: "no" }, String(nomor[id])),
+      el("span", { class: "isi" }, el("b", {}, t.nama), el("span", { class: "meter-tahap" }, el("small", {}, `${hitung(id)} skenario`), el("i", { style: `--w:${(hitung(id) / maks) * 100}%` }))));
   };
-  const sorotSumber = (s) => {
-    daftar.querySelectorAll("li").forEach((li) => li.classList.toggle("redup", !s.t.includes(li.dataset.t)));
-    sumber.querySelectorAll("li").forEach((li) => li.classList.toggle("nyala", li.textContent === s.n));
-    ket.textContent = `${s.n} dipakai di ${s.t.length} tahap.`;
+  const lajur = el("div", { class: "lajur-fase" }, ...FASE.flatMap((f, i) => [
+    el("section", { class: "fase", style: `--i:${i}` }, el("header", {}, el("span", { class: "fase-no" }, `Fase ${i + 1}`), el("h4", {}, f.n), el("p", {}, f.ket)), el("div", { class: "fase-isi" }, ...f.t.map(kartuTahap))),
+    i < FASE.length - 1 ? el("span", { class: "panah-fase", "aria-hidden": "true" }) : null,
+  ]).filter(Boolean));
+  const lintas = el("div", { class: "lintas-fase" }, el("span", { class: "label-lintas" }, "Berjalan di semua fase"), kartuTahap("internasional"));
+  const sumber = el("ul", { class: "alur-sumber" }, ...SUMBER_DATA.map((s) => el("li", {}, el("button", { type: "button", "data-sumber": s.n, onmouseenter: () => sorot({ sumber: s }), onmouseleave: () => sorot(null), onfocus: () => sorot({ sumber: s }), onblur: () => sorot(null) }, s.n))));
+  const dasar = "Arahkan kursor ke sebuah tahap untuk melihat sumber datanya, atau ke sebuah sumber data untuk melihat tahap yang memakainya. Klik tahap untuk menyaring daftar skenario di bawah.";
+  const ket = el("p", { class: "ket-alur", "aria-live": "polite" }, dasar);
+  const sorot = (q) => {
+    const tahapNyala = q?.tahap ? [q.tahap] : q?.sumber ? q.sumber.t : null;
+    wadah.querySelectorAll(".kartu-tahap").forEach((k) => { k.classList.toggle("redup", !!tahapNyala && !tahapNyala.includes(k.dataset.t)); k.classList.toggle("nyala", !!tahapNyala && tahapNyala.includes(k.dataset.t)); });
+    sumber.querySelectorAll("button").forEach((b) => { const s = SUMBER_DATA.find((x) => x.n === b.dataset.sumber); b.classList.toggle("nyala", q?.tahap ? s.t.includes(q.tahap) : q?.sumber === s); });
+    if (q?.tahap) { const t = P.tahap.find((x) => x.id === q.tahap); const s = SUMBER_DATA.filter((x) => x.t.includes(q.tahap)).map((x) => x.n); ket.replaceChildren(el("b", {}, `${t.nama}. `), `${t.ringkas} Sumber data: ${s.join(", ")}.`); }
+    else if (q?.sumber) ket.replaceChildren(el("b", {}, `${q.sumber.n}. `), `Dipakai di ${q.sumber.t.length} dari ${P.tahap.length} tahap.`);
+    else ket.textContent = dasar;
   };
-  wadah.replaceChildren(el("div", { class: "alur-wadah" }, daftar, el("div", { class: "alur-label" }, "Sumber data"), sumber), ket);
+  wadah.replaceChildren(lajur, lintas, el("div", { class: "baris-sumber" }, el("span", { class: "alur-label" }, "Sumber data"), sumber), ket);
 }

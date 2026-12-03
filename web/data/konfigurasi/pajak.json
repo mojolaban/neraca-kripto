@@ -7,13 +7,31 @@
       "singkat": "Ketentuan umum",
       "mulai": "2009-01-01",
       "akhir": "2022-04-30",
-      "dasar": "UU PPh dan UU PPN",
+      "dasar": "UU PPh (Pasal 4 ayat (1) dan Pasal 17) dan UU PPN, sebagaimana diubah UU HPP",
       "pph_dalam": 0,
       "ppn_dalam": 0,
       "pph_luar": 0,
       "ppn_luar": 0,
-      "ringkas": "Belum ada pemungutan pajak khusus atas transaksi kripto. Keuntungan dari kripto tetap merupakan penghasilan yang wajib dilaporkan sendiri dalam SPT Tahunan dan dikenai tarif umum. Karena tidak ada pemungutan di tempat transaksi, simulasi di halaman ini tidak menghitung potensi untuk periode tersebut.",
-      "sumber": "https://www.pajak.go.id/id/siaran-pers/usung-keadilan-pemerintah-pajaki-komoditas-kripto"
+      "ringkas": "Belum ada pemungutan pajak khusus atas transaksi kripto, tetapi ketentuan umum tetap berlaku. Keuntungan dari kripto adalah penghasilan yang dilaporkan sendiri dalam SPT Tahunan dan dikenai tarif Pasal 17 UU PPh, dan penyerahannya tunduk pada tarif umum PPN. Tarif umum ini dikenakan atas keuntungan atau dasar pengenaan pajak, bukan atas nilai transaksi seperti tarif final sesudahnya, sehingga simulasi di halaman ini tidak menghitung potensi untuk periode tersebut.",
+      "sumber": "https://www.pajak.go.id/id/siaran-pers/usung-keadilan-pemerintah-pajaki-komoditas-kripto",
+      "tarif_umum": {
+        "pph_dalam": {
+          "angka": "5–30%",
+          "ket": "Tarif umum Pasal 17 UU PPh atas keuntungan yang dilaporkan sendiri di SPT. Orang pribadi progresif 5%, 15%, 25%, 30% (ditambah lapisan 35% mulai tahun pajak 2022, UU HPP); badan 25%, lalu 22% sejak 2020."
+        },
+        "ppn_dalam": {
+          "angka": "10%",
+          "ket": "Tarif umum PPN atas penyerahan barang kena pajak; 11% sejak 1 April 2022 (UU HPP). Belum ada mekanisme pemungutan khusus di exchange."
+        },
+        "pph_luar": {
+          "angka": "5–30%",
+          "ket": "Tarif umum Pasal 17 UU PPh atas keuntungan yang dilaporkan sendiri di SPT. Orang pribadi progresif 5%, 15%, 25%, 30% (ditambah lapisan 35% mulai tahun pajak 2022, UU HPP); badan 25%, lalu 22% sejak 2020."
+        },
+        "ppn_luar": {
+          "angka": "10%",
+          "ket": "Tarif umum PPN atas pemanfaatan barang kena pajak tidak berwujud dari luar Daerah Pabean, disetor sendiri; 11% sejak 1 April 2022."
+        }
+      }
     },
     {
       "id": "pmk68",
@@ -41,7 +59,17 @@
       "pph_luar": 0.01,
       "ppn_luar": 0,
       "ringkas": "Aset kripto disetarakan dengan surat berharga sehingga penyerahannya tidak lagi dikenai PPN. Penjual dikenai PPh Pasal 22 final sebesar 0,21% apabila bertransaksi melalui platform dalam negeri dan 1% apabila melalui platform luar negeri. Pajak 1% tersebut dipungut oleh platform luar negeri yang ditunjuk atau disetor sendiri oleh wajib pajak. Penghasilan penambang dikenai tarif umum mulai tahun pajak 2026.",
-      "sumber": "https://www.pajak.go.id/id/siaran-pers/pemerintah-perkuat-pengaturan-pajak-aset-kripto"
+      "sumber": "https://www.pajak.go.id/id/siaran-pers/pemerintah-perkuat-pengaturan-pajak-aset-kripto",
+      "tarif_umum": {
+        "ppn_dalam": {
+          "angka": "Bukan objek",
+          "ket": "Aset kripto disetarakan dengan surat berharga sehingga penyerahannya tidak dikenai PPN."
+        },
+        "ppn_luar": {
+          "angka": "Bukan objek",
+          "ket": "Sama dengan transaksi dalam negeri."
+        }
+      }
     }
   ],
   "penerimaan": {

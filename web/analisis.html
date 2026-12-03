@@ -173,18 +173,34 @@
       </div>
       <div id="panel-tren">
         <div class="kisi-metrik ungkap" id="kpi-tren"></div>
-        <div class="kisi-2 lebar-kiri" style="margin-top:20px">
+        <div class="tumpuk-tren" style="margin-top:20px">
           <div class="panel isi ungkap">
             <h3>Porsi minat: lokal dan luar negeri</h3>
-            <p class="bantu">Setiap bulan, minat pencarian seluruh exchange dipecah menjadi bagian exchange lokal (bawah) dan exchange luar negeri (atas). Garis putus-putus menandai perubahan aturan pajak.</p>
+            <p class="bantu">Grafik ini menjawab satu pertanyaan: dari semua orang di Indonesia yang mencari nama exchange di Google, berapa bagian yang mencari exchange luar negeri? Latar berwarna menandai tiga masa aturan pajak, karena selisih tarif antara exchange lokal dan luar negeri bisa mendorong orang berpindah platform.</p>
+            <ol class="langkah-hitung" id="langkah-tren"></ol>
             <div class="legenda" id="legenda-tren"></div>
             <div class="grafik" id="grafik-tren"></div>
+            <div class="ringkas-rezim-tren" id="ringkas-rezim-tren"></div>
           </div>
           <div class="panel isi ungkap">
             <h3>Apakah minat mengikuti transaksi?</h3>
-            <p class="bantu">Satu titik mewakili satu tahun: rata-rata minat pencarian exchange lokal dibandingkan nilai transaksi exchange berizin menurut OJK.</p>
-            <div class="grafik" id="grafik-validasi"></div>
+            <p class="bantu">Minat pencarian hanya berguna kalau bergerak searah dengan aktivitas sungguhan. Untuk mengujinya, setiap tahun dibandingkan dua angka: rata-rata minat pencarian exchange lokal (sumbu mendatar) dan nilai transaksi di exchange berizin menurut OJK (sumbu tegak).</p>
+            <div class="kisi-validasi">
+            <div>
+              <div class="grafik" id="grafik-validasi"></div>
+              <div class="skala-korelasi" id="skala-korelasi"></div>
+            </div>
+            <div>
             <p class="wawasan kecil" id="wawasan-validasi"></p>
+            <details class="akordeon kecil-akordeon" id="apa-korelasi">
+              <summary>Apa itu korelasi, dan apa batasnya? <span class="panah" data-ikon="panah"></span></summary>
+              <div class="isi-akordeon">
+                <p>Angka r adalah koefisien korelasi Pearson. Nilainya antara −1 dan 1. Mendekati 1 berarti tahun dengan minat tinggi hampir selalu juga tahun dengan transaksi tinggi; mendekati 0 berarti tidak ada pola; negatif berarti arahnya berlawanan.</p>
+                <p>Ada tiga batasan. Pertama, titiknya hanya sedikit (satu per tahun), jadi satu tahun yang ekstrem, misalnya 2021 saat harga kripto memuncak, bisa menarik nilai r cukup jauh. Kedua, korelasi tidak membuktikan sebab-akibat; keduanya bisa sama-sama digerakkan oleh harga kripto. Ketiga, minat pencarian tidak bisa diubah menjadi rupiah. Karena itu situs ini memakainya hanya untuk membaca arah dan pergeseran, bukan untuk menaksir nilai.</p>
+              </div>
+            </details>
+            </div>
+            </div>
           </div>
         </div>
         <div class="panel isi ungkap" style="margin-top:20px">

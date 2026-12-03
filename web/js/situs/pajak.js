@@ -3,7 +3,7 @@
 import { pasang, ikon, pasangSegmen, pasangUngkap, muat, saatTerlihat } from "./antarmuka.js";
 import { pasangBacaan } from "./bacaan.js";
 import { el, svg, rupiah, persen, bilangan, ambilJson, buatTip, barisTip, sumbu } from "./umum.js";
-import { grafikGaris } from "./tren.js";
+import { grafikGaris, grafikRezim, namaBulan } from "./tren.js";
 import { petaRamp, peragaPengaburan } from "./peraga.js";
 
 const $ = (id) => document.getElementById(id);
@@ -76,7 +76,11 @@ function gambarRezim() {
   $("tabel-tarif").replaceChildren(
     el("thead", {}, el("tr", {}, el("th", {}, "Periode"), el("th", { class: "ka" }, "PPh, dalam negeri"), el("th", { class: "ka" }, "PPN, dalam negeri"), el("th", { class: "ka" }, "PPh, luar negeri"), el("th", { class: "ka" }, "PPN, luar negeri"))),
     el("tbody", {}, K.rezim.map((r) => el("tr", {}, el("td", { class: "nama" }, r.nama),
-      ...["pph_dalam", "ppn_dalam", "pph_luar", "ppn_luar"].map((k) => el("td", { class: "ka" }, r[k] ? persen(r[k], 2) : "–"))))));
+      ...["pph_dalam", "ppn_dalam", "pph_luar", "ppn_luar"].map((k) => {
+        const u = r.tarif_umum?.[k];
+        if (u) return el("td", { class: "ka sel-tarif" }, el("b", {}, u.angka), el("small", {}, u.ket));
+        return el("td", { class: "ka sel-tarif" }, el("b", {}, r[k] ? persen(r[k], 2) : "–"), el("small", {}, r[k] ? "final, dari nilai transaksi" : ""));
+      })))));
 }
 
 function gambarPenerimaan() {
@@ -379,7 +383,6 @@ function pasangSimulasi() {
 
 async function gambarMinat() {
   const T = TREN;
-  const P = await ambilJson("data/konfigurasi/periode.json").catch(() => null);
   const g = T?.kelompok?.find((k) => k.id === "pajak");
   if (!g) {
     $("panel-minat").replaceChildren(el("div", { class: "kosong tunggal" }, el("div", {}, el("h3", {}, "Data minat pencarian belum tersedia"),
@@ -387,13 +390,37 @@ async function gambarMinat() {
     return;
   }
   const warna = ["var(--banding)", "var(--masuk)", "var(--keluar)"];
-  const seri = g.kueri.map((k, i) => ({ nama: k.q, nilai: g.nilai[k.q] || [], warna: warna[i % warna.length] }));
-  $("legenda-minat").replaceChildren(...seri.map((x) => el("span", {}, el("i", { style: `background:${x.warna}` }), x.nama)), el("span", { class: "kanan" }, "Skala relatif 0–100"));
-  const penanda = (P?.peristiwa || []).filter((p) => /PMK/.test(p.nama)).map((p) => ({ bulan: p.tanggal.slice(0, 7), label: p.nama.replace(" mulai berlaku", "") }));
-  const gambar = () => grafikGaris($("grafik-minat"), { bulan: g.bulan, seri, penanda, maks: 100, aria: "Minat pencarian topik pajak kripto di Indonesia per bulan" });
+  const seriPenuh = g.kueri.map((k, i) => ({ nama: k.q, nilai: (g.nilai[k.q] || []).map((v) => v ?? 0), warna: warna[i % warna.length] }));
+  const bln = (d) => d.slice(0, 7);
+  const rezim = K.rezim.map((r, i) => ({ mulai: bln(r.mulai), akhir: r.akhir.startsWith("2099") ? null : bln(r.akhir), nama: r.singkat || r.nama, pendek: r.id === "umum" ? "Umum" : (r.singkat || r.nama).replace(/\/20(\d\d)$/, ""),
+    ringkas: r.id === "umum" ? "tarif umum, tanpa pemungutan" : `PPh ${persen(r.pph_dalam, 2)} lokal · ${persen(r.pph_luar, 2)} luar` }));
+  const total = g.bulan.map((_, i) => seriPenuh.reduce((a, x) => a + x.nilai[i], 0));
+  // dampak setiap aturan: puncak di sekitar berlakunya (2 bulan sebelum, saat aturan diumumkan, sampai 2 bulan sesudah)
+  // dibanding rata-rata 6 bulan sebelum jendela itu
+  const dampak = K.rezim.filter((r) => r.id !== "umum").map((r) => {
+    const i = g.bulan.indexOf(bln(r.mulai)); if (i < 8) return null;
+    const a = i - 2, b = Math.min(total.length, i + 3);
+    const dasar = total.slice(a - 6, a).reduce((p, q) => p + q, 0) / 6;
+    let pi = a; for (let j = a; j < b; j++) if (total[j] > total[pi]) pi = j;
+    return { nama: r.singkat || r.nama, kali: dasar > 0 ? total[pi] / dasar : null, puncak: g.bulan[pi] };
+  }).filter(Boolean);
+  const kini = total.slice(-6).reduce((a, b) => a + b, 0) / 6, lalu = total.slice(-12, -6).reduce((a, b) => a + b, 0) / 6;
+  $("kpi-minat").replaceChildren(
+    ...dampak.map((d) => el("div", { class: "metrik-kartu" }, el("span", {}, `Lonjakan saat ${d.nama}`), el("b", {}, d.kali == null ? "–" : `${bilangan(Math.round(d.kali * 10) / 10)}×`), el("small", {}, `puncak minat (${namaBulan(d.puncak)}) dibanding rata-rata 6 bulan sebelum aturan diumumkan`))),
+    el("div", { class: "metrik-kartu" }, el("span", {}, "Perhatian 6 bulan terakhir"), el("b", {}, lalu > 0 ? `${kini >= lalu ? "+" : "−"}${persen(Math.abs(kini / lalu - 1), 0)}` : "–"), el("small", {}, "dibanding 6 bulan sebelumnya")));
+  $("legenda-minat").replaceChildren(...seriPenuh.map((x) => el("span", {}, el("i", { style: `background:${x.warna}` }), `"${x.nama}"`)), el("span", { class: "kanan" }, "Indeks relatif, ditumpuk"));
+  let rentang = "2021";
+  const gambar = () => {
+    const i0 = rentang === "semua" ? 0 : Math.max(0, g.bulan.findIndex((b) => b >= "2021-01"));
+    const bulan = g.bulan.slice(i0);
+    const seri = seriPenuh.map((x) => ({ ...x, nilai: x.nilai.slice(i0) }));
+    grafikRezim($("grafik-minat"), { bulan, seri, mode: "tumpuk", rezim: rezim.map((z, k) => (k === 0 ? { ...z, mulai: bulan[0] } : z)).filter((z) => !z.akhir || z.akhir >= bulan[0]),
+      anotasi: dampak.map((d) => ({ bulan: d.puncak, teks: `Puncak ${namaBulan(d.puncak)}` })), aria: "Minat pencarian topik pajak kripto di Indonesia per bulan, ditumpuk per kata kunci, dengan latar masa aturan pajak" });
+  };
+  pasangSegmen($("seg-minat"), (b) => { rentang = b.dataset.r; gambar(); });
   saatTerlihat($("grafik-minat"), gambar);
   addEventListener("resize", () => { clearTimeout(gambarMinat.t); gambarMinat.t = setTimeout(gambar, 180); });
-  $("ket-minat").replaceChildren(`Sumber: ${T.sumber}, wilayah Indonesia. Nilai 100 adalah puncak minat dalam rentang waktu ini. Tingkat keyakinan: ${T.keyakinan}.`);
+  $("ket-minat").replaceChildren(`Cara membaca: Google Trends memberi indeks 0–100 untuk setiap kata kunci, dengan 100 sebagai puncak tertinggi di antara ketiganya dalam satu permintaan, sehingga ketiganya bisa dibandingkan dan dijumlahkan. Angka ini menggambarkan perhatian relatif, bukan jumlah orang. Sebelum 2021 volume pencarian terlalu kecil sehingga Google mencatatnya nol; pilih "Semua" untuk melihatnya. Sumber: ${T.sumber}, wilayah Indonesia. Tingkat keyakinan: ${T.keyakinan}.`);
 }
 
 // ---------------------------------------------------------------------------

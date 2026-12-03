@@ -12,3 +12,10 @@ import("./peraga-pelajaran.js").then((m) => {
     try { if ($(id)) f($(id)); } catch (e) { console.error(e); }
   }
 }).catch((e) => console.error(e));
+
+import("./peraga-token.js").then((m) => {
+  const $ = (id) => document.getElementById(id);
+  for (const [f, id] of [[m.nilaiFiat, "peraga-nilai"], [m.siklusToken, "peraga-siklus"], [m.peragaNft, "peraga-nft"]]) {
+    try { if ($(id)) f($(id)); } catch (e) { console.error(e); }
+  }
+}).catch((e) => console.error(e));
