@@ -11,7 +11,7 @@
   --kertas:#F5F7FA;--putih:#FFFFFF;--garis:#E3E8EF;--garis-2:#EEF2F6;--sorot:#F8FAFC;
   --tinta:#0B1B2E;--tinta-2:#45546A;--tinta-3:#8392A7;
   /* data (lolos pemeriksa palet; terang dan gelap terpisah) */
-  --masuk:#1F6FD1;--keluar:#E0651F;--banding:#A44EA0;
+  --masuk:#1F6FD1;--keluar:#E0651F;--banding:#A44EA0;--lokal:#0E9384;
   --masuk-gelap:#4C9BFF;--keluar-gelap:#E46A2E;
   /* status */
   --hijau:#0F7B53;--hijau-bg:#E6F4EE;--kuning:#94650A;--kuning-bg:#FDF4DF;--merah:#B42318;--merah-bg:#FDECEA;
@@ -678,6 +678,9 @@ label.isian{display:flex;flex-direction:column;gap:7px;font-size:13.5px;font-wei
 
 .simulasi{margin:18px 0 22px}
 .kendali-simulasi{display:grid;grid-template-columns:auto auto minmax(220px,1fr);gap:18px 28px;align-items:start;padding-bottom:22px;border-bottom:1px solid var(--garis-2)}
+.kendali-simulasi.tiga{grid-template-columns:auto auto minmax(0,1fr)}
+.kendali-simulasi.tiga>.kolom-kendali:first-child{grid-column:1 / -1}
+.kendali-simulasi.tiga .geser{grid-column:1 / -1;max-width:420px}
 .kolom-kendali{display:flex;flex-direction:column;gap:8px;min-width:0}
 .label-kendali{font-size:13px;font-weight:650;color:var(--tinta-2);display:flex;justify-content:space-between;gap:10px}
 .label-kendali output{font-variant-numeric:tabular-nums;color:var(--tinta);font-weight:700}
@@ -744,7 +747,7 @@ svg .label-rasio{font-size:12.5px;fill:var(--tinta-2);font-weight:600}
 
 @media (max-width:1080px){
   .rezim{grid-template-columns:1fr}
-  .kendali-simulasi{grid-template-columns:1fr 1fr}
+  .kendali-simulasi,.kendali-simulasi.tiga{grid-template-columns:1fr 1fr}
   .kendali-simulasi .geser{grid-column:1 / -1}
   .alur-transaksi{grid-template-columns:repeat(2,minmax(0,1fr))}
   .alur-transaksi div:nth-child(3){border-left:0}
@@ -759,7 +762,7 @@ svg .label-rasio{font-size:12.5px;fill:var(--tinta-2);font-weight:600}
   .bidang li{grid-template-columns:1fr}
 }
 @media (max-width:560px){
-  .kendali-simulasi{grid-template-columns:1fr}
+  .kendali-simulasi,.kendali-simulasi.tiga{grid-template-columns:1fr}
   .kendali-simulasi .segmen{width:100%}
   .kendali-simulasi .segmen button{flex:1;padding:0 8px}
   .alur-transaksi{grid-template-columns:1fr}
@@ -778,3 +781,15 @@ svg .label-rasio{font-size:12.5px;fill:var(--tinta-2);font-weight:600}
   nav.utama a[aria-current="page"]::after{left:9px;right:9px}
 }
 .kosong.tunggal{grid-template-columns:1fr}
+
+/* pangsa minat per exchange */
+.judul-sub{font-size:15px;margin:28px 0 10px;letter-spacing:-.01em}
+.daftar-pangsa{list-style:none;padding:0;margin:0 0 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 32px}
+.daftar-pangsa li{display:grid;grid-template-columns:150px minmax(0,1fr) 56px;align-items:center;gap:10px;font-size:13.5px;padding:3px 0}
+.daftar-pangsa li.redup{opacity:.55}
+.daftar-pangsa .nama{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tinta)}
+.daftar-pangsa .nama small{color:var(--tinta-3);font-size:11px}
+.daftar-pangsa .batang-pangsa{height:8px;border-radius:4px;background:var(--garis-2);overflow:hidden}
+.daftar-pangsa .batang-pangsa i{display:block;height:100%;border-radius:4px;min-width:2px}
+.daftar-pangsa b{text-align:right;font-variant-numeric:tabular-nums;font-weight:650;color:var(--tinta)}
+@media (max-width:860px){.daftar-pangsa{grid-template-columns:1fr}.daftar-pangsa li{grid-template-columns:120px minmax(0,1fr) 52px}}

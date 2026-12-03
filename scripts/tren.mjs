@@ -1,42 +1,81 @@
 #!/usr/bin/env node
 // Tarik indikator Google Trends melalui SerpApi (kunci dari env SERPAPI_API_KEY; tidak pernah ditulis ke berkas).
-// Jalan bulanan (.github/workflows/tren.yml). Satu permintaan per kelompok; paket gratis SerpApi 250 pencarian per bulan.
+// Jalan bulanan (.github/workflows/tren.yml). Kelompok exchange dipecah per 5 kueri dengan satu jangkar bersama.
+// ID topik untuk nama yang ambigu dicari sekali lewat autocomplete dan disimpan di osint/tren-topik.json.
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { baca, tulis, log, KONF, TERBIT } from "./umum.mjs";
-import { dariSerpApi, turunan, rataTerakhir } from "../web/js/inti/tren.js";
+import { dariSerpApi, gabungKelompok, pecahKelompok, turunan, rataTerakhir, pangsaTerakhir, pilihTopik } from "../web/js/inti/tren.js";
 import { sha256, bitaKeHex } from "../web/js/inti/kode.js";
+
+async function serp(ambil, param, kunci) {
+  const r = await ambil(`https://serpapi.com/search.json?${new URLSearchParams({ ...param, api_key: kunci })}`);
+  const teks = await r.text();
+  let j = null;
+  try { j = JSON.parse(teks); } catch { /* bukan JSON */ }
+  if (!r.ok || !j || j.error || j.search_metadata?.status === "Error") {
+    const e = new Error(`${r.status}${j?.error ? `: ${j.error}` : ""}`);
+    e.galat = true;
+    throw e;
+  }
+  return j;
+}
 
 export async function jalankan({ ambil = fetch, env = process.env, kini = new Date(), terbit = TERBIT, konf = KONF } = {}) {
   const kunci = env.SERPAPI_API_KEY;
   if (!kunci) { log("tren: SERPAPI_API_KEY tidak tersedia; dilewati."); return null; }
   const K = baca(join(konf, "tren.json"));
+  const jalurTopik = join(terbit, "osint", "tren-topik.json");
+  const topik = baca(jalurTopik, {});
   const sampai = kini.toISOString().slice(0, 10);
   const mentah = [], kelompok = [];
-  for (const g of K.kelompok) {
-    const q = new URLSearchParams({ engine: "google_trends", data_type: "TIMESERIES", q: g.kueri.map((k) => k.q).join(","), geo: K.geo, tz: String(K.tz), date: `${K.mulai} ${sampai}`, api_key: kunci });
-    const r = await ambil(`https://serpapi.com/search.json?${q}`);
-    const teks = await r.text();
-    let j;
-    try { j = JSON.parse(teks); } catch { j = null; }
-    if (!r.ok || !j || j.error || j.search_metadata?.status === "Error") {
-      log(`tren: kelompok ${g.id} gagal (${r.status}${j?.error ? `: ${j.error}` : ""}); berkas lama dipertahankan.`);
-      return null;
+  let panggilan = 0;
+  try {
+    // 1. ID topik untuk kueri yang ambigu (sekali saja; hasil disimpan)
+    for (const g of K.kelompok) for (const k of g.kueri) {
+      if (!k.topik || k.q in topik) continue;
+      const j = await serp(ambil, { engine: "google_trends_autocomplete", q: k.q, hl: "id" }, kunci);
+      panggilan++;
+      topik[k.q] = pilihTopik(j.suggestions, k.q, k.petunjuk || "");
+      log(`tren: topik ${k.q} → ${topik[k.q] ? `${topik[k.q].judul} (${topik[k.q].jenis})` : "tidak ditemukan, memakai istilah pencarian"}`);
     }
-    const seri = dariSerpApi(j);
-    if (!seri.bulan.length) { log(`tren: kelompok ${g.id} kosong; berkas lama dipertahankan.`); return null; }
-    mentah.push(JSON.stringify(j.interest_over_time));
-    const t = turunan(g.kueri, seri);
-    kelompok.push({ id: g.id, judul: g.judul, kueri: g.kueri, bulan: seri.bulan, nilai: seri.nilai, turunan: t,
-      porsi_asing_12_bulan: t ? rataTerakhir(t.porsi_asing, 12) : null });
+    // 2. Deret waktu per kelompok
+    for (const g of K.kelompok) {
+      const bagian = g.jangkar ? pecahKelompok(g.kueri, g.jangkar) : [g.kueri];
+      const hasil = [];
+      for (const b of bagian) {
+        const q = b.map((k) => topik[k.q]?.mid || k.q).join(",");
+        const j = await serp(ambil, { engine: "google_trends", data_type: "TIMESERIES", q, geo: K.geo, tz: String(K.tz), date: `${K.mulai} ${sampai}` }, kunci);
+        panggilan++;
+        const seri = dariSerpApi(j, b.map((k) => k.q));
+        if (!seri.bulan.length) throw Object.assign(new Error(`kelompok ${g.id} kosong`), { galat: true });
+        mentah.push(JSON.stringify(j.interest_over_time));
+        hasil.push(seri);
+      }
+      const seri = g.jangkar ? gabungKelompok(hasil, g.jangkar) : hasil[0];
+      const t = turunan(g.kueri, seri);
+      kelompok.push({
+        id: g.id, judul: g.judul, jangkar: g.jangkar || null, catatan_daftar: g.catatan_daftar || null, sumber_daftar: g.sumber_daftar || null,
+        kueri: g.kueri.map((k) => ({ q: k.q, jenis: k.jenis, topik: topik[k.q] ? topik[k.q].judul : null })),
+        bulan: seri.bulan, nilai: seri.nilai, turunan: t,
+        porsi_asing_12_bulan: t ? rataTerakhir(t.porsi_asing, 12) : null,
+        pangsa_12_bulan: t ? pangsaTerakhir(g.kueri, seri, 12) : null,
+      });
+    }
+  } catch (e) {
+    if (!e.galat) throw e;
+    log(`tren: permintaan gagal (${e.message}); berkas lama dipertahankan.`);
+    tulis(jalurTopik, topik, { rapi: true });
+    return null;
   }
+  tulis(jalurTopik, topik, { rapi: true });
   const hasil = {
-    versi: 1, dibuat: kini.toISOString(), sumber: K.sumber, geo: K.geo, rentang: [K.mulai, sampai],
+    versi: 2, dibuat: kini.toISOString(), sumber: K.sumber, geo: K.geo, rentang: [K.mulai, sampai], panggilan,
     catatan: K.catatan, heuristik: "Pangsa minat pencarian nama exchange sebagai indikasi preferensi platform",
     keyakinan: "rendah", bukti_sha256: bitaKeHex(sha256(new TextEncoder().encode(mentah.join("\n")))), kelompok,
   };
   tulis(join(terbit, "osint", "tren.json"), hasil, { rapi: true });
-  log(`tren: ${kelompok.length} kelompok, ${kelompok[0]?.bulan.length || 0} bulan.`);
+  log(`tren: ${kelompok.length} kelompok, ${kelompok[0]?.bulan.length || 0} bulan, ${panggilan} panggilan SerpApi.`);
   return hasil;
 }
 

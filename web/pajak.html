@@ -30,6 +30,8 @@
         <li><a href="#minat">Minat publik</a></li>
         <li><a href="#penerimaan">Realisasi penerimaan</a></li>
         <li><a href="#simulasi">Simulasi potensi pajak</a></li>
+        <li><a href="#kumulasi">Kumulasi sejak awal pemajakan</a></li>
+        <li><a href="#selisih">Mengapa potensi tampak kecil</a></li>
         <li><a href="#celah">Sumber potensi lainnya</a></li>
         <li><a href="#pemadanan">Pemadanan data</a></li>
         <li><a href="#ramp">On-ramp dan off-ramp</a></li>
@@ -85,14 +87,15 @@
       <section id="simulasi">
         <h2>Simulasi potensi pajak</h2>
         <p>Simulasi ini memperkirakan pajak yang semestinya timbul apabila dana yang dipindahkan ke exchange luar negeri kemudian diperdagangkan di sana. Dasar perhitungannya adalah estimasi arus keluar dari halaman Ringkasan. Hasilnya merupakan <strong>indikasi</strong> besaran, bukan perhitungan pajak terutang.</p>
-        <p>Sebagai acuan, setiap tahun hasil simulasi disandingkan dengan realisasi penerimaan pajak kripto yang dilaporkan DJP. Perbandingan ini menunjukkan seberapa besar ruang pengawasan atas transaksi di luar negeri dibandingkan pajak yang sudah terkumpul di dalam negeri. Grafik memakai skala logaritmik karena selisih keduanya bisa mencapai beberapa orde besaran.</p>
+        <p>Sebagai acuan, setiap tahun hasil simulasi disandingkan dengan realisasi penerimaan pajak kripto yang dilaporkan DJP. Keduanya mengukur hal yang berbeda. Realisasi berasal dari transaksi di exchange dalam negeri, sedangkan simulasi memperkirakan pajak atas transaksi di platform luar negeri. Perbandingan ini berguna untuk menakar besarnya ruang pengawasan, bukan untuk menjumlahkan keduanya secara langsung.</p>
         <div class="panel isi simulasi">
-          <div class="kendali-simulasi">
+          <div class="kendali-simulasi tiga">
             <div class="kolom-kendali">
               <span class="label-kendali" id="lbl-dasar">Dasar perhitungan</span>
               <div class="segmen" role="group" aria-labelledby="lbl-dasar" id="seg-dasar">
-                <button type="button" data-dasar="penduduk" aria-pressed="true" title="Selisih definisi lokasi exchange dan domisili pengguna, yaitu dana di exchange luar negeri yang diperkirakan masih milik penduduk Indonesia">Milik penduduk</button>
-                <button type="button" data-dasar="seluruh" aria-pressed="false" title="Seluruh arus keluar ke exchange luar negeri menurut definisi lokasi exchange">Seluruh arus keluar</button>
+                <button type="button" data-dasar="exchange" aria-pressed="true" title="Arus keluar ke exchange luar negeri (berlabel dan deposit address asing hasil sampel), dikali peluang dana tetap dimiliki pengirim Indonesia">Ke exchange luar negeri</button>
+                <button type="button" data-dasar="batas_bawah" aria-pressed="false" title="Selisih definisi lokasi exchange dan domisili pengguna. Sangat konservatif karena memakai porsi pengguna Indonesia di exchange tujuan, bukan peluang bersyarat bahwa dana tetap milik pengirim">Batas bawah</button>
+                <button type="button" data-dasar="seluruh" aria-pressed="false" title="Seluruh arus keluar lintas negara menurut definisi lokasi exchange, termasuk ke wallet pribadi bukan penduduk">Seluruh arus keluar</button>
               </div>
             </div>
             <div class="kolom-kendali">
@@ -103,7 +106,14 @@
                 <button type="button" data-sk="tinggi" aria-pressed="false">Tinggi</button>
               </div>
             </div>
-            <label class="kolom-kendali geser">
+            <div class="kolom-kendali">
+              <span class="label-kendali" id="lbl-mode">Perputaran dana</span>
+              <div class="segmen" role="group" aria-labelledby="lbl-mode" id="seg-mode">
+                <button type="button" data-mode="kalibrasi" aria-pressed="true" title="Nilai transaksi di exchange berizin dibagi arus on-chain bruto yang teramati pada tahun yang sama">Kalibrasi OJK</button>
+                <button type="button" data-mode="manual" aria-pressed="false">Manual</button>
+              </div>
+            </div>
+            <label class="kolom-kendali geser" id="kendali-manual" hidden>
               <span class="label-kendali">Perputaran dana per tahun <output id="nilai-perputaran">2×</output></span>
               <input type="range" id="perputaran" aria-describedby="ket-perputaran">
               <small id="ket-perputaran">Nilai transaksi beli dan jual untuk setiap rupiah yang dipindahkan ke luar negeri.</small>
@@ -125,13 +135,44 @@
           <div class="gulir"><table class="data" id="tabel-simulasi"></table></div>
         </div>
         <p>Rumus yang digunakan untuk setiap tahun adalah sebagai berikut.</p>
-        <div class="rumus" tabindex="0">Potensi(t) = D(t) × k × Σ_bulan [ s × PPh_luar(b) + (1 − s) × PPN_luar(b) ] / 12
+        <div class="rumus" tabindex="0">Potensi(t) = D(t) × k(t) × Σ_bulan [ s × PPh_luar(b) + (1 − s) × PPN_luar(b) ] / 12
 
-D(t)  = arus keluar ke exchange luar negeri pada tahun t
-        (milik penduduk: A − B; seluruh arus keluar: A)
-k     = perputaran dana per tahun
+D(t)  = dana yang keluar ke luar negeri pada tahun t
+        ke exchange luar negeri : (B_asing + U × R_asing) × q_milik
+        batas bawah             : A − B
+        seluruh arus keluar     : A
+k(t)  = kalibrasi OJK : nilai transaksi exchange berizin(t) / arus on-chain bruto teramati(t)
+        manual        : angka pilihan pengguna
 s     = porsi nilai transaksi berupa penjualan</div>
-        <p>Beberapa catatan penting perlu diperhatikan. Pertama, estimasi arus keluar saat ini masih merupakan batas bawah karena cakupan wallet exchange lokal belum lengkap. Kedua, tidak semua dana yang dipindahkan ke luar negeri diperdagangkan, sebab sebagian hanya disimpan atau dipindahkan kembali ke dalam negeri. Ketiga, sebagian pajak atas transaksi di platform luar negeri mungkin sudah dipungut oleh platform yang ditunjuk sebagai pemungut atau disetor sendiri oleh wajib pajak. Dengan demikian, hasil simulasi ini sebaiknya dibaca sebagai ukuran ruang pengawasan, bukan sebagai angka kehilangan penerimaan.</p>
+      </section>
+
+      <section id="kumulasi">
+        <h2>Kumulasi sejak awal pemajakan</h2>
+        <p>Pemungutan pajak khusus atas transaksi kripto dimulai pada Mei 2022. Bagian ini menjumlahkan realisasi penerimaan DJP sejak saat itu hingga data terakhir, lalu menyandingkannya dengan indikasi potensi dari simulasi di atas untuk periode yang sama. Angka potensi mengikuti pilihan dasar, skenario, dan perputaran pada simulasi.</p>
+        <div class="kisi-angka" id="angka-kumulasi"></div>
+        <div class="panel isi" style="margin-top:16px">
+          <div class="legenda"><span><i style="background:var(--banding)"></i>Realisasi penerimaan (kumulatif)</span><span><i style="background:var(--keluar)"></i>Indikasi potensi (kumulatif)</span><span><i style="background:var(--keluar);opacity:.3;width:18px"></i>Rentang skenario</span></div>
+          <div class="grafik" id="grafik-kumulasi"></div>
+          <p class="bantu" id="ket-kumulasi"></p>
+        </div>
+      </section>
+
+      <section id="selisih">
+        <h2>Mengapa potensi tampak kecil dibanding realisasi</h2>
+        <p>Pada versi sebelumnya, indikasi potensi hanya sekitar 0,02% dari realisasi penerimaan. Angka sekecil itu tidak berarti transaksi di luar negeri tidak signifikan. Penelusuran atas data dan rumusnya menunjukkan empat penyebab, yang sebagian besar berasal dari metodologi dan sisanya dari cakupan data.</p>
+        <ol class="alur">
+          <li><b>Dasar perhitungan terlalu sempit.</b> Dasar "milik penduduk" sebelumnya memakai selisih definisi A dan B, yaitu porsi pengguna Indonesia di exchange tujuan. Porsi ini menjawab pertanyaan "berapa peluang pengguna acak Binance adalah orang Indonesia", padahal yang relevan adalah "berapa peluang dana yang ditarik dari akun KYC di Indodax lalu disetor ke Binance masih milik orang yang sama". Peluang bersyarat yang kedua jauh lebih tinggi. Dasar ini sekarang diganti dengan arus ke exchange luar negeri dikali peluang kepemilikan yang tetap, sedangkan cara lama dipertahankan sebagai batas bawah.</li>
+          <li><b>Perputaran ditetapkan sembarang.</b> Angka perputaran 2× tidak memiliki dasar empiris. Kini perputaran dikalibrasi dengan membandingkan nilai transaksi yang dilaporkan OJK dan Bappebti dengan arus on-chain yang teramati di wallet exchange lokal pada tahun yang sama. Rasio ini sekaligus mengoreksi dua hal, yaitu cakupan wallet yang belum lengkap dan frekuensi perdagangan atas dana yang masuk.</li>
+          <li><b>Cakupan on-chain belum lengkap.</b> Data baru mencakup wallet exchange lokal yang sudah berlabel serta chain Bitcoin, Ethereum, Polygon, Arbitrum, dan TRON. Arus melalui BNB Chain dan Solana, yang banyak dipakai untuk USDT, belum tercakup karena memerlukan API berbayar. Kalibrasi OJK mengoreksi kekurangan ini secara rata-rata, dengan asumsi bahwa porsi arus ke luar negeri di chain yang belum tercakup serupa dengan chain yang sudah tercakup.</li>
+          <li><b>Sebagian saluran tidak pernah menyentuh blockchain exchange lokal.</b> Pengguna dapat membeli kripto di exchange luar negeri langsung dengan rupiah melalui P2P, kartu, atau agen pembayaran. Saluran ini tidak terlihat dari wallet exchange lokal sehingga tidak masuk ke dalam estimasi on-chain. Untuk mendekatinya, situs ini menambahkan pendekatan pangsa platform: nilai transaksi di exchange berizin dikalikan rasio minat pencarian exchange luar negeri terhadap exchange lokal dari Google Trends. Pendekatan ini kasar karena minat pencarian tidak sama dengan nilai transaksi, sehingga hanya dipakai sebagai pembanding dan diberi tingkat keyakinan rendah.</li>
+        </ol>
+        <div class="panel isi">
+          <h3 style="margin:0 0 12px;font-size:16px">Jembatan dari metode lama ke metode baru</h3>
+          <div class="gulir"><table class="data" id="tabel-jembatan"></table></div>
+          <p class="bantu">Setiap baris mengubah satu komponen saja, dengan skenario tengah, sehingga pengaruh masing-masing komponen terlihat terpisah. Data terbaru dimuat langsung dari estimasi yang terbit.</p>
+        </div>
+        <p id="konteks-semesta"></p>
+        <p>Dengan perbaikan tersebut, indikasi potensi tetap berupa angka batas bawah. Data yang paling menentukan untuk mempersempit rentang ini adalah data off-chain, yaitu laporan CARF dari platform luar negeri mulai 2027, data travel rule dari exchange lokal, dan daftar lengkap wallet exchange berizin dari OJK. Ketiganya dapat langsung dimasukkan ke model ini melalui berkas konfigurasi.</p>
       </section>
 
       <section id="celah">

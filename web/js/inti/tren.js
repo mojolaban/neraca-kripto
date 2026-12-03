@@ -1,7 +1,10 @@
 // Indikator minat pencarian (Google Trends melalui SerpApi). Fungsi murni, dipakai Node dan peramban.
 
-/** Ubah jawaban SerpApi engine=google_trends (TIMESERIES) menjadi seri bulanan per kueri. */
-export function dariSerpApi(json) {
+/**
+ * Ubah jawaban SerpApi engine=google_trends (TIMESERIES) menjadi seri bulanan per kueri.
+ * `nama` (opsional) memetakan urutan nilai ke nama kueri; dipakai bila kueri dikirim sebagai ID topik.
+ */
+export function dariSerpApi(json, nama = null) {
   const tl = json?.interest_over_time?.timeline_data || [];
   const bulan = [], nilai = {};
   for (const t of tl) {
@@ -9,12 +12,42 @@ export function dariSerpApi(json) {
     const b = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
     if (bulan.at(-1) === b) continue; // jaga-jaga bila resolusi mingguan
     bulan.push(b);
-    for (const v of t.values || []) {
+    (t.values || []).forEach((v, i) => {
       const x = Number(v.extracted_value ?? v.value);
-      (nilai[v.query] ||= []).push(Number.isFinite(x) ? x : 0);
+      (nilai[nama?.[i] ?? v.query] ||= []).push(Number.isFinite(x) ? x : 0);
+    });
+  }
+  return { bulan, nilai };
+}
+
+/**
+ * Gabungkan beberapa permintaan yang sama-sama memuat kueri jangkar. Setiap kelompok diskalakan
+ * terhadap jangkar di kelompok pertama memakai rasio jumlah pada bulan yang sama-sama berisi.
+ */
+export function gabungKelompok(daftar, jangkar) {
+  if (!daftar.length) return { bulan: [], nilai: {} };
+  const acuan = daftar[0];
+  const bulan = acuan.bulan, nilai = {};
+  for (const g of daftar) {
+    const a = acuan.nilai[jangkar] || [], b = g.nilai[jangkar] || [];
+    let sa = 0, sb = 0;
+    bulan.forEach((m, i) => { const j = g.bulan.indexOf(m); if (j >= 0 && a[i] > 0 && b[j] > 0) { sa += a[i]; sb += b[j]; } });
+    const faktor = g === acuan ? 1 : sb > 0 ? sa / sb : null;
+    for (const [q, deret] of Object.entries(g.nilai)) {
+      if (nilai[q] || faktor == null) continue;
+      nilai[q] = bulan.map((m) => { const j = g.bulan.indexOf(m); return j >= 0 ? deret[j] * faktor : 0; });
     }
   }
   return { bulan, nilai };
+}
+
+/** Pecah daftar kueri menjadi kelompok berisi jangkar + paling banyak 4 kueri lain. */
+export function pecahKelompok(kueri, jangkar, ukuran = 5) {
+  const lain = kueri.filter((k) => k.q !== jangkar), j = kueri.find((k) => k.q === jangkar);
+  if (!j) return [kueri.slice(0, ukuran)];
+  const out = [];
+  for (let i = 0; i < lain.length; i += ukuran - 1) out.push([j, ...lain.slice(i, i + ukuran - 1)]);
+  return out.length ? out : [[j]];
 }
 
 /** Jumlah minat per jenis (lokal/asing) dan porsi asing per bulan. Bulan tanpa minat sama sekali bernilai null. */
@@ -33,8 +66,30 @@ export function turunan(kueri, seri) {
   return { lokal, asing, porsi_asing };
 }
 
-/** Rata-rata porsi asing pada n bulan terakhir yang berisi data. */
+/** Pangsa minat tiap kueri dalam n bulan terakhir, terurut menurun. */
+export function pangsaTerakhir(kueri, seri, n = 12) {
+  const akhir = seri.bulan.length, awal = Math.max(0, akhir - n);
+  const jumlah = kueri.map((k) => ({ q: k.q, jenis: k.jenis, v: (seri.nilai[k.q] || []).slice(awal, akhir).reduce((a, b) => a + b, 0) }));
+  const total = jumlah.reduce((a, x) => a + x.v, 0);
+  return jumlah.map((x) => ({ ...x, pangsa: total ? x.v / total : 0 })).sort((a, b) => b.pangsa - a.pangsa);
+}
+
+/** Rata-rata n nilai terakhir yang berisi data. */
 export function rataTerakhir(deret, n = 12) {
   const isi = deret.filter((x) => x != null).slice(-n);
   return isi.length ? isi.reduce((a, b) => a + b, 0) / isi.length : null;
+}
+
+/** Pilih ID topik dari saran autocomplete Google Trends; null bila tidak ada yang cocok. */
+export function pilihTopik(saran, q, petunjuk = "") {
+  const nama = q.toLowerCase(), p = petunjuk.toLowerCase();
+  const idTopik = (s) => {
+    if (s.mid) return s.mid;
+    if (/^\/[mg]\//.test(s.q || "")) return s.q;
+    try { const x = new URL(s.serpapi_link).searchParams.get("q"); return /^\/[mg]\//.test(x || "") ? x : null; } catch { return null; }
+  };
+  const cocok = (saran || []).map((s) => ({ ...s, mid: idTopik(s) }))
+    .filter((s) => (s.title || "").toLowerCase().startsWith(nama) && s.mid && !/search term/i.test(s.type || ""));
+  const terbaik = (p && cocok.find((s) => (s.type || "").toLowerCase().includes(p) || (s.title || "").toLowerCase().includes(p))) || cocok.find((s) => /exchange|cryptocurrency|platform|company|application|app|software|website/i.test(s.type || "")) || null;
+  return terbaik ? { mid: terbaik.mid, judul: terbaik.title, jenis: terbaik.type } : null;
 }
