@@ -64,6 +64,8 @@ Indikator minat pencarian (Google Trends melalui SerpApi) ditarik sebulan sekali
 
 ## Pembaruan otomatis
 
+Jadwal, cara, dan batas umur setiap sumber konten tercatat di `web/data/konfigurasi/pembaruan.json`. Halaman Metodologi (`#pembaruan`) menampilkan statusnya secara langsung, dan pemantau mingguan membuka issue bila ada sumber yang melewati batas umur. Angka resmi tanpa API (OJK, DJP, whitelist, regulasi) tetap diperbarui manual, tetapi pengingatnya otomatis.
+
 | Workflow | Jadwal | Isi |
 |---|---|---|
 | `data.yml` | harian | Registri label (eth-labels, Etherscan, DefiLlama, Binance PoR, OFAC, darklist), harga dan kurs, riwayat wallet, sampling, neraca |

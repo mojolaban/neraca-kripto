@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { AKAR, KONF, TERBIT, baca, tulis, log } from "./umum.mjs";
 import { sha256, bitaKeHex } from "../web/js/inti/kode.js";
+import { ambilJalur, nilaiSegar } from "../web/js/inti/segar.js";
 
 /** Kumpulkan URL http(s) dari HTML dan JSON beserta asal berkasnya. */
 export function kumpulkanTautan(berkas) {
@@ -89,10 +90,19 @@ export async function jalankan({ ambil = fetch, konf = KONF, terbit = TERBIT, ak
       }
     } catch (e) { sumber[s.id] = { ...sebelum, status: 0, galat: e.message, dicek: kini.toISOString() }; }
   }
+  // 3. Kesegaran setiap sumber konten (pembaruan.json)
+  const P = baca(join(konf, "pembaruan.json"), { sumber: [] });
+  const kesegaran = P.sumber.filter((x) => x.berkas).map((x) => {
+    const isi = baca(join(akar, "web", x.berkas), null);
+    const n = nilaiSegar(isi ? ambilJalur(isi, x.jalur) : null, x.batas_hari, kini);
+    return { id: x.id, nama: x.nama, cara: x.cara, status: n.status, tanggal: n.tanggal, umur_hari: n.umur == null ? null : Math.round(n.umur) };
+  });
+  const usang = kesegaran.filter((x) => x.status !== "segar" && !(x.status === "tak-ada" && x.cara === "otomatis"));
   const hasil = {
     dibuat: kini.toISOString(), heuristik: "Pemeriksaan status HTTP tautan dan pencocokan judul tautan di halaman sumber", keyakinan: "sedang",
     tautan: { total: hasilTautan.length, rusak: rusak.map(({ url, status, galat, asal }) => ({ url, status, galat, asal })), tak_terverifikasi: takPasti.length },
     sumber,
+    kesegaran,
   };
   tulis(join(terbit, "osint", "pantau.json"), hasil, { rapi: true });
   const md = [];
@@ -105,6 +115,11 @@ export async function jalankan({ ambil = fetch, konf = KONF, terbit = TERBIT, ak
       md.push("");
     }
   }
+  if (usang.length) {
+    md.push("## Sumber yang perlu diperbarui", "");
+    for (const x of usang) md.push(`- **${x.nama}** (${x.cara === "manual" ? "diperbarui manual" : "workflow otomatis, periksa log Actions"}): ${x.tanggal ? `data terakhir ${x.tanggal.slice(0, 10)}, ${x.umur_hari} hari lalu` : "tanggal tidak ditemukan"}.`);
+    md.push("");
+  }
   if (rusak.length) {
     md.push("## Tautan rusak", "");
     for (const t of rusak) md.push(`- ${t.url} (status ${t.status || t.galat}), dipakai di ${t.asal.join(", ")}`);
@@ -112,8 +127,8 @@ export async function jalankan({ ambil = fetch, konf = KONF, terbit = TERBIT, ak
   }
   if (md.length) md.push(`_${hasilTautan.length} tautan diperiksa; ${takPasti.length} tidak dapat diverifikasi otomatis karena situsnya menolak permintaan dari server._`);
   writeFileSync(join(akar, "laporan-pantau.md"), md.join("\n"));
-  log(`pantau: ${hasilTautan.length} tautan, ${rusak.length} rusak, ${temuan.length} sumber dengan temuan baru.`);
-  return { hasil, temuan, rusak, laporan: md.join("\n") };
+  log(`pantau: ${hasilTautan.length} tautan, ${rusak.length} rusak, ${temuan.length} sumber dengan temuan baru, ${usang.length} sumber perlu diperbarui.`);
+  return { hasil, temuan, rusak, usang, laporan: md.join("\n") };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {

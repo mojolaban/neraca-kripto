@@ -1,5 +1,6 @@
 {
   "catatan": "Registri entitas. yurisdiksi memakai kode ISO negara tempat layanan diatur, atau 'GLOBAL' bila tidak jelas. p_id = peluang bahwa nilai yang melewati entitas ini milik penduduk Indonesia, dalam tiga skenario. Untuk pedagang berizin OJK angkanya mendekati 1 karena nasabah wajib KYC di Indonesia. Untuk bursa global angkanya adalah pangsa pengguna Indonesia (metode pembagian lalu lintas web ala Chainalysis); nilai di sini ASUMSI AWAL dan wajib diganti dengan data lalu lintas web berlisensi (mis. Similarweb) atau data CARF ketika tersedia. pola = ekspresi reguler untuk mencocokkan label publik (nameTag/label eth-labels, nama berkas adaptor DefiLlama).",
+  "diperbarui": "2026-12-03",
   "entitas": [
     {
       "id": "indodax",
