@@ -46,6 +46,16 @@ const JALUR = {
   kunci: "M14.5 9.5a4.5 4.5 0 1 0-4 4.47V21h3v-2h2v-2h-2v-3.03a4.5 4.5 0 0 0 1-8.47z",
   lapis: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",
   timbang: "M12 4v16M6 20h12M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0zM19 8l-2.5 6a3 3 0 0 0 5 0z",
+  bank: "M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18M12 3l9 5H3z",
+  koin: "M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zM12 7v10M14.5 9.5h-3.5a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5",
+  orang: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+  grafik: "M3 3v18h18M7 15l4-4 3 3 5-6",
+  peringatan: "M12 3.5l9.5 17h-19zM12 10v4.5M12 17.5h.01",
+  gedung: "M4 21V6l8-3 8 3v15M9.5 21v-5h5v5M8 9h.01M12 9h.01M16 9h.01M8 12.5h.01M12 12.5h.01M16 12.5h.01",
+  topeng: "M3 6.5c3 0 6-1.5 9-1.5s6 1.5 9 1.5V11c0 5-4 8.5-9 9.5C7 19.5 3 16 3 11zM7.5 10.5c1 .8 2 .8 3 0M13.5 10.5c1 .8 2 .8 3 0",
+  toga: "M2 9.5l10-5 10 5-10 5zM6 11.5v4.5c3.5 2.2 8.5 2.2 12 0v-4.5M22 9.5v5",
+  acak: "M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3",
+  jembatan: "M3 17h18M5 17V10M19 17V10M3 10c4 0 5-4 9-4s5 4 9 4M9 17v-4M15 17v-4",
 };
 export function ikon(nama, ukuran = 18) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
