@@ -799,3 +799,51 @@ svg .label-dalam{fill:#fff;font-size:12px;font-weight:650}
 svg .label-tingkat{fill:var(--tinta);font-size:12.5px;font-weight:650}
 svg .label-hhi{fill:var(--tinta-3);font-size:11.5px}
 .lebar-baca{max-width:80ch}
+
+/* peta proses bisnis DJP */
+.peta-proses{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:620px}
+.peta-proses th,.peta-proses td{padding:6px 8px;border-bottom:1px solid var(--garis-2);text-align:center}
+.peta-proses thead th{font-size:12.5px;font-weight:650;color:var(--tinta-3);border-bottom:1px solid var(--garis)}
+.peta-proses thead th:first-child,.peta-proses tbody th{text-align:left}
+.peta-proses .angka{text-align:right;color:var(--tinta-3);font-variant-numeric:tabular-nums}
+.peta-proses tbody tr:hover{background:var(--sorot)}
+.pilih-tahap{border:0;background:none;padding:4px 0;font:inherit;font-weight:600;color:var(--tinta);cursor:pointer;text-align:left}
+.pilih-tahap:hover,.pilih-tahap[aria-pressed="true"]{color:var(--masuk);text-decoration:underline;text-underline-offset:3px}
+.sel-proses{border:0;background:none;padding:4px;cursor:pointer;display:inline-grid;place-items:center;min-width:44px;min-height:40px;border-radius:10px}
+.sel-proses i{font-style:normal;display:grid;place-items:center;width:var(--ukuran);height:var(--ukuran);min-width:22px;min-height:22px;border-radius:50%;background:var(--isi);color:var(--teks);font-size:12px;font-weight:700;box-shadow:0 0 0 2px var(--putih);transition:transform var(--cepat)}
+.sel-proses:hover i,.sel-proses:focus-visible i{transform:scale(1.12)}
+.sel-proses[aria-pressed="true"]{background:var(--garis-2);outline:2px solid var(--masuk);outline-offset:-2px}
+.kosong-sel{color:var(--garis)}
+.legenda-kerumitan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 18px;margin:16px 0 0;font-size:12.5px;color:var(--tinta-3)}
+.legenda-kerumitan dt{display:flex;align-items:center;gap:8px;font-weight:650;color:var(--tinta);grid-row:1}
+.legenda-kerumitan dt i{width:12px;height:12px;border-radius:50%;flex:none}
+.legenda-kerumitan dd{margin:0;grid-row:2;line-height:1.45}
+.kepala-daftar-proses{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:28px 0 4px}
+.tombol-teks{border:0;background:none;color:var(--masuk);font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;padding:4px 0}
+.tombol-teks:hover{text-decoration:underline}
+.judul-tahap{margin:28px 0 12px;font-size:16px}
+details.skenario summary{font-size:15px;align-items:flex-start}
+details.skenario .judul-skenario{flex:1}
+.tingkat{flex:none;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:1px;min-width:78px;text-align:center}
+.tingkat[data-k="1"]{background:#E8F1FC;color:#1D4F8F}
+.tingkat[data-k="2"]{background:#CFE0F6;color:#173F72}
+.tingkat[data-k="3"]{background:#3F7FD3;color:#fff}
+.tingkat[data-k="4"]{background:#174A8C;color:#fff}
+.rincian-skenario{display:grid;grid-template-columns:150px 1fr;gap:10px 18px;margin:0;font-size:14.5px;line-height:1.6}
+.rincian-skenario dt{font-weight:650;color:var(--tinta)}
+.rincian-skenario dd{margin:0}
+.rincian-skenario ul{margin:0;padding-left:18px}
+@media (max-width:640px){
+  .legenda-kerumitan{grid-template-columns:1fr;gap:2px}
+  .legenda-kerumitan dt,.legenda-kerumitan dd{grid-row:auto}
+  .legenda-kerumitan dd{margin-bottom:8px;padding-left:20px}
+  .peta-proses{min-width:520px}
+  .peta-proses tbody th,.peta-proses thead th:first-child{position:sticky;left:0;z-index:1;background:var(--putih);max-width:132px;white-space:normal;box-shadow:1px 0 0 var(--garis-2)}
+  .pilih-tahap{font-size:12.5px;line-height:1.3}
+  .rincian-skenario{grid-template-columns:1fr;gap:2px}
+  .rincian-skenario dd{margin-bottom:10px}
+  details.skenario summary{flex-wrap:wrap}
+}
+@media (max-width:560px){
+  #seg-dasar button{white-space:normal;height:auto;min-height:42px;line-height:1.2;padding:6px 8px;font-size:12.5px}
+}
