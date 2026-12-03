@@ -87,8 +87,12 @@ jobs:
           else
             git commit -m "Perbarui data $(date -u +%Y-%m-%d)"
             # main mungkin sudah maju selama jalan panjang (mis. perubahan situs); susun ulang di atasnya
+            # Bentrok hanya mungkin di berkas data; versi jalan ini yang lebih baru (-X theirs saat rebase = komit bot).
+            ok=
             for i in 1 2 3; do
-              git pull --rebase origin main && git push && break
+              if git pull --rebase -X theirs origin main && git push; then ok=1; break; fi
+              git rebase --abort 2>/dev/null || true
               sleep 10
             done
+            [ -n "$ok" ] || { echo "::error::Data gagal didorong setelah 3 percobaan."; exit 1; }
           fi

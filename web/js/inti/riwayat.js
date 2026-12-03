@@ -44,8 +44,9 @@ export async function riwayatPihak({ rantai, alamat, aset, klien, halaman, kabar
         setelah = txs[txs.length - 1].txid;
       }
     } catch (e) {
-      // Penyedia Esplora tak terjangkau: ulangi dari awal lewat blockchain.info bila tersedia.
-      if (!klien.bci || !(e?.dapatDiulang || e?.status === "tak-terjangkau")) throw e;
+      // Penyedia Esplora tak terjangkau atau kuotanya habis: ulangi dari awal lewat blockchain.info bila tersedia.
+      if (!klien.bci || !(e?.dapatDiulang || e?.status === "tak-terjangkau" || e?.status === "kuota")) throw e;
+      klien.saatBeralih?.(e);
       out.length = 0;
       for (let i = 0, offset = 0; i < halaman * 2; i++) {
         const h = await klien.bci.rawaddr(alamat, offset);

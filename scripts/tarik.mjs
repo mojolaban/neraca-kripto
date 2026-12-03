@@ -36,7 +36,10 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const nilai = buatPenilai({ aset, harga, kurs });
   const idEnt = new Set(entitas.entitas.filter((e) => e.yurisdiksi === "ID" && e.jenis !== "penerbit").map((e) => e.id));
   const pilihRantai = arg.rantai ? new Set(String(arg.rantai).split(",")) : null;
-  const habis = tenggat(Number(arg.menit || parameter.anggaran.tarik.menit));
+  const menitTotal = Number(arg.menit || parameter.anggaran.tarik.menit);
+  const habisTotal = tenggat(menitTotal);
+  // habis() dibaca oleh semua penelusur; ditukar sementara saat fase Bitcoin agar fase itu punya jatah waktu sendiri
+  let habis = habisTotal;
 
   // Sasaran: dompet entitas Indonesia per rantai yang ditarik.
   const sasaran = [];
@@ -150,9 +153,9 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
       try {
         await esploraAlamat(a, st);
       } catch (e) {
-        const takTerjangkau = e instanceof GalatSumber && (e.dapatDiulang || e.status === "tak-terjangkau");
+        const takTerjangkau = e instanceof GalatSumber && (e.dapatDiulang || e.status === "tak-terjangkau" || e.status === "kuota");
         if (!takTerjangkau || !bciAktif) throw e;
-        if (!bciDipakai) { log(`bitcoin: penyedia Esplora tak terjangkau (${e.message}); beralih ke blockchain.info`); bciDipakai = true; }
+        if (!bciDipakai) { log(`bitcoin: penyedia Esplora tidak dapat dipakai (${e.message}); beralih ke blockchain.info`); bciDipakai = true; }
         await bciAlamat(a, st, prosesSegar);
       }
     }
@@ -235,6 +238,21 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const habisPenyedia = new Set();
   const urut = unik.sort((a, b) => (keadaan.alamat[kunciAlamat(a.rantai, a.alamat)] ? 1 : 0) - (keadaan.alamat[kunciAlamat(b.rantai, b.alamat)] ? 1 : 0));
   try {
+    // Bitcoin lebih dulu dengan jatah waktu sendiri: penyedianya terpisah dari Etherscan/TronGrid,
+    // dan bila ditaruh terakhir ia kehabisan waktu setiap kali EVM dan TRON memakai seluruh tenggat.
+    if (!pilihRantai || pilihRantai.has("bitcoin")) {
+      const jatah = Math.min(menitTotal, Number(arg.menit_bitcoin || parameter.anggaran.tarik.menit_bitcoin || menitTotal));
+      const habisBtc = tenggat(jatah);
+      habis = () => habisTotal() || habisBtc();
+      const perEnt = {};
+      for (const s of unik.filter((x) => x.rantai === "bitcoin")) (perEnt[s.entitas] ||= []).push(s.alamat);
+      for (const [idE, daftar] of Object.entries(perEnt)) {
+        if (habis()) break;
+        try { await bitcoinEntitas(idE, daftar); } catch (e) { log(`bitcoin ${idE}:`, e.message); if (e.status === "kuota" || e.status === "tak-terjangkau") break; }
+        simpan();
+      }
+      habis = habisTotal;
+    }
     for (const s of urut) {
       if (habis()) break;
       try {
@@ -258,15 +276,6 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
         (keadaan.alamat[kunciAlamat(s.rantai, s.alamat)] ||= {}).galat = e.message;
       }
       simpan();
-    }
-    if (!pilihRantai || pilihRantai.has("bitcoin")) {
-      const perEnt = {};
-      for (const s of unik.filter((x) => x.rantai === "bitcoin")) (perEnt[s.entitas] ||= []).push(s.alamat);
-      for (const [idE, daftar] of Object.entries(perEnt)) {
-        if (habis()) break;
-        try { await bitcoinEntitas(idE, daftar); } catch (e) { log(`bitcoin ${idE}:`, e.message); if (e.status === "kuota" || e.status === "tak-terjangkau") break; }
-        simpan();
-      }
     }
   } finally {
     simpan();
