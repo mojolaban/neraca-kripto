@@ -22,7 +22,7 @@ import("./peraga-token.js").then((m) => {
 
 import("./panduan-dasar.js").then((m) => {
   const $ = (id) => document.getElementById(id);
-  for (const [f, id] of [[m.tumpukanTeknologi, "peraga-tumpukan"], [m.mitosFakta, "mitos-fakta"], [m.alurTercatat, "alur-tercatat"], [m.ekosistemSro, "ekosistem-sro"], [m.peragaAlurSro, "peraga-alur-sro"]]) {
+  for (const [f, id] of [[m.tumpukanTeknologi, "peraga-tumpukan"], [m.mitosFakta, "mitos-fakta"], [m.alurTercatat, "alur-tercatat"], [m.ekosistemSro, "ekosistem-sro"], [m.peragaAlurSro, "peraga-alur-sro"], [m.peragaPencatatan, "peraga-pencatatan"]]) {
     try { if ($(id)) f($(id)); } catch (e) { console.error(e); }
   }
   try { const ul = document.querySelector("#konsep .kisi-konsep"); if (ul) m.glosarium(ul); } catch (e) { console.error(e); }

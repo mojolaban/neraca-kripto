@@ -108,10 +108,10 @@ export function alurTercatat(wadah) {
 // 4. Glosarium yang bisa disaring
 
 const KELOMPOK_KONSEP = {
-  "Dasar": ["Alamat", "Wallet", "Private key dan seed phrase", "On-chain dan off-chain", "Block explorer"],
-  "Pelaku": ["Exchange terpusat (CEX)", "Exchange terdesentralisasi (DEX)", "KYC dan travel rule"],
+  "Dasar": ["Alamat", "Wallet", "Private key dan seed phrase", "On-chain dan off-chain", "Block explorer", "Hot wallet dan cold wallet"],
+  "Pelaku": ["Exchange terpusat (CEX)", "Exchange terdesentralisasi (DEX)", "KYC dan travel rule", "Maker, taker, dan market maker"],
   "Aset": ["Token dan smart contract", "Stablecoin", "NFT"],
-  "Jaringan": ["Gas fee", "Mining dan staking", "DeFi", "Bridge"],
+  "Jaringan": ["Gas fee", "Mining dan staking", "DeFi", "Bridge", "UTXO dan model akun"],
   "Risiko": ["Mixer"],
 };
 
@@ -139,11 +139,11 @@ export function glosarium(ul) {
 
 const PERAN = [
   { id: "regulator", kripto: { n: "OJK", s: "Mengatur dan mengawasi aset keuangan digital sejak 10 Januari 2025" }, saham: { n: "OJK", s: "Mengatur dan mengawasi pasar modal" }, t: "Regulator yang memberi izin dan mengawasi seluruh pelaku di bawahnya." },
-  { id: "bursa", kripto: { n: "Bursa: PT Central Finansial X (CFX)", s: "Menetapkan daftar aset yang boleh diperdagangkan dan menerima laporan transaksi pedagang" }, saham: { n: "Bursa Efek Indonesia (BEI)", s: "Mempertemukan order beli dan jual saham" }, t: "Pengelola pasar. Di pasar saham, order bertemu di bursa. Di pasar kripto, order umumnya bertemu di order book masing-masing pedagang, lalu dilaporkan ke bursa." },
-  { id: "kliring", kripto: { n: "Kliring: PT Kliring Komoditi Indonesia (KKI)", s: "Menjamin dan menyelesaikan transaksi perdagangan aset keuangan digital" }, saham: { n: "KPEI", s: "Kliring dan penjaminan penyelesaian transaksi bursa" }, t: "Lembaga yang memastikan setiap transaksi benar-benar terselesaikan: aset dan dana berpindah sesuai kesepakatan." },
-  { id: "kustodian", kripto: { n: "Kustodian: PT Kustodian Koin Indonesia (ICC) dan PT Tennet Depository Indonesia", s: "Menyimpan aset kripto nasabah yang dititipkan pedagang" }, saham: { n: "KSEI", s: "Penyimpanan dan penyelesaian efek secara elektronik" }, t: "Tempat penyimpanan aset yang terpisah dari pedagang, supaya aset nasabah tidak tercampur dengan aset perusahaan. Wallet kustodian inilah yang perlu diberi label agar arusnya terbaca sebagai arus exchange lokal." },
-  { id: "pedagang", kripto: { n: "Pedagang: PAKD dan calon PAKD", s: "Indodax, Tokocrypto, Pintu, Reku, dan lainnya yang melayani nasabah" }, saham: { n: "Perusahaan efek (broker)", s: "Menerima order investor dan meneruskannya ke bursa" }, t: "Pintu masuk nasabah. Pedagang melakukan KYC, menerima setoran rupiah, menjalankan aplikasi jual-beli, dan memungut PPh final." },
-  { id: "penunjang", kripto: { n: "Bank penyimpan dana dan penyedia jasa pembayaran", s: "Menyimpan dana rupiah nasabah secara terpisah dan memproses setoran" }, saham: { n: "Bank RDN", s: "Rekening dana nasabah investor" }, t: "Dana rupiah nasabah disimpan di bank yang ditunjuk, terpisah dari rekening operasional pedagang." },
+  { id: "bursa", kripto: { n: "Bursa: CFX dan ICEX", s: "PT Central Finansial X dan PT Fortuna Integritas Mandiri (berizin 5 Januari 2026)" }, saham: { n: "Bursa Efek Indonesia (BEI)", s: "Mempertemukan order beli dan jual saham" }, t: "Pengelola pasar. Setiap bursa menetapkan daftar aset yang boleh diperdagangkan anggotanya dan menerima laporan transaksi. Di pasar saham, order bertemu di bursa. Di pasar kripto, order umumnya bertemu di order book masing-masing pedagang, lalu dilaporkan ke bursa tempat pedagang itu menjadi anggota." },
+  { id: "kliring", kripto: { n: "Kliring: KKI dan Pranata Karya Solusi", s: "PT Kliring Komoditi Indonesia dan PT Pranata Karya Solusi (berizin 2 Maret 2026)" }, saham: { n: "KPEI", s: "Kliring dan penjaminan penyelesaian transaksi bursa" }, t: "Lembaga yang menjamin setiap transaksi benar-benar terselesaikan, sekaligus tempat dana rupiah nasabah. Seluruh dana konsumen wajib disimpan di rekening terpisah yang ditempatkan di lembaga kliring, bukan di kas pedagang." },
+  { id: "kustodian", kripto: { n: "Kustodian: ICC dan Arganis", s: "PT Kustodian Koin Indonesia dan PT Arganis Konsultindo Utama (berizin 2 Maret 2026)" }, saham: { n: "KSEI", s: "Penyimpanan dan penyelesaian efek secara elektronik" }, t: "Tempat penyimpanan aset kripto nasabah yang terpisah dari pedagang. Pedagang paling banyak boleh menyimpan sendiri 30% aset kripto konsumen; sisanya, sedikitnya 70%, wajib berada di kustodian. Izin kustodian PT Tennet Depository Indonesia dicabut OJK pada 12 Maret 2026." },
+  { id: "pedagang", kripto: { n: "Pedagang: 28 PAKD", s: "Indodax, Tokocrypto, Pintu, Reku, dan lainnya (per September 2026)" }, saham: { n: "Perusahaan efek (broker)", s: "Menerima order investor dan meneruskannya ke bursa" }, t: "Pintu masuk nasabah. Pedagang melakukan KYC, menjalankan aplikasi dan order book, memungut PPh final, dan memegang sebagian kecil aset di hot wallet untuk melayani penarikan." },
+  { id: "penunjang", kripto: { n: "Penyedia jasa pembayaran dan bank penyimpan dana", s: "Lembaga penunjang yang disetujui OJK" }, saham: { n: "Bank RDN", s: "Rekening dana nasabah investor" }, t: "Penyedia jasa pembayaran memproses setoran dan penarikan rupiah, misalnya lewat virtual account. Bank penyimpan dana konsumen menyimpan rekening terpisah yang dikelola untuk kepentingan lembaga kliring." },
   { id: "nasabah", kripto: { n: "Nasabah (20,19 juta per Desember 2025)", s: "Membeli, menjual, menyetor, dan menarik aset kripto" }, saham: { n: "Investor", s: "Membeli dan menjual saham lewat broker" }, t: "Pemilik akhir aset. Di kripto, nasabah juga bisa menarik asetnya ke wallet pribadi atau ke exchange luar negeri, sesuatu yang tidak mungkin dilakukan dengan saham di KSEI. Celah inilah yang diukur situs ini." },
 ];
 
@@ -163,7 +163,7 @@ export function ekosistemSro(wadah) {
     diag.replaceChildren(
       el("div", { class: "baris-sro atas" }, kotakPeran(P.regulator)),
       el("div", { class: "garis-sro", "aria-hidden": "true" }),
-      el("div", { class: "kelompok-sro" }, el("span", { class: "label-sro" }, S.mode === "kripto" ? "Infrastruktur pasar (bursa, kliring, kustodian)" : "Self-regulatory organization (SRO)"),
+      el("div", { class: "kelompok-sro" }, el("span", { class: "label-sro" }, S.mode === "kripto" ? "Infrastruktur pasar: masing-masing dua lembaga" : "Self-regulatory organization (SRO)"),
         el("div", { class: "baris-sro tiga" }, kotakPeran(P.bursa), kotakPeran(P.kliring), kotakPeran(P.kustodian))),
       el("div", { class: "garis-sro", "aria-hidden": "true" }),
       el("div", { class: "baris-sro dua" }, kotakPeran(P.pedagang), kotakPeran(P.penunjang)),
@@ -184,20 +184,20 @@ export function ekosistemSro(wadah) {
 
 const ALUR_SRO = [
   { j: "Setor rupiah", aktif: ["nasabah", "pjp", "bpdk", "kliring"],
-    t: "Nasabah mentransfer rupiah lewat virtual account yang disediakan penyedia jasa pembayaran. Dananya masuk ke rekening terpisah di bank penyimpan dana konsumen untuk kepentingan lembaga kliring, bukan ke kas pedagang. Dana itu tetap milik nasabah dan tidak boleh dipakai pedagang.",
+    t: "Nasabah mentransfer rupiah lewat virtual account dari penyedia jasa pembayaran. Seluruh dana konsumen (100%) wajib masuk ke rekening terpisah yang ditempatkan di lembaga kliring, di bank penyimpan dana konsumen, bukan ke kas pedagang. Dana itu tetap milik nasabah.",
     jejak: "Off-chain: mutasi rekening bank dan catatan saldo di aplikasi pedagang.", pajak: "Belum ada objek pajak; baru perpindahan dana." },
-  { j: "Pesan beli dicocokkan", aktif: ["nasabah", "pedagang"],
-    t: "Nasabah memasang order beli di aplikasi. Order itu bertemu order jual di order book pedagang, atau dilayani pedagang sendiri. Pada tahap ini tidak ada satu pun transaksi blockchain: yang berubah hanya baris di database pedagang.",
+  { j: "Order dicocokkan: maker dan taker", aktif: ["nasabah", "pedagang"],
+    t: "Order book berisi order yang sudah menunggu dengan harga tertentu. Pemasangnya disebut maker karena menambah likuiditas. Nasabah yang menekan \"beli sekarang\" disebut taker: ordernya langsung mengambil order jual termurah yang tersedia. Market maker adalah pihak, sering perusahaan khusus, yang terus memasang order beli dan jual agar pasar tidak sepi. Pencocokan ini hanya mengubah database pedagang, belum ada transaksi blockchain.",
     jejak: "Off-chain: database order book pedagang.", pajak: "Pedagang memungut PPh Pasal 22 final atas penjualan aset kripto; tarifnya dibahas di halaman Potensi pajak." },
   { j: "Dilaporkan ke bursa", aktif: ["pedagang", "bursa"],
-    t: "Setiap transaksi dilaporkan ke bursa CFX. Bursa menetapkan daftar aset yang boleh diperdagangkan dan memantau kewajaran harga serta volume di semua pedagang.",
+    t: "Setiap transaksi dilaporkan ke bursa tempat pedagang menjadi anggota, yaitu CFX atau ICEX. Bursa menetapkan daftar aset yang boleh diperdagangkan dan memantau kewajaran harga serta volume.",
     jejak: "Off-chain: laporan transaksi pedagang ke bursa.", pajak: "Tidak ada pungutan tambahan di tahap ini." },
   { j: "Kliring dan penyelesaian", aktif: ["kliring", "bpdk", "kustodian", "pedagang"],
-    t: "Lembaga kliring KKI menjamin transaksi selesai: rupiah pembeli berpindah ke penjual di rekening terpisah, dan hak atas aset kripto berpindah ke pembeli. KKI, kustodian, dan bursa mencocokkan catatan mereka secara berkala.",
+    t: "Lembaga kliring (KKI atau Pranata Karya Solusi) menjamin transaksi selesai: rupiah pembeli berpindah ke penjual di rekening terpisah, dan hak atas aset kripto berpindah ke pembeli. Kliring, kustodian, dan bursa mencocokkan catatan mereka secara berkala.",
     jejak: "Off-chain: pembukuan kliring dan rekonsiliasi antarlembaga.", pajak: "Bukti potong PPh disusun dari catatan pedagang, bukan dari blockchain." },
-  { j: "Aset disimpan di kustodian", aktif: ["kustodian", "hot", "cold"],
-    t: "Koin yang sebenarnya ada di blockchain, di wallet milik pedagang dan kustodian. Sebagian besar disimpan kustodian; sisanya tinggal di hot wallet pedagang untuk melayani penarikan. Wallet ini menampung aset banyak nasabah sekaligus, jadi transfernya tidak menunjukkan nasabah tertentu.",
-    jejak: "On-chain: transfer gabungan antara hot wallet pedagang dan wallet kustodian.", pajak: "Transfer internal ini bukan transaksi jual-beli." },
+  { j: "Aset disimpan: 70% di kustodian", aktif: ["kustodian", "hot", "dingin", "cold"],
+    t: "Koin yang sebenarnya ada di blockchain, di wallet gabungan milik pedagang dan kustodian. Sedikitnya 70% aset kripto konsumen wajib disimpan kustodian (ICC atau Arganis). Pedagang boleh memegang paling banyak 30%, dan dari bagian itu sedikitnya 70% harus offline (cold wallet). Jadi yang online di hot wallet paling banyak sekitar 9% dari seluruh aset konsumen. Batas ini berlaku untuk saldo simpanan, bukan per transaksi.",
+    jejak: "On-chain: transfer gabungan antara hot wallet, cold wallet pedagang, dan wallet kustodian.", pajak: "Transfer internal ini bukan transaksi jual-beli." },
   { j: "Ditarik ke luar", aktif: ["nasabah", "hot", "pribadi", "luar"],
     t: "Ketika nasabah menarik asetnya, pedagang mengirim koin dari hot wallet ke alamat tujuan. Barulah di sini nasabah memegang private key sendiri. Tujuannya bisa wallet pribadi atau exchange luar negeri.",
     jejak: "On-chain: transfer keluar dari wallet pedagang. Inilah arus yang diukur situs ini.", pajak: "Penarikan bukan penjualan, tetapi aset yang keluar tidak lagi terpantau pemungut PPh dalam negeri." },
@@ -231,7 +231,7 @@ export function peragaAlurSro(figura) {
     const P = {
       nasabah: { x: W * 0.08, y: H * 0.36 }, pjp: { x: W * 0.19, y: H * 0.6 }, bpdk: { x: W * 0.42, y: H * 0.6 },
       pedagang: { x: W * 0.4, y: H * 0.28 }, bursa: { x: W * 0.73, y: H * 0.17 }, kliring: { x: W * 0.73, y: H * 0.42 }, kustodian: { x: W * 0.73, y: H * 0.63 },
-      hot: { x: W * 0.4, y: H * 0.88 }, cold: { x: W * 0.73, y: H * 0.88 }, pribadi: { x: W * 0.1, y: H * 0.88 }, luar: { x: W * 0.9, y: H * 0.88 },
+      hot: { x: W * 0.33, y: H * 0.88 }, dingin: { x: W * 0.52, y: H * 0.88 }, cold: { x: W * 0.73, y: H * 0.88 }, pribadi: { x: W * 0.1, y: H * 0.88 }, luar: { x: W * 0.9, y: H * 0.88 },
     };
     const redup = (id) => (aktif.has(id) ? 1 : 0.5);
     const simpul = (id, w, h, judul, sub, warna) => {
@@ -257,12 +257,12 @@ export function peragaAlurSro(figura) {
     const bw = 178 * kk, bh = 46 * kk;
     ctx.globalAlpha = redup("nasabah"); bulatan(ctx, P.nasabah.x, P.nasabah.y - 10 * kk, 9 * kk, WARNA.teks); kotak(ctx, P.nasabah.x - 13 * kk, P.nasabah.y + 2 * kk, 26 * kk, 16 * kk, 8, WARNA.teks); tulis(ctx, "Nasabah", P.nasabah.x, P.nasabah.y + 32 * kk, { ukuran: u, tebal: 700, warna: "#fff" }); ctx.globalAlpha = 1;
     simpul("pjp", 140 * kk, bh, "Jasa pembayaran", "virtual account", WARNA.fiat);
-    simpul("bpdk", bw, bh, "Bank penyimpan dana", "rekening terpisah", WARNA.fiat);
+    simpul("bpdk", bw, bh, "Bank penyimpan dana", "rekening terpisah kliring", WARNA.fiat);
     simpul("pedagang", 200 * kk, 54 * kk, "Pedagang (PAKD)", "aplikasi dan order book", WARNA.ungu);
-    simpul("bursa", bw, bh, "Bursa CFX", "daftar aset, pemantauan", WARNA.kuning);
-    simpul("kliring", bw, bh, "Kliring KKI", "penjaminan, penyelesaian", WARNA.fiat);
-    simpul("kustodian", bw, bh, "Kustodian", "ICC, Tennet", WARNA.kripto);
-    dompet("hot", "Hot wallet pedagang", WARNA.ungu); dompet("cold", "Wallet kustodian", WARNA.kripto);
+    simpul("bursa", bw, bh, "Bursa CFX / ICEX", "daftar aset, pemantauan", WARNA.kuning);
+    simpul("kliring", bw, bh, "Lembaga kliring", "KKI / Pranata, 100% dana", WARNA.fiat);
+    simpul("kustodian", bw, bh, "Kustodian", "ICC / Arganis, ≥70% aset", WARNA.kripto);
+    dompet("hot", "Hot wallet pedagang", WARNA.ungu); dompet("dingin", "Cold wallet pedagang", WARNA.ungu); dompet("cold", "Cold wallet kustodian", WARNA.kripto);
     dompet("pribadi", "Wallet pribadi", WARNA.keluar); dompet("luar", "Exchange luar negeri", WARNA.keluar);
     tulis(ctx, "OJK mengawasi semua pelaku di area ini", W - 20, 22, { ukuran: Math.max(10, 11 * k), rata: "right", warna: "rgba(220,230,242,.55)" });
     // gerak per langkah
@@ -271,12 +271,28 @@ export function peragaAlurSro(figura) {
       keping(sepanjang([P.nasabah, P.pjp, P.bpdk], f), "Rp", WARNA.fiat);
       if (f >= 1) ket("Dana nasabah terpisah dari kas pedagang", WARNA.fiat);
     } else if (S.i === 1) {
-      const yc = P.pedagang.y + 46 * kk;
-      const a = cair({ x: P.nasabah.x, y: yc }, { x: P.pedagang.x - 28 * kk, y: yc }, Math.min(1, f * 1.6));
-      kotak(ctx, a.x - 26 * kk, a.y - 9 * kk, 52 * kk, 18 * kk, 5, WARNA.fiat); tulis(ctx, "BELI", a.x, a.y, { ukuran: Math.max(9, 10 * kk), tebal: 800, warna: "#0B1B2E" });
-      const b = cair({ x: P.pedagang.x + 130 * kk, y: yc }, { x: P.pedagang.x + 28 * kk, y: yc }, Math.min(1, f * 1.6));
-      kotak(ctx, b.x - 26 * kk, b.y - 9 * kk, 52 * kk, 18 * kk, 5, WARNA.keluar); tulis(ctx, "JUAL", b.x, b.y, { ukuran: Math.max(9, 10 * kk), tebal: 800, warna: "#0B1B2E" });
-      if (f > 0.66) { const r = 30 * kk + 20 * kk * ((S.t * 1.5) % 1); ctx.globalAlpha = 1 - ((S.t * 1.5) % 1); bulatan(ctx, P.pedagang.x, yc, r, null, WARNA.kuning, 2); ctx.globalAlpha = 1; ket("Cocok di database pedagang. Blockchain belum tersentuh."); }
+      // order book kecil di samping pedagang: order jual (maker) menunggu, order beli (taker) datang
+      const rw = 120 * kk, rh = 14 * kk, ox = Math.max(P.nasabah.x + 30 * kk, P.pedagang.x - 100 * kk - rw - 30 * kk), oy = H * 0.1 + 20 * kk;
+      kotak(ctx, ox - 6, oy - 20 * kk, rw + 12, rh * 6 + 36 * kk, 8, "#0E2238", "rgba(255,255,255,.18)");
+      tulis(ctx, "Order book pedagang", ox + rw / 2, oy - 10 * kk, { ukuran: Math.max(9.5, 10.5 * k), tebal: 700, warna: WARNA.teks });
+      const jual = [["1.015", 0.4], ["1.010", 0.7], ["1.005", 1]], beli = [["1.000", 0.8], ["995", 0.5]];
+      const ambil = Math.min(1, Math.max(0, (f - 0.45) / 0.4));
+      jual.forEach(([h, w], i) => {
+        const y = oy + i * rh, hilang = i === 2 ? ambil : 0;
+        ctx.globalAlpha = 1 - hilang * 0.85;
+        kotak(ctx, ox + rw * (1 - w * 0.6), y + 1, rw * w * 0.6, rh - 2, 3, "rgba(228,106,46,.35)");
+        tulis(ctx, `jual ${h}`, ox + 4, y + rh / 2, { ukuran: Math.max(9, 9.5 * k), rata: "left", warna: "#FFB48A" });
+        ctx.globalAlpha = 1;
+      });
+      beli.forEach(([h, w], i) => {
+        const y = oy + (i + 3.4) * rh;
+        kotak(ctx, ox + rw * (1 - w * 0.6), y + 1, rw * w * 0.6, rh - 2, 3, "rgba(47,196,174,.3)");
+        tulis(ctx, `beli ${h}`, ox + 4, y + rh / 2, { ukuran: Math.max(9, 9.5 * k), rata: "left", warna: WARNA.fiat });
+      });
+      tulis(ctx, "order menunggu = maker", ox + rw / 2, oy + rh * 6 + 4 * kk, { ukuran: Math.max(9, 9.5 * k), warna: WARNA.teks2 });
+      const a = sepanjang([P.nasabah, { x: ox + rw + 50 * kk, y: oy + rh * 4 }, { x: ox + rw * 0.72, y: oy + rh * 2.5 }], Math.min(1, f * 1.8));
+      kotak(ctx, a.x - 30 * kk, a.y - 9 * kk, 60 * kk, 18 * kk, 5, WARNA.fiat); tulis(ctx, "BELI (taker)", a.x, a.y, { ukuran: Math.max(8.5, 9 * kk), tebal: 800, warna: "#0B1B2E" });
+      if (f > 0.85) ket("Taker mengambil order maker termurah. Blockchain belum tersentuh.");
     } else if (S.i === 2) {
       const q = cair(P.pedagang, P.bursa, f);
       kotak(ctx, q.x - 10 * kk, q.y - 13 * kk, 20 * kk, 26 * kk, 3, WARNA.teks); for (let i = 0; i < 3; i++) kotak(ctx, q.x - 6 * kk, q.y - 7 * kk + i * 6 * kk, 12 * kk, 2, 1, "#0B1B2E");
@@ -288,9 +304,26 @@ export function peragaAlurSro(figura) {
       for (const [a, b] of [[P.kliring, P.bpdk], [P.kliring, P.kustodian], [P.kliring, P.pedagang]]) partikel(ctx, cair(a, b, g), WARNA.fiat, 0.9, 2.6);
       if (f >= 1) ket("Hak atas koin berpindah lewat catatan, bukan lewat blockchain", WARNA.fiat);
     } else if (S.i === 4) {
-      for (let i = 0; i < 4; i++) { const t = Math.min(1, Math.max(0, f * 1.4 - i * 0.12)); if (t > 0 && t < 1) keping(cair(P.hot, P.cold, t), "₿", WARNA.kuning); }
-      kunci(P.cold.x + 18 * kk, P.cold.y - 18 * kk); kunci(P.hot.x + 18 * kk, P.hot.y - 18 * kk);
-      tulis(ctx, "private key dipegang lembaga", (P.hot.x + P.cold.x) / 2, P.hot.y + 30 * kk, { ukuran: Math.max(9.5, 10.5 * k), warna: WARNA.kuning });
+      for (let i = 0; i < 4; i++) { const t = Math.min(1, Math.max(0, f * 1.4 - i * 0.12)); if (t > 0 && t < 1) keping(cair(P.hot, i % 2 ? P.dingin : P.cold, t), "₿", WARNA.kuning); }
+      kunci(P.cold.x + 18 * kk, P.cold.y - 18 * kk); kunci(P.dingin.x + 18 * kk, P.dingin.y - 18 * kk); kunci(P.hot.x + 18 * kk, P.hot.y - 18 * kk);
+      // batang porsi simpanan
+      const bx = W * 0.13, by = H * 0.4, bwid = W * 0.44, bhgt = 16 * kk, u2 = lembut(Math.min(1, f * 1.2));
+      const bagian = [[0.7, WARNA.kripto, "Kustodian ≥70%"], [0.21, WARNA.ungu, "Cold pedagang"], [0.09, WARNA.keluar, "Hot ≤9%"]];
+      let x0 = bx;
+      kotak(ctx, bx - 10, by - 6 * kk, bwid + 20, bhgt + 52 * kk, 10, "#0E2238", "rgba(255,255,255,.16)");
+      x0 = bx;
+      for (const [p, w, n] of bagian) {
+        const lw = bwid * p * u2;
+        kotak(ctx, x0, by + 18 * kk, Math.max(0, lw - 2), bhgt, 4, w);
+        x0 += lw;
+      }
+      [[0, "Kustodian ≥70%"], [0.42, "Cold pedagang ≥21%"], [0.79, "Hot ≤9%"]].forEach(([px, n], i) => {
+        ctx.globalAlpha = Math.max(0, (u2 - 0.6) / 0.4);
+        bulatan(ctx, bx + bwid * px + 4, by + 18 * kk + bhgt + 12 * kk, 4, bagian[i][1]);
+        tulis(ctx, n, bx + bwid * px + 12, by + 18 * kk + bhgt + 12 * kk, { ukuran: Math.max(9, 9.5 * k), warna: WARNA.teks, rata: "left" });
+        ctx.globalAlpha = 1;
+      });
+      tulis(ctx, "Batas simpanan aset kripto konsumen", bx, by + 8 * kk, { ukuran: Math.max(9.5, 10.5 * k), tebal: 700, warna: WARNA.teks, rata: "left" });
       if (f >= 1) ket("Satu transfer gabungan mewakili aset banyak nasabah", WARNA.kripto);
     } else if (S.i === 5) {
       keping(sepanjang([P.hot, { x: (P.hot.x + P.pribadi.x) / 2, y: P.hot.y - 26 * kk }, P.pribadi], f), "₿", WARNA.kuning);
@@ -299,3 +332,123 @@ export function peragaAlurSro(figura) {
     }
   }, { rasio: (w, p) => (p ? 0.5 : w < 700 ? 0.7 : 0.56), tinggiMaya: 520, figura, lebarMin: 640 });
 }
+
+// ---------------------------------------------------------------------------
+// 7. Animasi: cara saldo dicatat (UTXO, akun, kontrak token, buku internal exchange)
+
+const MODEL_CATAT = [
+  { id: "utxo", n: "UTXO (Bitcoin)", t: "Tidak ada saldo per alamat. Yang ada adalah kepingan koin yang belum dibelanjakan (UTXO). Untuk membayar, kepingan lama dihabiskan seluruhnya sebagai input, lalu dibuat kepingan baru sebagai output: untuk penerima, kembalian untuk pengirim, dan sisanya menjadi biaya untuk penambang.",
+    analisis: "Satu transaksi bisa punya banyak pengirim dan penerima, jadi tidak ada pasangan tunggal. Input yang dibelanjakan bersama hampir pasti dikuasai pemilik yang sama; heuristik inilah yang dipakai situs ini untuk menemukan wallet exchange lain." },
+  { id: "akun", n: "Akun (Ethereum, TRON)", t: "Setiap alamat punya saldo seperti rekening. Transaksi mengurangi saldo pengirim, menambah saldo penerima, dan menaikkan nomor urut (nonce) pengirim supaya transaksi yang sama tidak bisa diulang.",
+    analisis: "Pengirim dan penerima selalu jelas, tetapi orang mudah membuat banyak alamat. Exchange membuat deposit address untuk tiap nasabah lalu menyapu saldonya ke hot wallet." },
+  { id: "token", n: "Saldo token di kontrak", t: "Token seperti USDT tidak benar-benar berada di wallet. Saldonya adalah catatan di dalam smart contract token: daftar alamat dan jumlahnya. Transfer berarti memanggil kontrak untuk memindahkan angka dari satu baris ke baris lain, lalu kontrak menyiarkan peristiwa Transfer.",
+    analisis: "Explorer dan situs ini membaca peristiwa Transfer itu. Penerbit bisa membekukan alamat atau mencetak token baru, karena kontraknya memberi wewenang itu." },
+  { id: "internal", n: "Buku internal exchange", t: "Di dalam exchange, saldo nasabah hanyalah baris di database perusahaan. Jual-beli, konversi, dan pemindahan antarnasabah cukup mengubah baris itu. Koin sebenarnya tetap diam di wallet gabungan exchange.",
+    analisis: "Tidak ada jejak on-chain sama sekali. Karena itu nilai transaksi exchange jauh lebih besar daripada arus on-chain, dan datanya hanya bisa diperoleh dari exchange atau regulator." },
+];
+
+export function peragaPencatatan(figura) {
+  const isi = bingkai(figura, { judul: "Empat cara saldo dicatat" });
+  const pilih = el("div", { class: "peraga-pilih", role: "tablist" });
+  const kanvas = el("canvas", { class: "peraga-kanvas", role: "img", "aria-label": "Animasi perbandingan model UTXO, akun, kontrak token, dan buku internal exchange" });
+  const ket = el("div", { class: "ket-catat", "aria-live": "polite" });
+  const S = { id: "utxo", t: 0 };
+  MODEL_CATAT.forEach((x, i) => pilih.append(el("button", { type: "button", role: "tab", "data-id": x.id, onclick: () => set(x.id) }, el("b", {}, String(i + 1)), x.n)));
+  isi.append(pilih, el("div", { class: "peraga-layar" }, kanvas), ket);
+  let pg;
+  const set = (id) => {
+    S.id = id; S.t = 0;
+    pilih.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.id === id)));
+    const x = MODEL_CATAT.find((m) => m.id === id);
+    ket.replaceChildren(el("div", {}, el("small", {}, "Cara kerja"), el("p", {}, x.t)), el("div", {}, el("small", {}, "Akibatnya bagi analisis"), el("p", {}, x.analisis)));
+    pg?.gambarUlang();
+  };
+  set("utxo");
+  const cair = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  pg = panggung(kanvas, (s, dt) => {
+    const { ctx, W, H, k } = s;
+    S.t += kurangi() ? 0 : dt;
+    ctx.clearRect(0, 0, W, H);
+    const kk = Math.max(0.8, k * 1.2), u = Math.max(11, 13 * k), kecil = Math.max(10, 11 * k);
+    const f = kurangi() ? 1 : lembut(Math.min(1, (S.t % 6) / 3.2));
+    const keping = (x, y, teks, warna, alfa = 1) => { ctx.globalAlpha = alfa; kotak(ctx, x - 44 * kk, y - 15 * kk, 88 * kk, 30 * kk, 15 * kk, warna); tulis(ctx, teks, x, y, { ukuran: kecil, tebal: 800, warna: "#0B1B2E" }); ctx.globalAlpha = 1; };
+    if (S.id === "utxo") {
+      const tx = { x: W * 0.5, y: H * 0.5 };
+      kotak(ctx, tx.x - 70 * kk, tx.y - 60 * kk, 140 * kk, 120 * kk, 12, "#12263F", "rgba(255,255,255,.2)");
+      tulis(ctx, "Transaksi", tx.x, tx.y - 42 * kk, { ukuran: u, tebal: 700, warna: "#fff" });
+      tulis(ctx, "input → output", tx.x, tx.y - 22 * kk, { ukuran: kecil, warna: WARNA.teks2 });
+      tulis(ctx, "Input milik Alice", W * 0.14, H * 0.18, { ukuran: kecil, warna: WARNA.teks2 });
+      const masuk = [[0.5, H * 0.35], [0.3, H * 0.62]];
+      masuk.forEach(([v, y]) => { if (f > 0.62) { keping(W * 0.14, y, `${v} BTC`, "rgba(245,197,66,.25)"); tulis(ctx, "terpakai", W * 0.14, y + 24 * kk, { ukuran: kecil, warna: WARNA.teks2 }); } });
+      masuk.forEach(([v, y], i) => {
+        const p = cair({ x: W * 0.14, y }, { x: tx.x - 40 * kk, y: tx.y - 4 * kk + i * 18 * kk }, Math.min(1, f * 1.6));
+        keping(p.x, p.y, `${v} BTC`, WARNA.kuning, f > 0.62 ? Math.max(0, 1 - (f - 0.62) * 4) : 1);
+      });
+      if (f > 0.5) {
+        const v = Math.min(1, (f - 0.5) / 0.45);
+        const keluar = [["0,6 BTC → Bob", H * 0.25, WARNA.fiat], ["0,19 BTC kembalian", H * 0.5, WARNA.kripto], ["0,01 biaya", H * 0.75, WARNA.ungu]];
+        keluar.forEach(([teks, y], i) => {
+          const p = cair({ x: tx.x + 40 * kk, y: tx.y }, { x: W * 0.84, y }, v);
+          ctx.globalAlpha = v; kotak(ctx, p.x - 66 * kk, p.y - 15 * kk, 132 * kk, 30 * kk, 15 * kk, keluar[i][2]); tulis(ctx, teks, p.x, p.y, { ukuran: kecil, tebal: 800, warna: "#0B1B2E" }); ctx.globalAlpha = 1;
+        });
+      }
+      tulis(ctx, "Kepingan lama habis dipakai; kepingan baru dibuat", W / 2, H * 0.94, { ukuran: u, tebal: 700, warna: WARNA.kuning });
+    } else if (S.id === "akun") {
+      const baris = [["Alice", 1.0, 0.39, 7, 8], ["Bob", 0.2, 0.8, 3, 3]];
+      const x0 = W * 0.18, y0 = H * 0.22, lw = W * 0.64, rh = 48 * kk;
+      kotak(ctx, x0, y0 - 34 * kk, lw, 34 * kk + rh * 2 + 8, 10, "#12263F", "rgba(255,255,255,.2)");
+      ["Alamat", "Saldo ETH", "Nonce"].forEach((h, i) => tulis(ctx, h, x0 + lw * (0.15 + i * 0.35), y0 - 16 * kk, { ukuran: kecil, warna: WARNA.teks2, tebal: 700 }));
+      baris.forEach(([n, a, b, na, nb], i) => {
+        const y = y0 + rh * i + rh / 2;
+        tulis(ctx, n, x0 + lw * 0.15, y, { ukuran: u, tebal: 700, warna: "#fff" });
+        const v = a + (b - a) * f;
+        tulis(ctx, v.toFixed(2).replace(".", ","), x0 + lw * 0.5, y, { ukuran: u, tebal: 800, warna: b < a ? "#FFB48A" : WARNA.fiat });
+        tulis(ctx, String(f > 0.5 ? nb : na), x0 + lw * 0.85, y, { ukuran: u, tebal: 700, warna: na !== nb && f > 0.5 ? WARNA.kuning : "#fff" });
+      });
+      const p = cair({ x: x0 + lw * 0.5, y: y0 + rh / 2 }, { x: x0 + lw * 0.5, y: y0 + rh * 1.5 }, Math.min(1, f * 1.3));
+      if (f < 0.95) { bulatan(ctx, p.x + 60 * kk, p.y, 7 * kk, WARNA.kuning); }
+      tulis(ctx, "Alice mengirim 0,6 ETH ke Bob (biaya 0,01 ETH)", W / 2, H * 0.78, { ukuran: u, warna: WARNA.teks });
+      tulis(ctx, "Saldo dikurangi dan ditambah; nonce pengirim naik satu", W / 2, H * 0.92, { ukuran: u, tebal: 700, warna: WARNA.kuning });
+    } else if (S.id === "token") {
+      const k0 = { x: W * 0.5, y: H * 0.46 };
+      kotak(ctx, k0.x - 150 * kk, k0.y - 90 * kk, 300 * kk, 170 * kk, 12, "#12263F", WARNA.ungu);
+      tulis(ctx, "Kontrak USDT", k0.x, k0.y - 70 * kk, { ukuran: u, tebal: 700, warna: "#fff" });
+      tulis(ctx, "balanceOf (daftar saldo)", k0.x, k0.y - 50 * kk, { ukuran: kecil, warna: WARNA.teks2 });
+      const rows = [["0xAlice…", 500, 400], ["0xBob…", 20, 120], ["0xLain…", 9000, 9000]];
+      rows.forEach(([n, a, b], i) => {
+        const y = k0.y - 22 * kk + i * 30 * kk;
+        tulis(ctx, n, k0.x - 100 * kk, y, { ukuran: kecil, rata: "left", warna: WARNA.teks });
+        const v = Math.round(a + (b - a) * f);
+        tulis(ctx, v.toLocaleString("id-ID"), k0.x + 100 * kk, y, { ukuran: kecil, tebal: 800, rata: "right", warna: b < a ? "#FFB48A" : b > a ? WARNA.fiat : WARNA.teks });
+      });
+      const dompetA = { x: W * 0.12, y: H * 0.46 };
+      bulatan(ctx, dompetA.x, dompetA.y, 18 * kk, "#0E2238", WARNA.kripto, 2);
+      tulis(ctx, "Wallet Alice", dompetA.x, dompetA.y + 32 * kk, { ukuran: kecil, warna: WARNA.teks });
+      const pang = cair({ x: dompetA.x + 20 * kk, y: dompetA.y }, { x: k0.x - 150 * kk, y: k0.y }, Math.min(1, f * 2));
+      kotak(ctx, pang.x - 46 * kk, pang.y - 11 * kk, 92 * kk, 22 * kk, 5, WARNA.kripto); tulis(ctx, "transfer(Bob,100)", pang.x, pang.y, { ukuran: Math.max(8.5, 9.5 * k), tebal: 700, warna: "#0B1B2E" });
+      if (f > 0.7) {
+        const e = cair({ x: k0.x + 150 * kk, y: k0.y }, { x: W * 0.88, y: k0.y }, Math.min(1, (f - 0.7) / 0.3));
+        kotak(ctx, e.x - 50 * kk, e.y - 12 * kk, 100 * kk, 24 * kk, 6, WARNA.kuning); tulis(ctx, "event Transfer", e.x, e.y, { ukuran: Math.max(9, 10 * k), tebal: 800, warna: "#0B1B2E" });
+      }
+      tulis(ctx, "Token tidak berpindah wallet; angka di kontrak yang berubah", W / 2, H * 0.94, { ukuran: u, tebal: 700, warna: WARNA.kuning });
+    } else {
+      const db = { x: W * 0.32, y: H * 0.42 }, ch = { x: W * 0.78, y: H * 0.42 };
+      kotak(ctx, db.x - 140 * kk, db.y - 80 * kk, 280 * kk, 160 * kk, 12, "#12263F", "rgba(255,255,255,.25)");
+      tulis(ctx, "Database exchange", db.x, db.y - 60 * kk, { ukuran: u, tebal: 700, warna: "#fff" });
+      const rows = [["Nasabah A", "Rp 10 jt", "0,05 BTC"], ["Nasabah B", "0,05 BTC", "Rp 10 jt"]];
+      rows.forEach(([n, a, b], i) => {
+        const y = db.y - 24 * kk + i * 40 * kk;
+        tulis(ctx, n, db.x - 110 * kk, y, { ukuran: kecil, rata: "left", warna: WARNA.teks });
+        ctx.globalAlpha = 1 - f; tulis(ctx, a, db.x + 110 * kk, y, { ukuran: kecil, tebal: 800, rata: "right", warna: WARNA.teks2 });
+        ctx.globalAlpha = f; tulis(ctx, b, db.x + 110 * kk, y, { ukuran: kecil, tebal: 800, rata: "right", warna: WARNA.fiat }); ctx.globalAlpha = 1;
+      });
+      kotak(ctx, ch.x - 95 * kk, ch.y - 80 * kk, 190 * kk, 160 * kk, 12, "rgba(76,155,255,.08)", "rgba(76,155,255,.45)");
+      tulis(ctx, "Blockchain", ch.x, ch.y - 60 * kk, { ukuran: u, tebal: 700, warna: WARNA.kripto });
+      bulatan(ctx, ch.x, ch.y, 20 * kk, "#0E2238", WARNA.ungu, 2);
+      tulis(ctx, "Wallet gabungan", ch.x, ch.y + 34 * kk, { ukuran: kecil, warna: WARNA.teks });
+      tulis(ctx, "saldo tetap", ch.x, ch.y + 52 * kk, { ukuran: kecil, tebal: 700, warna: WARNA.teks2 });
+      tulis(ctx, "Jual-beli antarnasabah cukup mengubah baris database", W / 2, H * 0.92, { ukuran: u, tebal: 700, warna: WARNA.kuning });
+    }
+  }, { rasio: (w, p) => (p ? 0.5 : w < 700 ? 0.68 : 0.42), tinggiMaya: 420, figura, lebarMin: 640 });
+}
+

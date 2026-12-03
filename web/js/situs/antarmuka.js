@@ -291,6 +291,7 @@ export async function statusData(cadanganIso) {
 // ---------------------------------------------------------------------------
 
 export function pasang({ halaman }) {
+  requestAnimationFrame(() => pasangMuncul());
   const [h, laci] = kepala(halaman);
   document.body.prepend(h, laci);
   document.body.append(kaki());
@@ -332,5 +333,24 @@ export function pasang({ halaman }) {
     if (!m || /label\/alamat\.json|harga\//.test(m[1])) return;
     e.preventDefault();
     location.href = `data.html?berkas=${encodeURIComponent(m[1])}`;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Kemunculan bertahap untuk kisi kartu saat pertama kali terlihat
+
+export function pasangMuncul(selektor = ".kisi-ikon > li, .kartu-guna > li, .tiga-sifat > li, .kisi-mitos > li, .tingkat-yakin > li, .banding-definisi > li, .bidang > li, .dua-catatan > div, .kisi-konsep > li, .porsi-simpan > div") {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  const el2 = [...document.querySelectorAll(selektor)];
+  const io = new IntersectionObserver((entri) => {
+    for (const e of entri) if (e.isIntersecting) { e.target.classList.add("muncul"); io.unobserve(e.target); }
+  }, { rootMargin: "0px 0px -8% 0px" });
+  el2.forEach((x) => {
+    const r = x.getBoundingClientRect();
+    if (r.top < innerHeight) return; // yang sudah terlihat saat halaman dibuka tidak dianimasikan
+    const urut = [...x.parentElement.children].indexOf(x);
+    x.style.setProperty("--tunda", `${Math.min(urut, 8) * 60}ms`);
+    x.classList.add("siap-muncul");
+    io.observe(x);
   });
 }
