@@ -88,12 +88,14 @@
     "min_transfer_terusan": 2
   },
   "anggaran": {
-    "dasar": "Batas panggilan per jalan harian, di bawah kuota paket gratis (Etherscan 100.000/hari, TronGrid sekitar 100.000/hari). Tahap A menarik dompet entitas; tahap B menafsirkan sampel pihak lawan. Pada tahap A, wallet Bitcoin ditarik lebih dulu dengan jatah menit_bitcoin agar tidak kehabisan waktu setelah EVM dan TRON. Bila kuota mempool habis, Bitcoin beralih ke blockchain.info sampai kuotanya sendiri habis.",
+    "dasar": "Batas panggilan per jalan harian, di bawah kuota paket gratis (Etherscan 100.000/hari, TronGrid sekitar 100.000/hari). Tahap A menarik dompet entitas; tahap B menafsirkan sampel pihak lawan. Pada tahap A, wallet Bitcoin ditarik lebih dulu dengan jatah menit_bitcoin agar tidak kehabisan waktu setelah EVM dan TRON. Untuk Bitcoin, panggilan dibagi bergiliran antara mempool.space dan blockstream.info (API Esplora yang sama, kuota masing-masing). Bila keduanya habis atau tak terjangkau, penarikan beralih ke blockchain.info (paket gratis 300 panggilan/hari, dibagi tahap A 180 dan tahap B 100), lalu ke BlockCypher (paket gratis tanpa token 100 panggilan/jam). Ketiganya membaca node Bitcoin penuh, dan txid yang sudah tercatat dilewati sehingga perpindahan penyedia tidak menggandakan transfer.",
     "tarik": {
       "etherscan": 40000,
       "trongrid": 40000,
       "mempool": 1500,
-      "blockchain_info": 1200,
+      "blockstream": 1500,
+      "blockchain_info": 180,
+      "blockcypher": 90,
       "menit": 210,
       "menit_bitcoin": 35
     },
@@ -101,7 +103,9 @@
       "etherscan": 12000,
       "trongrid": 12000,
       "mempool": 800,
-      "blockchain_info": 300,
+      "blockstream": 800,
+      "blockchain_info": 100,
+      "blockcypher": 90,
       "menit": 90
     }
   },

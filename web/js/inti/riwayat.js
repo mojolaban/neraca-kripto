@@ -33,27 +33,47 @@ export async function riwayatPihak({ rantai, alamat, aset, klien, halaman, kabar
       }
     }
   } else if (rantai === "bitcoin") {
-    let setelah;
+    // Esplora (mempool.space/blockstream.info) → blockchain.info → BlockCypher. Setiap cadangan
+    // mengulang dari tx terbaru, jadi hasil penyedia sebelumnya dibuang agar tidak ganda.
     const milik = new Set([alamat]);
-    try {
-      for (let i = 0; i < halaman * 4; i++) {
-        const txs = await klien.mp.txs(alamat, setelah);
-        out.push(...dariMempool(txs, milik));
-        kabar(out.length);
-        if (txs.length < 25) break;
-        setelah = txs[txs.length - 1].txid;
-      }
-    } catch (e) {
-      // Penyedia Esplora tak terjangkau atau kuotanya habis: ulangi dari awal lewat blockchain.info bila tersedia.
-      if (!klien.bci || !(e?.dapatDiulang || e?.status === "tak-terjangkau" || e?.status === "kuota")) throw e;
-      klien.saatBeralih?.(e);
-      out.length = 0;
-      for (let i = 0, offset = 0; i < halaman * 2; i++) {
-        const h = await klien.bci.rawaddr(alamat, offset);
-        out.push(...dariMempool(h.txs, milik));
-        kabar(out.length);
-        offset += h.txs.length;
-        if (h.txs.length < 50 || offset >= h.n_tx) break;
+    const bolehPindah = (e) => e?.dapatDiulang || e?.status === "tak-terjangkau" || e?.status === "kuota";
+    const tangga = [
+      ["Esplora", async () => {
+        let setelah;
+        for (let i = 0; i < halaman * 4; i++) {
+          const txs = await klien.mp.txs(alamat, setelah);
+          out.push(...dariMempool(txs, milik)); kabar(out.length);
+          if (txs.length < 25) break;
+          setelah = txs[txs.length - 1].txid;
+        }
+      }],
+      klien.bci && ["blockchain.info", async () => {
+        for (let i = 0, offset = 0; i < halaman * 2; i++) {
+          const h = await klien.bci.rawaddr(alamat, offset);
+          out.push(...dariMempool(h.txs, milik)); kabar(out.length);
+          offset += h.txs.length;
+          if (h.txs.length < 50 || offset >= h.n_tx) break;
+        }
+      }],
+      klien.bcy && ["BlockCypher", async () => {
+        const lihat = new Set();
+        let sebelum;
+        for (let i = 0; i < halaman * 2; i++) {
+          const h = await klien.bcy.alamat(alamat, sebelum);
+          const konf = h.txs.filter((t) => t.status.confirmed && !lihat.has(t.txid));
+          konf.forEach((t) => lihat.add(t.txid));
+          out.push(...dariMempool(konf, milik)); kabar(out.length);
+          if (!h.adaLagi || !konf.length) break;
+          const akhir = konf[konf.length - 1].status.block_height;
+          sebelum = konf[0].status.block_height === akhir ? akhir : akhir + 1;
+        }
+      }],
+    ].filter(Boolean);
+    for (let i = 0; i < tangga.length; i++) {
+      try { await tangga[i][1](); break; } catch (e) {
+        if (i === tangga.length - 1 || !bolehPindah(e)) throw e;
+        out.length = 0;
+        klien.saatBeralih?.(e, tangga[i + 1][0]);
       }
     }
   }
