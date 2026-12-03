@@ -53,9 +53,9 @@
       <section id="definisi">
         <h2>Dua definisi lintas negara</h2>
         <p>Literatur mengenal dua cara menentukan arus lintas negara, dan hasilnya bisa berbeda jauh. Situs ini menampilkan keduanya supaya pembaca bisa membandingkan sendiri.</p>
-        <ul>
-          <li><strong>A. Lokasi exchange.</strong> Seluruh arus antara exchange lokal berizin dan exchange yang beroperasi di luar negeri dihitung sebagai arus lintas negara. Lokasi exchange dijadikan proxy domisili, sesuai dengan salah satu pendekatan yang dibahas Cardozo dkk. (IMF WP/24/261). Kerangka yang mereka gunakan mendefinisikan arus kripto lintas negara sebagai perpindahan kepemilikan antara penduduk dan bukan penduduk.</li>
-          <li><strong>B. Domisili pengguna.</strong> Dana yang dipindahkan dari exchange lokal ke exchange luar negeri masih menjadi milik penduduk Indonesia apabila penggunanya adalah orang Indonesia. Oleh karena itu, arus dengan exchange luar negeri dikalikan dengan perkiraan porsi pengguna bukan penduduk Indonesia di exchange tersebut. Logika ini serupa dengan cara Chainalysis membagi nilai transaksi ke setiap negara berdasarkan sebaran traffic web masing-masing layanan.</li>
+        <ul class="banding-definisi">
+          <li><svg class="ilustrasi-def" viewBox="0 0 240 64" aria-hidden="true"><rect x="0" y="10" width="240" height="18" rx="5" class="ilus-keluar"/><text x="120" y="22" class="ilus-teks-terang">seluruh arus ke exchange luar negeri</text><text x="0" y="50" class="ilus-teks">Dihitung 100% sebagai lintas negara</text></svg><strong>A. Lokasi exchange.</strong> Seluruh arus antara exchange lokal berizin dan exchange yang beroperasi di luar negeri dihitung sebagai arus lintas negara. Lokasi exchange dijadikan proxy domisili, sesuai dengan salah satu pendekatan yang dibahas Cardozo dkk. (IMF WP/24/261). Kerangka yang mereka gunakan mendefinisikan arus kripto lintas negara sebagai perpindahan kepemilikan antara penduduk dan bukan penduduk.</li>
+          <li><svg class="ilustrasi-def" viewBox="0 0 240 64" aria-hidden="true"><defs><pattern id="arsir-def" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" class="ilus-arsir"/></pattern></defs><rect x="0" y="10" width="150" height="18" rx="5" class="ilus-keluar"/><rect x="152" y="10" width="88" height="18" rx="5" fill="url(#arsir-def)" class="ilus-bingkai"/><text x="75" y="22" class="ilus-teks-terang">pengguna asing</text><text x="196" y="22" class="ilus-teks">pengguna ID</text><text x="0" y="50" class="ilus-teks">Porsi pengguna Indonesia dikeluarkan</text></svg><strong>B. Domisili pengguna.</strong> Dana yang dipindahkan dari exchange lokal ke exchange luar negeri masih menjadi milik penduduk Indonesia apabila penggunanya adalah orang Indonesia. Oleh karena itu, arus dengan exchange luar negeri dikalikan dengan perkiraan porsi pengguna bukan penduduk Indonesia di exchange tersebut. Logika ini serupa dengan cara Chainalysis membagi nilai transaksi ke setiap negara berdasarkan sebaran traffic web masing-masing layanan.</li>
         </ul>
         <p>Nilai definisi A selalu sama dengan atau lebih besar dari definisi B. Selisihnya menggambarkan berapa banyak dana di exchange luar negeri yang kemungkinan masih milik penduduk Indonesia. Angka ini penting bagi pengawasan kepatuhan pajak, seperti diuraikan di halaman <a href="pajak.html">Potensi pajak</a>.</p>
       </section>
@@ -107,11 +107,11 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
 
       <section id="nilai">
         <h2>Valuasi</h2>
-        <ul>
-          <li>Harga harian dalam dolar AS diambil dari API harga terbuka DefiLlama sesuai tanggal transfer. Apabila harga pada tanggal tersebut tidak tersedia, pencarian dilakukan mundur paling jauh 7 hari.</li>
-          <li>Stablecoin dolar dinilai sebesar 1 dolar, sedangkan stablecoin rupiah dinilai berdasarkan kurs.</li>
-          <li>Kurs rupiah harian diambil dari Frankfurter, yang menerbitkan kurs acuan Bank Sentral Eropa. Kurs ini berbeda dengan kurs pajak yang ditetapkan Menteri Keuangan, sehingga penghitungan pajak tetap harus menggunakan kurs KMK.</li>
-          <li>Token di luar whitelist <a href="data/konfigurasi/aset.json">aset.json</a> tidak diberi nilai dan dicatat terpisah sebagai transfer tanpa data harga. Langkah ini mencegah token sampah atau token palsu menggelembungkan angka estimasi.</li>
+        <ul class="kisi-ikon dua">
+          <li><span class="lencana-ikon biru" data-ikon="grafik"></span><div>Harga harian dalam dolar AS diambil dari API harga terbuka DefiLlama sesuai tanggal transfer. Apabila harga pada tanggal tersebut tidak tersedia, pencarian dilakukan mundur paling jauh 7 hari.</div></li>
+          <li><span class="lencana-ikon hijau" data-ikon="koin"></span><div>Stablecoin dolar dinilai sebesar 1 dolar, sedangkan stablecoin rupiah dinilai berdasarkan kurs.</div></li>
+          <li><span class="lencana-ikon ungu" data-ikon="globe"></span><div>Kurs rupiah harian diambil dari Frankfurter, yang menerbitkan kurs acuan Bank Sentral Eropa. Kurs ini berbeda dengan kurs pajak yang ditetapkan Menteri Keuangan, sehingga penghitungan pajak tetap harus menggunakan kurs KMK.</div></li>
+          <li><span class="lencana-ikon oranye" data-ikon="perisai"></span><div>Token di luar whitelist <a href="data/konfigurasi/aset.json">aset.json</a> tidak diberi nilai dan dicatat terpisah sebagai transfer tanpa data harga. Langkah ini mencegah token sampah atau token palsu menggelembungkan angka estimasi.</div></li>
         </ul>
       </section>
 
@@ -140,13 +140,13 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
       <section id="analisis">
         <h2>Analisis lanjutan</h2>
         <p>Halaman <a href="analisis.html">Analisis</a> dihitung langsung di browser dari berkas <code>arus.json</code>, yaitu agregat bulanan menurut exchange lokal, chain, dan counterparty. Berkas ini tidak memuat alamat individual.</p>
-        <ul>
-          <li><strong>Unit analisis</strong> meliputi exchange lokal, counterparty berlabel, negara exchange luar negeri, chain, kategori aset, bulan, dan periode kebijakan. Semua tampilan dapat disaring berdasarkan periode dan chain.</li>
-          <li><strong>Peta jaringan</strong> berbentuk graf bipartit antara exchange lokal dan counterparty, dengan bobot berupa nilai transfer. Metrik yang dihitung meliputi jumlah node, kepadatan (perbandingan antara hubungan yang ada dan hubungan yang mungkin), Herfindahl–Hirschman Index (HHI) counterparty, porsi lima counterparty terbesar, hubungan dua arah (exchange luar negeri yang menerima sekaligus mengirim dana), dan arus neto.</li>
-          <li><strong>Konsentrasi</strong> diukur dengan HHI tahunan menggunakan ambang yang lazim dipakai. Nilai di bawah 1.500 tergolong tidak terkonsentrasi, 1.500–2.500 tergolong sedang, dan di atas 2.500 tergolong sangat terkonsentrasi.</li>
-          <li><strong>Periodisasi</strong> membagi data ke dalam lima periode kebijakan yang tidak saling tumpang tindih. Kelimanya adalah masa sebelum aturan teknis Bappebti, era Bappebti sebelum pajak final, masa PMK 68/2022 yang dilanjutkan PMK 81/2024 (PPh final 0,1% dan PPN), masa peralihan pengawasan ke OJK, serta masa PMK 50/2025 (PPh 0,21% melalui exchange lokal dan 1% melalui platform luar negeri). Rata-rata bulanan dihitung dari bulan kalender yang beririsan dengan data, supaya periode panjang dan pendek bisa dibandingkan. Peristiwa penting di pasar global, seperti halving, runtuhnya Terra/LUNA, kebangkrutan FTX, dan persetujuan ETF Bitcoin spot, ditandai sebagai konteks.</li>
-          <li><strong>Komposisi aset</strong> mengelompokkan nilai transfer menjadi stablecoin USD, stablecoin rupiah, BTC, ETH, dan token lainnya.</li>
-          <li><strong>Paparan risiko</strong> mencatat transfer dengan alamat dalam daftar sanksi OFAC atau darklist phishing sebagai kategori tersendiri, lengkap dengan bulan pertama dan terakhir ditemukannya kecocokan.</li>
+        <ul class="kisi-ikon dua">
+          <li><span class="lencana-ikon biru" data-ikon="target"></span><div><strong>Unit analisis</strong> meliputi exchange lokal, counterparty berlabel, negara exchange luar negeri, chain, kategori aset, bulan, dan periode kebijakan. Semua tampilan dapat disaring berdasarkan periode dan chain.</div></li>
+          <li><span class="lencana-ikon ungu" data-ikon="jaringan"></span><div><strong>Peta jaringan</strong> berbentuk graf bipartit antara exchange lokal dan counterparty, dengan bobot berupa nilai transfer. Metrik yang dihitung meliputi jumlah node, kepadatan (perbandingan antara hubungan yang ada dan hubungan yang mungkin), Herfindahl–Hirschman Index (HHI) counterparty, porsi lima counterparty terbesar, hubungan dua arah (exchange luar negeri yang menerima sekaligus mengirim dana), dan arus neto.</div></li>
+          <li><span class="lencana-ikon oranye" data-ikon="lapis"></span><div><strong>Konsentrasi</strong> diukur dengan HHI tahunan menggunakan ambang yang lazim dipakai. Nilai di bawah 1.500 tergolong tidak terkonsentrasi, 1.500–2.500 tergolong sedang, dan di atas 2.500 tergolong sangat terkonsentrasi.</div></li>
+          <li><span class="lencana-ikon hijau" data-ikon="kalender"></span><div><strong>Periodisasi</strong> membagi data ke dalam lima periode kebijakan yang tidak saling tumpang tindih. Kelimanya adalah masa sebelum aturan teknis Bappebti, era Bappebti sebelum pajak final, masa PMK 68/2022 yang dilanjutkan PMK 81/2024 (PPh final 0,1% dan PPN), masa peralihan pengawasan ke OJK, serta masa PMK 50/2025 (PPh 0,21% melalui exchange lokal dan 1% melalui platform luar negeri). Rata-rata bulanan dihitung dari bulan kalender yang beririsan dengan data, supaya periode panjang dan pendek bisa dibandingkan. Peristiwa penting di pasar global, seperti halving, runtuhnya Terra/LUNA, kebangkrutan FTX, dan persetujuan ETF Bitcoin spot, ditandai sebagai konteks.</div></li>
+          <li><span class="lencana-ikon biru" data-ikon="koin"></span><div><strong>Komposisi aset</strong> mengelompokkan nilai transfer menjadi stablecoin USD, stablecoin rupiah, BTC, ETH, dan token lainnya.</div></li>
+          <li><span class="lencana-ikon merah" data-ikon="peringatan"></span><div><strong>Paparan risiko</strong> mencatat transfer dengan alamat dalam daftar sanksi OFAC atau darklist phishing sebagai kategori tersendiri, lengkap dengan bulan pertama dan terakhir ditemukannya kecocokan.</div></li>
         </ul>
         <div class="sorotan waspada"><p>Perbandingan antarperiode hanya menggambarkan. Perubahan arus setelah sebuah aturan berlaku bisa saja dipicu harga pasar, perubahan cakupan data, atau peristiwa global. Untuk membuktikan sebab-akibat diperlukan desain penelitian tersendiri, misalnya difference-in-differences dengan kelompok pembanding.</p></div>
       </section>
@@ -155,28 +155,29 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
         <h2>Rentang dan keyakinan</h2>
         <p>Setiap tahun memiliki tiga skenario. Skenario rendah menghasilkan arus lintas negara yang paling kecil. Pada skenario ini, peluang domisili Indonesia dan porsi pengguna Indonesia di exchange luar negeri diatur pada nilai tertinggi, kemudian rasio sampel dikurangi 1,645 standard error. Skenario tinggi berlaku sebaliknya. Rentang ini sudah memperhitungkan galat sampling dan ketidakpastian asumsi, tetapi belum memperhitungkan kemungkinan label yang keliru.</p>
         <p>Setiap kesimpulan tahunan menyimpan evidence hash (SHA-256 atas seluruh input yang digunakan), daftar heuristik, dan salah satu dari tiga tingkat keyakinan berikut.</p>
-        <ul>
-          <li><strong>Tinggi</strong> apabila seluruh rasio berasal dari sampel lengkap dengan sedikitnya 60 counterparty.</li>
-          <li><strong>Sedang</strong> apabila sebagian rasio berasal dari sampel.</li>
-          <li><strong>Rendah</strong> apabila rasio berasal dari prior.</li>
+        <ul class="tingkat-yakin">
+          <li class="tinggi"><span class="meter-yakin" aria-hidden="true"><i></i><i></i><i></i></span><strong>Tinggi</strong><p>Seluruh rasio berasal dari sampel lengkap dengan sedikitnya 60 counterparty.</p></li>
+          <li class="sedang"><span class="meter-yakin" aria-hidden="true"><i></i><i></i><i></i></span><strong>Sedang</strong><p>Sebagian rasio berasal dari sampel.</p></li>
+          <li class="rendah"><span class="meter-yakin" aria-hidden="true"><i></i><i></i><i></i></span><strong>Rendah</strong><p>Rasio berasal dari prior.</p></li>
         </ul>
       </section>
 
       <section id="batas">
         <h2>Keterbatasan</h2>
-        <ul>
-          <li><strong>Label wallet exchange lokal masih sedikit.</strong> Label terbuka baru mencakup sebagian kecil wallet milik exchange berizin. Selama daftar wallet belum dilengkapi, misalnya melalui permintaan data kepada exchange atau OJK yang kemudian dimasukkan ke <code>alamat-manual.csv</code>, estimasi ini masih merupakan batas bawah.</li>
-          <li><strong>Transfer lintas negara antar-wallet pribadi</strong> yang tidak pernah melibatkan exchange lokal tidak dapat diamati dari lapisan L1. Arus semacam ini hanya dapat didekati dengan metode alokasi seperti yang digunakan Chainalysis terhadap arus global, dan tidak dihitung di sini.</li>
-          <li><strong>Sejumlah chain belum tercakup.</strong> BNB Chain, Solana, Base, dan chain lainnya memerlukan API berbayar atau penyedia data lain, padahal sebagian arus dari dan ke Indonesia, terutama USDT, mengalir melalui chain-chain tersebut.</li>
-          <li><strong>Exchange luar negeri yang memiliki afiliasi lokal</strong>, misalnya melalui kepemilikan atau kustodian bersama, membuat batas antara arus domestik dan lintas negara menjadi kabur. Status setiap entitas dicatat dalam <a href="data/konfigurasi/entitas.json">entitas.json</a>.</li>
-          <li><strong>Model UTXO pada Bitcoin</strong> tidak mengenal pasangan pengirim dan penerima tunggal. Untuk arus masuk bersih, counterparty diambil dari input pertama milik pihak luar, sedangkan untuk arus keluar bersih diambil dari output terbesar milik pihak luar.</li>
-          <li><strong>Label OSINT</strong> seperti etherscan-labels merupakan salinan data tahun 2023, sedangkan darklist dihimpun oleh komunitas. Keduanya dapat sudah usang atau keliru, sehingga diberi tingkat keyakinan sedang.</li>
+        <ul class="kisi-ikon dua">
+          <li><span class="lencana-ikon oranye" data-ikon="label"></span><div><strong>Label wallet exchange lokal masih sedikit.</strong> Label terbuka baru mencakup sebagian kecil wallet milik exchange berizin. Selama daftar wallet belum dilengkapi, misalnya melalui permintaan data kepada exchange atau OJK yang kemudian dimasukkan ke <code>alamat-manual.csv</code>, estimasi ini masih merupakan batas bawah.</div></li>
+          <li><span class="lencana-ikon ungu" data-ikon="dompet"></span><div><strong>Transfer lintas negara antar-wallet pribadi</strong> yang tidak pernah melibatkan exchange lokal tidak dapat diamati dari lapisan L1. Arus semacam ini hanya dapat didekati dengan metode alokasi seperti yang digunakan Chainalysis terhadap arus global, dan tidak dihitung di sini.</div></li>
+          <li><span class="lencana-ikon biru" data-ikon="rantai"></span><div><strong>Sejumlah chain belum tercakup.</strong> BNB Chain, Solana, Base, dan chain lainnya memerlukan API berbayar atau penyedia data lain, padahal sebagian arus dari dan ke Indonesia, terutama USDT, mengalir melalui chain-chain tersebut.</div></li>
+          <li><span class="lencana-ikon oranye" data-ikon="gedung"></span><div><strong>Exchange luar negeri yang memiliki afiliasi lokal</strong>, misalnya melalui kepemilikan atau kustodian bersama, membuat batas antara arus domestik dan lintas negara menjadi kabur. Status setiap entitas dicatat dalam <a href="data/konfigurasi/entitas.json">entitas.json</a>.</div></li>
+          <li><span class="lencana-ikon biru" data-ikon="acak"></span><div><strong>Model UTXO pada Bitcoin</strong> tidak mengenal pasangan pengirim dan penerima tunggal. Untuk arus masuk bersih, counterparty diambil dari input pertama milik pihak luar, sedangkan untuk arus keluar bersih diambil dari output terbesar milik pihak luar.</div></li>
+          <li><span class="lencana-ikon merah" data-ikon="kabut"></span><div><strong>Label OSINT</strong> seperti etherscan-labels merupakan salinan data tahun 2023, sedangkan darklist dihimpun oleh komunitas. Keduanya dapat sudah usang atau keliru, sehingga diberi tingkat keyakinan sedang.</div></li>
         </ul>
       </section>
 
       <section id="privasi">
         <h2>Privasi</h2>
-        <p>Semua input berasal dari blockchain publik dan sumber terbuka. Situs ini tidak memakai dan tidak menerbitkan data wajib pajak. Alamat wallet pribadi tanpa label hanya disimpan di cache kerja untuk sampling dan tidak pernah diterbitkan. Yang terbit hanya agregat, rasio, dan label alamat layanan dari sumber terbuka.</p>
+        <div class="kartu-privasi"><span class="lencana-ikon hijau" data-ikon="perisai"></span><div><p>Semua input berasal dari blockchain publik dan sumber terbuka. Situs ini tidak memakai dan tidak menerbitkan data wajib pajak. Alamat wallet pribadi tanpa label hanya disimpan di cache kerja untuk sampling dan tidak pernah diterbitkan. Yang terbit hanya agregat, rasio, dan label alamat layanan dari sumber terbuka.</p>
+          <ul class="keping-privasi"><li data-ikon="centang">Tanpa data wajib pajak</li><li data-ikon="centang">Alamat pribadi tidak diterbitkan</li><li data-ikon="centang">Yang terbit: agregat, rasio, label layanan</li></ul></div></div>
       </section>
 
       <section id="pembaruan">

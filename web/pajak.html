@@ -249,14 +249,14 @@ s     = porsi nilai transaksi berupa penjualan</div>
         <h2>Mixer dan pengaburan jejak</h2>
         <p>Sebagian pengguna berusaha memutus jejak antara asal dan tujuan dana. Pengaburan seperti ini tidak selalu berarti pelanggaran, karena ada yang memakainya demi privasi. Namun bagi pengawas, ini tanda bahwa penelusuran perlu lebih hati-hati.</p>
         <figure class="peraga" id="peraga-kabur" aria-label="Peragaan teknik pengaburan jejak"></figure>
-        <dl class="glosarium teknik">
-          <dt>Mixer</dt><dd>Layanan yang mengumpulkan dana dari banyak pengguna lalu mengeluarkannya kembali ke alamat baru, sehingga hubungan antara pengirim dan penerima sulit dilacak. Contoh yang paling dikenal adalah Tornado Cash di Ethereum. OFAC memasukkan Tornado Cash ke dalam daftar sanksi pada 8 Agustus 2022, kemudian mencabutnya pada 21 Maret 2025 setelah pengadilan banding AS memutuskan bahwa smart contract yang tidak dapat diubah tidak dapat dikenai sanksi sebagai properti.</dd>
-          <dt>CoinJoin</dt><dd>Teknik di Bitcoin yang menggabungkan input dari banyak pengguna ke dalam satu transaksi dengan output bernilai sama, sehingga pemilik setiap output sulit ditentukan.</dd>
-          <dt>Privacy coin</dt><dd>Aset kripto seperti Monero yang menyembunyikan pengirim, penerima, dan nilai transaksi secara bawaan. Transaksinya tidak dapat ditelusuri dengan cara yang sama seperti Bitcoin atau Ethereum.</dd>
-          <dt>Chain-hopping</dt><dd>Memindahkan dana dari satu chain ke chain lain melalui bridge, misalnya dari Ethereum ke TRON, sehingga penelusuran harus berpindah ke blockchain yang berbeda.</dd>
-          <dt>Swap di DEX</dt><dd>Menukar satu token dengan token lain di bursa terdesentralisasi tanpa KYC. Jejaknya tetap tercatat di blockchain, tetapi jenis aset yang ditelusuri berubah.</dd>
-          <dt>Peel chain dan wallet berlapis</dt><dd>Memecah dana ke banyak alamat secara berantai dalam jumlah kecil. Pola ini memperpanjang penelusuran, tetapi bentuknya yang khas justru mudah dikenali.</dd>
-        </dl>
+        <ul class="kisi-ikon dua teknik">
+          <li><span class="lencana-ikon merah" data-ikon="acak"></span><div><strong>Mixer</strong> Layanan yang mengumpulkan dana dari banyak pengguna lalu mengeluarkannya kembali ke alamat baru, sehingga hubungan antara pengirim dan penerima sulit dilacak. Contoh yang paling dikenal adalah Tornado Cash di Ethereum. OFAC memasukkan Tornado Cash ke dalam daftar sanksi pada 8 Agustus 2022, kemudian mencabutnya pada 21 Maret 2025 setelah pengadilan banding AS memutuskan bahwa smart contract yang tidak dapat diubah tidak dapat dikenai sanksi sebagai properti.</div></li>
+          <li><span class="lencana-ikon oranye" data-ikon="tukar"></span><div><strong>CoinJoin</strong> Teknik di Bitcoin yang menggabungkan input dari banyak pengguna ke dalam satu transaksi dengan output bernilai sama, sehingga pemilik setiap output sulit ditentukan.</div></li>
+          <li><span class="lencana-ikon ungu" data-ikon="topeng"></span><div><strong>Privacy coin</strong> Aset kripto seperti Monero yang menyembunyikan pengirim, penerima, dan nilai transaksi secara bawaan. Transaksinya tidak dapat ditelusuri dengan cara yang sama seperti Bitcoin atau Ethereum.</div></li>
+          <li><span class="lencana-ikon biru" data-ikon="jembatan"></span><div><strong>Chain-hopping</strong> Memindahkan dana dari satu chain ke chain lain melalui bridge, misalnya dari Ethereum ke TRON, sehingga penelusuran harus berpindah ke blockchain yang berbeda.</div></li>
+          <li><span class="lencana-ikon hijau" data-ikon="tukar"></span><div><strong>Swap di DEX</strong> Menukar satu token dengan token lain di bursa terdesentralisasi tanpa KYC. Jejaknya tetap tercatat di blockchain, tetapi jenis aset yang ditelusuri berubah.</div></li>
+          <li><span class="lencana-ikon oranye" data-ikon="lapis"></span><div><strong>Peel chain dan wallet berlapis</strong> Memecah dana ke banyak alamat secara berantai dalam jumlah kecil. Pola ini memperpanjang penelusuran, tetapi bentuknya yang khas justru mudah dikenali.</div></li>
+        </ul>
         <p>Situs ini membantu mengenali pola tersebut dalam tiga cara. Transfer yang melibatkan bridge, protokol DeFi, dan mixer dipisahkan ke dalam kategori protokol dan tidak dihitung sebagai arus lintas negara. Alamat yang terdapat dalam daftar sanksi OFAC dan darklist phishing dilaporkan tersendiri di bagian paparan risiko pada halaman <a href="analisis.html#risiko">Analisis</a>. Halaman <a href="jelajah.html">Cek Wallet</a> menampilkan counterparty sebuah alamat beserta labelnya, sehingga interaksi dengan mixer atau bridge dapat langsung terlihat.</p>
       </section>
 
@@ -286,17 +286,14 @@ s     = porsi nilai transaksi berupa penjualan</div>
 
       <section id="peran">
         <h2>Peran situs ini</h2>
-        <p>Situs ini titik awal analisis, bukan alat penetapan pajak. Tabel berikut merangkum kegunaan tiap bagian bagi petugas pajak.</p>
-        <div class="gulir"><table class="data">
-          <thead><tr><th>Bagian</th><th>Kegunaan</th></tr></thead>
-          <tbody>
-            <tr><td class="nama"><a href="./">Ringkasan</a></td><td>Mengetahui besarnya arus kripto lintas negara setiap tahun beserta rentang ketidakpastiannya, sebagai bahan perencanaan pengawasan dan kajian kebijakan.</td></tr>
-            <tr><td class="nama"><a href="analisis.html">Analisis</a></td><td>Mengenali exchange luar negeri dan negara tujuan yang paling banyak menerima dana dari Indonesia, untuk menentukan prioritas permintaan informasi ke negara mitra.</td></tr>
-            <tr><td class="nama">Potensi pajak</td><td>Memperkirakan ruang pengawasan atas transaksi di platform luar negeri, membandingkan penerimaan dengan nilai transaksi, dan memetakan skenario kripto ke setiap proses bisnis DJP.</td></tr>
-            <tr><td class="nama"><a href="jelajah.html">Cek Wallet</a></td><td>Memeriksa counterparty sebuah alamat, mengenali deposit address exchange, dan memperkirakan zona waktu pemiliknya.</td></tr>
-            <tr><td class="nama"><a href="metodologi.html">Metodologi</a></td><td>Memahami asumsi dan keterbatasan estimasi sebelum angkanya dipakai dalam dokumen dinas.</td></tr>
-          </tbody>
-        </table></div>
+        <p>Situs ini titik awal analisis, bukan alat penetapan pajak. Berikut kegunaan tiap bagian bagi petugas pajak.</p>
+        <ul class="kartu-guna">
+          <li><a href="./"><span class="lencana-ikon biru" data-ikon="grafik"></span><b>Ringkasan</b><span>Mengetahui besarnya arus kripto lintas negara setiap tahun beserta rentangnya, sebagai bahan perencanaan pengawasan dan kajian kebijakan.</span></a></li>
+          <li><a href="analisis.html"><span class="lencana-ikon ungu" data-ikon="jaringan"></span><b>Analisis</b><span>Mengenali exchange luar negeri dan negara tujuan yang paling banyak menerima dana dari Indonesia, untuk menentukan prioritas permintaan informasi ke negara mitra.</span></a></li>
+          <li><a href="#simulasi"><span class="lencana-ikon hijau" data-ikon="pajak"></span><b>Potensi pajak</b><span>Memperkirakan ruang pengawasan atas transaksi di platform luar negeri, membandingkan penerimaan dengan nilai transaksi, dan memetakan skenario kripto ke proses bisnis DJP.</span></a></li>
+          <li><a href="jelajah.html"><span class="lencana-ikon biru" data-ikon="cari"></span><b>Cek Wallet</b><span>Memeriksa counterparty sebuah alamat, mengenali deposit address exchange, dan memperkirakan zona waktu pemiliknya.</span></a></li>
+          <li><a href="metodologi.html"><span class="lencana-ikon oranye" data-ikon="buku"></span><b>Metodologi</b><span>Memahami asumsi dan keterbatasan estimasi sebelum angkanya dipakai dalam dokumen dinas.</span></a></li>
+        </ul>
       </section>
 
       <aside class="tautan-rujukan">
