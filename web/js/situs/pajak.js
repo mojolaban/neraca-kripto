@@ -395,6 +395,65 @@ async function gambarMinat() {
   $("ket-minat").replaceChildren(`Sumber: ${T.sumber}, wilayah Indonesia. Nilai 100 adalah titik minat tertinggi dalam rentang waktu ini. Tingkat keyakinan: ${T.keyakinan}.`);
 }
 
+// ---------------------------------------------------------------------------
+// Proses bisnis DJP
+// ---------------------------------------------------------------------------
+const WARNA_KERUMITAN = { 1: "#CFE0F6", 2: "#8DB5E8", 3: "#3F7FD3", 4: "#174A8C" };
+function gambarProses(P) {
+  if (!P) { $("daftar-proses").append(el("p", { class: "bantu" }, "Peta skenario belum dapat dimuat.")); return; }
+  const F = { tahap: null, k: null };
+  const namaK = Object.fromEntries(P.kerumitan.map((k) => [k.id, k.nama]));
+  const hitung = (t, k) => P.skenario.filter((x) => x.tahap === t && x.kerumitan === k).length;
+  const maks = Math.max(...P.tahap.flatMap((t) => P.kerumitan.map((k) => hitung(t.id, k.id))));
+  const peta = $("peta-proses");
+  const sel = [];
+  peta.replaceChildren(
+    el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Proses bisnis"), ...P.kerumitan.map((k) => el("th", { scope: "col" }, k.nama)), el("th", { scope: "col", class: "angka" }, "Jumlah"))),
+    el("tbody", {}, ...P.tahap.map((t) => el("tr", {},
+      el("th", { scope: "row" }, el("button", { type: "button", class: "pilih-tahap", "data-t": t.id }, t.nama)),
+      ...P.kerumitan.map((k) => {
+        const n = hitung(t.id, k.id);
+        if (!n) return el("td", { class: "kosong-sel" }, el("span", { "aria-label": "tidak ada" }, "·"));
+        const b = el("button", { type: "button", class: "sel-proses", "data-t": t.id, "data-k": k.id, "aria-label": `${t.nama}, ${k.nama}: ${n} skenario`,
+          style: `--isi:${WARNA_KERUMITAN[k.id]};--ukuran:${14 + (n / maks) * 18}px;--teks:${k.id >= 3 ? "#fff" : "var(--tinta)"}` }, el("i", {}, String(n)));
+        sel.push(b); return el("td", {}, b);
+      }),
+      el("td", { class: "angka" }, String(P.skenario.filter((x) => x.tahap === t.id).length))))));
+  $("legenda-kerumitan").replaceChildren(...P.kerumitan.flatMap((k) => [
+    el("dt", {}, el("i", { style: `background:${WARNA_KERUMITAN[k.id]}` }), k.nama), el("dd", {}, k.arti)]));
+  const gambarDaftar = () => {
+    const pilih = P.skenario.filter((x) => (!F.tahap || x.tahap === F.tahap) && (!F.k || x.kerumitan === F.k));
+    const kelompok = P.tahap.map((t) => [t, pilih.filter((x) => x.tahap === t.id).sort((a, b) => a.kerumitan - b.kerumitan)]).filter(([, x]) => x.length);
+    $("daftar-proses").replaceChildren(...kelompok.flatMap(([t, xs]) => [
+      el("h3", { class: "judul-tahap" }, t.nama),
+      ...xs.map((x) => el("details", { class: "akordeon skenario" },
+        el("summary", {}, el("span", { class: "tingkat", "data-k": x.kerumitan }, namaK[x.kerumitan]), el("span", { class: "judul-skenario" }, x.judul), el("span", { class: "panah", "aria-hidden": "true" }, "⌄")),
+        el("div", { class: "isi-akordeon" }, el("dl", { class: "rincian-skenario" },
+          el("dt", {}, "Situasi"), el("dd", {}, x.situasi),
+          el("dt", {}, "Dasar hukum"), el("dd", {}, el("ul", {}, ...x.dasar.map((d) => el("li", {}, d)))),
+          el("dt", {}, "Data dan indikasi"), el("dd", {}, x.data),
+          el("dt", {}, "Langkah DJP"), el("dd", {}, x.langkah),
+          ...(x.situs ? [el("dt", {}, "Bantuan situs ini"), el("dd", {}, x.situs.teks, " ", el("a", { href: x.situs.tautan }, "Buka"))] : [])))))]));
+    const nTahap = new Set(pilih.map((x) => x.tahap)).size;
+    $("ringkas-proses").textContent = F.tahap || F.k
+      ? `Menampilkan ${pilih.length} dari ${P.skenario.length} skenario${F.tahap ? ` pada ${P.tahap.find((t) => t.id === F.tahap).nama.toLowerCase()}` : ""}${F.k ? ` dengan kerumitan ${namaK[F.k].toLowerCase()}` : ""}.`
+      : `${P.skenario.length} skenario pada ${nTahap} proses bisnis, diurutkan dari yang paling sederhana.`;
+    $("reset-proses").hidden = !(F.tahap || F.k);
+    sel.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === F.tahap && Number(b.dataset.k) === F.k)));
+    peta.querySelectorAll(".pilih-tahap").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === F.tahap && !F.k)));
+  };
+  sel.forEach((b) => b.addEventListener("click", () => {
+    const sama = F.tahap === b.dataset.t && F.k === Number(b.dataset.k);
+    F.tahap = sama ? null : b.dataset.t; F.k = sama ? null : Number(b.dataset.k); gambarDaftar();
+  }));
+  peta.querySelectorAll(".pilih-tahap").forEach((b) => b.addEventListener("click", () => {
+    const sama = F.tahap === b.dataset.t && !F.k;
+    F.tahap = sama ? null : b.dataset.t; F.k = null; gambarDaftar();
+  }));
+  $("reset-proses").addEventListener("click", () => { F.tahap = null; F.k = null; gambarDaftar(); });
+  gambarDaftar();
+}
+
 async function mulai() {
   pasang({ halaman: "pajak" });
   document.querySelectorAll("[data-ikon]").forEach((x) => x.prepend(ikon(x.dataset.ikon, x.classList.contains("ikon-fitur") ? 20 : 16)));
@@ -413,6 +472,7 @@ async function mulai() {
   pasangSimulasi();
   gambarSemesta(pembanding);
   gambarMinat();
+  gambarProses(await ambilJson("data/konfigurasi/proses-bisnis.json").catch(() => null));
   pasangUngkap();
 }
 

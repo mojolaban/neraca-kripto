@@ -36,6 +36,7 @@
         <li><a href="#pemadanan">Pemadanan data</a></li>
         <li><a href="#ramp">On-ramp dan off-ramp</a></li>
         <li><a href="#pengaburan">Mixer dan pengaburan jejak</a></li>
+        <li><a href="#proses">Kaitan dengan proses bisnis DJP</a></li>
         <li><a href="#peran">Peran situs ini</a></li>
         <li><a href="#rujukan">Rujukan</a></li>
       </ol>
@@ -254,6 +255,23 @@ s     = porsi nilai transaksi berupa penjualan</div>
         <p>Situs ini membantu mengenali pola tersebut dalam tiga cara. Transfer yang melibatkan bridge, protokol DeFi, dan mixer dipisahkan ke dalam kategori protokol dan tidak dihitung sebagai arus lintas negara. Alamat yang terdapat dalam daftar sanksi OFAC dan darklist phishing dilaporkan tersendiri di bagian paparan risiko pada halaman <a href="analisis.html#risiko">Analisis</a>. Halaman <a href="jelajah.html">Cek Wallet</a> menampilkan counterparty sebuah alamat beserta labelnya, sehingga interaksi dengan mixer atau bridge dapat langsung terlihat.</p>
       </section>
 
+      <section id="proses">
+        <h2>Kaitan dengan proses bisnis DJP</h2>
+        <p>Pajak atas aset kripto tidak berhenti pada pemungutan oleh exchange. Hampir setiap proses bisnis DJP, mulai dari registrasi sampai kerja sama internasional, memiliki skenario kripto sendiri. Peta di bawah ini menyusun skenario tersebut menurut proses bisnis dan tingkat kerumitannya, dari kasus yang cukup dihitung ulang, seperti exchange yang tidak memungut dengan tarif yang benar, sampai kasus eksotik seperti pinjaman stablecoin antarpihak berelasi.</p>
+        <div class="panel isi">
+          <h3>Peta skenario</h3>
+          <p class="bantu">Setiap baris adalah satu proses bisnis dan setiap kolom adalah tingkat kerumitan. Angka di dalam sel menunjukkan jumlah skenario. Pilih sel untuk menampilkan skenario yang bersangkutan.</p>
+          <div class="gulir"><table class="peta-proses" id="peta-proses"></table></div>
+          <dl class="legenda-kerumitan" id="legenda-kerumitan"></dl>
+        </div>
+        <div class="kepala-daftar-proses">
+          <p class="bantu" id="ringkas-proses" aria-live="polite"></p>
+          <button type="button" class="tombol-teks" id="reset-proses" hidden>Tampilkan semua skenario</button>
+        </div>
+        <div id="daftar-proses"></div>
+        <p class="bantu">Dasar hukum dicantumkan sebagai rujukan awal dan perlu dicek ulang terhadap versi terbaru sebelum dipakai dalam dokumen resmi. Skenario bersifat ilustratif dan tidak merujuk pada wajib pajak tertentu. Seluruh isi peta tersimpan di <a href="data/konfigurasi/proses-bisnis.json">proses-bisnis.json</a>.</p>
+      </section>
+
       <section id="peran">
         <h2>Peran situs ini</h2>
         <p>Situs ini dirancang sebagai titik awal analisis, bukan alat penetapan pajak. Tabel berikut merangkum kegunaan setiap bagian bagi petugas pajak.</p>
@@ -262,7 +280,7 @@ s     = porsi nilai transaksi berupa penjualan</div>
           <tbody>
             <tr><td class="nama"><a href="./">Ringkasan</a></td><td>Mengetahui besaran arus kripto lintas negara setiap tahun beserta rentang ketidakpastiannya, sebagai bahan perencanaan pengawasan dan kajian kebijakan.</td></tr>
             <tr><td class="nama"><a href="analisis.html">Analisis</a></td><td>Mengidentifikasi exchange luar negeri dan negara tujuan yang paling banyak menerima dana dari Indonesia, sebagai bahan prioritas permintaan informasi melalui pertukaran informasi.</td></tr>
-            <tr><td class="nama">Potensi pajak</td><td>Memperkirakan ruang pengawasan atas transaksi di platform luar negeri dan membandingkan penerimaan dengan nilai transaksi.</td></tr>
+            <tr><td class="nama">Potensi pajak</td><td>Memperkirakan ruang pengawasan atas transaksi di platform luar negeri, membandingkan penerimaan dengan nilai transaksi, dan memetakan skenario kripto ke setiap proses bisnis DJP.</td></tr>
             <tr><td class="nama"><a href="jelajah.html">Cek Wallet</a></td><td>Memeriksa counterparty sebuah alamat, mengenali deposit address exchange, dan memperkirakan zona waktu pemiliknya.</td></tr>
             <tr><td class="nama"><a href="metodologi.html">Metodologi</a></td><td>Memahami asumsi dan keterbatasan estimasi sebelum angka-angkanya digunakan dalam dokumen resmi.</td></tr>
           </tbody>

@@ -1,0 +1,429 @@
+{
+  "catatan": "Peta skenario pemajakan aset kripto menurut proses bisnis DJP, dari yang paling sederhana sampai yang eksotik. Dasar hukum dicantumkan sebagai rujukan awal dan perlu dicek ulang terhadap versi terbaru sebelum dipakai dalam dokumen resmi. Skenario ini bersifat ilustratif dan tidak merujuk pada wajib pajak tertentu.",
+  "diperbarui": "2026-12-03",
+  "kerumitan": [
+    { "id": 1, "nama": "Sederhana", "arti": "Data sudah tersedia di DJP atau exchange lokal; pengujian cukup dengan menghitung ulang." },
+    { "id": 2, "nama": "Menengah", "arti": "Perlu data pihak ketiga atau penafsiran perlakuan pajak, tetapi pola transaksinya lazim." },
+    { "id": 3, "nama": "Kompleks", "arti": "Melibatkan entitas luar negeri, penelusuran on-chain, atau penilaian; bukti tidak langsung." },
+    { "id": 4, "nama": "Eksotik", "arti": "Struktur yang jarang, belum ada penegasan perlakuan, atau membutuhkan kerja sama lintas yurisdiksi." }
+  ],
+  "tahap": [
+    { "id": "registrasi", "nama": "Registrasi dan penunjukan pemungut" },
+    { "id": "pemungutan", "nama": "Pemungutan dan penyetoran" },
+    { "id": "pelaporan", "nama": "Pelaporan oleh wajib pajak" },
+    { "id": "pengawasan", "nama": "Pengawasan dan pemadanan data" },
+    { "id": "pemeriksaan", "nama": "Pemeriksaan dan penilaian" },
+    { "id": "afiliasi", "nama": "Transaksi afiliasi dan transfer pricing" },
+    { "id": "penagihan", "nama": "Penagihan" },
+    { "id": "penegakan", "nama": "Penegakan hukum" },
+    { "id": "sengketa", "nama": "Keberatan dan banding" },
+    { "id": "internasional", "nama": "Kerja sama internasional" }
+  ],
+  "skenario": [
+    {
+      "id": "R1", "tahap": "registrasi", "kerumitan": 1,
+      "judul": "Exchange berizin belum menjalankan kewajiban sebagai pemungut",
+      "situasi": "Sebuah exchange tercantum dalam daftar penyelenggara berizin OJK, tetapi tidak ditemukan setoran atau laporan PPh atas penjualan aset kripto penggunanya.",
+      "dasar": ["PMK 50/2025 tentang PPN dan PPh atas Transaksi Perdagangan Aset Kripto"],
+      "data": "Daftar penyelenggara berizin OJK dicocokkan dengan data pemungut dan setoran di sistem DJP.",
+      "langkah": "Imbauan dan penegasan status pemungut, lalu pengujian setoran masa sejak izin berlaku.",
+      "situs": { "teks": "Daftar exchange lokal yang dipantau beserta wallet-nya ada di halaman Metodologi.", "tautan": "metodologi.html" }
+    },
+    {
+      "id": "R2", "tahap": "registrasi", "kerumitan": 2,
+      "judul": "Exchange luar negeri melayani pengguna Indonesia tetapi belum ditunjuk sebagai pemungut",
+      "situasi": "Pengguna Indonesia membuka akun dan bertransaksi di platform luar negeri. Platform tersebut tidak memungut pajak, sehingga kewajiban bergeser ke pengguna yang jarang memenuhinya.",
+      "dasar": ["PMK 50/2025 (tarif PPh 1% untuk transaksi melalui PPMSE luar negeri)", "PMK 60/2022 sebagaimana diubah PMK 81/2024 (kriteria dan penunjukan PPMSE)"],
+      "data": "Nilai arus on-chain dari exchange lokal ke exchange luar negeri berlabel, minat pencarian nama exchange, dan jumlah pengakses dari Indonesia.",
+      "langkah": "Menyusun daftar prioritas platform yang memenuhi kriteria nilai transaksi atau jumlah pengakses, lalu mengusulkan penunjukan.",
+      "situs": { "teks": "Halaman Analisis mengurutkan exchange luar negeri menurut nilai arus dan minat pencarian.", "tautan": "analisis.html#tren" }
+    },
+    {
+      "id": "R3", "tahap": "registrasi", "kerumitan": 2,
+      "judul": "Pemilik aset kripto bernilai besar belum terdaftar sebagai wajib pajak",
+      "situasi": "Seseorang memiliki saldo atau riwayat transaksi kripto yang besar, tetapi tidak memiliki NPWP atau NIK-nya belum aktif sebagai NPWP.",
+      "dasar": ["UU KUP Pasal 2", "PMK 108/2025 (laporan PJAK Pelapor CARF memuat identitas dan NIK/TIN pengguna)"],
+      "data": "Laporan PJAK Pelapor CARF untuk tahun data 2026 dan seterusnya, data KYC exchange, serta data perbankan.",
+      "langkah": "Ekstensifikasi berbasis data, dimulai dari pengguna dengan nilai transaksi tahunan tertinggi.",
+      "situs": null
+    },
+    {
+      "id": "R4", "tahap": "registrasi", "kerumitan": 3,
+      "judul": "Penambang dan operator node di Indonesia belum terdaftar",
+      "situasi": "Usaha penambangan (mining) atau validator beroperasi di Indonesia. Sejak tahun pajak 2026 penghasilannya dikenai PPh tarif umum, dan jasa verifikasinya tetap dikenai PPN dengan besaran tertentu.",
+      "dasar": ["PMK 50/2025 Pasal 2 ayat (2) dan Pasal 25", "UU PPh Pasal 17"],
+      "data": "Konsumsi listrik industri yang tidak wajar, impor perangkat ASIC, dan pembayaran on-chain dari mining pool ke alamat yang terkait wajib pajak.",
+      "langkah": "Pemadanan data listrik dan impor dengan data wajib pajak, lalu pendaftaran secara jabatan bila perlu.",
+      "situs": null
+    },
+    {
+      "id": "R5", "tahap": "registrasi", "kerumitan": 4,
+      "judul": "Platform luar negeri dengan kehadiran ekonomi signifikan",
+      "situasi": "Platform luar negeri memperoleh pendapatan komisi besar dari pengguna Indonesia tanpa kantor di Indonesia. Pertanyaannya adalah apakah keberadaan ini cukup untuk menimbulkan BUT atau kewajiban pajak lain.",
+      "dasar": ["UU 2/2020 (kehadiran ekonomi signifikan)", "UU PPh Pasal 2 ayat (5) dan P3B terkait (BUT)"],
+      "data": "Estimasi nilai arus dan komisi dari pengguna Indonesia, keberadaan agen lokal, rekening penampung rupiah, dan pemasaran yang menyasar Indonesia.",
+      "langkah": "Kajian kebijakan dan pembuktian BUT kasus per kasus. Ketentuan pelaksana untuk kehadiran ekonomi signifikan sejauh ini belum diterapkan.",
+      "situs": { "teks": "Simulasi potensi pajak memberi gambaran skala transaksi di platform luar negeri.", "tautan": "#simulasi" }
+    },
+
+    {
+      "id": "P1", "tahap": "pemungutan", "kerumitan": 1,
+      "judul": "Exchange tidak memungut atau memakai tarif yang salah",
+      "situasi": "Exchange tetap memakai tarif PMK 68/2022 setelah 1 Agustus 2025, atau tidak memungut sama sekali atas sebagian transaksi.",
+      "dasar": ["PMK 68/2022 (Mei 2022–Juli 2025)", "PMK 50/2025 (sejak 1 Agustus 2025)"],
+      "data": "Rekap nilai penjualan per bulan dari exchange dibandingkan dengan PPh yang disetor.",
+      "langkah": "Hitung ulang pungutan per masa dengan tarif yang berlaku, lalu terbitkan imbauan atau ketetapan atas selisihnya.",
+      "situs": { "teks": "Simulasi menerapkan tarif yang berlaku untuk setiap bulan secara otomatis.", "tautan": "#simulasi" }
+    },
+    {
+      "id": "P2", "tahap": "pemungutan", "kerumitan": 1,
+      "judul": "Pungutan dilakukan tetapi terlambat disetor atau kurang disetor",
+      "situasi": "Exchange memotong pajak dari pengguna tetapi menyetor lebih kecil atau lebih lambat daripada seharusnya.",
+      "dasar": ["UU KUP Pasal 9 dan Pasal 14", "PMK 81/2024 (pelaporan dan bukti pemungutan melalui Coretax)"],
+      "data": "Bukti pemungutan yang diterbitkan kepada pengguna dibandingkan dengan setoran dan SPT Masa.",
+      "langkah": "Penerbitan STP dan pengujian kepatuhan rutin per masa.",
+      "situs": null
+    },
+    {
+      "id": "P3", "tahap": "pemungutan", "kerumitan": 2,
+      "judul": "Swap kripto ke kripto dan transaksi OTC tidak dipungut",
+      "situasi": "Exchange hanya memungut atas penjualan ke rupiah, sedangkan tukar-menukar antaraset kripto atau transaksi meja OTC tidak dipungut.",
+      "dasar": ["PMK 50/2025 (penyerahan aset kripto mencakup tukar-menukar)"],
+      "data": "Log transaksi pasangan kripto-kripto dan laporan OTC exchange.",
+      "langkah": "Pengujian kelengkapan objek pungutan dalam pemeriksaan pemungut.",
+      "situs": null
+    },
+    {
+      "id": "P4", "tahap": "pemungutan", "kerumitan": 2,
+      "judul": "Nilai dasar pengenaan pajak tidak tepat",
+      "situasi": "Untuk swap atau transaksi dalam stablecoin, exchange memakai harga atau kurs yang menurunkan nilai rupiah transaksi.",
+      "dasar": ["PMK 50/2025 (nilai transaksi sebagai dasar pengenaan)"],
+      "data": "Harga pasar pada saat transaksi dari beberapa sumber harga publik dibandingkan dengan harga yang dicatat exchange.",
+      "langkah": "Koreksi dasar pengenaan berdasarkan harga pasar yang terdokumentasi.",
+      "situs": { "teks": "Seri harga harian dan kurs yang dipakai situs ini dapat diunduh untuk pembanding.", "tautan": "metodologi.html" }
+    },
+    {
+      "id": "P5", "tahap": "pemungutan", "kerumitan": 2,
+      "judul": "Penghasilan jasa exchange sendiri tidak dilaporkan",
+      "situasi": "Selain memungut pajak pengguna, exchange memperoleh komisi, biaya penarikan, biaya listing token, dan pendapatan spread. Penghasilan ini dikenai PPh tarif umum dan jasanya dikenai PPN.",
+      "dasar": ["PMK 50/2025 (jasa platform)", "UU PPh Pasal 17", "UU PPN"],
+      "data": "Laporan keuangan exchange, tabel biaya yang dipublikasikan, dan volume transaksi.",
+      "langkah": "Ekualisasi pendapatan jasa dengan volume transaksi dan tarif komisi publik.",
+      "situs": null
+    },
+    {
+      "id": "P6", "tahap": "pemungutan", "kerumitan": 3,
+      "judul": "Transaksi pengguna dialihkan ke entitas afiliasi luar negeri",
+      "situasi": "Exchange lokal memakai model white-label atau broker sehingga pesanan pengguna dieksekusi di platform afiliasi luar negeri. Akibatnya, sebagian transaksi tercatat di luar negeri dan tidak dipungut di Indonesia.",
+      "dasar": ["PMK 50/2025", "PMK 172/2023 (prinsip kewajaran)"],
+      "data": "Arus on-chain dua arah yang besar dan rutin antara wallet exchange lokal dan satu exchange luar negeri.",
+      "langkah": "Analisis rantai nilai dan perjanjian layanan antarentitas dalam pemeriksaan.",
+      "situs": { "teks": "Grafik konsentrasi di halaman Analisis menunjukkan seberapa besar arus terpusat pada satu counterparty.", "tautan": "analisis.html#jaringan" }
+    },
+
+    {
+      "id": "L1", "tahap": "pelaporan", "kerumitan": 1,
+      "judul": "Harta kripto tidak dicantumkan dalam SPT Tahunan",
+      "situasi": "Wajib pajak orang pribadi memiliki aset kripto pada akhir tahun tetapi tidak mencantumkannya dalam daftar harta.",
+      "dasar": ["UU KUP Pasal 3 dan Pasal 4"],
+      "data": "Saldo akhir tahun dari laporan PJAK Pelapor CARF atau data exchange.",
+      "langkah": "Imbauan pembetulan SPT, lalu pengujian asal-usul dana untuk penambahan harta yang besar.",
+      "situs": null
+    },
+    {
+      "id": "L2", "tahap": "pelaporan", "kerumitan": 2,
+      "judul": "Penghasilan staking, lending, airdrop, atau referral tidak dilaporkan",
+      "situasi": "Selain jual beli, pengguna menerima imbalan staking, bunga pinjaman kripto, airdrop, atau komisi referral. Penghasilan ini tidak dipungut final saat transaksi.",
+      "dasar": ["UU PPh Pasal 4 ayat (1)"],
+      "data": "Riwayat reward di exchange dan pembayaran on-chain dari kontrak staking atau protokol lending.",
+      "langkah": "Penegasan perlakuan pajak dan imbauan pelaporan untuk wajib pajak dengan reward signifikan.",
+      "situs": null
+    },
+    {
+      "id": "L3", "tahap": "pelaporan", "kerumitan": 2,
+      "judul": "Gaji atau honorarium dibayar dalam kripto",
+      "situasi": "Perusahaan rintisan atau proyek kripto membayar pegawai dan kontributor dengan token atau stablecoin.",
+      "dasar": ["UU PPh Pasal 21", "PMK 168/2023"],
+      "data": "Transfer token rutin dari wallet perusahaan ke banyak alamat dengan pola bulanan.",
+      "langkah": "Pengujian kewajiban pemotongan PPh 21 berdasarkan nilai wajar token saat dibayarkan.",
+      "situs": null
+    },
+    {
+      "id": "L4", "tahap": "pelaporan", "kerumitan": 2,
+      "judul": "Barang atau jasa dibayar dengan kripto",
+      "situasi": "Penjual menerima kripto sebagai pembayaran. Kripto bukan alat pembayaran yang sah di Indonesia, tetapi transaksinya tetap merupakan penyerahan yang menimbulkan kewajiban pajak.",
+      "dasar": ["UU 7/2011 tentang Mata Uang", "UU PPN", "UU PPh Pasal 4 ayat (1)"],
+      "data": "Alamat pembayaran yang dipublikasikan merchant, arus masuk on-chain, dan konversi berkala ke rupiah.",
+      "langkah": "Penetapan peredaran usaha berdasarkan nilai kripto yang diterima.",
+      "situs": { "teks": "Cek Wallet dapat menunjukkan counterparty sebuah alamat pembayaran.", "tautan": "jelajah.html" }
+    },
+    {
+      "id": "L5", "tahap": "pelaporan", "kerumitan": 3,
+      "judul": "Transaksi di exchange luar negeri, P2P, atau DEX tanpa pemungut",
+      "situasi": "Pengguna membeli dan menjual di platform luar negeri, lewat P2P, atau di DEX. Tidak ada pihak yang memungut, sehingga pajak hanya terpenuhi bila pengguna menyetor sendiri.",
+      "dasar": ["PMK 50/2025"],
+      "data": "Arus dari exchange lokal ke exchange luar negeri dan protokol DEX, laporan CARF dari yurisdiksi mitra mulai 2027.",
+      "langkah": "Imbauan berbasis indikasi, lalu permintaan penjelasan untuk pengguna dengan arus keluar terbesar.",
+      "situs": { "teks": "Simulasi potensi pajak memperkirakan pajak yang hilang dari saluran ini.", "tautan": "#simulasi" }
+    },
+    {
+      "id": "L6", "tahap": "pelaporan", "kerumitan": 3,
+      "judul": "Badan usaha menyimpan kripto sebagai kas cadangan",
+      "situasi": "Perusahaan menempatkan sebagian kas dalam bitcoin atau stablecoin. Perlakuan atas keuntungan saat dijual, selisih kurs stablecoin, dan pencatatan nilai wajar perlu diuji.",
+      "dasar": ["UU PPh", "PMK 50/2025"],
+      "data": "Laporan keuangan, wallet yang diungkap perusahaan, dan transaksi ke exchange.",
+      "langkah": "Pengujian pengakuan penghasilan, beban, dan selisih nilai dalam SPT Badan.",
+      "situs": null
+    },
+
+    {
+      "id": "W1", "tahap": "pengawasan", "kerumitan": 1,
+      "judul": "Pemadanan laporan CARF dengan SPT",
+      "situasi": "Exchange melaporkan nilai, jumlah unit, dan frekuensi transaksi setiap pengguna. DJP mencocokkannya dengan SPT Tahunan.",
+      "dasar": ["PMK 108/2025 (pelaporan mulai tahun data 2026, pertukaran mulai 2027)"],
+      "data": "Laporan PJAK Pelapor CARF dan data SPT.",
+      "langkah": "Analisis kesenjangan dan penerbitan SP2DK untuk selisih material.",
+      "situs": { "teks": "Bagian pemadanan data menjelaskan alur pencocokannya.", "tautan": "#pemadanan" }
+    },
+    {
+      "id": "W2", "tahap": "pengawasan", "kerumitan": 2,
+      "judul": "Pemadanan data instansi lain",
+      "situasi": "Data OJK tentang transaksi exchange, data PPATK tentang transaksi mencurigakan, dan data perbankan dipakai untuk menemukan wajib pajak yang belum patuh.",
+      "dasar": ["UU KUP Pasal 35A", "PP 31/2012 (data dan informasi perpajakan)", "UU 9/2017 (akses informasi keuangan)"],
+      "data": "Rekapitulasi nilai transaksi per exchange dari OJK dan profil transaksi perbankan.",
+      "langkah": "Penyusunan profil risiko wajib pajak dari beberapa sumber data.",
+      "situs": null
+    },
+    {
+      "id": "W3", "tahap": "pengawasan", "kerumitan": 2,
+      "judul": "Top-up rupiah ke exchange melebihi penghasilan yang dilaporkan",
+      "situasi": "Transfer dari rekening bank ke virtual account exchange dalam setahun jauh melebihi penghasilan dalam SPT.",
+      "dasar": ["UU 9/2017", "UU KUP Pasal 35A"],
+      "data": "Mutasi rekening ke virtual account exchange.",
+      "langkah": "Permintaan penjelasan atas sumber dana.",
+      "situs": { "teks": "Bagian on-ramp dan off-ramp menjelaskan jalur uang masuk dan keluar.", "tautan": "#ramp" }
+    },
+    {
+      "id": "W4", "tahap": "pengawasan", "kerumitan": 3,
+      "judul": "Wallet yang diungkap wajib pajak mengirim dana ke exchange luar negeri atau mixer",
+      "situasi": "Alamat wallet yang diungkap dalam SPT, klarifikasi, atau pemeriksaan ternyata bertransaksi dengan platform luar negeri atau layanan pengaburan.",
+      "dasar": ["UU KUP Pasal 29 dan Pasal 35A"],
+      "data": "Penelusuran on-chain atas alamat tersebut dengan label layanan publik.",
+      "langkah": "Analisis counterparty dan pengujian apakah transaksinya sudah dilaporkan.",
+      "situs": { "teks": "Cek Wallet menampilkan counterparty dan indikasi zona waktu pemilik alamat.", "tautan": "jelajah.html" }
+    },
+    {
+      "id": "W5", "tahap": "pengawasan", "kerumitan": 3,
+      "judul": "Data travel rule untuk transfer ke exchange luar negeri",
+      "situasi": "Exchange lokal wajib menyimpan identitas pengirim dan penerima untuk transfer kripto ke penyedia jasa lain. Data ini menghubungkan pengguna Indonesia dengan akun di luar negeri.",
+      "dasar": ["SEOJK 16/SEOJK.07/2025 (program APU, PPT, dan PPPSPM bagi PAKD)", "Rekomendasi FATF 16"],
+      "data": "Catatan travel rule exchange lokal.",
+      "langkah": "Permintaan data melalui OJK atau dalam pemeriksaan.",
+      "situs": null
+    },
+    {
+      "id": "W6", "tahap": "pengawasan", "kerumitan": 2,
+      "judul": "Analisis tren penerimaan terhadap nilai transaksi",
+      "situasi": "Rasio penerimaan pajak kripto terhadap nilai transaksi exchange berizin turun atau naik tanpa perubahan tarif.",
+      "dasar": ["Pengawasan berbasis risiko"],
+      "data": "Realisasi penerimaan DJP dan nilai transaksi OJK per tahun.",
+      "langkah": "Identifikasi exchange atau periode yang menyimpang dari rasio yang wajar.",
+      "situs": { "teks": "Bagian kumulasi membandingkan realisasi dengan potensi dari tahun ke tahun.", "tautan": "#kumulasi" }
+    },
+
+    {
+      "id": "E1", "tahap": "pemeriksaan", "kerumitan": 2,
+      "judul": "Pemeriksaan exchange sebagai pemungut",
+      "situasi": "Pengujian apakah seluruh objek pungutan sudah dipungut, disetor, dan dilaporkan.",
+      "dasar": ["PMK 15/2025 tentang Pemeriksaan Pajak", "PMK 50/2025"],
+      "data": "Basis data transaksi exchange, rekening penampung rupiah, dan laporan OJK.",
+      "langkah": "Ekualisasi volume perdagangan dengan pungutan dan pengujian sampel transaksi.",
+      "situs": null
+    },
+    {
+      "id": "E2", "tahap": "pemeriksaan", "kerumitan": 3,
+      "judul": "Penambahan kekayaan yang tidak dapat dijelaskan",
+      "situasi": "Wajib pajak orang pribadi tiba-tiba memiliki harta besar yang dananya berasal dari penjualan kripto yang tidak pernah dilaporkan.",
+      "dasar": ["PMK 15/2025", "UU KUP Pasal 12 ayat (3)"],
+      "data": "Riwayat portofolio on-chain, data exchange, dan transaksi properti atau kendaraan.",
+      "langkah": "Pengujian dengan metode tidak langsung, seperti perbandingan kekayaan bersih.",
+      "situs": null
+    },
+    {
+      "id": "E3", "tahap": "pemeriksaan", "kerumitan": 3,
+      "judul": "Penilaian token yang tidak likuid, NFT, atau token terbitan sendiri",
+      "situasi": "Aset kripto tidak memiliki harga pasar yang dapat diandalkan, misalnya token baru dengan likuiditas rendah atau NFT.",
+      "dasar": ["UU KUP Pasal 31 dan ketentuan penilaian"],
+      "data": "Kedalaman pasar di DEX, transaksi pembanding, dan distribusi kepemilikan token.",
+      "langkah": "Penilaian oleh penilai pajak dengan pendekatan pasar atau pendekatan lain.",
+      "situs": null
+    },
+
+    {
+      "id": "T1", "tahap": "afiliasi", "kerumitan": 3,
+      "judul": "Biaya lisensi teknologi, merek, atau jasa manajemen ke induk luar negeri",
+      "situasi": "Exchange lokal memakai mesin perdagangan, merek, dan layanan kepatuhan dari grup global, lalu membayar royalti dan biaya jasa yang mengurangi laba di Indonesia.",
+      "dasar": ["UU PPh Pasal 18 ayat (3) dan Pasal 26", "PMK 172/2023"],
+      "data": "Perjanjian antarperusahaan, laporan keuangan, dan dokumentasi TP.",
+      "langkah": "Uji keberadaan jasa, manfaat, dan kewajaran nilainya.",
+      "situs": null
+    },
+    {
+      "id": "T2", "tahap": "afiliasi", "kerumitan": 3,
+      "judul": "Order book atau likuiditas bersama dengan afiliasi luar negeri",
+      "situasi": "Pesanan pengguna lokal dicocokkan dengan order book global milik afiliasi. Pembagian komisi dan spread antara entitas lokal dan afiliasi menentukan laba yang tersisa di Indonesia.",
+      "dasar": ["PMK 172/2023"],
+      "data": "Arus on-chain dua arah yang rutin untuk rebalancing antara wallet lokal dan wallet afiliasi, serta perjanjian bagi hasil.",
+      "langkah": "Analisis fungsi, aset, dan risiko, lalu uji kewajaran pembagian laba.",
+      "situs": { "teks": "Grafik konsentrasi di halaman Analisis menunjukkan counterparty yang paling dominan setiap tahun.", "tautan": "analisis.html#jaringan" }
+    },
+    {
+      "id": "T3", "tahap": "afiliasi", "kerumitan": 3,
+      "judul": "Market making oleh pihak afiliasi",
+      "situasi": "Afiliasi menjadi market maker di exchange lokal dan menerima rabat biaya, insentif, atau akses istimewa yang tidak diberikan kepada pihak independen.",
+      "dasar": ["PMK 172/2023"],
+      "data": "Struktur biaya per akun, volume per market maker, dan perjanjian layanan.",
+      "langkah": "Bandingkan syarat yang diberikan kepada afiliasi dengan market maker independen.",
+      "situs": null
+    },
+    {
+      "id": "T4", "tahap": "afiliasi", "kerumitan": 4,
+      "judul": "Pinjaman stablecoin dari pihak berelasi luar negeri",
+      "situasi": "Afiliasi luar negeri meminjamkan USDT kepada exchange lokal untuk kebutuhan likuiditas. Bunga dibayar dalam stablecoin dan pokoknya dapat diperpanjang tanpa batas waktu.",
+      "dasar": ["UU PPh Pasal 26 (PPh atas bunga ke luar negeri, dapat diturunkan oleh P3B)", "UU PPh Pasal 18 ayat (1) dan PMK 169/PMK.010/2015 (DER 4:1)", "PMK 172/2023 (kewajaran bunga dan karakterisasi pinjaman)"],
+      "data": "Transfer stablecoin masuk dalam jumlah bulat, pembayaran berkala yang menyerupai bunga, serta suku bunga pinjaman stablecoin di protokol lending publik sebagai pembanding.",
+      "langkah": "Uji apakah transaksi benar-benar pinjaman atau setoran modal terselubung, hitung bunga wajar, dan terapkan batas DER serta PPh 26.",
+      "situs": { "teks": "Arus stablecoin antara exchange lokal dan counterparty luar negeri dapat ditelusuri di halaman Analisis.", "tautan": "analisis.html" }
+    },
+    {
+      "id": "T5", "tahap": "afiliasi", "kerumitan": 4,
+      "judul": "Aset pengguna disimpan di wallet afiliasi dan dipakai untuk menghasilkan imbal hasil",
+      "situasi": "Sebagian aset pengguna Indonesia dititipkan pada custodian afiliasi luar negeri, lalu dipinjamkan atau di-stake. Imbal hasilnya dinikmati afiliasi, bukan entitas lokal atau pengguna.",
+      "dasar": ["PMK 172/2023", "Ketentuan OJK tentang pemisahan aset pengguna"],
+      "data": "Perbandingan saldo wallet exchange lokal dengan kewajiban kepada pengguna, serta arus dari wallet custodian ke protokol staking atau lending.",
+      "langkah": "Kerja sama dengan OJK untuk menguji pemisahan aset dan menilai penghasilan yang dialihkan.",
+      "situs": null
+    },
+    {
+      "id": "T6", "tahap": "afiliasi", "kerumitan": 4,
+      "judul": "Token terbitan exchange dan biaya listing antarafiliasi",
+      "situasi": "Grup exchange menerbitkan token sendiri, menyimpan sebagian besar pasokan, lalu menjualnya bertahap atau membayar biaya listing dan promosi dengan token tersebut.",
+      "dasar": ["UU PPh Pasal 4 ayat (1) dan Pasal 18 ayat (3)", "PMK 172/2023"],
+      "data": "Distribusi pasokan token on-chain, penjualan dari wallet treasury, dan harga pasar.",
+      "langkah": "Penilaian token dan pengujian kewajaran transaksi antarafiliasi yang memakai token.",
+      "situs": null
+    },
+    {
+      "id": "T7", "tahap": "afiliasi", "kerumitan": 4,
+      "judul": "Pendapatan cadangan penerbit stablecoin rupiah",
+      "situasi": "Penerbit stablecoin rupiah menempatkan dana cadangan di instrumen yang menghasilkan bunga. Bila penerbit atau pengelola cadangan berada di luar negeri, penghasilannya dapat tidak terjangkau.",
+      "dasar": ["UU PPh Pasal 2 dan Pasal 26"],
+      "data": "Total pasokan stablecoin rupiah on-chain sebagai proksi besarnya dana cadangan.",
+      "langkah": "Identifikasi entitas penerbit dan lokasi pengelolaan cadangan.",
+      "situs": { "teks": "Model situs ini memantau arus stablecoin rupiah sebagai lapisan tersendiri.", "tautan": "metodologi.html" }
+    },
+
+    {
+      "id": "G1", "tahap": "penagihan", "kerumitan": 2,
+      "judul": "Penyitaan aset kripto penunggak pajak di exchange lokal",
+      "situasi": "Penanggung pajak menyimpan aset kripto di exchange berizin. Aset ini dapat diblokir dan disita sebagai barang bergerak.",
+      "dasar": ["UU 19/1997 sebagaimana diubah UU 19/2000 (penagihan dengan surat paksa)", "PMK 61/2023"],
+      "data": "Data kepemilikan akun dari exchange.",
+      "langkah": "Permintaan pemblokiran kepada exchange, penyitaan, lalu penjualan aset sitaan.",
+      "situs": null
+    },
+    {
+      "id": "G2", "tahap": "penagihan", "kerumitan": 4,
+      "judul": "Aset di self-custody atau exchange luar negeri",
+      "situasi": "Penanggung pajak memindahkan aset ke wallet pribadi atau platform luar negeri sebelum penagihan.",
+      "dasar": ["PMK 61/2023 (bantuan penagihan pajak dengan yurisdiksi mitra)", "Konvensi MAC"],
+      "data": "Penelusuran on-chain dari akun exchange lokal terakhir yang diketahui.",
+      "langkah": "Permintaan bantuan penagihan ke yurisdiksi tempat platform berada, atau tindakan hukum terhadap penguasaan private key.",
+      "situs": { "teks": "Cek Wallet membantu menemukan exchange tujuan dari alamat yang diketahui.", "tautan": "jelajah.html" }
+    },
+
+    {
+      "id": "H1", "tahap": "penegakan", "kerumitan": 2,
+      "judul": "Pemeriksaan bukti permulaan atas penyembunyian penghasilan lewat kripto",
+      "situasi": "Indikasi kuat bahwa wajib pajak sengaja tidak melaporkan penghasilan dan memindahkannya ke kripto.",
+      "dasar": ["UU KUP Pasal 43A", "PMK 177/2022"],
+      "data": "Gabungan data exchange, perbankan, dan penelusuran on-chain.",
+      "langkah": "Pemeriksaan bukti permulaan, dengan opsi pengungkapan ketidakbenaran perbuatan.",
+      "situs": null
+    },
+    {
+      "id": "H2", "tahap": "penegakan", "kerumitan": 3,
+      "judul": "Pencucian uang dari tindak pidana perpajakan melalui kripto",
+      "situasi": "Hasil tindak pidana perpajakan dipecah, ditukar, dan dialirkan melalui beberapa chain, bridge, atau mixer.",
+      "dasar": ["UU 8/2010 Pasal 2 ayat (1) huruf v (perpajakan sebagai tindak pidana asal)", "UU KUP Pasal 44"],
+      "data": "Pola peel chain, penggunaan bridge, dan interaksi dengan alamat mixer berlabel.",
+      "langkah": "Penyidikan bersama PPATK dan penegak hukum lain, termasuk pemblokiran dan penyitaan.",
+      "situs": { "teks": "Bagian mixer dan pengaburan jejak menjelaskan pola yang perlu dikenali.", "tautan": "#pengaburan" }
+    },
+    {
+      "id": "H3", "tahap": "penegakan", "kerumitan": 3,
+      "judul": "Penghasilan dari kegiatan ilegal yang disimpan dalam kripto",
+      "situasi": "Dana dari judi daring atau kegiatan ilegal lain dialihkan ke aset kripto. Penghasilan dari mana pun asalnya tetap merupakan objek pajak.",
+      "dasar": ["UU PPh Pasal 4 ayat (1)", "UU 8/2010"],
+      "data": "Laporan PPATK dan alamat penampung yang terungkap dalam perkara.",
+      "langkah": "Koordinasi dengan aparat penegak hukum untuk penetapan pajak atas aset yang dirampas atau dipulihkan.",
+      "situs": null
+    },
+
+    {
+      "id": "S1", "tahap": "sengketa", "kerumitan": 2,
+      "judul": "Sengketa nilai dan kurs aset kripto",
+      "situasi": "Wajib pajak tidak setuju dengan harga atau kurs yang dipakai untuk menghitung dasar pengenaan pajak.",
+      "dasar": ["UU KUP Pasal 25 dan Pasal 27", "UU 14/2002 tentang Pengadilan Pajak"],
+      "data": "Sumber harga yang terdokumentasi, waktu transaksi, dan metode konversi.",
+      "langkah": "Gunakan sumber harga yang dapat ditelusuri dan konsisten antarperiode.",
+      "situs": null
+    },
+    {
+      "id": "S2", "tahap": "sengketa", "kerumitan": 3,
+      "judul": "Sengketa atribusi wallet",
+      "situasi": "Wajib pajak membantah bahwa wallet yang ditelusuri adalah miliknya, atau bahwa transfer tertentu merupakan penjualan.",
+      "dasar": ["UU KUP Pasal 25", "UU 14/2002"],
+      "data": "Bukti yang menghubungkan alamat dengan wajib pajak, nama heuristik yang dipakai, dan tingkat keyakinannya.",
+      "langkah": "Gunakan heuristik sebagai petunjuk awal, lalu kuatkan dengan bukti langsung seperti data KYC atau pengakuan.",
+      "situs": { "teks": "Setiap kesimpulan situs ini menyimpan hash bukti, nama heuristik, dan tingkat keyakinan.", "tautan": "metodologi.html" }
+    },
+
+    {
+      "id": "I1", "tahap": "internasional", "kerumitan": 2,
+      "judul": "Permintaan informasi kepada yurisdiksi tempat exchange luar negeri",
+      "situasi": "DJP membutuhkan data akun wajib pajak tertentu di exchange luar negeri.",
+      "dasar": ["P3B", "Konvensi MAC (pertukaran informasi berdasarkan permintaan)"],
+      "data": "Exchange dan negara tujuan yang teridentifikasi dari arus on-chain.",
+      "langkah": "Permintaan informasi yang spesifik dan relevan, didukung bukti penelusuran.",
+      "situs": { "teks": "Halaman Analisis mengelompokkan arus menurut negara tempat exchange beroperasi.", "tautan": "analisis.html#yurisdiksi" }
+    },
+    {
+      "id": "I2", "tahap": "internasional", "kerumitan": 2,
+      "judul": "Pertukaran otomatis CARF mulai 2027",
+      "situasi": "Exchange di yurisdiksi peserta CARF akan melaporkan akun residen Indonesia. Platform di yurisdiksi yang belum ikut tetap menjadi celah.",
+      "dasar": ["PMK 108/2025", "OECD CARF (2022)"],
+      "data": "Daftar yurisdiksi peserta CARF dibandingkan dengan negara tujuan arus.",
+      "langkah": "Prioritaskan pengawasan pada arus ke yurisdiksi yang belum mempertukarkan data.",
+      "situs": { "teks": "Bagian pemadanan data membahas cakupan CARF.", "tautan": "#pemadanan" }
+    },
+    {
+      "id": "I3", "tahap": "internasional", "kerumitan": 3,
+      "judul": "Sengketa transfer pricing lintas negara",
+      "situasi": "Koreksi transfer pricing atas exchange lokal menimbulkan pemajakan berganda dengan negara afiliasi.",
+      "dasar": ["PMK 49/PMK.03/2019 (prosedur persetujuan bersama)", "PMK 172/2023 (APA)"],
+      "data": "Dokumentasi TP dan analisis kewajaran.",
+      "langkah": "MAP atau APA untuk memberi kepastian bagi grup exchange.",
+      "situs": null
+    },
+    {
+      "id": "I4", "tahap": "internasional", "kerumitan": 4,
+      "judul": "Pengguna Indonesia menyamarkan residensi",
+      "situasi": "Pengguna membuka akun di exchange luar negeri dengan dokumen negara lain atau memakai VPN, sehingga tidak dilaporkan sebagai residen Indonesia dalam CARF.",
+      "dasar": ["PMK 108/2025 (pernyataan diri dan uji kewajarannya)"],
+      "data": "Indikasi zona waktu aktivitas on-chain dan alamat yang juga bertransaksi dengan exchange lokal.",
+      "langkah": "Penggunaan indikasi tersebut sebagai dasar permintaan informasi berdasarkan permintaan.",
+      "situs": { "teks": "Model situs ini memakai indikasi zona waktu untuk memperkirakan porsi pengguna Indonesia.", "tautan": "metodologi.html" }
+    }
+  ]
+}
