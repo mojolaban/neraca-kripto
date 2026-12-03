@@ -1,1 +1,38 @@
 rantai,alamat,entitas,peran,dasar,tanggal_cek,keyakinan
+evm,0x51836a753e344257b361519e948ffcaf5fb8d521,indodax,Indodax 1,Label publik Etherscan (https://etherscan.io/address/0x51836a753e344257b361519e948ffcaf5fb8d521),2026-12-03,tinggi
+evm,0x9cbadd5ce7e14742f70414a6dcbd4e7bb8712719,indodax,Indodax 2,Label publik Etherscan,2026-12-03,tinggi
+evm,0x91dca37856240e5e1906222ec79278b16420dc92,indodax,Indodax 3,Label publik Etherscan; juga tercantum di Proof of Reserves Indodax di CoinMarketCap,2026-12-03,tinggi
+evm,0x7b8ffa4fe43d1b476cff9d0787fc0019ca54e421,indodax,Indodax 4,Label publik Etherscan,2026-12-03,tinggi
+evm,0x9554efa1669014c25070bc23c2df262825704228,indodax,Indodax 5,Label publik Etherscan,2026-12-03,tinggi
+evm,0x3c02290922a3618a4646e3bbca65853ea45fe7c6,indodax,Indodax 6,Label publik Etherscan; disebut sebagai hot wallet Indodax dalam laporan insiden September 2024 (rekt.news/indodax-rekt),2026-12-03,tinggi
+evm,0xaba3002ab1597433ba79abc48eead54dc10a45f2,indodax,Indodax 7,Label publik Etherscan,2026-12-03,tinggi
+evm,0x8a02ca5a49bf432452b5b5772f57ffc136dcca12,indodax,Indodax 8,Label publik Etherscan,2026-12-03,tinggi
+evm,0xf077b0289016cdc8a9ae8196705a37f1aefa5091,indodax,Indodax 9,Label publik Etherscan,2026-12-03,tinggi
+evm,0x8ab399cbb9fdb9a36518a7e7eddf89158e56c595,indodax,Indodax: Deposit Funder,Label publik Etherscan,2026-12-03,tinggi
+evm,0x442689f3f26cbccc2e288daea986b9d67346149a,indodax,Indodax cadangan (PoR),Proof of Reserves yang dilaporkan Indodax di CoinMarketCap (https://coinmarketcap.com/exchanges/indodax/),2026-12-03,tinggi
+tron,TU43k3jUoW8LgCiRL7f2Ko5fm6R94yJjJZ,indodax,Indodax,Label publik Tronscan,2026-12-03,tinggi
+tron,TWe5pEnPDetzxgJS4uN26VFg15wWtdcTXc,indodax,Indodax hot wallet,Disebut sebagai hot wallet Indodax dalam laporan insiden September 2024 (rekt.news/indodax-rekt),2026-12-03,sedang
+tron,TWQfKZHArjoQob6i7tBxzdtWGbAqRK1Z6x,indodax,Indodax cadangan USDT (PoR),Proof of Reserves yang dilaporkan Indodax di CoinMarketCap,2026-12-03,tinggi
+bitcoin,bc1qcygfu0neqgne5ptet9ea4ktm64xh6qklvhwvef,indodax,Indodax cadangan BTC (PoR),Proof of Reserves yang dilaporkan Indodax di CoinMarketCap,2026-12-03,tinggi
+bitcoin,bc1qvnk8xkw9esmujpjz00hs4706j3803s9nf5z2px,indodax,Indodax cadangan BTC (PoR),Proof of Reserves yang dilaporkan Indodax di CoinMarketCap,2026-12-03,tinggi
+bitcoin,1JUToCyRL5UwgeucjnFAagKs4v1YqhjT1d,indodax,Indodax hot wallet,Disebut sebagai hot wallet Indodax dalam laporan insiden September 2024 (rekt.news/indodax-rekt),2026-12-03,sedang
+evm,0x0068eb681ec52dbd9944517d785727310b494575,tokocrypto,Tokocrypto,Label publik Etherscan,2026-12-03,tinggi
+evm,0x9a2f5556e9a637e8fbce886d8e3cf8b316a1d8a2,tokocrypto,Tokocrypto 2,Label publik Etherscan,2026-12-03,tinggi
+evm,0x9f589e3eabe42ebc94a44727b3f3531c0c877809,tokocrypto,Tokocrypto 3,Label publik Etherscan,2026-12-03,tinggi
+evm,0x2ed497f486504b3cc1c944866ddd946eeea94076,tokocrypto,Tokocrypto 4,Label publik Etherscan,2026-12-03,tinggi
+evm,0x7d8dd9a8be1c3eee9101ffb77c3bf0e89cbe74ba,tokocrypto,Tokocrypto: Mint 1,Label publik Etherscan,2026-12-03,tinggi
+evm,0xef136c9bea3e397ffed3cd8ad12511a7421116a0,tokocrypto,Tokocrypto: Treasury 1,Label publik Etherscan,2026-12-03,tinggi
+evm,0xcc0061c5025e1173c6ab08d56af429e3ba3037fd,reku,Reku 1,Label publik Etherscan,2026-12-03,tinggi
+evm,0xf03e8a4619d2286947af3385c9a474d253392d36,pluang,Pluang 1,Label publik Etherscan,2026-12-03,tinggi
+evm,0x08daf71efa7915807bc5675ad402989d7820cf6f,triv,Triv: Hot Wallet,Label publik Etherscan,2026-12-03,tinggi
+evm,0xb0a2e43d3e0dc4c71346a71484ac6a2627bbcbed,protokol:phishing,Indodax Exploiter 1,Label publik Etherscan dan laporan insiden September 2024 (rekt.news/indodax-rekt),2026-12-03,tinggi
+evm,0x59101e532bc728599a2d373fcdc7aff58cb48df8,protokol:phishing,Indodax Exploiter 2,Label publik Etherscan dan laporan insiden September 2024,2026-12-03,tinggi
+evm,0x90fffbc09e9a5f6d035e92d25d67e244ef5e904f,protokol:phishing,Indodax Exploiter 3,Label publik Etherscan dan laporan insiden September 2024,2026-12-03,tinggi
+evm,0x3b8f1131a20e131c195bda6fdd6e9be38935eb6d,protokol:phishing,Indodax Exploiter 4,Label publik Etherscan dan laporan insiden September 2024,2026-12-03,tinggi
+tron,TBooefeY6FvGuyKfvp5yE1HmzhzvXnvA1P,protokol:phishing,Peretas Indodax 2024,Laporan insiden September 2024 (rekt.news/indodax-rekt),2026-12-03,sedang
+bitcoin,bc1q5uqpn0ha5llrvhcvkq3nfalp8fj7qe3rydcvmf,protokol:phishing,Peretas Indodax 2024,Laporan insiden September 2024 (rekt.news/indodax-rekt),2026-12-03,sedang
+evm,0xb487562715ac79c81c44830f964c8c65a4b76cbd,zipmex,Zipmex 1,Label publik Etherscan,2026-12-03,tinggi
+evm,0x1bdac750132eb91e569f6fd2582d2d67f6f1ea0c,zipmex,Zipmex: MultiSig 1,Label publik Etherscan,2026-12-03,tinggi
+evm,0x4a87135693a5b7dd0653c151c16edfa3c524403f,zipmex,Zipmex: MultiSig 2,Label publik Etherscan,2026-12-03,tinggi
+evm,0xb94db18c60a429cb5080fe36c9333c07cd158598,zipmex,Zipmex: MultiSig 3,Label publik Etherscan,2026-12-03,tinggi
+evm,0xcbe3f2e3e5da7e19f973bd07db4d22c28fc71c68,zipmex,Zipmex: Forwarder 1,Label publik Etherscan,2026-12-03,tinggi

@@ -8,7 +8,7 @@
 import { join } from "node:path";
 import { readFileSync, existsSync } from "node:fs";
 import { konfigurasi, baca, tulis, log, ambilTeks, argumen, TERBIT, KONF } from "./umum.mjs";
-import { bacaCsv, buatPencocok, dariEthLabels, dariDefiLlama, bacaBukuBitcoin, dariPorBinance, dariManual, gabung, dariEtherscanLabels, dariDaftarSanksi, dariDarklist } from "../web/js/inti/label.js";
+import { bacaCsv, buatPencocok, dariEthLabels, dariDefiLlama, bacaBukuBitcoin, dariPorBinance, dariManual, gabung, dariEtherscanLabels, dariDaftarSanksi, dariDarklist, dariCmcAssets, dariSpellbook } from "../web/js/inti/label.js";
 
 const arg = argumen();
 const lokal = typeof arg.lokal === "string" ? arg.lokal : null;
@@ -88,6 +88,37 @@ async function main() {
     const l = dariDarklist(JSON.parse(await ambilTeks(DARKLIST)));
     hasil.push(l); laporan["mew-darklist"] = l.length;
   } catch (e) { laporan["mew-darklist"] = `gagal: ${e.message}`; }
+
+  // Proof of Reserves yang dilaporkan exchange ke CoinMarketCap. Butuh kunci gratis paket Basic (CMC_API_KEY).
+  if (process.env.CMC_API_KEY) {
+    const h = { "X-CMC_PRO_API_KEY": process.env.CMC_API_KEY, accept: "application/json" };
+    try {
+      const peta = await (await fetch("https://pro-api.coinmarketcap.com/v1/exchange/map?listing_status=active,inactive,untracked&limit=5000", { headers: h })).json();
+      const idSlug = new Map((peta.data || []).map((x) => [x.slug, x.id]));
+      for (const e of entitas.entitas.filter((x) => x.cmc)) {
+        const id = idSlug.get(e.cmc);
+        if (!id) { laporan[`cmc:${e.id}`] = "slug tidak ditemukan"; continue; }
+        try {
+          const r = await fetch(`https://pro-api.coinmarketcap.com/v1/exchange/assets?id=${id}`, { headers: h });
+          if (!r.ok) throw new Error(String(r.status));
+          const l = dariCmcAssets(await r.json(), e.id);
+          hasil.push(l); laporan[`cmc:${e.id}`] = l.length;
+        } catch (err) { laporan[`cmc:${e.id}`] = `gagal: ${err.message}`; }
+        await new Promise((r) => setTimeout(r, 2200)); // paket Basic: paling banyak 30 panggilan per menit
+      }
+    } catch (e) { laporan.cmc = `gagal: ${e.message}`; }
+  } else laporan.cmc = "tanpa kunci";
+
+  // Dune Spellbook berlisensi BSL 1.1 yang melarang pemakaian untuk platform data publik sampai berubah
+  // menjadi GPL pada tanggal perubahan lisensinya. Sumber ini baru aktif sejak tanggal itu.
+  const mulaiSpellbook = konfigurasi().parameter?.sumber_label?.spellbook_mulai;
+  if (mulaiSpellbook && new Date() >= new Date(mulaiSpellbook)) {
+    const SB = "https://raw.githubusercontent.com/duneanalytics/spellbook/main/dbt_subprojects/hourly_spellbook/models/_sector/cex/addresses/chains/";
+    for (const [berkas, rantai] of [["cex_evms_addresses.sql", "evm"], ["bitcoin/cex_bitcoin_addresses.sql", "bitcoin"], ["tron/cex_tron_addresses.sql", "tron"]]) {
+      try { const l = dariSpellbook(await ambilTeks(SB + berkas), rantai, cocok); hasil.push(l); laporan[`spellbook:${rantai}`] = l.length; }
+      catch (e) { laporan[`spellbook:${rantai}`] = `gagal: ${e.message}`; }
+    }
+  } else laporan.spellbook = `menunggu perubahan lisensi (${mulaiSpellbook || "?"})`;
 
   const manualJalur = join(KONF, "alamat-manual.csv");
   if (existsSync(manualJalur)) {

@@ -22,7 +22,8 @@
       },
       "dasar_p": "nasabah wajib KYC di Indonesia; asumsi porsi nasabah asing kecil",
       "badan": "PT Indodax Nasional Indonesia",
-      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx"
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "cmc": "indodax"
     },
     {
       "id": "tokocrypto",
@@ -41,7 +42,8 @@
       "dasar_p": "sama dengan Indodax",
       "catatan": "Sejak 2023 kustodi memakai dompet Binance; aliran sesudahnya tercampur dengan dompet Binance dan tidak dapat dipisahkan dari data publik.",
       "badan": "PT Aset Digital Berkat",
-      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx"
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "cmc": "tokocrypto"
     },
     {
       "id": "pintu",
@@ -188,7 +190,8 @@
         "sumber": null,
         "aturan": "tanpa-data",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "luno"
     },
     {
       "id": "btse",
@@ -208,7 +211,8 @@
         "sumber": null,
         "aturan": "tanpa-data",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "btse"
     },
     {
       "id": "binance",
@@ -259,7 +263,8 @@
         "batas_atas": 4.71,
         "aturan": "batas-global",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "binance"
     },
     {
       "id": "okx",
@@ -310,7 +315,8 @@
         "batas_atas": 4.35,
         "aturan": "batas-global",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "okx"
     },
     {
       "id": "bybit",
@@ -359,7 +365,8 @@
         "batas_atas": 2.91,
         "aturan": "batas-global",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "bybit"
     },
     {
       "id": "kucoin",
@@ -408,7 +415,8 @@
         "batas_atas": 4.65,
         "aturan": "batas-global",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "kucoin"
     },
     {
       "id": "gate",
@@ -457,7 +465,8 @@
         "batas_atas": 4.53,
         "aturan": "batas-global",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "gate"
     },
     {
       "id": "htx",
@@ -481,7 +490,8 @@
         "sumber": null,
         "aturan": "tanpa-data",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "htx"
     },
     {
       "id": "bitget",
@@ -530,7 +540,8 @@
         "batas_atas": 4.57,
         "aturan": "batas-global",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "bitget"
     },
     {
       "id": "mexc",
@@ -579,7 +590,8 @@
         "batas_atas": 3.6,
         "aturan": "batas-global",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "mexc"
     },
     {
       "id": "coinex",
@@ -602,7 +614,8 @@
         "sumber": null,
         "aturan": "tanpa-data",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "coinex"
     },
     {
       "id": "phemex",
@@ -651,7 +664,8 @@
         "batas_atas": 5.27,
         "aturan": "batas-global",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "phemex"
     },
     {
       "id": "cryptocom",
@@ -698,7 +712,8 @@
         "batas_atas": 2.64,
         "aturan": "batas-barat",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "crypto-com-exchange"
     },
     {
       "id": "coinbase",
@@ -744,7 +759,8 @@
         "batas_atas": 2.21,
         "aturan": "batas-barat",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "coinbase-exchange"
     },
     {
       "id": "kraken",
@@ -790,7 +806,8 @@
         "batas_atas": 5.75,
         "aturan": "batas-barat",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "kraken"
     },
     {
       "id": "bitfinex",
@@ -813,7 +830,8 @@
         "sumber": null,
         "aturan": "tanpa-data",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "bitfinex"
     },
     {
       "id": "bitstamp",
@@ -836,7 +854,8 @@
         "sumber": null,
         "aturan": "tanpa-data",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "bitstamp"
     },
     {
       "id": "gemini",
@@ -885,7 +904,8 @@
         "batas_atas": null,
         "aturan": "teramati",
         "keyakinan": "sedang"
-      }
+      },
+      "cmc": "gemini"
     },
     {
       "id": "upbit",
@@ -931,7 +951,8 @@
         "batas_atas": null,
         "aturan": "teramati",
         "keyakinan": "sedang"
-      }
+      },
+      "cmc": "upbit"
     },
     {
       "id": "bithumb",
@@ -977,7 +998,8 @@
         "batas_atas": 0.13,
         "aturan": "batas-global",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "bithumb"
     },
     {
       "id": "bitkub",
@@ -1000,7 +1022,8 @@
         "sumber": null,
         "aturan": "tanpa-data",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "bitkub"
     },
     {
       "id": "coindcx",
@@ -1049,7 +1072,8 @@
         "batas_atas": null,
         "aturan": "teramati",
         "keyakinan": "sedang"
-      }
+      },
+      "cmc": "coindcx"
     },
     {
       "id": "osl",
@@ -1073,7 +1097,8 @@
         "sumber": null,
         "aturan": "tanpa-data",
         "keyakinan": "rendah"
-      }
+      },
+      "cmc": "osl"
     },
     {
       "id": "ajaib",
