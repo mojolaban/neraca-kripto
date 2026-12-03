@@ -26,6 +26,7 @@
       <p class="judul-di">Di halaman ini</p>
       <ol>
         <li><a href="#apa">Apa itu aset kripto</a></li>
+        <li><a href="#pengertian">Pengertian dan salah kaprah</a></li>
         <li><a href="#tercatat">Cara transaksi tercatat</a></li>
         <li><a href="#konsep">Konsep kunci</a></li>
         <li><a href="#dalam">Mengenal aset kripto</a></li>
@@ -44,21 +45,26 @@
         <div class="sorotan"><p>Hal terpenting bagi pengawasan adalah sifat blockchain yang terbuka. Siapa pun dapat melihat setiap transfer, berapa nilainya, dan kapan terjadinya. Yang tidak tercatat adalah identitas pemiliknya. Situs ini bekerja di celah itu: transfernya terlihat, pemiliknya tidak.</p></div>
       </section>
 
+      <section id="pengertian">
+        <h2>Pengertian dan salah kaprah</h2>
+        <p><strong>Blockchain</strong> adalah cara mencatat: buku besar yang hanya bisa ditambah, disalin di banyak komputer, dan isinya disepakati bersama tanpa pengelola pusat. <strong>Aset kripto</strong> adalah nilai yang dicatat di buku besar itu, misalnya BTC, ETH, atau USDT. <strong>Bitcoin</strong> adalah aset kripto pertama sekaligus nama jaringannya, tetapi bukan satu-satunya.</p>
+        <p>Benar bahwa blockchain pada dasarnya adalah sejenis database. Bedanya dengan database biasa ada pada tiga hal: tidak bisa disunting, disalin di ribuan tempat, dan disepakati lewat konsensus. Namun blockchain sendirian tidak berguna bagi pengguna. Ia hanya satu lapis dalam tumpukan teknologi yang sebagian besar sudah ada jauh sebelumnya. Pilih tiap lapis untuk melihat perannya.</p>
+        <figure class="peraga" id="peraga-tumpukan" aria-label="Tumpukan teknologi di sekitar blockchain"></figure>
+        <h3>Anggapan yang sering keliru</h3>
+        <p>Ketuk kartu untuk membalik anggapan dan melihat faktanya.</p>
+        <div id="mitos-fakta"></div>
+      </section>
+
       <section id="tercatat">
         <h2>Cara transaksi tercatat</h2>
-        <p>Perjalanan sebuah transfer kripto, dari dikirim sampai tercatat permanen, bisa diringkas dalam empat langkah.</p>
-        <div class="alur-transaksi">
-          <div><b>Pengirim menandatangani transaksi</b><span>Pemilik wallet menyetujui transfer dengan private key-nya, mirip tanda tangan di cek.</span></div>
-          <div><b>Transaksi disebarkan</b><span>Transaksi dikirim ke jaringan dan mengantre bersama transaksi lain.</span></div>
-          <div><b>Masuk ke dalam blok</b><span>Penambang atau validator memasukkan transaksi ke blok baru dan mendapat imbalan atas kerjanya.</span></div>
-          <div><b>Tercatat permanen</b><span>Blok ditambahkan ke rantai, dan transaksinya bisa dilihat siapa saja lewat block explorer.</span></div>
-        </div>
+        <p>Perjalanan sebuah transfer kripto, dari ditandatangani sampai bisa diperiksa siapa saja, berlangsung dalam enam langkah. Pilih langkah untuk melihat rinciannya dan apa yang terlihat publik pada tahap itu.</p>
+        <figure class="peraga" id="alur-tercatat" aria-label="Alur transaksi kripto dari tanda tangan sampai block explorer"></figure>
         <p>Setiap transaksi memiliki kode unik yang disebut <strong>hash transaksi</strong> atau txid. Kode inilah yang menjadi kunci untuk mencocokkan catatan di exchange atau bank dengan catatan di blockchain.</p>
       </section>
 
       <section id="konsep">
         <h2>Konsep kunci</h2>
-        <p>Istilah berikut paling sering muncul di situs ini, masing-masing dengan catatan singkat tentang perannya dalam analisis.</p>
+        <p>Istilah berikut paling sering muncul di situs ini, masing-masing dengan catatan singkat tentang perannya dalam analisis. Cari atau saring menurut kelompok.</p>
         <ul class="kisi-konsep">
           <li><b>Alamat</b><p>Rangkaian huruf dan angka yang berfungsi seperti nomor rekening, misalnya alamat Ethereum yang diawali 0x. Satu orang dapat memiliki banyak alamat, dan membuat alamat baru tidak memerlukan izin siapa pun.</p><em>Situs ini mengelompokkan alamat menurut pemiliknya, seperti exchange, protokol, atau wallet pribadi.</em></li>
           <li><b>Wallet</b><p>Aplikasi atau perangkat untuk menyimpan kunci dan mengelola alamat. Wallet custodial dikelola pihak lain, misalnya exchange, sedangkan wallet non-custodial sepenuhnya dikendalikan oleh pemiliknya.</p><em>Dana di wallet non-custodial tidak terlihat dalam pembukuan exchange.</em></li>
@@ -87,7 +93,7 @@
           <li><a href="#cara-kerja"><b>Cara kerja blockchain</b><span>Hash, blok, dan mengapa sulit dipalsukan</span></a></li>
           <li><a href="#teknologi"><b>Teknologi inti</b><span>Kunci, proof of work, proof of stake, smart contract, Layer 2</span></a></li>
           <li><a href="#nilai"><b>Dari kode menjadi rupiah</b><span>Bagaimana harga terbentuk dan dari mana nilainya</span></a></li>
-          <li><a href="#siklus"><b>Siklus hidup token</b><span>Mint, ICO, airdrop, staking, wrapping, fork, burn</span></a></li>
+          <li><a href="#siklus"><b>Siklus hidup token</b><span>Mint, ICO, airdrop, staking, slashing, wrapping, fork, burn</span></a></li>
           <li><a href="#nft"><b>NFT</b><span>Apa yang sebenarnya dimiliki pembeli</span></a></li>
           <li><a href="#kategori"><b>Kategori token</b><span>Menurut fungsi, lembaga internasional, hukum Indonesia, dan pajak</span></a></li>
           <li><a href="pajak.html#ramp"><b>Lanjutan: jalur dana</b><span>On-ramp, off-ramp, dan pengaburan jejak di halaman Potensi pajak</span></a></li>
@@ -125,6 +131,10 @@
       <section id="ekosistem">
         <h2>Ekosistem di Indonesia</h2>
         <p>Perdagangan aset kripto di Indonesia mula-mula diawasi oleh Bappebti di bawah Kementerian Perdagangan, karena aset kripto saat itu digolongkan sebagai komoditas. Sejak 10 Januari 2025, pengawasannya beralih ke <strong>OJK</strong> berdasarkan POJK 27/2024, dan aset kripto kini digolongkan sebagai aset keuangan digital. Ekosistemnya terdiri atas bursa, lembaga kliring penjaminan dan penyelesaian, pengelola tempat penyimpanan, serta pedagang yang melayani nasabah. Pedagang inilah yang dalam situs ini disebut exchange lokal.</p>
+        <h3 id="sro">Susunan pasar: cerminan pasar saham</h3>
+        <p>Susunan pasar aset kripto berizin meniru pasar modal. Ada bursa, lembaga kliring, kustodian, dan pedagang, masing-masing dengan padanannya di pasar saham. Pilih sebuah kotak untuk melihat perannya, lalu bandingkan dengan pasar saham. Perbedaan terpentingnya ada di bagian bawah: aset kripto bisa keluar dari sistem ini ke wallet pribadi atau exchange luar negeri.</p>
+        <figure class="peraga" id="ekosistem-sro" aria-label="Susunan pasar aset kripto Indonesia dan padanannya di pasar saham"></figure>
+        <p class="catatan-sumber">Sumber: OJK, POJK 27/2024; pemberitaan Bisnis.com (Oktober dan Desember 2025, Januari 2026) dan Antara tentang izin CFX, KKI, kustodian, dan jumlah konsumen. Daftar pedagang berubah dari waktu ke waktu; rujuk daftar resmi OJK.</p>
         <p><strong>Bank Indonesia</strong> menegaskan bahwa rupiah adalah satu-satunya alat pembayaran yang sah di Indonesia. Karena itu, aset kripto tidak dapat digunakan untuk membayar barang atau jasa, dan penyelenggara jasa sistem pembayaran dilarang memproses transaksi pembayaran dengan aset kripto. Dengan kata lain, aset kripto di Indonesia diperlakukan sebagai aset untuk diperdagangkan, bukan sebagai uang.</p>
         <p>Dari sisi perpajakan, transaksi di exchange lokal dikenai PPh final yang dipotong langsung oleh exchange. Ketentuan, realisasi penerimaan, dan potensi pajaknya dibahas tersendiri di halaman <a href="pajak.html">Potensi pajak</a>. Nilai transaksi di exchange berizin mencapai Rp650,61 triliun pada 2024 dan Rp482,23 triliun pada 2025 menurut OJK, sedangkan jumlah yang benar-benar berpindah di blockchain jauh lebih kecil karena sebagian besar jual-beli terjadi di order book internal.</p>
       </section>

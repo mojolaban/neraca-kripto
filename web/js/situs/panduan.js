@@ -19,3 +19,11 @@ import("./peraga-token.js").then((m) => {
     try { if ($(id)) f($(id)); } catch (e) { console.error(e); }
   }
 }).catch((e) => console.error(e));
+
+import("./panduan-dasar.js").then((m) => {
+  const $ = (id) => document.getElementById(id);
+  for (const [f, id] of [[m.tumpukanTeknologi, "peraga-tumpukan"], [m.mitosFakta, "mitos-fakta"], [m.alurTercatat, "alur-tercatat"], [m.ekosistemSro, "ekosistem-sro"]]) {
+    try { if ($(id)) f($(id)); } catch (e) { console.error(e); }
+  }
+  try { const ul = document.querySelector("#konsep .kisi-konsep"); if (ul) m.glosarium(ul); } catch (e) { console.error(e); }
+}).catch((e) => console.error(e));

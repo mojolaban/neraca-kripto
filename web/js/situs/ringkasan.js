@@ -420,8 +420,27 @@ function gambarBandingLain() {
 // Asumsi
 
 function asal(teks, rujukan = []) {
-  return el("div", { class: "asal-asumsi" }, el("p", {}, el("b", {}, "Asal angka. "), teks),
+  return el("details", { class: "asal-asumsi" }, el("summary", {}, "Asal angka", el("small", {}, "klik untuk membuka")),
+    el("p", {}, teks),
     rujukan.length ? el("ul", {}, ...rujukan.map((r) => el("li", {}, el("a", { href: r.url, rel: "noopener" }, r.judul)))) : null);
+}
+
+// Arti label di bawah nama exchange pada tabel porsi pengguna Indonesia.
+const JENIS_BUKTI = {
+  teramati: { label: "Indonesia terlihat di data", ket: "Indonesia muncul langsung di daftar lima negara pengunjung terbanyak, jadi angka tengah adalah pangsa yang teramati." },
+  "batas-global": { label: "Indonesia di luar lima besar", ket: "Indonesia tidak masuk lima besar, jadi porsinya pasti lebih kecil dari negara peringkat kelima. Angka itu dipakai sebagai batas atas." },
+  "batas-barat": { label: "Pengunjung didominasi negara Barat", ket: "Lima besar pengunjungnya negara Barat, jadi porsi Indonesia dianggap sangat kecil." },
+  "tanpa-data": { label: "Tanpa data kunjungan", ket: "Data pangsa kunjungan per negara tidak tersedia, jadi angka memakai asumsi umum." },
+};
+const ARTI_YAKIN = { tinggi: "Keyakinan tinggi", sedang: "Keyakinan sedang", rendah: "Keyakinan rendah" };
+function selNamaExchange(l) {
+  const b = l.bukti_p;
+  if (!b) return el("td", { class: "nama" }, l.nama);
+  const j = JENIS_BUKTI[b.aturan] || { label: b.aturan, ket: "" };
+  return el("td", { class: "nama sel-exchange" }, el("b", {}, l.nama),
+    el("span", { class: "label-bukti" },
+      el("span", { class: "lencana-yakin", "data-y": b.keyakinan, title: `${ARTI_YAKIN[b.keyakinan] || b.keyakinan}. ${j.ket}` }, ARTI_YAKIN[b.keyakinan] || b.keyakinan),
+      el("small", { title: j.ket }, j.label)));
 }
 
 function rataSampel(kelas) {
@@ -461,9 +480,13 @@ function gambarAsumsi() {
   $("tabel-asumsi").replaceChildren(
     el("caption", {}, "Nilai di setiap skenario. Makin besar porsi pengguna Indonesia, makin kecil arus yang dihitung lintas negara. Karena itu skenario rendah memakai porsi terbesar."),
     kepala("Exchange", ["Dasar"]),
-    el("tbody", {}, ent.map((l) => el("tr", {}, el("td", { class: "nama" }, l.nama, l.bukti_p ? el("span", { class: "lencana-yakin", "data-y": l.bukti_p.keyakinan }, l.bukti_p.keyakinan) : null), ...SK.map((s) => el("td", { class: "ka" }, persen(l.p_id?.[kebalikan[s]], 1))), el("td", { class: "kecil" }, l.dasar_p || "", buktiPid(l))))));
+    el("tbody", {}, ent.map((l) => el("tr", {}, selNamaExchange(l), ...SK.map((s) => el("td", { class: "ka" }, persen(l.p_id?.[kebalikan[s]], 1))), el("td", { class: "kecil" }, l.dasar_p || "", buktiPid(l))))));
   const mp = K.entitas?.metode_p_id;
-  if (mp) $("asal-asumsi-pid").replaceChildren(asal(mp.teks, mp.rujukan || []));
+  const legenda = el("dl", { class: "legenda-bukti" },
+    el("dt", {}, "Label di bawah nama exchange"), el("dd", {}, "Baris pertama adalah tingkat keyakinan angka porsinya, baris kedua jenis bukti yang dipakai."),
+    ...Object.entries(JENIS_BUKTI).map(([k, v]) => [el("dt", {}, v.label), el("dd", {}, v.ket, " ", el("span", { class: "lencana-yakin", "data-y": k === "teramati" ? "sedang" : "rendah" }, k === "teramati" ? "Keyakinan sedang" : "Keyakinan rendah"))]).flat());
+  if (mp) $("asal-asumsi-pid").replaceChildren(legenda, asal(mp.teks, mp.rujukan || []));
+  else $("asal-asumsi-pid").replaceChildren(legenda);
   const pn = P.p_nasabah;
   let sa = 0, sb = 0;
   for (const v of Object.values(K.taksiran?.taksiran || {})) { sa += v.kelas?.["pribadi_id:tengah"]?.total || 0; sb += v.kelas?.pribadi?.total || 0; }
