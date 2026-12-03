@@ -38,7 +38,6 @@
         <li><a href="#pengaburan">Mixer dan pengaburan jejak</a></li>
         <li><a href="#proses">Kaitan dengan proses bisnis DJP</a></li>
         <li><a href="#peran">Peran situs ini</a></li>
-        <li><a href="#rujukan">Rujukan</a></li>
       </ol>
       <div class="kemajuan-baca" aria-hidden="true"><i id="kemajuan-baca"></i></div>
     </nav>
@@ -258,16 +257,19 @@ s     = porsi nilai transaksi berupa penjualan</div>
       <section id="proses">
         <h2>Kaitan dengan proses bisnis DJP</h2>
         <p>Pajak atas aset kripto tidak berhenti pada pemungutan oleh exchange. Hampir setiap proses bisnis DJP, mulai dari registrasi sampai kerja sama internasional, memiliki skenario kripto sendiri. Peta di bawah ini menyusun skenario tersebut menurut proses bisnis dan tingkat kerumitannya, dari kasus yang cukup dihitung ulang, seperti exchange yang tidak memungut dengan tarif yang benar, sampai kasus eksotik seperti pinjaman stablecoin antarpihak berelasi.</p>
+        <div class="ringkas-proses" id="statistik-proses"></div>
         <div class="panel isi">
           <h3>Peta skenario</h3>
-          <p class="bantu">Setiap baris adalah satu proses bisnis dan setiap kolom adalah tingkat kerumitan. Angka di dalam sel menunjukkan jumlah skenario. Pilih sel untuk menampilkan skenario yang bersangkutan.</p>
+          <p class="bantu">Setiap baris adalah satu proses bisnis dan setiap kolom adalah tingkat kerumitan. Lingkaran yang lebih besar berarti lebih banyak skenario. Pilih lingkaran, nama proses, atau tingkat kerumitan di atas untuk menyaring daftar.</p>
           <div class="gulir"><table class="peta-proses" id="peta-proses"></table></div>
           <dl class="legenda-kerumitan" id="legenda-kerumitan"></dl>
         </div>
-        <div class="kepala-daftar-proses">
-          <p class="bantu" id="ringkas-proses" aria-live="polite"></p>
+        <div class="alat-proses">
+          <label class="cari-proses"><span class="sr">Cari skenario</span><input type="search" id="cari-proses" placeholder="Cari skenario, misalnya staking, PMK 172, atau stablecoin" autocomplete="off"></label>
+          <button type="button" class="tombol kedua kecil" id="buka-semua-proses" aria-pressed="false">Buka semua</button>
           <button type="button" class="tombol-teks" id="reset-proses" hidden>Tampilkan semua skenario</button>
         </div>
+        <p class="bantu" id="ringkas-proses" aria-live="polite"></p>
         <div id="daftar-proses"></div>
         <p class="bantu">Dasar hukum dicantumkan sebagai rujukan awal dan perlu dicek ulang terhadap versi terbaru sebelum dipakai dalam dokumen resmi. Skenario bersifat ilustratif dan tidak merujuk pada wajib pajak tertentu. Seluruh isi peta tersimpan di <a href="data/konfigurasi/proses-bisnis.json">proses-bisnis.json</a>.</p>
       </section>
@@ -287,20 +289,10 @@ s     = porsi nilai transaksi berupa penjualan</div>
         </table></div>
       </section>
 
-      <section id="rujukan">
-        <h2>Rujukan</h2>
-        <ul class="pustaka">
-          <li>Direktorat Jenderal Pajak (2026). <em>Pajak Ekonomi Digital Tembus Rp58,75 Triliun Hingga September 2026</em>. Siaran Pers SP-27/2026, 31 Oktober 2026. <a href="https://www.pajak.go.id/id/siaran-pers/pajak-ekonomi-digital-tembus-rp5875-triliun-hingga-september-2026">pajak.go.id</a></li>
-          <li>Direktorat Jenderal Pajak (2025). <em>Pemerintah Perkuat Pengaturan Pajak Aset Kripto</em>. Siaran Pers SP-18/2025, 31 Juli 2025. <a href="https://www.pajak.go.id/id/siaran-pers/pemerintah-perkuat-pengaturan-pajak-aset-kripto">pajak.go.id</a></li>
-          <li>Direktorat Jenderal Pajak (2022). <em>Usung Keadilan, Pemerintah Pajaki Komoditas Kripto</em>. <a href="https://www.pajak.go.id/id/siaran-pers/usung-keadilan-pemerintah-pajaki-komoditas-kripto">pajak.go.id</a></li>
-          <li>Kementerian Keuangan (2025). Peraturan Menteri Keuangan Nomor 108 Tahun 2025 tentang Petunjuk Teknis mengenai Akses Informasi Keuangan untuk Kepentingan Perpajakan. <a href="https://jdih.kemenkeu.go.id/api/download/7b0e2866-b9f7-4b3e-b4c1-2e74da7b2b23/2025pmkeuangan108.pdf">jdih.kemenkeu.go.id</a></li>
-          <li>Otoritas Jasa Keuangan (2025). SEOJK 16/SEOJK.07/2025 tentang Penerapan Program APU, PPT, dan PPPSPM bagi Pedagang Aset Keuangan Digital. <a href="https://ojk.go.id/id/regulasi/Pages/SEOJK-16-SEOJK07-2025-Penerapan-Program-APU-PPT-dan-Pencegahan-Pendanaan-Proliferasi-Senjata-Pemusnah-Massal-Pedagang-AKD.aspx">ojk.go.id</a></li>
-          <li>OECD (2022). <em>Crypto-Asset Reporting Framework and Amendments to the Common Reporting Standard</em>.</li>
-          <li>Office of Foreign Assets Control (2025). <em>Recent Actions, 21 March 2025: Tornado Cash delisting</em>. <a href="https://ofac.treasury.gov/recent-actions/20250321">ofac.treasury.gov</a></li>
-          <li>PPATK (2025). Dana judi daring yang dialihkan ke aset kripto sepanjang 2024, sebagaimana diberitakan <a href="https://investortrust.id/national/55938/ppatk-ungkap-rp-28-48-triliun-hasil-judi-online-dialihkan-jadi-aset-kripto">Investortrust</a>.</li>
-        </ul>
-        <p class="bantu">Seluruh tarif, data penerimaan, dan asumsi simulasi tersimpan di <a href="data/konfigurasi/pajak.json">pajak.json</a>.</p>
-      </section>
+      <aside class="tautan-rujukan">
+        <p>Seluruh rujukan situs ini dihimpun di satu tempat.</p>
+        <a class="tombol kedua kecil" href="metodologi.html#rujukan">Lihat rujukan</a>
+      </aside>
     </div>
   </div>
   </div>
