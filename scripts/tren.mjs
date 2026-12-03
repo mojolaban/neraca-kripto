@@ -5,7 +5,7 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { baca, tulis, log, KONF, TERBIT } from "./umum.mjs";
-import { dariSerpApi, gabungKelompok, pecahKelompok, turunan, rataTerakhir, pangsaTerakhir, pilihTopik } from "../web/js/inti/tren.js";
+import { dariSerpApi, gabungKelompok, pecahKelompok, turunan, rataTerakhir, pangsaTerakhir, pilihTopik, skalakanKe, resolusiRendah } from "../web/js/inti/tren.js";
 import { sha256, bitaKeHex } from "../web/js/inti/kode.js";
 
 async function serp(ambil, param, kunci) {
@@ -53,10 +53,30 @@ export async function jalankan({ ambil = fetch, env = process.env, kini = new Da
         hasil.push(seri);
       }
       const seri = g.jangkar ? gabungKelompok(hasil, g.jangkar) : hasil[0];
+      // Jangkar berantai: kueri yang terbulatkan hampir nol dibandingkan ulang dengan jangkar yang lebih kecil.
+      let diperhalus = [];
+      if (g.jangkar && g.jangkar_kecil) {
+        const lain = g.kueri.map((k) => k.q).filter((q) => q !== g.jangkar && q !== g.jangkar_kecil);
+        const rendah = new Set(resolusiRendah(hasil, lain, g.ambang_resolusi || 5));
+        const jk = g.kueri.find((k) => k.q === g.jangkar_kecil);
+        const kecil = g.kueri.filter((k) => rendah.has(k.q));
+        if (jk && kecil.length) {
+          for (const b of pecahKelompok([jk, ...kecil], jk.q)) {
+            const q = b.map((k) => k.cari || topik[k.q]?.mid || k.q).join(",");
+            const j = await serp(ambil, { engine: "google_trends", data_type: "TIMESERIES", q, geo: K.geo, tz: String(K.tz), date: `${K.mulai} ${sampai}` }, kunci);
+            panggilan++;
+            const sb = dariSerpApi(j, b.map((k) => k.q));
+            mentah.push(JSON.stringify(j.interest_over_time));
+            const sk = skalakanKe(seri, sb, jk.q);
+            if (sk) for (const [nama, d] of Object.entries(sk.nilai)) { seri.nilai[nama] = d; diperhalus.push(nama); }
+          }
+        }
+      }
       const t = turunan(g.kueri, seri);
       kelompok.push({
         id: g.id, judul: g.judul, jangkar: g.jangkar || null, catatan_daftar: g.catatan_daftar || null, sumber_daftar: g.sumber_daftar || null,
-        kueri: g.kueri.map((k) => ({ q: k.q, jenis: k.jenis, cari: k.cari || null, ambigu: !!k.ambigu, topik: topik[k.q] ? topik[k.q].judul : null })),
+        kueri: g.kueri.map((k) => ({ q: k.q, jenis: k.jenis, cari: k.cari || null, ambigu: !!k.ambigu, topik: topik[k.q] ? topik[k.q].judul : null, jangkar_kecil: diperhalus.includes(k.q) ? g.jangkar_kecil : null })),
+        jangkar_kecil: g.jangkar_kecil || null,
         bulan: seri.bulan, nilai: seri.nilai, turunan: t,
         porsi_asing_12_bulan: t ? rataTerakhir(t.porsi_asing, 12) : null,
         pangsa_12_bulan: t ? pangsaTerakhir(g.kueri, seri, 12) : null,

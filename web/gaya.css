@@ -1003,3 +1003,47 @@ textarea.usul-input{resize:vertical}
 textarea{font:inherit;color:inherit}
 .usul-dasar label,.usul-dasar label.pilih{color:var(--tinta)}
 .usul-dasar label.pilih .usul-dasar-isi b{color:var(--masuk)}
+
+/* Analisis: glosarium kartu, cermin periode, tren */
+.kisi-glosarium{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.kartu-glos{border:1px solid var(--garis);border-radius:14px;padding:16px 18px;background:var(--sorot);animation:muncul-kartu .5s var(--lentur) both;animation-delay:calc(var(--i,0)*60ms);transition:border-color var(--cepat),box-shadow var(--cepat),background var(--cepat)}
+.kartu-glos:hover{background:var(--putih);border-color:#C9D2DE;box-shadow:var(--bayang-1)}
+.kartu-glos header{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:650;color:var(--tinta-2)}
+.kartu-glos header em{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px}
+.kartu-glos header em[data-w="merah"]{background:var(--merah-bg);color:var(--merah)}
+.kartu-glos header em[data-w="kuning"]{background:var(--kuning-bg);color:var(--kuning)}
+.kartu-glos header em[data-w="hijau"]{background:var(--hijau-bg);color:var(--hijau)}
+.kartu-glos>b{display:block;font-size:28px;letter-spacing:-.03em;margin-top:6px;font-variant-numeric:tabular-nums}
+.kartu-glos .meter.tipis{margin:8px 0 10px}
+.kartu-glos .meter.tipis i{background:var(--tinta);transition:width 1s var(--lentur)}
+.kartu-glos p{margin:0;font-size:13.5px;color:var(--tinta-2);line-height:1.6}
+.kartu-glos p.baca{margin-top:8px;padding-top:8px;border-top:1px dashed var(--garis);color:var(--tinta)}
+.wawasan{margin:0 0 16px;padding:12px 16px;border-radius:12px;background:#F3F8FE;border:1px solid #DCEAFB;font-size:14.5px;color:var(--tinta)}
+.wawasan.kecil{font-size:13.5px;margin:12px 0 0}
+.wawasan:empty{display:none}
+.batang-cermin rect{transform-box:fill-box;transition:transform .7s var(--lentur);transition-delay:var(--d,0ms)}
+.batang-cermin rect.bm{fill:var(--masuk);transform-origin:bottom;transform:scaleY(0)}
+.batang-cermin rect.bk{fill:var(--keluar);transform-origin:top;transform:scaleY(0)}
+.batang-cermin.tumbuh rect{transform:scaleY(1)}
+svg .sorot-bulan{fill:rgba(11,27,46,.07);opacity:0;transition:opacity var(--cepat);pointer-events:none}
+svg .label-arah{fill:var(--tinta-3);font-size:11.5px;font-weight:650}
+.batang-p{display:block;height:4px;border-radius:4px;background:var(--garis-2);margin:4px 0 2px;overflow:hidden;grid-column:1 / -1}
+.batang-p i{display:block;height:100%;border-radius:4px}
+.batang-p i.m{background:var(--masuk)}.batang-p i.k{background:var(--keluar)}
+.kisi-2.lebar-kiri{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+svg .garis-separuh{stroke:rgba(255,255,255,.55);stroke-dasharray:3 4}
+svg .penanda-pajak{stroke:var(--tinta);stroke-dasharray:4 4;opacity:.55}
+svg .label-penanda{fill:var(--tinta-2);font-size:11px;font-weight:650}
+svg .garis-tren{stroke:var(--banding);stroke-width:2;stroke-dasharray:6 5;opacity:.7}
+svg .judul-sumbu{fill:var(--tinta-3);font-size:11.5px}
+.titik-val circle{fill:var(--lokal);stroke:#fff;stroke-width:2;animation:muncul-kartu .5s var(--lentur) both;animation-delay:calc(var(--i)*90ms)}
+.titik-val text{fill:var(--tinta);font-size:12px;font-weight:650}
+.titik-val:hover circle{r:8}
+.daftar-pangsa .batang-pangsa i{width:0;transition:width .9s var(--lentur)}
+.daftar-pangsa.tumbuh .batang-pangsa i{width:var(--w)}
+.lainnya-pangsa{margin-top:10px;border-top:1px solid var(--garis-2);padding-top:10px}
+.lainnya-pangsa summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--masuk);list-style:none}
+.lainnya-pangsa summary::before{content:"+ "}
+.lainnya-pangsa[open] summary::before{content:"− "}
+@media (max-width:1080px){.kisi-2.lebar-kiri{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.batang-cermin rect{transform:none!important;transition:none}.kartu-glos,.titik-val circle{animation:none}}

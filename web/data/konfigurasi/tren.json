@@ -13,47 +13,160 @@
       "catatan_daftar": "Exchange lokal: seluruh PAKD dan CPAKD dalam whitelist OJK (Desember 2025) ditambah Luno (Mei 2026). Exchange luar negeri: platform global yang sering dipakai pengguna Indonesia.",
       "sumber_daftar": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
       "kueri": [
-        { "q": "Indodax", "jenis": "lokal" },
-        { "q": "Tokocrypto", "jenis": "lokal" },
-        { "q": "Pintu", "jenis": "lokal", "cari": "pintu crypto", "ambigu": true },
-        { "q": "Reku", "jenis": "lokal" },
-        { "q": "Pluang", "jenis": "lokal" },
-        { "q": "Ajaib Kripto", "jenis": "lokal" },
-        { "q": "Triv", "jenis": "lokal" },
-        { "q": "Upbit Indonesia", "jenis": "lokal" },
-        { "q": "Nanovest", "jenis": "lokal" },
-        { "q": "Bittime", "jenis": "lokal" },
-        { "q": "Mobee", "jenis": "lokal" },
-        { "q": "Stockbit Crypto", "jenis": "lokal" },
-        { "q": "Nobi", "jenis": "lokal", "cari": "nobi crypto", "ambigu": true },
-        { "q": "Luno", "jenis": "lokal" },
-        { "q": "BTSE", "jenis": "lokal" },
-        { "q": "Digitalexchange.id", "jenis": "lokal" },
-        { "q": "Coinvest", "jenis": "lokal" },
-        { "q": "Samuel Kripto", "jenis": "lokal" },
-        { "q": "Floq", "jenis": "lokal" },
-        { "q": "Naga Exchange", "jenis": "lokal" },
-        { "q": "Binance", "jenis": "asing" },
-        { "q": "Bybit", "jenis": "asing" },
-        { "q": "OKX", "jenis": "asing" },
-        { "q": "KuCoin", "jenis": "asing" },
-        { "q": "MEXC", "jenis": "asing" },
-        { "q": "Bitget", "jenis": "asing" },
-        { "q": "Gate.io", "jenis": "asing" },
-        { "q": "HTX", "jenis": "asing", "cari": "htx exchange", "ambigu": true },
-        { "q": "Crypto.com", "jenis": "asing" },
-        { "q": "Coinbase", "jenis": "asing" },
-        { "q": "BingX", "jenis": "asing" },
-        { "q": "Kraken", "jenis": "asing", "cari": "kraken crypto", "ambigu": true }
-      ]
+        {
+          "q": "Indodax",
+          "jenis": "lokal"
+        },
+        {
+          "q": "Tokocrypto",
+          "jenis": "lokal"
+        },
+        {
+          "q": "Pintu",
+          "jenis": "lokal",
+          "cari": "pintu crypto",
+          "ambigu": true
+        },
+        {
+          "q": "Reku",
+          "jenis": "lokal"
+        },
+        {
+          "q": "Pluang",
+          "jenis": "lokal"
+        },
+        {
+          "q": "Ajaib Kripto",
+          "jenis": "lokal"
+        },
+        {
+          "q": "Triv",
+          "jenis": "lokal"
+        },
+        {
+          "q": "Upbit Indonesia",
+          "jenis": "lokal"
+        },
+        {
+          "q": "Nanovest",
+          "jenis": "lokal"
+        },
+        {
+          "q": "Bittime",
+          "jenis": "lokal"
+        },
+        {
+          "q": "Mobee",
+          "jenis": "lokal"
+        },
+        {
+          "q": "Stockbit Crypto",
+          "jenis": "lokal"
+        },
+        {
+          "q": "Nobi",
+          "jenis": "lokal",
+          "cari": "nobi crypto",
+          "ambigu": true
+        },
+        {
+          "q": "Luno",
+          "jenis": "lokal"
+        },
+        {
+          "q": "BTSE",
+          "jenis": "lokal"
+        },
+        {
+          "q": "Digitalexchange.id",
+          "jenis": "lokal"
+        },
+        {
+          "q": "Coinvest",
+          "jenis": "lokal"
+        },
+        {
+          "q": "Samuel Kripto",
+          "jenis": "lokal"
+        },
+        {
+          "q": "Floq",
+          "jenis": "lokal"
+        },
+        {
+          "q": "Naga Exchange",
+          "jenis": "lokal"
+        },
+        {
+          "q": "Binance",
+          "jenis": "asing"
+        },
+        {
+          "q": "Bybit",
+          "jenis": "asing"
+        },
+        {
+          "q": "OKX",
+          "jenis": "asing"
+        },
+        {
+          "q": "KuCoin",
+          "jenis": "asing"
+        },
+        {
+          "q": "MEXC",
+          "jenis": "asing"
+        },
+        {
+          "q": "Bitget",
+          "jenis": "asing"
+        },
+        {
+          "q": "Gate.io",
+          "jenis": "asing"
+        },
+        {
+          "q": "HTX",
+          "jenis": "asing",
+          "cari": "htx exchange",
+          "ambigu": true
+        },
+        {
+          "q": "Crypto.com",
+          "jenis": "asing"
+        },
+        {
+          "q": "Coinbase",
+          "jenis": "asing"
+        },
+        {
+          "q": "BingX",
+          "jenis": "asing"
+        },
+        {
+          "q": "Kraken",
+          "jenis": "asing",
+          "cari": "kraken crypto",
+          "ambigu": true
+        }
+      ],
+      "jangkar_kecil": "Tokocrypto",
+      "ambang_resolusi": 5,
+      "catatan_jangkar": "Google Trends membulatkan nilai ke bilangan bulat relatif terhadap kueri terbesar dalam satu permintaan. Exchange yang nilai tertingginya di bawah 5 saat dibandingkan dengan Indodax dibandingkan ulang dengan Tokocrypto, lalu diskalakan kembali ke skala Indodax."
     },
     {
       "id": "pajak",
       "judul": "Minat pencarian topik pajak kripto di Indonesia",
       "kueri": [
-        { "q": "pajak kripto" },
-        { "q": "pajak crypto" },
-        { "q": "pajak bitcoin" }
+        {
+          "q": "pajak kripto"
+        },
+        {
+          "q": "pajak crypto"
+        },
+        {
+          "q": "pajak bitcoin"
+        }
       ]
     }
   ]

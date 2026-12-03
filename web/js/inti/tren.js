@@ -41,6 +41,31 @@ export function gabungKelompok(daftar, jangkar) {
   return { bulan, nilai };
 }
 
+/**
+ * Skalakan satu kelompok tambahan ke seri acuan (yang sudah tergabung) lewat jangkar yang ada di keduanya.
+ * Dipakai untuk "jangkar berantai": kueri kecil dibandingkan dengan jangkar kecil agar tidak terbulatkan ke nol.
+ * Mengembalikan {nilai: {kueri: deret sejajar acuan.bulan}} atau null bila jangkar tidak dapat dipakai.
+ */
+export function skalakanKe(acuan, g, jangkar) {
+  const a = acuan.nilai[jangkar] || [], b = g.nilai[jangkar] || [];
+  let sa = 0, sb = 0;
+  acuan.bulan.forEach((m, i) => { const j = g.bulan.indexOf(m); if (j >= 0 && a[i] > 0 && b[j] > 0) { sa += a[i]; sb += b[j]; } });
+  if (!(sa > 0 && sb > 0)) return null;
+  const f = sa / sb, nilai = {};
+  for (const [q, deret] of Object.entries(g.nilai)) {
+    if (q === jangkar) continue;
+    nilai[q] = acuan.bulan.map((m) => { const j = g.bulan.indexOf(m); return j >= 0 ? deret[j] * f : 0; });
+  }
+  return { nilai, faktor: f };
+}
+
+/** Kueri yang nilai mentah tertingginya di kelompok asal di bawah ambang (resolusi Google Trends terlalu kasar). */
+export function resolusiRendah(hasilMentah, kueri, ambang = 5) {
+  const maks = {};
+  for (const g of hasilMentah) for (const [q, d] of Object.entries(g.nilai)) maks[q] = Math.max(maks[q] ?? 0, ...d);
+  return kueri.filter((q) => (maks[q] ?? 0) < ambang);
+}
+
 /** Pecah daftar kueri menjadi kelompok berisi jangkar + paling banyak 4 kueri lain. */
 export function pecahKelompok(kueri, jangkar, ukuran = 5) {
   const lain = kueri.filter((k) => k.q !== jangkar), j = kueri.find((k) => k.q === jangkar);
