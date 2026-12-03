@@ -77,12 +77,14 @@
       "etherscan": 40000,
       "trongrid": 40000,
       "mempool": 1500,
+      "blockchain_info": 1200,
       "menit": 210
     },
     "sampel": {
       "etherscan": 12000,
       "trongrid": 12000,
       "mempool": 800,
+      "blockchain_info": 300,
       "menit": 90
     }
   },
