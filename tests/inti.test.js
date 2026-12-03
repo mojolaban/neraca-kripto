@@ -317,3 +317,21 @@ test("model neraca: arus ke exchange luar negeri dan arus bruto teramati per tah
   assert.equal(t.bruto_teramati.idr, 6400000);
   assert.ok(t.A.keluar.tengah - t.B.keluar.tengah < t.ke_exchange_asing.keluar.tengah);
 });
+
+test("riwayat Bitcoin beralih ke blockchain.info saat kuota mempool habis", async () => {
+  const { riwayatPihak } = await import("../web/js/inti/riwayat.js");
+  const { GalatSumber } = await import("../web/js/inti/sumber.js");
+  const A = "bc1qsintetis0000000000000000000000000000a", L = "bc1qsintetis0000000000000000000000000000b";
+  const tx = { txid: "aa", status: { confirmed: true, block_time: 1700000000 }, vin: [{ prevout: { scriptpubkey_address: L, value: 5000 } }], vout: [{ scriptpubkey_address: A, value: 4000 }] };
+  let beralih = 0;
+  const klien = {
+    mp: { txs: async () => { throw new GalatSumber("Kuota mempool habis (0).", { status: "kuota" }); } },
+    bci: { rawaddr: async () => ({ n_tx: 1, txs: [tx] }) },
+    saatBeralih: () => beralih++,
+  };
+  const out = await riwayatPihak({ rantai: "bitcoin", alamat: A, aset: {}, klien, halaman: 1 });
+  assert.equal(out.length, 1);
+  assert.equal(beralih, 1);
+  const tanpaBci = { mp: klien.mp, bci: null };
+  await assert.rejects(riwayatPihak({ rantai: "bitcoin", alamat: A, aset: {}, klien: tanpaBci, halaman: 1 }), /Kuota/);
+});

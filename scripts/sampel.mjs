@@ -104,6 +104,8 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     mp: mempool({ ambil, pembatas: pb.mempool }),
     bci: (ang.blockchain_info || arg.kuota_bci) ? blockchainInfo({ ambil, pembatas: pb.blockchain_info }) : null,
   };
+  let sudahBeralih = false;
+  klien.saatBeralih = (e) => { if (!sudahBeralih) { sudahBeralih = true; log(`sampel: Esplora tidak dapat dipakai (${e.message}); bitcoin beralih ke blockchain.info`); } };
 
   // 1. Rencana sampel per strata
   const kerangka = susunKerangka(pihak);
