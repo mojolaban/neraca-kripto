@@ -1096,40 +1096,73 @@ mark{background:#FFF1B8;color:inherit;border-radius:3px;padding:0 1px}
   #grafik-kalender .kisi-kalender{min-width:560px}
 }
 
-/* ---------- peraga interaktif (on/off-ramp, pengaburan) ---------- */
-.peraga{margin:24px 0 28px;padding:18px;border-radius:var(--r-besar);background:var(--malam);color:#fff;position:relative;isolation:isolate;overflow:hidden;box-shadow:var(--bayang-2)}
+/* ---------- peraga interaktif ---------- */
+.peraga{margin:24px 0 28px;padding:16px 18px 18px;border-radius:var(--r-besar);background:var(--malam);color:#fff;position:relative;isolation:isolate;overflow:hidden;box-shadow:var(--bayang-2);outline:none}
 .peraga::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(700px 360px at 20% 10%,rgba(76,155,255,.14),transparent 60%),radial-gradient(600px 320px at 90% 90%,rgba(228,106,46,.10),transparent 60%)}
-.peraga-pilih{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.peraga-pilih button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#C9D6E6;height:34px;padding:0 14px;border-radius:999px;font-size:13.5px;font-weight:600;cursor:pointer;transition:background var(--cepat),color var(--cepat),border-color var(--cepat)}
+.peraga p,.peraga li,.peraga dd{color:inherit;max-width:none}
+.peraga-atas{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.peraga-judul{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8FA3BC}
+.peraga-penuh{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#DCE6F2;font-size:13px;font-weight:600;cursor:pointer}
+.peraga-penuh:hover{background:rgba(255,255,255,.12)}
+.peraga-pilihan{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.peraga-pilih{display:flex;flex-wrap:wrap;gap:6px}
+.peraga-pilih button{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#C9D6E6;height:34px;padding:0 14px;border-radius:999px;font-size:13.5px;font-weight:600;cursor:pointer;transition:background var(--cepat),color var(--cepat),border-color var(--cepat)}
+.peraga-pilih button b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.12);font-size:11.5px}
 .peraga-pilih button:hover{background:rgba(255,255,255,.09);color:#fff}
-.peraga-pilih button[aria-pressed="true"],.peraga-pilih button[aria-selected="true"]{background:#fff;color:var(--malam);border-color:#fff}
+.peraga-pilih button[aria-selected="true"]{background:#fff;color:var(--malam);border-color:#fff}
+.peraga-pilih button[aria-selected="true"] b{background:var(--malam);color:#fff}
+.peraga-pilih.kedua button{height:30px;font-size:13px;border-style:dashed}
+.peraga-pilih.kedua button[aria-pressed="true"]{background:rgba(76,155,255,.2);border:1px solid #4C9BFF;color:#fff}
+.peraga-ringkas{margin:2px 0 12px;font-size:14px;color:#B4C3D5}
 .peraga-badan{display:grid;grid-template-columns:1fr;gap:14px}
 .peraga-layar{position:relative;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.08)}
-.peraga-kanvas{width:100%;border-radius:inherit}
+.peraga-kanvas{display:block;width:100%;border-radius:inherit}
+.peraga-layar,.peraga-badan>*,.peraga-isi{min-width:0}
 .peraga-legenda{display:flex;flex-wrap:wrap;gap:14px;padding:8px 12px 10px;font-size:12px;color:#9FB0C4}
 .peraga-legenda span{display:inline-flex;align-items:center;gap:7px}
 .peraga-legenda span::before{content:"";width:18px;height:0;border-top:2px solid #4C9BFF}
 .peraga-legenda [data-w="fiat"]::before{border-top:2px dashed #2FC4AE}
 .peraga-legenda [data-w="batas"]::before{border-top:1px dashed rgba(255,255,255,.5)}
-.peraga-samping{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start;min-width:0}
-.peraga-langkah{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.peraga-langkah li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);color:#9FB0C4;font-size:13.5px;line-height:1.5;transition:background var(--sedang),color var(--sedang),border-color var(--sedang)}
-.peraga-langkah li p{margin:0}
-.peraga-langkah li b{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.08);font-size:12px;color:#C9D6E6}
-.peraga-langkah li.aktif{background:rgba(76,155,255,.14);border-color:rgba(76,155,255,.45);color:#fff}
-.peraga-langkah li.aktif b{background:#4C9BFF;color:#fff}
-.peraga-langkah li.lewat{color:#7F90A6}
-.peraga-info{padding:12px 14px;border-radius:10px;border:1px dashed rgba(255,255,255,.18);font-size:13.5px;line-height:1.55;color:#C9D6E6}
-.peraga-info h4{margin:0 0 6px;font-size:14.5px;color:#fff}
-.peraga-info dl{margin:0}.peraga-info dt{font-weight:700;color:#fff;margin-top:6px;font-size:12.5px}.peraga-info dd{margin:2px 0 0}
-.peraga-petunjuk{margin:0;color:#9FB0C4}
-.peraga-ket{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px;font-size:14px;line-height:1.6;color:#C9D6E6}
+.peraga-samping{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"pm pm" "kartu info";gap:12px;align-items:start;min-width:0}
+.peraga-samping .pm{grid-area:pm}.peraga-kartu-wadah{grid-area:kartu}.peraga-info{grid-area:info}
+.pm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pm-tombol{width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#fff;font-size:16px;cursor:pointer;display:grid;place-items:center}
+.pm-tombol.utama{background:#4C9BFF;border-color:#4C9BFF;font-size:12px}
+.pm-tombol:hover{filter:brightness(1.15)}
+.pm-titik{display:flex;gap:5px;margin-left:6px}
+.pm-titik button{width:22px;height:6px;border-radius:3px;border:0;background:rgba(255,255,255,.16);cursor:pointer;padding:0;transition:background var(--sedang)}
+.pm-titik button.lewat{background:rgba(76,155,255,.45)}.pm-titik button[aria-selected="true"]{background:#4C9BFF}
+.pm-label{font-size:12.5px;color:#8FA3BC;margin-left:4px}
+.pm-cepat{margin-left:auto;height:30px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:none;color:#C9D6E6;font-size:12.5px;font-weight:700;cursor:pointer}
+.pm-kartu{padding:14px 16px;border-radius:12px;background:rgba(76,155,255,.1);border:1px solid rgba(76,155,255,.35);animation:kartu-masuk .45s var(--lentur) both}
+@keyframes kartu-masuk{from{opacity:0;transform:translateY(6px)}}
+.pm-kartu h4{margin:0 0 6px;font-size:15px;color:#fff}.pm-kartu>p{margin:0;font-size:14px;line-height:1.6;color:#DCE6F2}
+.pm-kartu dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;margin:10px 0 0;font-size:13px;line-height:1.5}
+.pm-kartu dt{font-weight:700;color:#8FC2FF}.pm-kartu dd{margin:0;color:#C9D6E6}
+.peraga-info .pm-kartu{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
+.peraga-info{min-width:0}
+.peraga-petunjuk{margin:0;padding:12px 14px;border-radius:10px;border:1px dashed rgba(255,255,255,.18);color:#9FB0C4;font-size:13.5px}
+.peraga-ket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:14px;font-size:14px;line-height:1.6;color:#C9D6E6}
+.peraga-ket h4{margin:0 0 4px;font-size:13px;color:#fff;letter-spacing:.01em}
 .peraga-ket p{margin:0}
-.peraga-ket .terlihat{padding-left:14px;border-left:2px solid #2FC4AE;color:#E6EEF7}
-@media (max-width:860px){.peraga-samping,.peraga-ket{grid-template-columns:1fr}.peraga{padding:14px;margin-left:-8px;margin-right:-8px}}
-.peraga p,.peraga li,.peraga dd{color:inherit;max-width:none}
-.peraga-langkah li{color:#B4C3D5}.peraga-langkah li.aktif{color:#fff}.peraga-langkah li.lewat{color:#8A9BB0}
-.peraga-ket{color:#C9D6E6}.peraga-ket .terlihat{color:#E6EEF7}
+.peraga-ket .terlihat{padding-left:14px;border-left:2px solid #2FC4AE}
+.peraga-ket .telusur{padding-left:14px;border-left:2px solid #4C9BFF}
+.meter-sulit{display:flex;align-items:center;gap:4px;margin-top:10px;font-size:12px;color:#8FA3BC}
+.meter-sulit span{margin-right:6px}
+.meter-sulit i{width:16px;height:6px;border-radius:3px;background:rgba(255,255,255,.14)}
+.meter-sulit i.isi{background:linear-gradient(90deg,#F5C542,#E46A2E)}
+.peraga-kendali-kecil{position:absolute;right:10px;top:10px}
+/* layar penuh */
+.peraga:fullscreen,.peraga.layar-penuh{margin:0;border-radius:0;padding:18px 26px;overflow:auto;display:flex;flex-direction:column}
+.peraga.layar-penuh{position:fixed;inset:0;z-index:100}
+body.ada-layar-penuh{overflow:hidden}
+.peraga:fullscreen .peraga-badan,.peraga.layar-penuh .peraga-badan{grid-template-columns:minmax(0,1fr) 360px;align-items:start}
+.peraga:fullscreen .peraga-samping,.peraga.layar-penuh .peraga-samping{grid-template-columns:1fr;grid-template-areas:"pm" "kartu" "info"}
+.peraga:fullscreen .peraga-ket,.peraga.layar-penuh .peraga-ket{max-width:1400px}
+.peraga:fullscreen .pm-kartu>p,.peraga.layar-penuh .pm-kartu>p{font-size:15.5px}
+@media (max-width:860px){.peraga-samping{grid-template-columns:1fr;grid-template-areas:"pm" "kartu" "info"}.peraga-ket{grid-template-columns:1fr}.peraga{padding:14px;margin-left:-8px;margin-right:-8px}
+  .peraga:fullscreen .peraga-badan,.peraga.layar-penuh .peraga-badan{grid-template-columns:1fr}.peraga-penuh span{display:none}}
+@media (prefers-reduced-motion:reduce){.pm-kartu{animation:none}}
 
 /* ---------- verifikasi silang (Cek Wallet) ---------- */
 .verif-ringkas{margin:4px 0 14px;font-size:14.5px;color:var(--tinta-2)}
