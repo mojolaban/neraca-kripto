@@ -171,6 +171,17 @@
           <div class="gulir" style="margin-top:18px"><table class="data" id="tabel-aset"></table></div>
         </div>
       </div>
+      <div class="panel isi ungkap" id="cakupan-lokal" style="margin-top:20px">
+        <div class="kepala-panel">
+          <div>
+            <h3>Seluruh exchange lokal berizin OJK</h3>
+            <p class="bantu" id="ringkas-cakupan-lokal"></p>
+          </div>
+          <button class="tombol kedua kecil" type="button" data-usul-label>Usulkan label wallet</button>
+        </div>
+        <div class="kisi-cakupan" id="kisi-cakupan-lokal"></div>
+        <p class="bantu kecil-bawah" id="ket-cakupan-lokal"></p>
+      </div>
     </section>
 
     <section class="bagian" id="bagian-analisis" aria-labelledby="judul-analisis">
@@ -209,15 +220,30 @@
         <div>
           <div class="kicker">Pembanding</div>
           <h2 id="judul-banding">Dibandingkan dengan angka resmi</h2>
-          <p>Sebagian besar transaksi di exchange lokal terjadi di order book internal dan tidak tercatat di blockchain, sehingga kedua angka ini tidak dapat disamakan begitu saja. Rasio keduanya tetap berguna untuk memeriksa apakah besaran estimasinya masuk akal.</p>
+          <p>Nilai transaksi yang dilaporkan OJK adalah nilai jual beli di order book exchange. Sebagian besar transaksi itu terjadi di dalam sistem exchange dan tidak pernah tercatat di blockchain. Karena itu, estimasi on-chain tidak dapat langsung disamakan dengan nilai transaksi. Tangga di bawah ini menguraikan jarak antara keduanya langkah demi langkah, lalu menaksir arus lintas negara untuk seluruh pasar.</p>
         </div>
+        <div class="pilih"><label for="pilih-tahun-banding">Tahun</label><select id="pilih-tahun-banding"></select></div>
       </div>
       <div class="panel isi ungkap">
-        <div class="gulir"><table class="data" id="tabel-banding"></table></div>
+        <h3>Dari nilai transaksi ke arus lintas negara</h3>
+        <p class="bantu">Setiap batang menunjukkan satu langkah. Panjangnya memakai skala logaritmik agar angka yang sangat berbeda tetap dapat dibandingkan; persentase di sebelah kanan dihitung terhadap nilai transaksi OJK.</p>
+        <ol class="tangga" id="tangga-banding"></ol>
+        <div class="sorotan" id="simpul-banding" role="note"></div>
       </div>
       <div class="panel isi ungkap" style="margin-top:20px">
-        <h3>Pembanding lainnya</h3>
-        <div class="gulir"><table class="data" id="tabel-banding-lain"></table></div>
+        <h3>Per tahun</h3>
+        <div class="gulir"><table class="data" id="tabel-banding"></table></div>
+      </div>
+      <div class="kisi-2" style="margin-top:20px">
+        <div class="panel isi ungkap">
+          <h3>Mengapa estimasi on-chain jauh lebih kecil?</h3>
+          <ol class="alur rapat" id="sebab-selisih"></ol>
+        </div>
+        <div class="panel isi ungkap">
+          <h3>Pembanding lainnya</h3>
+          <p class="bantu" id="ket-banding-lain"></p>
+          <ul class="kartu-banding" id="tabel-banding-lain"></ul>
+        </div>
       </div>
     </section>
 
@@ -226,24 +252,30 @@
         <div>
           <div class="kicker">Asumsi</div>
           <h2 id="judul-asumsi">Asumsi yang paling memengaruhi hasil</h2>
-          <p>Semua parameter dapat dilihat di <a href="data/konfigurasi/parameter.json">parameter.json</a> dan <a href="data/konfigurasi/entitas.json">entitas.json</a>, dan dapat diganti kapan saja apabila tersedia data yang lebih baik.</p>
+          <p>Setiap asumsi diberi tiga nilai. Model dijalankan tiga kali, sekali untuk setiap set nilai, sehingga setiap estimasi di situs ini tampil sebagai rentang. Semua angka dapat diperiksa di <a href="data/konfigurasi/parameter.json">parameter.json</a> dan <a href="data/konfigurasi/entitas.json">entitas.json</a>, dan dapat diganti apabila tersedia data yang lebih baik.</p>
         </div>
       </div>
-      <div class="ungkap">
+      <ol class="skenario-kartu ungkap" id="kartu-skenario"></ol>
+      <p class="bantu ungkap" id="catatan-skenario" style="margin-top:14px"></p>
+      <div class="ungkap" style="margin-top:28px">
         <details class="akordeon">
           <summary>Porsi pengguna Indonesia di exchange luar negeri <span class="panah" data-ikon="panah"></span></summary>
           <div class="isi-akordeon">
-            <p>Asumsi ini digunakan untuk definisi domisili pengguna. Nilai awalnya diambil dari pangsa traffic web dan sebaiknya diganti dengan data yang lebih andal, misalnya data hasil pertukaran informasi CARF.</p>
+            <p class="bantu">Dipakai untuk definisi domisili pengguna: bagian arus ke exchange luar negeri yang tetap milik penduduk Indonesia. Nilai awalnya mengikuti pendekatan pangsa lalu lintas web yang dipakai Chainalysis, dan sebaiknya diganti dengan data pertukaran informasi CARF ketika tersedia mulai 2027.</p>
             <div class="gulir"><table class="data" id="tabel-asumsi"></table></div>
           </div>
         </details>
         <details class="akordeon">
           <summary>Peluang wallet pribadi dimiliki oleh penduduk Indonesia <span class="panah" data-ikon="panah"></span></summary>
-          <div class="isi-akordeon"><div class="gulir"><table class="data" id="tabel-asumsi-p"></table></div></div>
+          <div class="isi-akordeon"><div id="asal-asumsi-p"></div><div class="gulir"><table class="data" id="tabel-asumsi-p"></table></div></div>
         </details>
         <details class="akordeon">
           <summary>Rasio prior untuk tahun yang belum memiliki sampel <span class="panah" data-ikon="panah"></span></summary>
-          <div class="isi-akordeon"><div class="gulir"><table class="data" id="tabel-asumsi-r"></table></div></div>
+          <div class="isi-akordeon"><div id="asal-asumsi-r"></div><div class="gulir"><table class="data" id="tabel-asumsi-r"></table></div></div>
+        </details>
+        <details class="akordeon">
+          <summary>Porsi pasar yang wallet-nya sudah berlabel <span class="panah" data-ikon="panah"></span></summary>
+          <div class="isi-akordeon"><div id="asal-asumsi-m"></div><div class="gulir"><table class="data" id="tabel-asumsi-m"></table></div></div>
         </details>
       </div>
     </section>
@@ -262,10 +294,10 @@
     <aside class="ajakan ungkap">
       <div>
         <h2>Bantu menyempurnakan estimasi ini</h2>
-        <p>Label publik untuk wallet exchange lokal masih terbatas. Setiap tambahan label wallet yang disertai dasar atribusi yang dapat diverifikasi akan membuat estimasi menjadi lebih lengkap.</p>
+        <p>Dari 29 exchange lokal yang tercantum di whitelist OJK, baru sebagian kecil yang wallet-nya memiliki label publik. Setiap label baru yang disertai bukti yang dapat diverifikasi, misalnya daftar Proof of Reserves atau transaksi uji, langsung memperluas cakupan estimasi.</p>
       </div>
       <div class="aksi-pahlawan">
-        <a class="tombol utama" id="tautan-label" href="#">Tambah label wallet</a>
+        <button class="tombol utama" type="button" id="tautan-label" data-usul-label>Usulkan label wallet</button>
         <a class="tombol hantu" href="metodologi.html#batas">Lihat keterbatasan</a>
       </div>
     </aside>

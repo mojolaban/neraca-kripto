@@ -18,6 +18,8 @@ const JALUR = {
   atas: "M12 19V5M5 12l7-7 7 7",
   github: "M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21",
   centang: "M5 12.5l4.5 4.5L19 7.5",
+  info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01",
+  label: "M3 12V4h8l10 10-8 8zM7.5 7.5h.01",
   salin: "M9 9h10v10H9zM5 15V5h10",
   tautan: "M10 14a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1 1M14 10a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1-1",
   panah: "M6 9l6 6 6-6",
@@ -117,7 +119,7 @@ function kaki() {
           el("p", {}, "Alat kajian open-source untuk mendukung analisis Direktorat Jenderal Pajak. Situs ini bukan publikasi resmi pemerintah. Seluruh datanya berasal dari blockchain publik dan sumber terbuka, tanpa data wajib pajak.")),
         kol("Situs", [["Ringkasan", "./"], ["Analisis", "analisis.html"], ["Potensi pajak", "pajak.html"], ["Panduan dasar", "panduan.html"], ["Metodologi", "metodologi.html"], ["Cek Wallet", "jelajah.html"]]),
         kol("Data", [["Semua unduhan", "./#data"], ["neraca.json", "data/neraca.json"], ["Estimasi tahunan (CSV)", "data/unduh/neraca-tahunan.csv"], ["Arus bulanan (arus.json)", "data/arus.json"], ["Registri label", "data/label/alamat.json"]]),
-        kol("Proyek", [["Source code", GITHUB], ["Status workflow", `${GITHUB}/actions`], ["Tambah label wallet", `${GITHUB}/blob/main/web/data/konfigurasi/alamat-manual.csv`], ["Lisensi MIT", `${GITHUB}/blob/main/LICENSE`]])),
+        kol("Proyek", [["Source code", GITHUB], ["Status workflow", `${GITHUB}/actions`], ["Usulkan label wallet", "./#usul-label"], ["Lisensi MIT", `${GITHUB}/blob/main/LICENSE`]])),
       el("div", { class: "bawah-kaki" },
         el("span", {}, "Seluruh angka di situs ini merupakan estimasi dan indikasi, bukan temuan pasti."),
         el("span", {}, "Huruf Plus Jakarta Sans (Tokotype) dan IBM Plex Mono berlisensi SIL OFL."))));
@@ -300,4 +302,16 @@ export function pasang({ halaman }) {
   if (p) { p.classList.add("siap"); requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add("jalan"))); }
   pasangUngkap();
   if (halaman !== "ringkasan") statusData();
+  // Formulir usulan label wallet: dimuat hanya ketika dibutuhkan.
+  const bukaUsul = (opsi = {}) => import("./usul.js").then((m) => m.buka(opsi));
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest('[data-usul-label], a[href$="#usul-label"]');
+    if (!t) return;
+    // Tautan dari halaman lain menuju Ringkasan dibiarkan berpindah halaman; Ringkasan membukanya lewat hash.
+    if (!t.hasAttribute("data-usul-label") && halaman !== "ringkasan") return;
+    e.preventDefault();
+    history.replaceState(null, "", "#usul-label");
+    bukaUsul({ entitas: t.dataset.entitas || "" });
+  });
+  if (location.hash === "#usul-label") bukaUsul();
 }

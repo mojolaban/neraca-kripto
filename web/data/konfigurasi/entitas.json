@@ -19,7 +19,9 @@
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "nasabah wajib KYC di Indonesia; asumsi porsi nasabah asing kecil"
+      "dasar_p": "nasabah wajib KYC di Indonesia; asumsi porsi nasabah asing kecil",
+      "badan": "PT Indodax Nasional Indonesia",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx"
     },
     {
       "id": "tokocrypto",
@@ -36,7 +38,9 @@
         "tinggi": 0.99
       },
       "dasar_p": "sama dengan Indodax",
-      "catatan": "Sejak 2023 kustodi memakai dompet Binance; aliran sesudahnya tercampur dengan dompet Binance dan tidak dapat dipisahkan dari data publik."
+      "catatan": "Sejak 2023 kustodi memakai dompet Binance; aliran sesudahnya tercampur dengan dompet Binance dan tidak dapat dipisahkan dari data publik.",
+      "badan": "PT Aset Digital Berkat",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx"
     },
     {
       "id": "pintu",
@@ -52,7 +56,9 @@
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "sama dengan Indodax"
+      "dasar_p": "sama dengan Indodax",
+      "badan": "PT Pintu Kemana Saja",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx"
     },
     {
       "id": "reku",
@@ -69,7 +75,9 @@
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "sama dengan Indodax"
+      "dasar_p": "sama dengan Indodax",
+      "badan": "PT Rekeningku Dotcom Indonesia",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx"
     },
     {
       "id": "pluang",
@@ -85,7 +93,9 @@
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "sama dengan Indodax"
+      "dasar_p": "sama dengan Indodax",
+      "badan": "PT Bumi Santosa Cemerlang",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx"
     },
     {
       "id": "triv",
@@ -101,14 +111,16 @@
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "sama dengan Indodax"
+      "dasar_p": "sama dengan Indodax",
+      "badan": "PT Tiga Inti Utama",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx"
     },
     {
       "id": "tokenomy",
       "nama": "Tokenomy",
       "jenis": "pedagang",
       "yurisdiksi": "ID",
-      "izin": "pernah terdaftar Bappebti",
+      "izin": "pernah terdaftar Bappebti; tidak tercantum dalam whitelist OJK",
       "pola": [
         "^tokenomy"
       ],
@@ -551,6 +563,466 @@
         "tinggi": 0.003
       },
       "dasar_p": "ASUMSI"
+    },
+    {
+      "id": "ajaib",
+      "nama": "Ajaib Kripto",
+      "badan": "PT Kagum Teknologi Indonesia",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^ajaib\\b"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "astal",
+      "nama": "ASTAL",
+      "badan": "PT Aset Instrumen Digital",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^astal\\b"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "bittime",
+      "nama": "Bittime",
+      "badan": "PT Utama Aset Digital Indonesia",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^bittime"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "bitwewe",
+      "nama": "Bitwewe",
+      "badan": "PT Sentra Bitwewe Indonesia",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^bitwewe"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "bitwyre",
+      "nama": "Bitwyre",
+      "badan": "PT Teknologi Struktur Berantai",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^bitwyre"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "btse-id",
+      "nama": "BTSE Indonesia",
+      "badan": "PT Aset Kripto Internasional",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^btse\\.id",
+        "^btse indonesia"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "coinvest",
+      "nama": "Coinvest",
+      "badan": "PT Pedagang Aset Kripto",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^coinvest indonesia",
+        "^coinvest\\.id"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "coinx",
+      "nama": "CoinX",
+      "badan": "PT Kripto Inovasi Nusantara",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^coinx\\b"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "cyra",
+      "nama": "CYRA",
+      "badan": "PT Cyrameta Exchange Indonesia",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^cyra\\b",
+        "^cyrameta"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "floq",
+      "nama": "Floq",
+      "badan": "PT Kripto Maksima Koin",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^floq\\b"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "maks",
+      "nama": "MAKS",
+      "badan": "PT Mitra Kripto Sukses",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^maks exchange",
+        "^mitra kripto"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "mobee",
+      "nama": "Mobee",
+      "badan": "PT CTXG Indonesia Berkarya",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^mobee"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "naga",
+      "nama": "Naga Exchange",
+      "badan": "PT Cipta Koin Digital",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^naga exchange"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "nanovest",
+      "nama": "Nanovest",
+      "badan": "PT Tumbuh Bersama Nano",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^nanovest"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "nobi",
+      "nama": "Nobi",
+      "badan": "PT Enkripsi Teknologi Handal",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^nobi\\b",
+        "^usenobi"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "osl-id",
+      "nama": "OSL Indonesia",
+      "badan": "PT Multikripto Exchange Indonesia",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^osl indonesia",
+        "^multikripto"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "samuel",
+      "nama": "Samuel Kripto",
+      "badan": "PT Samuel Kripto Indonesia",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^samuel kripto"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "stockbit",
+      "nama": "Stockbit Crypto",
+      "badan": "PT Coinbit Digital Indonesia",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^stockbit"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "upbit-id",
+      "nama": "Upbit Indonesia",
+      "badan": "PT Upbit Exchange Indonesia",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "PAKD berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^upbit indonesia",
+        "^upbit\\.co\\.id"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "digitalexchange",
+      "nama": "Digitalexchange.id",
+      "badan": "PT Indonesia Digital Exchange",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "CPAKD terdaftar",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^digitalexchange"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "fasset",
+      "nama": "Fasset Indonesia",
+      "badan": "PT Gerbang Aset Digital",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "CPAKD terdaftar",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^fasset indonesia"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "gudangkripto",
+      "nama": "GudangKripto",
+      "badan": "PT Gudang Kripto Indonesia",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "CPAKD terdaftar",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^gudang ?kripto"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "luno-id",
+      "nama": "Luno Indonesia",
+      "badan": "PT Luno Indonesia Ltd",
+      "jenis": "pedagang",
+      "yurisdiksi": "ID",
+      "izin": "CPAKD terdaftar",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^luno indonesia"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+    },
+    {
+      "id": "icc",
+      "nama": "ICC (Kustodian Koin Indonesia)",
+      "badan": "PT Kustodian Koin Indonesia",
+      "jenis": "kustodian",
+      "yurisdiksi": "ID",
+      "izin": "Kustodian berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^kustodian koin",
+        "^icc custody"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "menyimpan aset nasabah pedagang berizin di Indonesia",
+      "catatan": "Sejak 2023 sebagian besar aset nasabah pedagang berizin wajib disimpan di kustodian. Arus dari dan ke wallet kustodian tidak terlihat sebagai arus exchange selama wallet-nya belum berlabel."
+    },
+    {
+      "id": "tennet",
+      "nama": "Tennet Depository",
+      "badan": "PT Tennet Depository Indonesia",
+      "jenis": "kustodian",
+      "yurisdiksi": "ID",
+      "izin": "Kustodian berizin OJK",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "pola": [
+        "^tennet depository"
+      ],
+      "p_id": {
+        "rendah": 0.9,
+        "tengah": 0.97,
+        "tinggi": 0.99
+      },
+      "dasar_p": "menyimpan aset nasabah pedagang berizin di Indonesia",
+      "catatan": "Sejak 2023 sebagian besar aset nasabah pedagang berizin wajib disimpan di kustodian. Arus dari dan ke wallet kustodian tidak terlihat sebagai arus exchange selama wallet-nya belum berlabel."
     }
   ],
   "kategori_protokol": [
@@ -631,5 +1103,7 @@
       "risiko": true,
       "sumber": "https://github.com/MyEtherWallet/ethereum-lists"
     }
-  ]
+  ],
+  "catatan_lokal": "Daftar exchange lokal mengikuti whitelist OJK: 25 PAKD berizin dan 4 CPAKD, ditambah dua kustodian. Pola nama hanya mencocokkan label yang menyebut entitas Indonesia secara eksplisit (misalnya 'Upbit Indonesia', bukan 'Upbit' yang merupakan entitas Korea).",
+  "sumber_lokal": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx"
 }

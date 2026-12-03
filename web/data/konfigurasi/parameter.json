@@ -4,13 +4,29 @@
     "rendah": 0.01,
     "tengah": 0.03,
     "tinggi": 0.06,
-    "dasar": "ASUMSI: 20,19 juta konsumen aset kripto Indonesia (OJK, Desember 2025) dibagi perkiraan pemilik aset kripto dunia"
+    "dasar": "Peluang bahwa wallet tanpa label yang tidak pernah bertransaksi dengan exchange lokal dimiliki penduduk Indonesia. Nilai tengah 3% berasal dari 20,19 juta konsumen aset kripto Indonesia (OJK, Desember 2025) dibagi 741 juta pemilik aset kripto dunia (Crypto.com, 2025), yaitu 2,7%. Nilai rendah 1% memperhitungkan bahwa satu orang dapat memiliki akun di beberapa exchange sehingga jumlah konsumen OJK lebih besar daripada jumlah orang. Nilai tinggi 6% memperhitungkan bahwa Indonesia termasuk negara dengan adopsi kripto on-chain tertinggi menurut Chainalysis. Nilai rendah dan tinggi adalah ASUMSI.",
+    "rujukan": [
+      {
+        "judul": "OJK: konsumen aset kripto 20,19 juta per Desember 2025",
+        "url": "https://rri.co.id/keuangan/2166307/ojk-catat-konsumen-kripto-"
+      },
+      {
+        "judul": "Crypto.com: pemilik aset kripto dunia 741 juta pada 2025",
+        "url": "https://crypto.com/us/company-news/global-cryptocurrency-ownership-reaches-741-million-in-2025"
+      }
+    ]
   },
   "p_nasabah": {
     "rendah": 0.8,
     "tengah": 0.9,
     "tinggi": 0.97,
-    "dasar": "dompet pribadi yang menarik dari atau menyetor ke pedagang berizin; ASUMSI sebelum dikoreksi zona waktu"
+    "dasar": "Peluang bahwa wallet pribadi yang menyetor ke atau menarik dari exchange lokal dimiliki penduduk Indonesia, sebelum dikoreksi zona waktu. Exchange lokal wajib menerapkan KYC dengan identitas Indonesia, tetapi dana dapat dikirim ke atau diterima dari pihak lain, misalnya pembeli P2P di luar negeri. Nilai tengah 90% adalah ASUMSI yang diuji silang dengan hasil sampling: untuk tahun yang memiliki sampel, porsi wallet pribadi yang diklasifikasikan sebagai milik penduduk setelah inferensi zona waktu berkisar antara 78% dan 91% (skenario tengah), sehingga rentang 80–97% dipertahankan.",
+    "rujukan": [
+      {
+        "judul": "Hasil sampling dan inferensi zona waktu (sampel/taksiran.json)",
+        "url": "data/sampel/taksiran.json"
+      }
+    ]
   },
   "p_alamat_setoran": {
     "rendah": 0.95,
@@ -48,7 +64,7 @@
     "kalibrasi_minimum": 500
   },
   "rasio_prior": {
-    "dasar": "Dipakai untuk tahun yang belum memiliki sampel lapisan 2. Porsi nilai arus dengan pihak tak berlabel menurut asal atau tujuan akhirnya. ASUMSI.",
+    "dasar": "Dipakai hanya untuk kombinasi tahun, chain, dan arah yang belum memiliki sampel lapisan 2. Angka ini adalah ASUMSI AWAL yang dibandingkan dengan rata-rata tertimbang hasil sampling di tahun lain; perbandingannya ditampilkan di halaman Ringkasan. Bila rata-rata sampling berbeda jauh, angka prior sebaiknya diganti dengan rata-rata tersebut.",
     "masuk": {
       "layanan_asing": 0.15,
       "layanan_id": 0.05,
@@ -88,5 +104,29 @@
       "menit": 90
     }
   },
-  "batas_pihak_per_rantai": 2000000
+  "batas_pihak_per_rantai": 2000000,
+  "pangsa_volume_tercakup": {
+    "rendah": 0.3,
+    "tengah": 0.2,
+    "tinggi": 0.12,
+    "dasar": "Porsi nilai transaksi nasional (OJK) yang terjadi di exchange lokal yang wallet-nya sudah berlabel publik (Indodax, Reku, Pluang; Tokocrypto tidak dihitung karena kustodinya memakai wallet Binance). Nilai tengah 20%: volume 24 jam Indodax di CoinMarketCap pada 3 Desember 2026 sekitar US$11 juta, sedangkan nilai transaksi nasional September 2026 menurut OJK Rp30,56 triliun atau sekitar US$60 juta per hari, sehingga porsi Indodax sekitar 18%, ditambah Reku dan Pluang. Volume yang dilaporkan exchange bersifat swalapor dan berubah dari hari ke hari, sehingga keyakinannya rendah. Skenario rendah memakai porsi yang lebih besar (estimasi skala pasar lebih kecil), skenario tinggi sebaliknya.",
+    "rujukan": [
+      {
+        "judul": "CoinMarketCap: Indodax, volume 24 jam",
+        "url": "https://coinmarketcap.com/exchanges/indodax/"
+      },
+      {
+        "judul": "OJK: nilai transaksi aset kripto September 2026 Rp30,56 triliun",
+        "url": "https://market.bisnis.com/read/20261123/94/2024871/transaksi-kripto-tembus-rp22484-triliun-disiplin-investor-jadi-tantangan"
+      }
+    ],
+    "keyakinan": "rendah",
+    "heuristik": "Skala ke seluruh pasar: estimasi lintas negara teramati dibagi porsi volume exchange yang tercakup, dengan anggapan intensitas lintas negara per rupiah volume sama di semua exchange lokal"
+  },
+  "skenario": {
+    "rendah": "Memakai nilai setiap asumsi yang menghasilkan arus lintas negara paling kecil: peluang residensi Indonesia paling tinggi, rasio hasil sampling dikurangi 1,645 standard error, dan porsi pasar yang tercakup paling besar. Cocok sebagai batas bawah yang konservatif.",
+    "tengah": "Memakai nilai yang paling didukung sumber yang tersedia dan rasio sampling apa adanya. Angka utama di seluruh situs memakai skenario ini.",
+    "tinggi": "Memakai nilai yang menghasilkan arus lintas negara paling besar: peluang residensi Indonesia paling rendah, rasio sampling ditambah 1,645 standard error, dan porsi pasar yang tercakup paling kecil. Cocok sebagai batas atas.",
+    "catatan": "Rentang rendah–tinggi bukan selang kepercayaan statistik, melainkan hasil menjalankan model dengan dua set asumsi ekstrem. Sekitar 90% ketidakpastian sampling tercakup oleh geseran 1,645 standard error."
+  }
 }
