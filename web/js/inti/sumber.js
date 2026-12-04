@@ -30,12 +30,21 @@ export function buatPembatas({ qps, kuota = Infinity, nama, batasDitolak = 3 }) 
   let berikut = 0;
   let terpakai = 0;
   let ditolak = 0; // panggilan beruntun yang tetap 429 setelah semua percobaan ulang
+  const hitung = { berhasil: 0, gagal: 0, ulang: 0, status: {} }; // untuk audit jalan
   return {
     nama,
     get terpakai() { return terpakai; },
     get sisa() { return kuota - terpakai; },
+    get kuota() { return kuota; },
+    /** Ringkasan untuk audit: panggilan, hasil akhir, dan kode galat. */
+    statistik() { return { panggilan: terpakai, berhasil: hitung.berhasil, gagal: hitung.gagal, ulang: hitung.ulang, status: { ...hitung.status }, kuota: Number.isFinite(kuota) ? kuota : null, diblokir: ditolak >= batasDitolak }; },
+    /** Catat percobaan ulang (429, 403, 5xx, atau jaringan) sebelum hasil akhir. */
+    ulangi(status) { hitung.ulang++; const k = String(status ?? "jaringan"); hitung.status[k] = (hitung.status[k] || 0) + 1; },
     /** Catat hasil akhir panggilan. Penolakan 429/403 beruntun berarti kuota harian penyedia habis atau key diblokir sementara. */
-    catat(ok, status) { ditolak = ok ? 0 : status === 429 || status === 403 ? ditolak + 1 : ditolak; },
+    catat(ok, status) {
+      if (ok) hitung.berhasil++; else { hitung.gagal++; const k = `akhir:${status ?? "jaringan"}`; hitung.status[k] = (hitung.status[k] || 0) + 1; }
+      ditolak = ok ? 0 : status === 429 || status === 403 ? ditolak + 1 : ditolak;
+    },
     get diblokir() { return ditolak >= batasDitolak; },
     async tunggu() {
       if (terpakai >= kuota) throw new GalatSumber(`Kuota ${nama} habis (${kuota}).`, { status: "kuota" });
@@ -57,7 +66,8 @@ async function panggil(ambil, url, { header = {}, pembatas, percobaan = 5, jedaB
     try {
       r = await ambil(url, { headers: header });
     } catch (e) {
-      if (i + 1 >= percobaan) throw new GalatSumber(`Jaringan gagal: ${e.message}`, { dapatDiulang: true });
+      if (i + 1 >= percobaan) { pembatas?.catat?.(false, "jaringan"); throw new GalatSumber(`Jaringan gagal: ${e.message}`, { dapatDiulang: true }); }
+      pembatas?.ulangi?.("jaringan");
       await tidur(tunda); tunda *= 2; continue;
     }
     if (r.status === 429 || r.status === 403 || r.status >= 500) {
@@ -68,9 +78,10 @@ async function panggil(ambil, url, { header = {}, pembatas, percobaan = 5, jedaB
       // TronGrid dapat menangguhkan key selama ~30 detik setelah batas frekuensi terlampaui;
       // jeda awal yang lebih panjang untuk 429/403 menghindari percobaan ulang yang sia-sia.
       if (r.status < 500) tunda = Math.max(tunda, jedaBatas);
+      pembatas?.ulangi?.(r.status);
       await tidur(tunda); tunda *= 2; continue;
     }
-    if (!r.ok) throw new GalatSumber(`Penyedia menjawab ${r.status} untuk ${url.split("?")[0]}`, { status: r.status });
+    if (!r.ok) { pembatas?.catat?.(false, r.status); throw new GalatSumber(`Penyedia menjawab ${r.status} untuk ${url.split("?")[0]}`, { status: r.status }); }
     pembatas?.catat?.(true);
     const teks = await r.text();
     try { return JSON.parse(teks); } catch { throw new GalatSumber(`Jawaban bukan JSON dari ${url.split("?")[0]}`); }
@@ -171,29 +182,37 @@ export function keEsplora(t) {
  * karena keduanya membaca node Bitcoin penuh. `pembatas` boleh satu pembatas bersama atau
  * objek {hostname: pembatas}. Penyedia yang kuotanya habis atau gagal beruntun dilewati.
  */
-export function mempool({ ambil = fetch, pembatas, dasar = DASAR_ESPLORA, batasGagal = 3, tambahan = [] }) {
+//
+// `jedaPulih` (ms): penyedia yang gagal beruntun diistirahatkan selama jeda ini (berlipat dua
+// setiap kali, maksimal 15 menit) lalu dicoba lagi, bukan dibuang untuk sisa jalan. Gangguan
+// jaringan sesaat ("fetch failed") di mempool.space dan blockstream.info sempat membuat
+// sampling Bitcoin beralih ke penyedia cadangan berkuota kecil lalu dilewati seluruhnya.
+// `tidurMaks` (ms): bila semua penyedia sedang istirahat, tunggu sampai yang pertama pulih
+// asalkan tidak lebih lama dari ini. Nilai 0 mempertahankan perilaku lama (tanpa pemulihan).
+export function mempool({ ambil = fetch, pembatas, dasar = DASAR_ESPLORA, batasGagal = 3, tambahan = [], jedaPulih = 0, tidurMaks = 0 }) {
   const daftar = (Array.isArray(dasar) ? dasar : [dasar]).map((d) => {
     const host = new URL(d).hostname;
     const pb = pembatas?.tunggu ? pembatas : pembatas?.[host] || null;
-    return { dasar: d, host, pb, habis: false, gagal: 0 };
+    return { dasar: d, host, pb, habis: false, gagal: 0, pulih: Infinity, istirahat: 0 };
   });
   // penyedia Esplora berkunci (misalnya Blockstream Explorer API): {dasar, pembatas, header: async () => ({...})}
-  for (const t of tambahan) daftar.push({ dasar: t.dasar, host: new URL(t.dasar).hostname + (t.nama ? `#${t.nama}` : ""), pb: t.pembatas || null, header: t.header, habis: false, gagal: 0 });
+  for (const t of tambahan) daftar.push({ dasar: t.dasar, host: new URL(t.dasar).hostname + (t.nama ? `#${t.nama}` : ""), pb: t.pembatas || null, header: t.header, habis: false, gagal: 0, pulih: Infinity, istirahat: 0 });
   let giliran = 0;
-  const hidup = () => daftar.filter((p) => !p.habis && p.gagal < batasGagal);
+  const sehat = (p) => !p.habis && (p.gagal < batasGagal || Date.now() >= p.pulih);
+  const hidup = () => daftar.filter(sehat);
   return {
     get dasar() { return hidup()[0]?.dasar || daftar[0].dasar; },
     get penyedia() { return daftar.map(({ host, habis, gagal, pb }) => ({ host, habis, gagal, terpakai: pb?.terpakai ?? null })); },
     /** 25 tx terkonfirmasi, terbaru dahulu; `setelah` = txid terakhir halaman sebelumnya. */
-    async txs(alamat, setelah) {
+    async txs(alamat, setelah, _tunggu = true) {
       let galatAkhir = null;
       for (let coba = 0; coba < daftar.length; coba++) {
         const p = daftar[(giliran + coba) % daftar.length];
-        if (p.habis || p.gagal >= batasGagal) continue;
+        if (!sehat(p)) continue;
         const url = `${p.dasar}/address/${alamat}/txs/chain${setelah ? "/" + setelah : ""}`;
         try {
           const j = await panggil(ambil, url, { pembatas: p.pb, percobaan: 3, header: p.header ? await p.header() : {} });
-          p.gagal = 0;
+          p.gagal = 0; p.istirahat = 0; p.pulih = Infinity;
           giliran = (giliran + coba + 1) % daftar.length;
           return j;
         } catch (e) {
@@ -201,7 +220,13 @@ export function mempool({ ambil = fetch, pembatas, dasar = DASAR_ESPLORA, batasG
           if (e.status === "kuota") { p.habis = true; galatAkhir = e; continue; }
           if (!e.dapatDiulang) throw e;
           p.gagal++; galatAkhir = e;
+          if (p.gagal >= batasGagal) p.pulih = jedaPulih > 0 ? Date.now() + Math.min(15 * 60_000, jedaPulih * 2 ** p.istirahat++) : Infinity;
         }
+      }
+      if (_tunggu && tidurMaks > 0 && daftar.some((p) => !p.habis && Number.isFinite(p.pulih))) {
+        const pertama = Math.min(...daftar.filter((p) => !p.habis).map((p) => p.pulih));
+        const lama = pertama - Date.now();
+        if (Number.isFinite(pertama) && lama <= tidurMaks) { await tidur(Math.max(0, lama)); return this.txs(alamat, setelah, false); }
       }
       if (!hidup().length) {
         const semuaKuota = daftar.every((p) => p.habis);

@@ -479,3 +479,56 @@ test("pembatas: 403 beruntun (blokir sementara TronGrid) juga menghentikan penye
   pb.catat(false, 403); assert.equal(pb.diblokir, true);
   await assert.rejects(pb.tunggu(), (e) => e.status === "kuota");
 });
+
+test("audit: status tahap, penyedia gabungan, dan implikasi bagi estimasi", async () => {
+  const { susunAudit } = await import("../web/js/inti/audit.js");
+  const kini = new Date("2026-12-05T22:00:00Z");
+  const lap = (tahap, penyedia, hasil) => ({ tahap, jalan: "1", mulai: "2026-12-05T20:00:00Z", selesai: "2026-12-05T20:30:00Z", penyedia, hasil, peringatan: [] });
+  const a = susunAudit({
+    kini,
+    langkah: { label: "success", harga: "success", perluas: "success", tarik: "success", sampel: "success", olah: "success" },
+    laporan: {
+      label: lap("label", {}, { jumlah: 48000, sumber: { "eth-labels": 30000, cmc: "gagal: 403" } }),
+      tarik: lap("tarik", { trongrid: { panggilan: 40, berhasil: 10, gagal: 30, ulang: 90, status: { 429: 90 }, diblokir: true }, etherscan: { panggilan: 200, berhasil: 200, gagal: 0, ulang: 2, status: {} } }, { transfer: 5000, alamat_sasaran: 100, alamat_selesai: 60, alamat_galat: 2 }),
+      sampel: lap("sampel", { etherscan: { panggilan: 3000, berhasil: 2990, gagal: 10, ulang: 5, status: {} } }, { baru: 1800, tersimpan: 1700, rantai_dilewati: ["tron"] }),
+      olah: lap("olah", {}, { disusun: true, transfer_dicatat: 3200000, tambah: 5000 }),
+    },
+    kuota: { tanggal: "2026-12-05", terpakai: { etherscan: 3200, trongrid: 84000 } },
+    batas: { etherscan: 90000, trongrid: 85000 },
+    labelRingkas: { dibuat: "2026-12-05T20:05:00Z", jumlah: 48000, sumber: { "eth-labels": 30000, cmc: "gagal: 403" } },
+    hargaTerakhir: { BTC: "2026-12-05", kurs: "2026-11-28" },
+    riwayatLama: [{ tanggal: "2026-12-04T22:00:00Z", jalan: "0", status: "lengkap" }],
+    jalan: { id: "1" },
+  });
+  const st = Object.fromEntries(a.tahap.map((t) => [t.id, t.status]));
+  assert.equal(st.tarik, "sebagian", "lebih dari 5% panggilan gagal");
+  assert.equal(st.sampel, "sebagian", "ada chain yang dilewati");
+  assert.equal(st.olah, "berhasil");
+  assert.equal(st.harga, "berhasil");
+  const etherscan = a.penyedia.find((p) => p.id === "etherscan");
+  assert.equal(etherscan.panggilan, 3200, "statistik penyedia dijumlah lintas tahap");
+  assert.deepEqual(etherscan.rantai, ["Ethereum", "Polygon", "Arbitrum"]);
+  const teks = a.implikasi.map((i) => i.apa).join(" | ");
+  assert.match(teks, /TronGrid menolak/);
+  assert.match(teks, /Sampling counterparty untuk TRON dilewati/);
+  assert.match(teks, /40 dari 100 wallet/);
+  assert.match(teks, /Kuota harian TronGrid hampir habis/);
+  assert.match(teks, /Kurs IDR\/USD terakhir diperbarui 7 hari lalu/);
+  assert.match(teks, /Sumber label cmc gagal/);
+  assert.equal(a.status, "sebagian");
+  assert.equal(a.riwayat.length, 2);
+  assert.ok(a.implikasi.every((i) => ["tinggi", "sedang", "rendah"].includes(i.tingkat) && i.dampak && i.tindak));
+});
+
+test("Bitcoin: penyedia Esplora yang gagal beruntun diistirahatkan lalu dicoba lagi", async () => {
+  const { mempool, buatPembatas } = await import("../web/js/inti/sumber.js");
+  const dipanggil = [];
+  // dua penyedia × tiga percobaan gagal semua (jaringan putus), lalu jaringan pulih
+  const ambil = async (url) => { dipanggil.push(new URL(url).hostname); if (dipanggil.length <= 6) throw new TypeError("fetch failed"); return { ok: true, status: 200, text: async () => "[]" }; };
+  const mp = mempool({ ambil, pembatas: buatPembatas({ qps: 1000, nama: "uji" }), dasar: ["https://a.test", "https://b.test"], batasGagal: 1, jedaPulih: 40, tidurMaks: 200 });
+  assert.deepEqual(await mp.txs("bc1qx"), [], "menunggu penyedia pulih, bukan langsung menyerah");
+  assert.equal(dipanggil.length, 7, "dicoba lagi setelah istirahat");
+  // tanpa jedaPulih: perilaku lama, penyedia dibuang untuk sisa jalan
+  const lama = mempool({ ambil: async () => { throw new TypeError("fetch failed"); }, pembatas: buatPembatas({ qps: 1000, nama: "uji" }), dasar: ["https://a.test"], batasGagal: 1 });
+  await assert.rejects(lama.txs("bc1qx"), (e) => e.status === "tak-terjangkau");
+});

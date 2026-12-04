@@ -7,7 +7,7 @@
 
 import { join } from "node:path";
 import { readFileSync, existsSync } from "node:fs";
-import { konfigurasi, baca, tulis, log, ambilTeks, argumen, TERBIT, KONF } from "./umum.mjs";
+import { konfigurasi, baca, tulis, log, ambilTeks, argumen, laporTahap, PERINGATAN, CACHE, TERBIT, KONF } from "./umum.mjs";
 import { bacaCsv, buatPencocok, dariEthLabels, dariDefiLlama, bacaBukuBitcoin, dariPorBinance, dariManual, gabung, dariEtherscanLabels, dariDaftarSanksi, dariDarklist, dariCmcAssets, dariSpellbook } from "../web/js/inti/label.js";
 
 const arg = argumen();
@@ -24,6 +24,7 @@ async function dlTeks(jalur) {
 }
 
 async function main() {
+  const mulai = Date.now(), dariPeringatan = PERINGATAN.length;
   const { entitas } = konfigurasi();
   const cocok = buatPencocok(entitas);
   const hasil = [];
@@ -147,6 +148,7 @@ async function main() {
   // Ringkasan kecil untuk halaman web (alamat.json berukuran beberapa megabita).
   tulis(join(TERBIT, "label", "ringkas.json"), { dibuat: new Date().toISOString(), sumber: laporan, jumlah: semua.length, per_entitas: perEntitas }, { rapi: false });
   log(`label: ${semua.length} alamat`, JSON.stringify(laporan));
+  laporTahap(CACHE, "label", { mulai, dariPeringatan, hasil: { jumlah: semua.length, sumber: laporan } });
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

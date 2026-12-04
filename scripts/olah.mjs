@@ -6,7 +6,7 @@
 
 import { join } from "node:path";
 import { writeFileSync, mkdirSync } from "node:fs";
-import { konfigurasi, baca, tulis, log, argumen, CACHE, TERBIT } from "./umum.mjs";
+import { konfigurasi, baca, tulis, log, argumen, laporTahap, CACHE, TERBIT } from "./umum.mjs";
 import { VERSI_NORMALISASI } from "./migrasi.mjs";
 import { hitungNeraca, seriBulanan, lawanTerbesar, ringkasAgregat } from "../web/js/inti/model.js";
 import { sha256, bitaKeHex } from "../web/js/inti/kode.js";
@@ -116,6 +116,7 @@ export function jalankan({ arg = {}, cache = CACHE, terbit = TERBIT, kini = new 
       tulis(join(terbit, "neraca.json"), susunNeraca({ ag: { arus: {}, aset: {}, takBernilai: {}, transfer: 0 }, taksiranBerkas: null, konf, kini }), { rapi: true });
       log("olah: belum ada agregat; neraca kosong diterbitkan.");
     } else log("olah: cache kosong (mungkin cache kedaluwarsa); neraca terbit dipertahankan.");
+    laporTahap(cache, "olah", { hasil: { disusun: false, alasan: "cache agregat kosong" } });
     return null;
   }
   // Pengaman: jangan menimpa hasil terbit dengan hasil berbasis cakupan lebih kecil (mis. cache hilang).
@@ -124,6 +125,7 @@ export function jalankan({ arg = {}, cache = CACHE, terbit = TERBIT, kini = new 
   const lamaSah = (lama?.normalisasi || 1) >= VERSI_NORMALISASI;
   if (lamaSah && lamaN > 0 && ag.transfer < lamaN * 0.9 && !arg.paksa) {
     log(`olah: agregat baru (${ag.transfer}) jauh lebih kecil dari terbitan (${lamaN}); dibatalkan. Pakai --paksa untuk menimpa.`);
+    laporTahap(cache, "olah", { hasil: { disusun: false, alasan: "agregat baru lebih kecil dari terbitan", transfer_baru: ag.transfer, transfer_terbit: lamaN } });
     return null;
   }
   const neraca = susunNeraca({
@@ -166,6 +168,7 @@ export function jalankan({ arg = {}, cache = CACHE, terbit = TERBIT, kini = new 
     perPeriode(semua, konf.periode.periode).map((p) => [p.nama, p.mulai, p.akhir, p.bulan, p.asing.masuk, p.asing.keluar, p.rata_asing_masuk, p.rata_asing_keluar, p.porsi_asing])));
   const m = metrikJaringan(jar);
   log(`olah: ${neraca.tahunan.length} tahun, ${ag.transfer} transfer; jaringan ${m.simpul_lokal}×${m.simpul_lawan}, HHI ${Math.round(m.hhi_lawan)}; risiko ${paparanRisiko(semua, konf.entitas).length} pasangan; konsentrasi ${konsentrasiTahunan(semua).length} tahun; aset ${kategoriAset(ag.aset, konf.periode.kategori_aset, konf.aset).length} tahun.`);
+  laporTahap(cache, "olah", { hasil: { disusun: true, tahun: neraca.tahunan.length, transfer_dicatat: ag.transfer, transfer_sebelumnya: lamaN, tambah: ag.transfer - lamaN } });
   return neraca;
 }
 

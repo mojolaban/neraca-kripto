@@ -156,8 +156,14 @@ export function partikel(ctx, q, warna, alfa = 1, r = 2.2) {
   ctx.globalAlpha = 1;
 }
 
-export function tulis(ctx, teks, x, y, { ukuran = 12, tebal = 600, warna = WARNA.teks2, rata = "center", dasar = "middle" } = {}) {
-  ctx.font = `${tebal} ${ukuran}px Jakarta, system-ui`; ctx.fillStyle = warna; ctx.textAlign = rata; ctx.textBaseline = dasar; ctx.fillText(teks, x, y);
+/** Tulis teks; dengan `maks` ukuran huruf diperkecil agar lebarnya tidak melewati batas. */
+export function tulis(ctx, teks, x, y, { ukuran = 12, tebal = 600, warna = WARNA.teks2, rata = "center", dasar = "middle", maks = 0 } = {}) {
+  ctx.font = `${tebal} ${ukuran}px Jakarta, system-ui`;
+  if (maks > 0) {
+    const w = ctx.measureText(teks).width;
+    if (w > maks) ctx.font = `${tebal} ${Math.max(7, ukuran * maks / w)}px Jakarta, system-ui`;
+  }
+  ctx.fillStyle = warna; ctx.textAlign = rata; ctx.textBaseline = dasar; ctx.fillText(teks, x, y);
 }
 
 export function kotak(ctx, x, y, w, h, r, isi, garis) {

@@ -8,7 +8,7 @@
 // Opsi: --rantai=ethereum,tron  --menit=300  --ambil=modul-uji (untuk tes)
 
 import { join } from "node:path";
-import { konfigurasi, baca, tulis, log, tenggat, argumen, kuotaHarian, CACHE, TERBIT } from "./umum.mjs";
+import { konfigurasi, baca, tulis, log, tenggat, argumen, kuotaHarian, laporTahap, PERINGATAN, CACHE, TERBIT } from "./umum.mjs";
 import { migrasiCache, VERSI_NORMALISASI } from "./migrasi.mjs";
 import { etherscan, trongrid, mempool, blockchainInfo, blockcypher, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber, HALAMAN_BCI } from "../web/js/inti/sumber.js";
 import { dariEtherscanTx, dariEtherscanToken, dariTronTrc20, dariTronTrx, dariMempool } from "../web/js/inti/normalisasi.js";
@@ -20,6 +20,7 @@ import { kunci as kunciAlamat } from "../web/js/inti/kode.js";
 const EVM = ["ethereum", "polygon", "arbitrum"];
 
 export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cache = CACHE, terbit = TERBIT } = {}) {
+  const mulai = Date.now(), dariPeringatan = PERINGATAN.length;
   const { aset, entitas, parameter } = konfigurasi();
   const label = baca(join(terbit, "label", "alamat.json"), { label: [] }).label;
   const harga = baca(join(terbit, "harga", "harga.json"), { seri: {} }).seri;
@@ -70,7 +71,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const bsEnt = env.BLOCKSTREAM_CLIENT_ID && env.BLOCKSTREAM_CLIENT_SECRET
     ? [{ dasar: DASAR_BLOCKSTREAM_ENT, nama: "kunci", pembatas: buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(parameter.anggaran.tarik.blockstream_kunci || 0), nama: "blockstream_kunci" }), header: tokenBlockstream({ ambil, id: env.BLOCKSTREAM_CLIENT_ID, rahasia: env.BLOCKSTREAM_CLIENT_SECRET }) }]
     : [];
-  const mp = mempool({ ambil, pembatas: { "mempool.space": pb.mempool, "blockstream.info": pb.blockstream }, tambahan: bsEnt });
+  const mp = mempool({ ambil, pembatas: { "mempool.space": pb.mempool, "blockstream.info": pb.blockstream }, tambahan: bsEnt, jedaPulih: Number(arg.jeda_pulih ?? 120_000), tidurMaks: Number(arg.tidur_maks ?? 180_000) });
   const bcy = blockcypher({ ambil, pembatas: pb.blockcypher, token: env.BLOCKCYPHER_TOKEN || null });
   const bcyAktif = Number(arg.kuota_bcy || parameter.anggaran.tarik.blockcypher || 0) > 0;
   if (bsEnt.length) log("bitcoin: Blockstream Explorer API berkunci aktif");
@@ -354,6 +355,9 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   tulis(join(cache, "jalan-terakhir.json"), ringkas, { rapi: true });
   kh.simpan(pb);
   tulis(join(cache, "cakupan.json"), cakupan);
+  const perRantai = {};
+  for (const c of cakupan) { const x = (perRantai[c.rantai] ||= { alamat: 0, selesai: 0, galat: 0, transfer: 0 }); x.alamat++; x.selesai += c.selesai ? 1 : 0; x.galat += c.galat ? 1 : 0; x.transfer += c.transfer; }
+  laporTahap(cache, "tarik", { mulai, pb, dariPeringatan, hasil: { ...statistik, alamat_sasaran: cakupan.length, alamat_selesai: cakupan.filter((c) => c.selesai).length, alamat_galat: cakupan.filter((c) => c.galat).length, per_rantai: perRantai } });
   log("tarik:", JSON.stringify(ringkas));
   return { ringkas, cakupan };
 }

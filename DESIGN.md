@@ -4,7 +4,16 @@ Acuan hidup: `web/gaya.css` dan `web/js/situs/antarmuka.js`.
 
 ## Arah
 
-Produk analitik keuangan yang tenang dan tepercaya: pita gelap "malam" di bagian atas tempat visual arus berjalan, lalu permukaan terang untuk membaca angka. Satu elemen yang diingat adalah animasi arus di pahlawan, yang memakai data teramati bila tersedia. Sisanya sengaja tenang.
+Nama dan identitas: **Rasi**. Rasi bintang adalah gugus bintang yang dibaca pelaut dan petani Nusantara untuk menentukan arah; Gubuk Penceng (Crux, Bintang Pari) menunjuk ke selatan. Situs ini melakukan hal serupa pada data: menghubungkan titik-titik (alamat) menjadi gugus (entitas) dan membaca arus yang menyeberang batas negara.
+
+Dari gagasan itu lahir satu kosakata visual yang dipakai hemat:
+
+- **Langit** di pita gelap atas: planisfer (lingkar lintang dan garis bujur langit) dengan skala derajat dan bintang kecil yang berkelip pelan (`latarBintang()`), menggantikan kisi kotak dan jaringan acak.
+- **Bintang empat sudut** sebagai tanda: titik huruf i pada tanda kata, penanda halaman aktif di navigasi, penanda kicker, pemisah bagian prosa, dan simpul pada diagram arus di pahlawan (Indonesia sebagai bintang emas).
+- **Bingkai instrumen** pada peraga: tanda sudut tipis berwarna emas, seperti alat ukur.
+- **Contoh nyata**: kotak kasus bergaris kiri emas untuk kasus nyata (Ghozali Everyday, Uniswap/UNI), dan spesimen konkret di kaki setiap kartu Konsep kunci.
+
+Sisanya tetap tenang: permukaan terang untuk membaca angka, tanpa gradasi pada tombol dan kartu, tanpa cahaya biru di balik panel.
 
 ## Token
 
@@ -17,6 +26,7 @@ Produk analitik keuangan yang tenang dan tepercaya: pita gelap "malam" di bagian
 | Masuk, keluar (terang) | `#1F6FD1`, `#E0651F` |
 | Masuk, keluar (gelap, di atas malam) | `#4C9BFF`, `#E46A2E` |
 | Pembanding | `#A44EA0` |
+| Bintang (warna merek; lambang, penanda aktif, tombol utama di atas malam) | `#F1C96B`; di permukaan terang `#8A6410` |
 | Status | hijau `#0F7B53`, kuning `#94650A`, merah `#B42318` |
 
 Palet data lolos pemeriksa palet (pita kecerahan, kroma, pemisahan buta warna ΔE ≥ 16, kontras) untuk permukaan terang dan malam secara terpisah.
@@ -53,7 +63,7 @@ Tulis kalimat utuh dengan subjek, predikat, dan kata penghubung yang lazim (yait
 
 ## Logo
 
-Monogram N dari dua pilar membulat (biru `#2F7BE0`–`#7DB6FF` untuk arus masuk, jingga `#E0651F`–`#F5A66E` untuk arus keluar) yang dihubungkan garis diagonal putih, di atas persegi membulat navy `#0A1727`–`#16304F`. Favicon di `web/favicon.svg`; versi sebaris di `lambang()` pada `antarmuka.js`.
+Lambang: rasi Gubuk Penceng di atas persegi membulat navy `#0B1B2E`. Empat bintang empat sudut dihubungkan dua garis silang tipis; Gacrux di puncak berwarna emas `#F1C96B`, tiga lainnya putih, ditambah bintang kecil epsilon. Tanda kata "rasi" huruf kecil, Plus Jakarta Sans 800, jarak huruf rapat, dengan titik huruf i diganti bintang emas. Favicon di `web/favicon.svg`; versi sebaris di `lambang()` dan `tandaKata()` pada `antarmuka.js`. Tidak memakai logo resmi DJP atau Kemenkeu.
 
 ## Halaman Pajak dan Panduan
 

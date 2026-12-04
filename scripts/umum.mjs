@@ -35,7 +35,26 @@ export const konfigurasi = () => ({
   periode: baca(join(KONF, "periode.json")),
 });
 
-export const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+// Pesan log yang menandakan masalah dikumpulkan untuk laporan audit tiap tahap.
+export const PERINGATAN = [];
+const POLA_MASALAH = /gagal|menolak|habis|dilewati|galat|tidak tersedia|error|timeout|berhenti/i;
+export const log = (...a) => {
+  console.log(new Date().toISOString().slice(11, 19), ...a);
+  const teks = a.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join(" ");
+  if (POLA_MASALAH.test(teks) && PERINGATAN.length < 400) PERINGATAN.push({ waktu: new Date().toISOString(), teks: teks.slice(0, 300) });
+};
+
+/**
+ * Laporan satu tahap untuk audit jalan: waktu, statistik setiap penyedia,
+ * hasil utama, dan peringatan yang muncul sejak tahap dimulai.
+ * Ditulis ke .cache/laporan/<tahap>.json; scripts/audit.mjs merangkumnya.
+ */
+export function laporTahap(cache, tahap, { mulai, pb = {}, hasil = {}, dariPeringatan = 0 } = {}) {
+  const penyedia = Object.fromEntries(Object.entries(pb).filter(([, v]) => v && typeof v.statistik === "function").map(([k, v]) => [k, v.statistik()]));
+  const isi = { tahap, jalan: process.env.GITHUB_RUN_ID || null, mulai: mulai ? new Date(mulai).toISOString() : null, selesai: new Date().toISOString(), penyedia, hasil, peringatan: PERINGATAN.slice(dariPeringatan, dariPeringatan + 60) };
+  tulis(join(cache, "laporan", `${tahap}.json`), isi, { rapi: true });
+  return isi;
+}
 
 /** Batas waktu jalan: berhenti rapi sebelum batas job GitHub Actions. */
 export function tenggat(menit) {

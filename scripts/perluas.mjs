@@ -10,7 +10,7 @@
 // Variabel lingkungan: ETHERSCAN_API_KEY, TRONGRID_API_KEY, BLOCKSTREAM_CLIENT_ID/SECRET (opsional).
 
 import { join } from "node:path";
-import { konfigurasi, baca, tulis, log, tenggat, argumen, kuotaHarian, CACHE, TERBIT } from "./umum.mjs";
+import { konfigurasi, baca, tulis, log, tenggat, argumen, kuotaHarian, laporTahap, PERINGATAN, CACHE, TERBIT } from "./umum.mjs";
 import { etherscan, trongrid, mempool, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber } from "../web/js/inti/sumber.js";
 import { indeks, gabung } from "../web/js/inti/label.js";
 import { buatPenilai } from "../web/js/inti/nilai.js";
@@ -20,6 +20,7 @@ import { inputBersama, labelDariKluster, ujiDompetInternal, pilihKandidat, dariT
 import { buatPencocok } from "../web/js/inti/label.js";
 
 export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cache = CACHE, terbit = TERBIT } = {}) {
+  const mulai = Date.now(), dariPeringatan = PERINGATAN.length;
   const { aset, entitas, parameter } = konfigurasi();
   const P = parameter.perluas || {};
   const laporan = { dibuat: new Date().toISOString(), bitcoin: {}, internal: {}, galat: [] };
@@ -47,7 +48,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const bsEnt = env.BLOCKSTREAM_CLIENT_ID && env.BLOCKSTREAM_CLIENT_SECRET
     ? [{ dasar: DASAR_BLOCKSTREAM_ENT, nama: "kunci", pembatas: buatPembatas({ qps: 2, kuota: 300, nama: "blockstream_kunci" }), header: tokenBlockstream({ ambil, id: env.BLOCKSTREAM_CLIENT_ID, rahasia: env.BLOCKSTREAM_CLIENT_SECRET }) }]
     : [];
-  const mp = mempool({ ambil, pembatas: { "mempool.space": pb.mempool, "blockstream.info": pb.blockstream }, tambahan: bsEnt });
+  const mp = mempool({ ambil, pembatas: { "mempool.space": pb.mempool, "blockstream.info": pb.blockstream }, tambahan: bsEnt, jedaPulih: Number(arg.jeda_pulih ?? 120_000), tidurMaks: Number(arg.tidur_maks ?? 180_000) });
 
   // ---- 1. Bitcoin: input bersama dari halaman terbaru setiap dompet berlabel
   const kluster = baca(join(cache, "btc-kluster.json.gz"), {});
@@ -156,6 +157,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const ringkas = baca(join(terbit, "label", "ringkas.json"), {});
   tulis(join(terbit, "label", "ringkas.json"), { ...ringkas, sumber, jumlah: semua.length, per_entitas: perEntitas }, { rapi: false });
   log(`perluas: ${turunan.length} label turunan`, JSON.stringify({ bitcoin: laporan.bitcoin, internal: laporan.internal, galat: laporan.galat.length }));
+  laporTahap(cache, "perluas", { mulai, pb, dariPeringatan, hasil: { label_turunan: turunan.length, baru: turunan.length - lamaTurunan.length, per_entitas: laporan.per_entitas, galat: laporan.galat.length } });
   return laporan;
 }
 

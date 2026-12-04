@@ -1,4 +1,4 @@
-# Lintas: arus kripto Indonesia
+# Rasi: arus aset kripto lintas negara Indonesia
 
 Estimasi terbuka nilai aset kripto yang **masuk ke** dan **keluar dari** Indonesia sepanjang riwayat on-chain, dari data blockchain publik. Situs statis di GitHub Pages; pipa data berjalan harian di GitHub Actions tanpa server dan tanpa dependensi npm.
 
@@ -66,6 +66,8 @@ Indikator minat pencarian (Google Trends melalui SerpApi) ditarik sebulan sekali
 
 Jadwal, cara, dan batas umur setiap sumber konten tercatat di `web/data/konfigurasi/pembaruan.json`. Halaman Metodologi (`#pembaruan`) menampilkan statusnya secara langsung, dan pemantau mingguan membuka issue bila ada sumber yang melewati batas umur. Angka resmi tanpa API (OJK, DJP, whitelist, regulasi) tetap diperbarui manual, tetapi pengingatnya otomatis.
 
+Setiap jalan *Perbarui data* diakhiri `scripts/audit.mjs`, yang merangkum laporan tiap tahap (`.cache/laporan/*.json`), statistik panggilan setiap penyedia, dan buku kuota harian menjadi `web/data/audit.json`. Halaman `audit.html` menampilkannya: status tiap tahap, panggilan berhasil dan gagal, kesegaran berkas, asal label, cakupan wallet, riwayat 90 jalan, dan implikasinya bagi estimasi. Tahap data diberi `continue-on-error` agar tahap berikutnya tetap jalan dengan data terakhir; langkah terakhir menandai jalan gagal bila ada tahap yang gagal.
+
 | Workflow | Jadwal | Isi |
 |---|---|---|
 | `data.yml` | harian | Registri label (eth-labels, Etherscan, DefiLlama, Binance PoR, OFAC, darklist), harga dan kurs, riwayat wallet, sampling, neraca |
@@ -77,4 +79,4 @@ Agar `usulan-label.yml` dapat membuka pull request, aktifkan *Settings → Actio
 
 ## Lisensi
 
-MIT. Huruf Plus Jakarta Sans (Tokotype) dan IBM Plex Mono berlisensi SIL OFL; berkas lisensi ada di `web/fonts/`. Sistem desain dijelaskan di `DESIGN.md`.
+Dirancang dan dikembangkan oleh Yayan Puji R., pegawai Direktorat Jenderal Pajak. Kode berlisensi MIT. Huruf Plus Jakarta Sans (Tokotype) dan IBM Plex Mono berlisensi SIL OFL; berkas lisensi ada di `web/fonts/`. Sistem desain dijelaskan di `DESIGN.md`.
