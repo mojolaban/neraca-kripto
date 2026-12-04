@@ -10,7 +10,7 @@
 // dan web/data/sampel/acuan.json (kurva aktivitas harian terkalibrasi, tanpa alamat).
 
 import { join } from "node:path";
-import { konfigurasi, baca, tulis, log, tenggat, argumen, CACHE, TERBIT } from "./umum.mjs";
+import { konfigurasi, baca, tulis, log, tenggat, argumen, kuotaHarian, CACHE, TERBIT } from "./umum.mjs";
 import { etherscan, trongrid, mempool, blockchainInfo, blockcypher, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber } from "../web/js/inti/sumber.js";
 import { indeks } from "../web/js/inti/label.js";
 import { buatPenilai } from "../web/js/inti/nilai.js";
@@ -92,10 +92,11 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const nilai = buatPenilai({ aset, harga, kurs });
   const ang = parameter.anggaran.sampel;
   const habis = tenggat(Number(arg.menit || ang.menit));
+  const kh = kuotaHarian(cache, parameter.anggaran.batas_harian, kini);
   const pb = {
-    etherscan: buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(arg.kuota_etherscan || ang.etherscan), nama: "etherscan" }),
-    trongrid: buatPembatas({ qps: Number(arg.qps || 5), kuota: Number(arg.kuota_trongrid || ang.trongrid), nama: "trongrid" }),
-    blockchain_info: buatPembatas({ qps: Number(arg.qps || 0.2), kuota: Number(arg.kuota_bci || ang.blockchain_info || 0), nama: "blockchain_info" }),
+    etherscan: buatPembatas({ qps: Number(arg.qps || 2), kuota: kh.jatah("etherscan", Number(arg.kuota_etherscan || ang.etherscan)), nama: "etherscan" }),
+    trongrid: buatPembatas({ qps: Number(arg.qps || 5), kuota: kh.jatah("trongrid", Number(arg.kuota_trongrid || ang.trongrid)), nama: "trongrid" }),
+    blockchain_info: buatPembatas({ qps: Number(arg.qps || 0.2), kuota: kh.jatah("blockchain_info", Number(arg.kuota_bci || ang.blockchain_info || 0)), nama: "blockchain_info" }),
     mempool: buatPembatas({ qps: Number(arg.qps || 0.5), kuota: Number(arg.kuota_mempool || ang.mempool), nama: "mempool" }),
     blockstream: buatPembatas({ qps: Number(arg.qps || 0.5), kuota: Number(arg.kuota_blockstream || ang.blockstream || 0), nama: "blockstream" }),
     blockcypher: buatPembatas({ qps: Number(arg.qps || 0.4), kuota: Number(arg.kuota_bcy || ang.blockcypher || 0), nama: "blockcypher" }),
@@ -128,7 +129,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   // 2. Tafsirkan unit sesuai urutan kerja, memakai tafsiran tersimpan bila masih segar
   const riwayat = new Map();
   const batasUmur = kini.getTime() - UMUR_TAFSIR_HARI * 86400_000;
-  const stat = { baru: 0, tersimpan: 0, gagal: 0 };
+  const stat = { baru: 0, tersimpan: 0, dilewati: 0, gagal: 0 };
   let berhenti = null;
   const lewatiRantai = new Set();
   for (const { u } of urutanKerja(rencana)) {
@@ -137,7 +138,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     if (ada && Date.parse(ada.diperiksa) > batasUmur) { stat.tersimpan++; continue; }
     if (habis()) { berhenti = "waktu"; break; }
     const [rantai, alamat] = [u.id.slice(0, u.id.indexOf(":")), u.id.slice(u.id.indexOf(":") + 1)];
-    if (lewatiRantai.has(rantai)) { stat.gagal++; continue; }
+    if (lewatiRantai.has(rantai)) { stat.dilewati++; continue; }
     try {
       if (!riwayat.has(u.id)) {
         riwayat.clear(); // simpan paling banyak satu riwayat (kedua arah satu pihak biasanya berurutan)
@@ -153,15 +154,16 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
         const grup = ["ethereum", "polygon", "arbitrum"].includes(rantai) ? ["ethereum", "polygon", "arbitrum"] : [rantai];
         grup.forEach((r) => lewatiRantai.add(r));
         if (e.status !== "tanpa-kunci") log(`sampel: ${e.message} Rantai ${grup.join(", ")} dilewati pada jalan ini.`);
-        stat.gagal++; continue;
+        stat.dilewati++; continue;
       }
       stat.gagal++;
       log(`tafsir gagal ${rantai}:`, e.message);
     }
-    if (stat.baru && stat.baru % 25 === 0) { tulis(join(cache, "tafsir.json.gz"), tafsiran); tulis(join(cache, "kalibrasi.json.gz"), stempelKal); }
+    if (stat.baru && stat.baru % 25 === 0) { kh.simpan(pb); tulis(join(cache, "tafsir.json.gz"), tafsiran); tulis(join(cache, "kalibrasi.json.gz"), stempelKal); }
   }
   tulis(join(cache, "tafsir.json.gz"), tafsiran);
   tulis(join(cache, "kalibrasi.json.gz"), stempelKal);
+  kh.simpan(pb);
 
   // 3. Taksiran per strata dan ringkasan peran (tanpa alamat)
   const taksiran = {};

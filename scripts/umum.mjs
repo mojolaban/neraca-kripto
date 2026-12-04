@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync } from "
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync, gunzipSync } from "node:zlib";
+import { bukuHariIni, jatah, tambahkan } from "../web/js/inti/kuota.js";
 
 export const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const CACHE = process.env.NERACA_CACHE || join(AKAR, ".cache");
@@ -54,3 +55,21 @@ export const argumen = () => Object.fromEntries(process.argv.slice(2).map((a) =>
   const [k, v] = a.replace(/^--/, "").split("=");
   return [k, v ?? true];
 }));
+
+/**
+ * Buku kuota harian (UTC) di cache: setiap tahap mengurangi jatahnya dengan
+ * pemakaian tahap dan jalan sebelumnya pada hari yang sama. `simpan(pb)` boleh
+ * dipanggil berkali-kali; angka yang ditulis selalu pemakaian awal + kumulatif tahap ini.
+ */
+export function kuotaHarian(cache, batasHarian, kini = new Date()) {
+  const jalur = join(cache, "kuota-harian.json");
+  const awal = bukuHariIni(baca(jalur, null), kini);
+  return {
+    buku: awal,
+    jatah: (nama, anggaran) => jatah(awal, nama, anggaran, batasHarian),
+    simpan(pb) {
+      const pemakaian = Object.fromEntries(Object.entries(pb).map(([k, v]) => [k, v?.terpakai || 0]));
+      tulis(jalur, tambahkan(awal, pemakaian), { rapi: true });
+    },
+  };
+}

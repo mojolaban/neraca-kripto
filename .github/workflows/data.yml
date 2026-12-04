@@ -89,6 +89,13 @@ jobs:
       - name: Susun neraca
         run: node scripts/olah.mjs ${{ inputs.paksa == 'true' && '--paksa' || '' }}
 
+      - name: Ringkasan kuota harian
+        if: always()
+        run: |
+          if [ -f .cache/kuota-harian.json ]; then
+            { echo "### Pemakaian kuota penyedia hari ini (UTC)"; echo '```json'; cat .cache/kuota-harian.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Simpan keadaan antarjalan
         if: always()
         uses: actions/cache/save@v4
