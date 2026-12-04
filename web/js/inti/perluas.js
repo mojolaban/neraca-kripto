@@ -123,6 +123,63 @@ export function pilihKandidat(pihak, { perEntitas = 15, minUsd = 50_000 } = {}) 
 }
 
 /**
+ * Kandidat deposit address sebuah exchange lokal dari data pihak lawan yang sudah dikumpulkan
+ * tahap tarik (tanpa panggilan API). Pola sapuan (sweep): alamat yang hanya mengirim ke wallet
+ * exchange dan hampir tidak pernah menerima darinya, kecuali biaya gas yang kecil.
+ */
+export function pilihDeposit(pihak, { perEntitas = 60, minUsd = 2_000, rasioBalik = 0.02, minN = 2 } = {}) {
+  const per = new Map();
+  for (const [k, p] of pihak) {
+    let masuk = 0, keluar = 0, n = 0;
+    for (const r of Object.values(p.t || {})) { masuk += r[0]; keluar += r[1]; n += r[2] || 0; }
+    if (masuk < minUsd || n < minN) continue;
+    if (keluar > Math.max(50, masuk * rasioBalik)) continue;
+    (per.get(p.e) || per.set(p.e, []).get(p.e)).push({ kunci: k, alamat: k.slice(k.indexOf(":") + 1), entitas: p.e, masuk, keluar, n, skor: masuk });
+  }
+  const out = [];
+  for (const daftar of per.values()) out.push(...daftar.sort((x, y) => y.skor - x.skor).slice(0, perEntitas));
+  return out;
+}
+
+/**
+ * Uji deposit address dari riwayat alamat itu sendiri:
+ * - hampir seluruh nilai keluar (porsi ≥ ambang) menuju wallet berlabel satu exchange lokal;
+ * - tidak ada nilai keluar ke entitas berlabel lain;
+ * - nilai yang diterima dari exchange itu hanya kecil (biaya gas), bukan penarikan nasabah.
+ * Bukti kuat: ada kiriman koin asli kecil dari wallet exchange itu (pengisian gas sebelum
+ * token disapu) → keyakinan sedang. Tanpa itu, cukup bila disapu ≥ 2 kali dan menerima dari
+ * ≥ 2 pengirim berbeda → keyakinan rendah.
+ */
+export function ujiDeposit({ alamat, transfer, kelas, nilai, entitas, ambang = 0.95, minKeluarUsd = 1_000, gasMaksUsd = 50 }) {
+  const a = normal(alamat);
+  let keluar = 0, keluarKe = 0, keluarLain = 0, masukDariEnt = 0, sapuan = 0;
+  const pengirim = new Set();
+  let gas = false;
+  const bukti = [];
+  for (const t of transfer) {
+    const dari = normal(t.dari), ke = normal(t.ke);
+    const v = nilai(t)?.usd || 0;
+    if (dari === a && ke !== a) {
+      const k = kelas(t.rantai, t.ke);
+      keluar += v;
+      if (k.kelas === "id" && k.entitas.id === entitas) { keluarKe += v; sapuan++; if (bukti.length < 3) bukti.push(t.tx); }
+      else if (k.kelas === "id" || k.kelas === "asing" || k.kelas === "protokol") keluarLain += v;
+    } else if (ke === a && dari !== a) {
+      const k = kelas(t.rantai, t.dari);
+      if (k.kelas === "id" && k.entitas.id === entitas) {
+        masukDariEnt += v;
+        if (t.aset === "asli" && v <= gasMaksUsd) gas = true;
+      } else pengirim.add(dari);
+    }
+  }
+  if (keluar < minKeluarUsd || keluarKe / keluar < ambang || keluarLain > 0) return null;
+  if (masukDariEnt > Math.max(gasMaksUsd * 4, keluarKe * 0.02)) return null; // menerima penarikan: bukan deposit address
+  if (gas) return { entitas, porsi: keluarKe / keluar, keyakinan: "sedang", bukti, sapuan, pengirim: pengirim.size, gas };
+  if (sapuan >= 2 && pengirim.size >= 2) return { entitas, porsi: keluarKe / keluar, keyakinan: "rendah", bukti, sapuan, pengirim: pengirim.size, gas };
+  return null;
+}
+
+/**
  * Label publik Tronscan untuk pihak lawan: jawaban /api/deep/account/relatedAccount atau /api/accountv2.
  * Hanya label yang cocok dengan entitas atau kategori protokol terdaftar yang dipakai; sisanya dicatat
  * sebagai label tak dikenal untuk ditinjau.

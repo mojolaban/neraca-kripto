@@ -564,3 +564,77 @@ test("EVM: Base lewat Blockscout, Etherscan dialihkan ke Blockscout saat kuota h
   assert.ok(host.includes("eth.blockscout.test:tokentx"));
   assert.equal(evm.penyedia("ethereum"), "blockscout:ethereum");
 });
+
+test("korelasi: Spearman tahan nilai ekstrem, perubahan menghapus tren bersama, parsial mengeluarkan pengendali", async () => {
+  const { spearman, pearson, perubahanLog, parsial, korelasiSilang, ujiKesesuaian, peringkat } = await import("../web/js/inti/korelasi.js");
+  assert.deepEqual(peringkat([10, 20, 20, 5]), [2, 3.5, 3.5, 1]);
+  // satu pencilan: Pearson terseret, Spearman tetap
+  const x = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], y = [2, 1, 4, 3, 6, 5, 8, 7, 10, -100];
+  assert.ok(pearson(x, y) < 0 && spearman(x, y) > 0.4);
+  // dua deret acak yang sama-sama tumbuh: tingkatnya berkorelasi tinggi, perubahannya tidak
+  let a = 1, b = 1, s = 7;
+  const acak = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const A = [], B = [];
+  for (let i = 0; i < 120; i++) { a *= 1.03 + (acak() - 0.5) * 0.1; b *= 1.03 + (acak() - 0.5) * 0.1; A.push(a); B.push(b); }
+  assert.ok(spearman(A, B) > 0.9, "tingkat: korelasi semu dari tren");
+  const dA = perubahanLog(A).slice(1), dB = perubahanLog(B).slice(1);
+  assert.ok(Math.abs(spearman(dA, dB)) < 0.3, "perubahan: tren bersama hilang");
+  // pengendali: x dan y sama-sama digerakkan z
+  const z = dA, xx = z.map((v, i) => v + dB[i] * 0.2), yy = z.map((v, i) => v - dB[i] * 0.2);
+  assert.ok(spearman(xx, yy) > 0.5 && Math.abs(parsial(xx, yy, z)) < Math.abs(spearman(xx, yy)));
+  // korelasi silang menemukan jeda: y mengikuti x dua bulan kemudian
+  const xs = dA, ys = [0, 0, ...dA.slice(0, -2)];
+  const kc = korelasiSilang(xs, ys, 3);
+  assert.equal(kc.sort((p, q) => q.r - p.r)[0].lag, 2);
+  const u = ujiKesesuaian({ bulan: A.map((_, i) => `b${i}`), minat: A, aktivitas: A.map((v, i) => v * (1 + (acak() - 0.5) * 0.02)), harga: B });
+  assert.ok(u.rho > 0.5 && u.ci[0] > 0 && u.ci[0] <= u.rho && u.rho <= u.ci[1]);
+});
+
+test("perluasan: deposit address dikenali dari pola sapuan, penarikan nasabah ditolak", async () => {
+  const { pilihDeposit, ujiDeposit } = await import("../web/js/inti/perluas.js");
+  const pihak = new Map([
+    ["tron:TDEP1", { e: "indodax", t: { 2025: [12_000, 3, 4] } }], // hanya mengirim ke exchange, terima gas kecil
+    ["tron:TUSER", { e: "indodax", t: { 2025: [5_000, 4_800, 6] } }], // dua arah: nasabah biasa
+    ["tron:TKECIL", { e: "indodax", t: { 2025: [500, 0, 3] } }],
+  ]);
+  const k = pilihDeposit(pihak, { minUsd: 2_000 });
+  assert.deepEqual(k.map((x) => x.alamat), ["TDEP1"]);
+  const HOT = "THOT", GAS = "TGAS";
+  const kelas = (_r, a) => ([HOT, GAS].includes(a) ? { kelas: "id", entitas: { id: "indodax" } } : a === "TBINANCE" ? { kelas: "asing", entitas: { id: "binance" } } : { kelas: "tak-berlabel" });
+  const nilai = (t) => ({ usd: t.usd });
+  const tx = (dari, ke, usd, aset = "usdt") => ({ rantai: "tron", tx: `${dari}-${ke}-${usd}`, dari, ke, usd, aset });
+  const dasar = [tx("TA", "TDEP1", 6_000), tx("TB", "TDEP1", 6_000), tx("TDEP1", HOT, 6_000), tx("TDEP1", HOT, 6_000)];
+  const kuat = ujiDeposit({ alamat: "TDEP1", transfer: [...dasar, tx(GAS, "TDEP1", 2, "asli")], kelas, nilai, entitas: "indodax" });
+  assert.equal(kuat.keyakinan, "sedang");
+  assert.equal(ujiDeposit({ alamat: "TDEP1", transfer: dasar, kelas, nilai, entitas: "indodax" }).keyakinan, "rendah");
+  assert.equal(ujiDeposit({ alamat: "TDEP1", transfer: [...dasar, tx("TDEP1", "TBINANCE", 100)], kelas, nilai, entitas: "indodax" }), null, "mengirim ke exchange lain");
+  assert.equal(ujiDeposit({ alamat: "TDEP1", transfer: [...dasar, tx(HOT, "TDEP1", 3_000)], kelas, nilai, entitas: "indodax" }), null, "menerima penarikan");
+  assert.equal(ujiDeposit({ alamat: "TDEP1", transfer: [tx("TA", "TDEP1", 6_000), tx("TDEP1", HOT, 6_000)], kelas, nilai, entitas: "indodax" }), null, "bukti terlalu tipis");
+});
+
+test("korelasi: ujiPasangan memakai perubahan bulanan dan menolak deret terlalu pendek", async () => {
+  const { ujiPasangan } = await import("../web/js/inti/korelasi.js");
+  const x = [10, 12, 11, 15, 14, 18, 17, 16, 20, 19, 23, 22, 25];
+  const y = x.map((v, i) => v * 3 + (i % 2 ? 0.5 : -0.5));
+  const r = ujiPasangan(x, y);
+  assert.equal(r.n, 12);
+  assert.ok(r.rho > 0.8, `rho ${r.rho}`);
+  assert.ok(r.ci && r.ci[0] <= r.rho && r.rho <= r.ci[1]);
+  assert.equal(ujiPasangan(x.slice(0, 5), y.slice(0, 5)).rho, null);
+  assert.equal(ujiPasangan([1, null, 3, 4], [1, 2, 3, 4], { min: 1 }).n, 1);
+});
+
+test("label: contoh alamat Cek Wallet hanya alamat layanan exchange lokal dari sumber non-heuristik", async () => {
+  const { pilihContoh } = await import("../web/js/inti/label.js");
+  const entitas = { entitas: [{ id: "lokal-a", yurisdiksi: "ID", jenis: "pedagang" }, { id: "lokal-b", yurisdiksi: "ID", jenis: "pedagang" }, { id: "penerbit", yurisdiksi: "ID", jenis: "penerbit" }, { id: "asing", yurisdiksi: "SC", jenis: "pedagang" }] };
+  const label = [
+    { rantai: "tron", alamat: "Ta", entitas: "lokal-a", sumber: "manual", keyakinan: "tinggi" },
+    { rantai: "ethereum", alamat: "0xa", entitas: "lokal-a", sumber: "eth-labels", keyakinan: "sedang" },
+    { rantai: "ethereum", alamat: "0xdep", entitas: "lokal-b", sumber: "heuristik:deposit-sapuan", keyakinan: "sedang" },
+    { rantai: "ethereum", alamat: "0xp", entitas: "penerbit", sumber: "manual", keyakinan: "tinggi" },
+    { rantai: "ethereum", alamat: "0xasing", entitas: "asing", sumber: "manual", keyakinan: "tinggi" },
+  ];
+  const c = pilihContoh(label, entitas);
+  assert.deepEqual(c.map((x) => x.alamat), ["Ta", "0xa"]);
+  assert.equal(pilihContoh([{ rantai: "evm", alamat: "0xe", entitas: "lokal-b", sumber: "manual", keyakinan: "tinggi" }], entitas)[0].rantai, "ethereum");
+});

@@ -234,3 +234,28 @@ export function dariSpellbook(teks, rantai, cocok) {
   }
   return out;
 }
+
+/**
+ * Contoh alamat layanan untuk halaman Cek Wallet: satu alamat per exchange lokal per chain,
+ * hanya dari sumber publik atau manual (bukan heuristik), diurutkan menurut keyakinan.
+ */
+export function pilihContoh(label, entitas, { maksEntitas = 8, perEntitas = 2, maks = 9, urutan = ["tron", "bitcoin", "ethereum", "polygon", "arbitrum"] } = {}) {
+  const lokal = entitas.entitas.filter((e) => e.yurisdiksi === "ID" && e.jenis !== "penerbit").map((e) => e.id);
+  const peringkat = new Map(lokal.map((id, i) => [id, i]));
+  const terbaik = new Map();
+  for (const l of label) {
+    // label "evm" berlaku di semua chain EVM; ditawarkan sebagai Ethereum
+    const r = l.rantai === "evm" ? "ethereum" : l.rantai;
+    if (!peringkat.has(l.entitas) || !urutan.includes(r) || l.sumber?.startsWith("heuristik:") || l.keyakinan === "rendah") continue;
+    const k = `${l.entitas}:${r}`, lama = terbaik.get(k);
+    if (!lama || (URUT_KEYAKINAN[l.keyakinan] || 0) > (URUT_KEYAKINAN[lama.keyakinan] || 0)) terbaik.set(k, { ...l, rantai: r });
+  }
+  const keluar = [];
+  let n = 0;
+  for (const id of lokal) {
+    const ada = urutan.filter((x) => terbaik.has(`${id}:${x}`)).slice(0, perEntitas);
+    for (const r of ada) { const l = terbaik.get(`${id}:${r}`); keluar.push({ entitas: id, rantai: r, alamat: l.alamat, keyakinan: l.keyakinan }); }
+    if (ada.length && ++n >= maksEntitas) break;
+  }
+  return keluar.slice(0, maks);
+}

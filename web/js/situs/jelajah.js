@@ -238,4 +238,19 @@ $("lihat-kunci").addEventListener("click", () => {
 });
 $("form-cari").addEventListener("submit", telusuri);
 aturKunci();
+// contoh alamat layanan (hot wallet exchange lokal) dari ringkasan registri label
+Promise.all([ambilJson("data/label/ringkas.json"), ambilJson("data/konfigurasi/entitas.json")]).then(([R, E]) => {
+  const contoh = R?.contoh || [];
+  if (!contoh.length) return;
+  const nama = Object.fromEntries(E.entitas.map((e) => [e.id, e.nama || e.id]));
+  const NAMA_R = { ethereum: "Ethereum", polygon: "Polygon", arbitrum: "Arbitrum", tron: "TRON", bitcoin: "Bitcoin" };
+  $("daftar-coba").replaceChildren(...contoh.map((c) => el("li", {}, el("button", { type: "button", "data-rantai": c.rantai, title: c.alamat, onclick: () => {
+    const r = document.querySelector(`input[name="rantai"][value="${c.rantai}"]`);
+    if (r) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); }
+    $("alamat").value = c.alamat; periksaAlamat();
+    $("alamat").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    $("alamat").focus({ preventScroll: true });
+  } }, el("b", {}, nama[c.entitas] || c.entitas), el("span", {}, NAMA_R[c.rantai] || c.rantai), el("code", {}, `${c.alamat.slice(0, 6)}…${c.alamat.slice(-4)}`)))));
+  $("coba-alamat").hidden = false;
+}).catch(() => {});
 pasangUngkap();

@@ -185,23 +185,30 @@
           </div>
           <div class="panel isi ungkap">
             <h3>Apakah minat mengikuti transaksi?</h3>
-            <p class="bantu">Minat pencarian hanya berguna kalau bergerak searah dengan aktivitas sungguhan. Untuk mengujinya, setiap tahun dibandingkan dua angka: rata-rata minat pencarian exchange lokal (sumbu mendatar) dan nilai transaksi di exchange berizin menurut OJK (sumbu tegak).</p>
-            <div class="kisi-validasi">
-            <div>
-              <div class="grafik" id="grafik-validasi"></div>
-              <div class="skala-korelasi" id="skala-korelasi"></div>
+            <p class="bantu">Minat pencarian hanya berguna bila naik-turunnya sejalan dengan aktivitas sungguhan. Ujinya dilakukan per bulan: perubahan minat pencarian exchange lokal dibandingkan dengan perubahan nilai transfer on-chain wallet exchange lokal yang dicatat situs ini, lalu dicek ulang dengan nilai transaksi bulanan yang diumumkan OJK setiap Rapat Dewan Komisioner.</p>
+            <div class="hasil-uji" id="hasil-uji"></div>
+            <div class="kisi-uji">
+              <figure class="fig-uji">
+                <figcaption><b>Minat dan aktivitas, per bulan</b><span>Indeks, median = 100, skala logaritma</span></figcaption>
+                <div class="legenda" id="legenda-indeks"></div>
+                <div class="grafik" id="grafik-indeks"></div>
+              </figure>
+              <figure class="fig-uji">
+                <figcaption><b>Siapa yang mendahului?</b><span>Korelasi perubahan bulanan pada tiap jeda</span></figcaption>
+                <div class="grafik" id="grafik-lag"></div>
+                <p class="bantu kecil" id="ket-lag"></p>
+              </figure>
             </div>
-            <div>
             <p class="wawasan kecil" id="wawasan-validasi"></p>
             <details class="akordeon kecil-akordeon" id="apa-korelasi">
-              <summary>Apa itu korelasi, dan apa batasnya? <span class="panah" data-ikon="panah"></span></summary>
+              <summary>Mengapa bukan korelasi Pearson tahunan? <span class="panah" data-ikon="panah"></span></summary>
               <div class="isi-akordeon">
-                <p>Angka r adalah koefisien korelasi Pearson. Nilainya antara −1 dan 1. Mendekati 1 berarti tahun dengan minat tinggi hampir selalu juga tahun dengan transaksi tinggi; mendekati 0 berarti tidak ada pola; negatif berarti arahnya berlawanan.</p>
-                <p>Ada tiga batasan. Pertama, titiknya hanya sedikit (satu per tahun), jadi satu tahun yang ekstrem, misalnya 2021 saat harga kripto memuncak, bisa menarik nilai r cukup jauh. Kedua, korelasi tidak membuktikan sebab-akibat; keduanya bisa sama-sama digerakkan oleh harga kripto. Ketiga, minat pencarian tidak bisa diubah menjadi rupiah. Karena itu situs ini memakainya hanya untuk membaca arah dan pergeseran, bukan untuk menaksir nilai.</p>
+                <p>Versi sebelumnya membandingkan rata-rata minat dan nilai transaksi OJK per tahun dengan korelasi Pearson. Cara itu hanya punya enam titik, sangat dipengaruhi satu tahun ekstrem seperti 2021, dan menggelembung karena kedua deret sama-sama naik-turun mengikuti harga kripto.</p>
+                <p>Uji yang sekarang dipakai: (1) data bulanan, sehingga titiknya puluhan; (2) yang dibandingkan adalah perubahan dari bulan ke bulan, bukan tingkatnya, agar tren bersama tidak ikut terhitung; (3) korelasi peringkat Spearman (ρ), yang tidak terpengaruh nilai ekstrem; (4) korelasi parsial yang mengeluarkan pengaruh perubahan harga BTC; (5) interval kepercayaan 90% dari block bootstrap, yang mempertahankan ketergantungan antarbulan.</p>
+                <p>Pembanding resmi: sejak Januari 2025 OJK mengumumkan nilai transaksi aset kripto per bulan. Angka itu dicatat di buku pedagang, sebagian besar di luar rantai, jadi tingkatnya tidak sebanding dengan transfer on-chain. Yang dibandingkan hanya perubahannya. Pada grafik, titik emas diselaraskan ke garis on-chain pada bulan yang sama agar naik-turunnya mudah dibandingkan; nilai rupiah aslinya muncul saat kursor diarahkan.</p>
+                <p>Batasannya: nilai on-chain hanya mencakup wallet exchange lokal yang sudah dikenali, dan cakupan itu bertambah dari waktu ke waktu. Korelasi juga tidak membuktikan sebab-akibat. Minat pencarian tetap dipakai hanya untuk membaca arah, bukan untuk menaksir nilai rupiah.</p>
               </div>
             </details>
-            </div>
-            </div>
           </div>
         </div>
         <div class="panel isi ungkap" style="margin-top:20px">
