@@ -1,10 +1,11 @@
 kunci,nama,jenis,yurisdiksi,masuk_usd,keluar_usd
-"asing:binance","Binance","asing","GLOBAL",1046258339.74,32612845.03
+"asing:binance","Binance","asing","GLOBAL",1078515779.57,33453777.52
+"id:reku","Reku (Rekeningku)","id","ID",0.00,5199771.65
 "protokol:jembatan","jembatan","protokol","—",0.00,1312427.24
 "protokol:phishing","phishing","protokol","—",0.00,1203645.73
 "id:tokocrypto","Tokocrypto","id","ID",0.00,652238.80
+"asing:bitget","Bitget","asing","SC",0.00,351341.43
 "asing:zipmex","Zipmex (grup)","asing","TH",139997.00,0.00
-"asing:bitget","Bitget","asing","SC",0.00,129294.52
 "asing:okx","OKX","asing","SC",92231.70,0.00
 "id:triv","Triv","id","ID",0.00,83732.46
 "asing:htx","HTX (Huobi)","asing","SC",42897.83,0.00
@@ -12,4 +13,3 @@ kunci,nama,jenis,yurisdiksi,masuk_usd,keluar_usd
 "asing:gate","Gate","asing","GLOBAL",30410.49,0.00
 "protokol:sanksi","sanksi","protokol","—",0.00,190.03
 "asing:kucoin","KuCoin","asing","SC",156.92,0.00
-"id:reku","Reku (Rekeningku)","id","ID",0.00,1.21
