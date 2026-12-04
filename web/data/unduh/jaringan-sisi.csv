@@ -1,6 +1,6 @@
 exchange_lokal,counterparty,jenis,yurisdiksi,masuk_usd,keluar_usd,transfer
-"Indodax","Wallet belum berlabel","tak","?",6784456566.99,3749663726.85,2912627.00
-"Indodax","Binance","asing","GLOBAL",968627906.61,32612845.03,559.00
+"Indodax","Wallet belum berlabel","tak","?",7742443216.03,4696435193.26,3212480.00
+"Indodax","Binance","asing","GLOBAL",981998344.69,33453777.52,592.00
 "Indodax","Jembatan antarjaringan","protokol","—",0.00,1312427.24,3.00
 "Tokocrypto","Wallet belum berlabel","tak","?",10865894.50,12596996.73,670.00
 "Tokocrypto","Bitfinex","asing","VG",33101.11,0.00,3.00
@@ -9,17 +9,17 @@ exchange_lokal,counterparty,jenis,yurisdiksi,masuk_usd,keluar_usd,transfer
 "Tokocrypto","HTX (Huobi)","asing","SC",28000.00,0.00,2.00
 "Tokocrypto","OKX","asing","SC",92221.70,0.00,5.00
 "Tokocrypto","Zipmex (grup)","asing","TH",139997.00,0.00,2.00
-"Reku (Rekeningku)","Wallet belum berlabel","tak","?",13802340.11,87257827.64,11102.00
-"Reku (Rekeningku)","Binance","asing","GLOBAL",76852655.52,0.00,308.00
-"Indodax","Reku (Rekeningku)","id","ID",0.00,1.21,1.00
-"Pluang","Wallet belum berlabel","tak","?",43310.69,39174.02,14991.00
-"Indodax","Bitget","asing","SC",0.00,129294.52,7.00
+"Reku (Rekeningku)","Wallet belum berlabel","tak","?",17094479.88,114021681.24,13153.00
+"Reku (Rekeningku)","Binance","asing","GLOBAL",95739657.26,0.00,385.00
+"Indodax","Reku (Rekeningku)","id","ID",0.00,5199771.65,19.00
+"Pluang","Wallet belum berlabel","tak","?",50511.83,41430.26,17988.00
+"Indodax","Bitget","asing","SC",0.00,351341.43,14.00
 "Indodax","OKX","asing","SC",10.00,0.00,1.00
 "Indodax","HTX (Huobi)","asing","SC",14897.83,0.00,2.00
 "Indodax","Alamat dalam daftar sanksi OFAC","risiko","—",0.00,190.03,1.00
 "Indodax","KuCoin","asing","SC",156.92,0.00,1.00
 "Indodax","Alamat phishing atau scam yang dilaporkan","risiko","—",0.00,1203645.73,7.00
-"Triv","Wallet belum berlabel","tak","?",5356922.27,4900942.12,11152.00
+"Triv","Wallet belum berlabel","tak","?",7172890.58,6992731.56,16146.00
 "Indodax","Triv","id","ID",0.00,83732.46,5.00
 "Triv","Binance","asing","GLOBAL",18481.11,0.00,5.00
 "Reku (Rekeningku)","Gate","asing","GLOBAL",30410.49,0.00,1.00
