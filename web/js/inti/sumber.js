@@ -58,7 +58,7 @@ export function buatPembatas({ qps, kuota = Infinity, nama, batasDitolak = 3 }) 
   };
 }
 
-async function panggil(ambil, url, { header = {}, pembatas, percobaan = 5, jedaBatas = 1500 } = {}) {
+export async function panggil(ambil, url, { header = {}, pembatas, percobaan = 5, jedaBatas = 1500 } = {}) {
   let tunda = 1500;
   for (let i = 0; ; i++) {
     if (pembatas) await pembatas.tunggu();

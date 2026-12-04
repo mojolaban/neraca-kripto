@@ -11,7 +11,7 @@
 
 import { join } from "node:path";
 import { konfigurasi, baca, tulis, log, tenggat, argumen, kuotaHarian, laporTahap, PERINGATAN, CACHE, TERBIT } from "./umum.mjs";
-import { etherscan, trongrid, mempool, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber, klienBlockscout, klienEvm } from "../web/js/inti/sumber.js";
+import { etherscan, trongrid, mempool, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber, klienBlockscout, klienEvm, panggil } from "../web/js/inti/sumber.js";
 import { indeks, gabung } from "../web/js/inti/label.js";
 import { buatPenilai } from "../web/js/inti/nilai.js";
 import { buatKlasifikasi } from "../web/js/inti/agregat.js";
@@ -109,18 +109,18 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   laporan.tronscan = env.TRONSCAN_API_KEY ? { panggilan: 0, label: 0, tak_dikenal: [] } : "tanpa kunci";
   if (env.TRONSCAN_API_KEY) {
     const cocok = buatPencocok(entitas);
-    const pbTs = buatPembatas({ qps: 4, kuota: A.tronscan ?? 300, nama: "tronscan" });
+    // Jalan 4 Desember 2026: pada 4 panggilan per detik endpoint relatedAccount menjawab 429 setelah
+    // beberapa panggilan. Diperlambat ke 1 per detik, 429 diulang dengan jeda, dan berhenti bila terus ditolak.
+    const pbTs = buatPembatas({ qps: Number(arg.qps_tronscan || 1), kuota: A.tronscan ?? 300, nama: "tronscan" });
+    pb.tronscan = pbTs;
     const tanya = async (jalur) => {
-      await pbTs.tunggu?.();
       laporan.tronscan.panggilan++;
-      const r = await ambil(`https://apilist.tronscanapi.com${jalur}`, { headers: { "TRON-PRO-API-KEY": env.TRONSCAN_API_KEY, accept: "application/json" } });
-      if (!r.ok) throw new GalatSumber(`Tronscan menjawab ${r.status}`, { status: r.status === 429 ? "laju" : undefined });
-      return JSON.parse(await r.text());
+      return panggil(ambil, `https://apilist.tronscanapi.com${jalur}`, { pembatas: pbTs, percobaan: 4, jedaBatas: 5000, header: { "TRON-PRO-API-KEY": env.TRONSCAN_API_KEY, accept: "application/json" } });
     };
     const seed = semuaLabel.filter((l) => l.rantai === "tron" && idEnt.has(l.entitas)).map((l) => l.alamat);
     const tak = new Map();
     for (const a of seed) {
-      if (habis() || laporan.tronscan.panggilan >= (A.tronscan ?? 300)) break;
+      if (habis() || pbTs.diblokir || laporan.tronscan.panggilan >= (A.tronscan ?? 300)) break;
       for (const urut of ["amountIn", "amountOut"]) {
         try {
           const j = await tanya(`/api/deep/account/relatedAccount?address=${encodeURIComponent(a)}&direction=0&sortby=${urut}&limit=100`);
