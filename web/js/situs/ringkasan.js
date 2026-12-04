@@ -396,7 +396,7 @@ function gambarSebab(R) {
 function gambarBandingLain() {
   const tahun = new Map(N.tahunan.map((t) => [t.tahun, t]));
   const kursRata = (...th) => { const k = th.map((x) => tahun.get(x)?.kurs_rata).filter(Boolean); return k.length ? k.reduce((a, b) => a + b, 0) / k.length : null; };
-  const seri = seriPembanding().filter((x) => !["ojk-transaksi"].includes(x.id));
+  const seri = seriPembanding().filter((x) => !["ojk-transaksi", "ojk-transaksi-bulanan"].includes(x.id));
   $("ket-banding-lain").textContent = `Semua nilai ditampilkan dalam ${keadaan.mata === "idr" ? "rupiah" : "dolar AS"} sesuai pilihan mata uang di atas. Konversi memakai kurs rata-rata periode yang sama, dan nilai aslinya ditampilkan di bawah angka.`;
   const kartu = [];
   for (const sr of seri) for (const v of sr.nilai) {

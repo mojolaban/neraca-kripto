@@ -198,3 +198,20 @@ test("perluasan label: input bersama Bitcoin menambah dompet exchange lokal ke r
   const registri = JSON.parse(readFileSync(join(terbit, "label", "alamat.json"), "utf8"));
   assert.ok(registri.label.some((l) => l.alamat === baru && l.entitas === "indodax"));
 });
+
+test("perluasan label: deposit address lama di berkas terbit dipindah ke cache dan tidak diterbitkan", async () => {
+  const { jalankan: perluas } = await import("../scripts/perluas.mjs");
+  const { cache, terbit } = siapkanDirektori();
+  const dep = { rantai: "ethereum", alamat: "0x00000000000000000000000000000000000de9", entitas: "indodax", nama: "indodax (deposit address)", sumber: "heuristik:deposit-sapuan", keyakinan: "rendah" };
+  writeFileSync(join(terbit, "label", "alamat.json"), JSON.stringify({ label: [...fx("label").label, dep] }));
+  writeFileSync(join(terbit, "label", "turunan.json"), JSON.stringify({ label: [dep] }));
+  const ambil = async () => ({ ok: true, status: 200, text: async () => "[]" });
+  const lap = await perluas({ ambil, env: {}, arg: { menit: 1, qps: 10000 }, cache, terbit });
+  assert.equal(lap.deposit_total.indodax, 1);
+  const turunan = JSON.parse(readFileSync(join(terbit, "label", "turunan.json"), "utf8"));
+  assert.ok(!turunan.label.some((l) => l.sumber === "heuristik:deposit-sapuan"));
+  const registri = JSON.parse(readFileSync(join(terbit, "label", "alamat.json"), "utf8"));
+  assert.ok(!registri.label.some((l) => l.alamat === dep.alamat));
+  const simpan = JSON.parse(readFileSync(join(cache, "label-deposit.json"), "utf8"));
+  assert.equal(simpan.label[0].alamat, dep.alamat);
+});

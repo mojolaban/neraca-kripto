@@ -5,6 +5,7 @@ import { rupiah, dolar, sumbu, bilangan, persen, el, svg, ambilJson, buatTip, ba
 import { pasang, ikon, pasangSegmen, pasangUngkap, saatTerlihat, hitungNaik, muat, salin } from "./antarmuka.js";
 import { namaBulan, grafikRezim, grafikPorsi } from "./tren.js";
 import { saring, jaringan, metrikJaringan, perYurisdiksi, perPeriode, kalender, kategoriAset, konsentrasiTahunan, paparanRisiko, jenisLawan } from "../inti/analisis.js";
+import { ujiKesesuaian, ujiPasangan, spearman, kekuatan } from "../inti/korelasi.js";
 
 const $ = (id) => document.getElementById(id);
 const kurangiGerak = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -614,51 +615,89 @@ function gambarSumber() {
 }
 
 // Minat pencarian Google Trends (data/osint/tren.json). Tidak bergantung pada arus.json.
-function korelasi(x, y) {
-  const n = x.length, mx = x.reduce((a, b) => a + b, 0) / n, my = y.reduce((a, b) => a + b, 0) / n;
-  let sxy = 0, sxx = 0, syy = 0;
-  for (let i = 0; i < n; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; syy += (y[i] - my) ** 2; }
-  return sxx && syy ? sxy / Math.sqrt(sxx * syy) : null;
+const fmtR = (r) => (r == null ? "–" : bilangan(Math.round(r * 100) / 100));
+const fmtCi = (ci) => (ci ? `${fmtR(ci[0])} sampai ${fmtR(ci[1])}` : "–");
+
+/** Garis indeks (median = 100) pada skala log; satu sumbu untuk semua deret. */
+function grafikIndeks(wadah, { bulan, deret, aria }) {
+  wadah.replaceChildren();
+  const W = Math.max(300, wadah.clientWidth || 560), H = 280, kiri = 44, kanan = 14, atas = 14, bawah = 30;
+  const median = (a) => { const u = a.filter((v) => v > 0).sort((p, q) => p - q); return u[Math.floor(u.length / 2)] || 1; };
+  const idx = deret.map((d) => ({ ...d, v: d.nilai.map((v) => (v > 0 ? (v / median(d.nilai)) * 100 : null)) }));
+  // deret pendek (mis. angka resmi OJK) diselaraskan ke deret jangkar pada bulan yang sama,
+  // supaya letaknya sebanding; yang dibaca adalah naik-turunnya, bukan tingginya.
+  idx.forEach((d) => {
+    if (d.jangkar == null) return;
+    const a = idx[d.jangkar].v, ada = d.nilai.map((v, i) => (v > 0 && a[i] != null ? i : -1)).filter((i) => i >= 0);
+    if (!ada.length) return;
+    const f = median(ada.map((i) => a[i])) / median(ada.map((i) => d.nilai[i]));
+    d.v = d.nilai.map((v) => (v > 0 ? v * f : null));
+  });
+  const semua = idx.flatMap((d) => d.v.filter((v) => v != null));
+  const lo = Math.max(1, Math.min(...semua)), hi = Math.max(...semua);
+  const pangkat = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].filter((v) => v >= lo / 1.5 && v <= hi * 1.5);
+  const yMin = Math.log(Math.min(lo, pangkat[0] || lo)), yMax = Math.log(Math.max(hi, pangkat.at(-1) || hi));
+  const x = (i) => kiri + (i / Math.max(1, bulan.length - 1)) * (W - kiri - kanan);
+  const y = (v) => atas + (1 - (Math.log(v) - yMin) / (yMax - yMin || 1)) * (H - atas - bawah);
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": aria });
+  for (const v of pangkat) s.append(svg("line", { class: v === 100 ? "garis-median" : "kisi-garis", x1: kiri, x2: W - kanan, y1: y(v), y2: y(v) }), svg("text", { class: "label-sumbu", x: kiri - 8, y: y(v) + 4, "text-anchor": "end" }, bilangan(v)));
+  bulan.forEach((b, i) => { if (b.endsWith("-01")) s.append(svg("line", { class: "kisi-tegak", x1: x(i), x2: x(i), y1: atas, y2: H - bawah }), svg("text", { class: "label-sumbu", x: x(i) + 4, y: H - bawah + 18 }, b.slice(0, 4))); });
+  for (const d of idx) {
+    let p = "", baru = true;
+    d.v.forEach((v, i) => { if (v == null) { baru = true; return; } p += `${baru ? "M" : "L"}${x(i).toFixed(1)},${y(v).toFixed(1)}`; baru = false; });
+    s.append(svg("path", { d: p, class: `garis-indeks ${d.kelas || ""}`, style: `stroke:${d.warna}` }));
+    if (d.kelas === "resmi") d.v.forEach((v, i) => { if (v != null) s.append(svg("circle", { class: "titik-resmi", cx: x(i), cy: y(v), r: 3.2, style: `stroke:${d.warna}` })); });
+  }
+  const silang = svg("line", { class: "silang", y1: atas, y2: H - bawah, x1: -10, x2: -10 });
+  const titik = idx.map((d) => svg("circle", { r: 4, class: "titik-silang", style: `fill:${d.warna}`, cx: -10, cy: -10 }));
+  s.append(silang, ...titik);
+  const tip = buatTip(wadah);
+  const area = svg("rect", { x: kiri, y: atas, width: W - kiri - kanan, height: H - atas - bawah, fill: "transparent" });
+  area.addEventListener("pointermove", (e) => {
+    const k = W / wadah.clientWidth, px = (e.offsetX ?? 0) * k;
+    const i = Math.max(0, Math.min(bulan.length - 1, Math.round(((px - kiri) / (W - kiri - kanan)) * (bulan.length - 1))));
+    silang.setAttribute("x1", x(i)); silang.setAttribute("x2", x(i));
+    idx.forEach((d, j) => { const v = d.v[i]; titik[j].setAttribute("cx", v == null ? -10 : x(i)); titik[j].setAttribute("cy", v == null ? -10 : y(v)); });
+    tip.tampil([el("div", { class: "judul" }, namaBulan(bulan[i])), ...idx.map((d) => barisTip(d.warna, d.nama, d.v[i] == null ? "–" : d.kelas === "resmi" ? rupiah(d.nilai[i]) : bilangan(Math.round(d.v[i]))))], x(i) / k, atas / k + 10);
+  });
+  area.addEventListener("pointerleave", () => { tip.sembunyi(); silang.setAttribute("x1", -10); silang.setAttribute("x2", -10); titik.forEach((t) => t.setAttribute("cx", -10)); });
+  s.append(area);
+  wadah.prepend(s);
 }
 
-function sebaranValidasi(wadah, titik, r) {
+/** Batang korelasi pada jeda −k..k bulan, dengan batas signifikansi kasar ±1,645/√n. */
+function grafikLag(wadah, silang) {
   wadah.replaceChildren();
-  const W = Math.max(280, wadah.clientWidth || 420), H = 300, kiri = 64, kanan = 18, atas = 26, bawah = 46;
-  const mx = Math.max(...titik.map((t) => t.x)) * 1.15, my = Math.max(...titik.map((t) => t.y)) * 1.15;
-  const x = (v) => kiri + (v / mx) * (W - kiri - kanan), y = (v) => H - bawah - (v / my) * (H - atas - bawah);
-  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Sebaran minat pencarian exchange lokal terhadap nilai transaksi OJK per tahun" });
-  const lk = langkahBulat(my / 5);
-  for (let v = 0; v <= my; v += lk) s.append(svg("line", { class: v ? "kisi-garis" : "dasar", x1: kiri, x2: W - kanan, y1: y(v), y2: y(v) }), svg("text", { class: "label-sumbu", x: kiri - 8, y: y(v) + 4, "text-anchor": "end" }, `Rp${bilangan(Math.round(v / 1e12))} T`));
-  const lx = langkahBulat(mx / 4);
-  for (let v = 0; v <= mx; v += lx) s.append(svg("text", { class: "label-sumbu", x: x(v), y: H - bawah + 18, "text-anchor": "middle" }, bilangan(Math.round(v))));
-  s.append(svg("text", { class: "judul-sumbu", x: (kiri + W - kanan) / 2, y: H - 6, "text-anchor": "middle" }, "Rata-rata minat pencarian exchange lokal (indeks 0–100)"),
-    svg("text", { class: "judul-sumbu", x: kiri - 56, y: atas - 12, "text-anchor": "start" }, "Nilai transaksi exchange berizin (OJK)"));
-  const n = titik.length, ax = titik.reduce((a, t) => a + t.x, 0) / n, ay = titik.reduce((a, t) => a + t.y, 0) / n;
-  const b = titik.reduce((a, t) => a + (t.x - ax) * (t.y - ay), 0) / (titik.reduce((a, t) => a + (t.x - ax) ** 2, 0) || 1);
-  const x0 = Math.min(...titik.map((t) => t.x)), x1 = Math.max(...titik.map((t) => t.x));
-  // pita selisih: jarak tiap titik ke garis
-  titik.forEach((t) => s.append(svg("line", { class: "sisa-regresi", x1: x(t.x), x2: x(t.x), y1: y(t.y), y2: y(ay + b * (t.x - ax)) })));
-  s.append(svg("line", { class: "garis-regresi", x1: x(x0), y1: y(ay + b * (x0 - ax)), x2: x(x1), y2: y(ay + b * (x1 - ax)) }));
-
+  const W = Math.max(260, wadah.clientWidth || 320), H = 240, kiri = 36, kanan = 8, atas = 14, bawah = 46;
+  const maks = Math.max(0.5, ...silang.map((s) => Math.abs(s.r || 0))) * 1.1;
+  const y = (v) => atas + ((maks - v) / (2 * maks)) * (H - atas - bawah);
+  const lb = (W - kiri - kanan) / silang.length;
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Korelasi perubahan bulanan minat dan aktivitas pada jeda minus tiga sampai tiga bulan" });
+  for (const v of [-0.5, -0.25, 0, 0.25, 0.5].filter((v) => Math.abs(v) <= maks)) s.append(svg("line", { class: v ? "kisi-garis" : "dasar", x1: kiri, x2: W - kanan, y1: y(v), y2: y(v) }), svg("text", { class: "label-sumbu", x: kiri - 6, y: y(v) + 4, "text-anchor": "end" }, bilangan(v)));
+  const n = Math.min(...silang.filter((x) => x.n).map((x) => x.n));
+  const ambang = 1.645 / Math.sqrt(Math.max(4, n));
+  s.append(svg("rect", { class: "pita-ambang", x: kiri, width: W - kiri - kanan, y: y(ambang), height: y(-ambang) - y(ambang) }));
+  const terbaik = silang.filter((x) => x.r != null).sort((a, b) => Math.abs(b.r) - Math.abs(a.r))[0];
   const tip = buatTip(wadah);
-  titik.forEach((t, i) => {
-    const g = svg("g", { class: "titik-val", style: `--i:${i}`, tabindex: 0 }, svg("circle", { cx: x(t.x), cy: y(t.y), r: 7 }), svg("text", { x: x(t.x) + 11, y: y(t.y) + 4 }, t.label));
-    const buka = () => { const k = wadah.clientWidth / W; tip.tampil([el("div", { class: "judul" }, `Tahun ${t.label}`), barisTip("var(--lokal)", "Minat exchange lokal", bilangan(Math.round(t.x))), barisTip("var(--banding)", "Transaksi OJK", `Rp${bilangan(Math.round(t.y / 1e12))} T`)], x(t.x) * k, y(t.y) * k); };
+  silang.forEach((x, i) => {
+    if (x.r == null) return;
+    const cx = kiri + lb * (i + 0.5), bw = Math.min(26, lb * 0.55);
+    const y0 = y(0), y1 = y(x.r);
+    const g = svg("g", { class: `batang-lag${x === terbaik ? " terbaik" : ""}`, tabindex: 0 },
+      svg("rect", { x: cx - bw / 2, y: Math.min(y0, y1), width: bw, height: Math.max(1, Math.abs(y1 - y0)), rx: 3 }));
+    const ket = x.lag === 0 ? "bulan sama" : x.lag > 0 ? `minat +${x.lag}` : `transaksi +${-x.lag}`;
+    s.append(g, svg("text", { class: "label-sumbu", x: cx, y: H - bawah + 16, "text-anchor": "middle" }, x.lag > 0 ? `+${x.lag}` : String(x.lag)));
+    const buka = () => { const k = wadah.clientWidth / W; tip.tampil([el("div", { class: "judul" }, x.lag === 0 ? "Bulan yang sama" : x.lag > 0 ? `Minat mendahului ${x.lag} bulan` : `Transaksi mendahului ${-x.lag} bulan`), barisTip("var(--lokal)", "ρ Spearman", fmtR(x.r)), barisTip("var(--tinta-3)", "Pasangan bulan", bilangan(x.n))], cx * k, y1 * k); };
     g.addEventListener("pointerenter", buka); g.addEventListener("focus", buka);
     g.addEventListener("pointerleave", () => tip.sembunyi()); g.addEventListener("blur", () => tip.sembunyi());
-    s.append(g);
+    g.setAttribute("aria-label", `${ket}: ${fmtR(x.r)}`);
   });
+  s.append(svg("text", { class: "judul-sumbu", x: kiri, y: H - 8 }, "← transaksi lebih dulu"), svg("text", { class: "judul-sumbu", x: W - kanan, y: H - 8, "text-anchor": "end" }, "minat lebih dulu →"));
   wadah.prepend(s);
-  wadah.append(el("div", { class: "legenda leg-val" }, el("span", {}, el("i", { style: "background:var(--lokal);border-radius:50%" }), "satu tahun"), el("span", {}, el("i", { class: "putus-ungu" }), "garis kecenderungan"), el("span", {}, el("i", { class: "sisa-ungu" }), "jarak tahun itu dari garis")));
 }
 
-function skalaKorelasi(wadah, r) {
-  if (r == null) { wadah.replaceChildren(); return; }
-  const zona = [[-1, 0, "berlawanan"], [0, 0.4, "lemah"], [0.4, 0.7, "sedang"], [0.7, 1, "kuat"]];
-  wadah.replaceChildren(
-    el("div", { class: "jalur-korelasi" }, ...zona.map(([a, b, n]) => el("span", { style: `flex:${b - a}`, class: r >= a && r < b + (b === 1 ? 0.001 : 0) ? "aktif" : null }, n)),
-      el("i", { class: "jarum-korelasi", style: `--p:${((r + 1) / 2) * 100}%` }, el("b", {}, `r = ${bilangan(Math.round(r * 100) / 100)}`))),
-    el("div", { class: "angka-korelasi" }, el("span", {}, "−1"), el("span", {}, "0"), el("span", {}, "1")));
+function kartuUji(judul, nilai, ci, ket, utama = false) {
+  return el("div", { class: `kartu-uji${utama ? " utama" : ""}` }, el("span", {}, judul), el("b", {}, nilai), ci ? el("small", { class: "ci" }, `90%: ${ci}`) : null, el("small", {}, ket));
 }
 
 async function gambarTren(periode) {
@@ -684,14 +723,31 @@ async function gambarTren(periode) {
     const idx = bulan.map((b, i) => (b.startsWith(v.periode) ? i : -1)).filter((i) => i >= 0);
     return idx.length ? { label: v.periode, x: idx.reduce((a, i) => a + lokal[i], 0) / idx.length, y: v.nilai } : null;
   }).filter(Boolean);
-  const r = titik.length >= 4 ? korelasi(titik.map((p) => p.x), titik.map((p) => p.y)) : null;
+  const rTahun = titik.length >= 4 ? spearman(titik.map((p) => p.x), titik.map((p) => p.y)) : null;
+  // uji bulanan: minat lokal vs nilai transfer on-chain wallet exchange lokal, dikendalikan harga BTC
+  const [N, H] = await Promise.all([ambilJson("data/neraca.json").catch(() => null), ambilJson("data/harga/harga.json").catch(() => null)]);
+  const akt = Object.fromEntries((N?.bulanan || []).map((x) => [x.bulan, (x.asing_masuk || 0) + (x.asing_keluar || 0) + (x.id || 0) + (x.protokol || 0) + (x.tak_masuk || 0) + (x.tak_keluar || 0)]));
+  const hb = {};
+  for (const [d, v] of Object.entries(H?.seri?.["coingecko:bitcoin"] || {})) (hb[d.slice(0, 7)] ||= []).push(v);
+  const bulanIni = new Date().toISOString().slice(0, 7);
+  const bU = bulan.filter((x) => x < bulanIni);
+  const minatU = bU.map((x) => lokal[bulan.indexOf(x)]);
+  const aktU = bU.map((x) => akt[x] ?? null);
+  const hargaU = bU.map((x) => (hb[x] ? hb[x].reduce((a, c) => a + c, 0) / hb[x].length : null));
+  const U = N ? ujiKesesuaian({ bulan: bU, minat: minatU, aktivitas: aktU, harga: hargaU }) : null;
+  const r = U?.rho ?? null;
+  // pembanding resmi bulanan: angka transaksi OJK (buku pedagang, sebagian besar di luar rantai)
+  const ojkSeri = (B?.seri || []).find((x) => x.id === "ojk-transaksi-bulanan");
+  const ojkPeta = Object.fromEntries((ojkSeri?.nilai || []).map((v) => [v.periode, v.nilai]));
+  const ojkU = bU.map((x) => ojkPeta[x] ?? null);
+  const O = ojkSeri ? { minat: ujiPasangan(minatU, ojkU), onchain: ujiPasangan(aktU, ojkU), mulai: ojkSeri.nilai[0]?.periode, akhir: ojkSeri.nilai.at(-1)?.periode } : null;
   const pangsa = g.pangsa_12_bulan || [];
   const teratas = pangsa[0];
   const kpi = [
     ["Porsi minat ke exchange luar negeri", kini == null ? "–" : persen(kini, 0), "12 bulan terakhir, batas atas"],
     ["Perubahan dalam setahun", kini == null || lalu == null ? "–" : `${kini >= lalu ? "+" : "−"}${Math.round(Math.abs(kini - lalu) * 100)} poin`, lalu == null ? "" : `dari ${persen(lalu, 0)} pada 12 bulan sebelumnya`],
     ["Exchange paling banyak dicari", teratas ? teratas.q : "–", teratas ? `${persen(teratas.pangsa, 0)} dari seluruh minat` : ""],
-    ["Kesesuaian dengan transaksi OJK", r == null ? "–" : `r = ${bilangan(Math.round(r * 100) / 100)}`, r == null ? "data belum cukup" : r >= 0.7 ? "korelasi kuat" : r >= 0.4 ? "korelasi sedang" : "korelasi lemah"],
+    ["Kesesuaian dengan aktivitas", r == null ? "–" : `ρ = ${fmtR(r)}`, r == null ? "data belum cukup" : `perubahan bulanan, ${kekuatan(r, U.ci)}`],
   ];
   $("kpi-tren").replaceChildren(...kpi.map(([a, b, c]) => el("div", { class: "metrik-kartu" }, el("span", {}, a), el("b", {}, b), el("small", {}, c))));
   $("legenda-tren").replaceChildren(el("span", { class: "garis-leg" }, el("i", { class: "tipis" }), "Porsi exchange luar negeri per bulan"), el("span", { class: "garis-leg" }, el("i", { class: "tebal" }), "Rata-rata 3 bulan"), el("span", { class: "garis-leg" }, el("i", { class: "putus" }), "Rata-rata per masa aturan"), el("span", { class: "kanan" }, "Mulai 2020; sebelumnya volume pencarian terlalu kecil"));
@@ -711,13 +767,40 @@ async function gambarTren(periode) {
   const gambar = () => {
     const porsiAsing = bulan.map((_, i) => { const t = (lokal[i] || 0) + (asing[i] || 0); return t > 0 ? (asing[i] || 0) / t : null; });
     grafikPorsi($("grafik-tren"), { bulan, porsi: porsiAsing, rezim, rataMasa: Object.fromEntries(rataRezim.map((z) => [z.nama, z.p])), rata: 3, nama: "Exchange luar negeri", namaLawan: "Exchange lokal", warna: "var(--masuk)", aria: "Porsi minat pencarian exchange luar negeri per bulan, dengan rata-rata tiga bulan dan latar masa aturan pajak" });
-    if (titik.length >= 3) sebaranValidasi($("grafik-validasi"), titik, r);
+    if (U) {
+      grafikIndeks($("grafik-indeks"), { bulan: bU, aria: "Indeks minat pencarian exchange lokal, nilai transfer on-chain wallet exchange lokal, dan harga BTC per bulan", deret: [
+        { nama: "Minat pencarian exchange lokal", nilai: minatU, warna: "var(--lokal)" },
+        { nama: "Transfer on-chain exchange lokal", nilai: aktU, warna: "var(--banding)" },
+        { nama: "Harga BTC", nilai: hargaU, warna: "var(--tinta-3)", kelas: "putus" },
+        ...(O ? [{ nama: "Nilai transaksi OJK (resmi)", nilai: ojkU, warna: "var(--bintang-tua)", kelas: "resmi", jangkar: 1 }] : [])] });
+      grafikLag($("grafik-lag"), U.silang);
+    }
   };
-  skalaKorelasi($("skala-korelasi"), r);
+  if (U) {
+    $("legenda-indeks").replaceChildren(
+      el("span", { class: "garis-leg" }, el("i", { style: "background:var(--lokal)" }), "Minat pencarian exchange lokal"),
+      el("span", { class: "garis-leg" }, el("i", { style: "background:var(--banding)" }), "Transfer on-chain exchange lokal"),
+      el("span", { class: "garis-leg" }, el("i", { class: "putus abu" }), "Harga BTC"),
+      O ? el("span", { class: "garis-leg" }, el("i", { class: "resmi" }), "Nilai transaksi OJK, diselaraskan ke garis on-chain") : null);
+    const lagT = U.terbaik;
+    $("hasil-uji").replaceChildren(
+      kartuUji("Bergerak bersama, bulan ke bulan", `ρ = ${fmtR(U.rho)}`, fmtCi(U.ci), `${kekuatan(U.rho, U.ci)}; ${U.n} bulan`, true),
+      kartuUji("Setelah harga BTC dikeluarkan", `ρ = ${fmtR(U.rhoParsial)}`, fmtCi(U.ciParsial), kekuatan(U.rhoParsial, U.ciParsial)),
+      kartuUji("Jeda terkuat", !lagT ? "–" : lagT.lag === 0 ? "Bulan yang sama" : lagT.lag > 0 ? `Minat ${lagT.lag} bulan lebih dulu` : `Transaksi ${-lagT.lag} bulan lebih dulu`, null, lagT ? `ρ = ${fmtR(lagT.r)}` : ""),
+      O?.minat.rho != null
+        ? kartuUji("Cek dengan angka resmi OJK", `ρ = ${fmtR(O.minat.rho)}`, fmtCi(O.minat.ci), `minat vs transaksi OJK, ${O.minat.n} perubahan bulanan${rTahun == null ? "" : `; tahunan ρ ${fmtR(rTahun)}`}`)
+        : kartuUji("Cek tahunan dengan data OJK", rTahun == null ? "–" : `ρ = ${fmtR(rTahun)}`, null, `${titik.length} tahun, tingkat (bukan perubahan)`));
+    $("ket-lag").textContent = `Batang di luar pita abu-abu berbeda dari nol pada tingkat kira-kira 90%. Pearson pada tingkat bulanan bernilai ${fmtR(U.pearsonTingkat)}; selisihnya dengan ρ perubahan menunjukkan seberapa besar tren bersama ikut menggelembungkan korelasi.`;
+  }
   saatTerlihat($("grafik-tren"), gambar);
   addEventListener("resize", () => { clearTimeout(gambarTren.t); gambarTren.t = setTimeout(gambar, 180); });
-  $("wawasan-validasi").replaceChildren(r == null ? "Data nilai transaksi tahunan belum cukup untuk menguji kesesuaian." :
-    el("span", {}, el("strong", {}, `Korelasi ${bilangan(Math.round(r * 100) / 100)} dari ${titik.length} tahun. `), r >= 0.7 ? "Tahun dengan minat pencarian exchange lokal yang tinggi juga tahun dengan nilai transaksi yang tinggi. Artinya, grafik porsi di atas cukup layak dibaca sebagai cerminan arah aktivitas, tetapi tidak untuk menaksir nilai rupiahnya." : "Hubungannya belum cukup kuat, jadi minat pencarian sebaiknya dibaca sebagai indikasi kasar saja."));
+  $("wawasan-validasi").replaceChildren(!U || U.rho == null ? "Data bulanan belum cukup untuk menguji kesesuaian." :
+    el("span", {}, el("strong", {}, `Bulan ketika minat pencarian exchange lokal naik cenderung juga bulan ketika transfer on-chain exchange lokal naik (ρ ${fmtR(U.rho)}). `),
+      U.ciParsial && U.ciParsial[0] > 0
+        ? `Hubungan itu tetap ada setelah pengaruh harga BTC dikeluarkan (ρ ${fmtR(U.rhoParsial)}), walaupun melemah. Artinya minat pencarian membawa sinyal aktivitas sendiri, bukan sekadar cerminan harga. `
+        : `Setelah pengaruh harga BTC dikeluarkan, hubungannya belum pasti (ρ ${fmtR(U.rhoParsial)}), jadi sebagian besar keserasian berasal dari harga. `,
+      O?.onchain.rho != null ? `Sebagai cek silang, transfer on-chain yang ditarik situs ini dibandingkan dengan angka transaksi bulanan OJK ${namaBulan(O.mulai)}–${namaBulan(O.akhir)}: ρ ${fmtR(O.onchain.rho)} (${kekuatan(O.onchain.rho, O.onchain.ci)}). ` : "",
+      "Grafik porsi di atas layak dibaca sebagai indikasi arah, tidak untuk menaksir nilai rupiah."));
   // daftar pangsa: yang berarti ditampilkan, sisanya dilipat
   const maksP = Math.max(0.0001, ...pangsa.map((x) => x.pangsa));
   const baris = (x) => el("li", {},

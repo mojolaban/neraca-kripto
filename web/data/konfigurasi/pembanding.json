@@ -47,6 +47,120 @@
       ]
     },
     {
+      "id": "ojk-transaksi-bulanan",
+      "nama": "Nilai transaksi aset kripto per bulan di pedagang berizin (pasar spot)",
+      "satuan": "IDR",
+      "sumber": "OJK, konferensi pers RDK bulanan (dikutip media)",
+      "catatan": "Angka yang dikutip adalah angka terbaru yang disebut OJK untuk bulan itu; bila bulan berikutnya OJK menyebut angka revisi, angka revisi yang dipakai. Jumlah 12 bulan 2025 (Rp482,30 T) cocok dengan angka tahunan OJK Rp482,23 T. Data bulan ke-n biasanya terbit awal bulan ke-n+2.",
+      "nilai": [
+        {
+          "periode": "2025-01",
+          "nilai": 44070000000000,
+          "url": "https://infobanknews.com/meroket-10431-persen-transaksi-kripto-tembus-rp4407-triliun-di-januari-2025/"
+        },
+        {
+          "periode": "2025-02",
+          "nilai": 32780000000000,
+          "url": "https://market.bisnis.com/read/20250411/94/1868453/ojk-catat-konsumen-aset-kripto-ri-bertumbuh-di-tengah-gejolak-perang-dagang"
+        },
+        {
+          "periode": "2025-03",
+          "nilai": 32450000000000,
+          "url": "https://finance.detik.com/fintech/d-7907864/transaksi-kripto-di-ri-tembus-rp-32-45-t"
+        },
+        {
+          "periode": "2025-04",
+          "nilai": 35610000000000,
+          "url": "https://investortrust.id/market/68046/ojk-catat-jumlah-konsumen-kripto-capai-14-16-juta-transaksi-tembus-rp-35-61-triliun-per-april-2025"
+        },
+        {
+          "periode": "2025-05",
+          "nilai": 49570000000000,
+          "url": "https://infobanknews.com/jumlah-investor-kripto-capai-1478-juta-di-mei-2025-transaksi-tembus-rp4957-t/"
+        },
+        {
+          "periode": "2025-06",
+          "nilai": 32310000000000,
+          "url": "https://finance.detik.com/fintech/d-8095917/nilai-transaksi-kripto-ri-melesat-tembus-rp-276-45-t"
+        },
+        {
+          "periode": "2025-07",
+          "nilai": 52460000000000,
+          "url": "https://finance.detik.com/fintech/d-8095917/nilai-transaksi-kripto-ri-melesat-tembus-rp-276-45-t"
+        },
+        {
+          "periode": "2025-08",
+          "nilai": 45210000000000,
+          "url": "https://market.bisnis.com/read/20251009/94/1918938/ojk-transaksi-aset-kripto-turun-jadi-rp3864-triliun-pada-september-2025"
+        },
+        {
+          "periode": "2025-09",
+          "nilai": 38640000000000,
+          "url": "https://market.bisnis.com/read/20251009/94/1918938/ojk-transaksi-aset-kripto-turun-jadi-rp3864-triliun-pada-september-2025"
+        },
+        {
+          "periode": "2025-10",
+          "nilai": 49290000000000,
+          "url": "https://www.metrotvnews.com/read/NLMC83Mp-nilai-transaksi-kripto-di-indonesia-turun-2453-cuma-rp3720-triliun-per-november"
+        },
+        {
+          "periode": "2025-11",
+          "nilai": 37230000000000,
+          "url": "https://bcasekuritas.co.id/latest-news/news/ojk-catat-transaksi-kripto-pada-2025-capai-rp48223-triliun"
+        },
+        {
+          "periode": "2025-12",
+          "nilai": 32680000000000,
+          "url": "https://bcasekuritas.co.id/latest-news/news/ojk-catat-transaksi-kripto-pada-2025-capai-rp48223-triliun"
+        },
+        {
+          "periode": "2026-01",
+          "nilai": 29280000000000,
+          "url": "https://market.bisnis.com/read/20260406/94/1964436/ojk-nilai-transaksi-aset-kripto-turun-jadi-rp2433-triliun-pada-februari-2026"
+        },
+        {
+          "periode": "2026-02",
+          "nilai": 24330000000000,
+          "url": "https://market.bisnis.com/read/20260406/94/1964436/ojk-nilai-transaksi-aset-kripto-turun-jadi-rp2433-triliun-pada-februari-2026"
+        },
+        {
+          "periode": "2026-03",
+          "nilai": 22240000000000,
+          "url": "https://market.bisnis.com/read/20260505/94/1971539/ojk-catat-transaksi-kripto-maret-2026-turun-8-jadi-rp2224-triliun"
+        },
+        {
+          "periode": "2026-04",
+          "nilai": 22980000000000,
+          "url": "https://market.bisnis.com/read/20260605/94/1978744/transaksi-kripto-di-pasar-spot-ri-tembus-rp9901-triliun-per-april-2026"
+        },
+        {
+          "periode": "2026-05",
+          "nilai": 23010000000000,
+          "url": "https://rri.co.id/bandung/ekonomi/keuangan/2628711/perkembangan-aset-kripto-nasional-positif-transaksi-tembus-rp28-triliun"
+        },
+        {
+          "periode": "2026-06",
+          "nilai": 28580000000000,
+          "url": "https://rri.co.id/bandung/ekonomi/keuangan/2628711/perkembangan-aset-kripto-nasional-positif-transaksi-tembus-rp28-triliun"
+        },
+        {
+          "periode": "2026-07",
+          "nilai": 20520000000000,
+          "url": "https://finance.detik.com/fintech/d-8636301/transaksi-kripto-ri-tembus-rp-20-52-t"
+        },
+        {
+          "periode": "2026-08",
+          "nilai": 23160000000000,
+          "url": "https://investasi.kontan.co.id/news/ojk-catat-transaksi-kripto-naik-3196-pada-september-2026"
+        },
+        {
+          "periode": "2026-09",
+          "nilai": 30560000000000,
+          "url": "https://investasi.kontan.co.id/news/ojk-catat-transaksi-kripto-naik-3196-pada-september-2026"
+        }
+      ]
+    },
+    {
       "id": "chainalysis-diterima",
       "nama": "Nilai aset kripto yang diterima on-chain oleh Indonesia (metode pembagian lalu lintas web)",
       "satuan": "USD",

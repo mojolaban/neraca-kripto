@@ -5,6 +5,10 @@
 // Keluaran:
 //   web/data/label/turunan.json  label turunan beserta bukti (diterbitkan; semuanya alamat layanan)
 //   web/data/label/alamat.json   registri label diperbarui dengan label turunan
+//   .cache/label-deposit.json    deposit address hasil pola sapuan (TIDAK diterbitkan: satu alamat per
+//                                nasabah, jadi yang terbit hanya jumlah dan porsi nilainya per exchange).
+//                                Sengaja tidak dijadikan sasaran tarik: agregat dicatat bertahap, sehingga
+//                                sapuan lama yang sudah tercatat sebagai arus tanpa label akan terhitung dua kali.
 //   .cache/btc-kluster.json.gz   akumulasi kluster input bersama antarjalan
 //
 // Variabel lingkungan: ETHERSCAN_API_KEY, TRONGRID_API_KEY, BLOCKSTREAM_CLIENT_ID/SECRET (opsional).
@@ -16,7 +20,7 @@ import { indeks, gabung } from "../web/js/inti/label.js";
 import { buatPenilai } from "../web/js/inti/nilai.js";
 import { buatKlasifikasi } from "../web/js/inti/agregat.js";
 import { riwayatPihak } from "../web/js/inti/riwayat.js";
-import { inputBersama, labelDariKluster, ujiDompetInternal, pilihKandidat, dariTronscanTag } from "../web/js/inti/perluas.js";
+import { inputBersama, labelDariKluster, ujiDompetInternal, pilihKandidat, pilihDeposit, ujiDeposit, dariTronscanTag } from "../web/js/inti/perluas.js";
 import { buatPencocok } from "../web/js/inti/label.js";
 
 export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cache = CACHE, terbit = TERBIT } = {}) {
@@ -26,12 +30,16 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const laporan = { dibuat: new Date().toISOString(), bitcoin: {}, internal: {}, galat: [] };
   if (P.aktif === false) { log("perluas: nonaktif"); return laporan; }
   const reg = baca(join(terbit, "label", "alamat.json"), { label: [] });
-  const lamaTurunan = baca(join(terbit, "label", "turunan.json"), { label: [] }).label || [];
+  const DEP = "heuristik:deposit-sapuan";
+  const turunanTerbit = baca(join(terbit, "label", "turunan.json"), { label: [] }).label || [];
+  // versi awal sempat menulis deposit address ke berkas terbit; dipindahkan ke cache
+  const lamaDeposit = gabung(baca(join(cache, "label-deposit.json"), { label: [] }).label || [], turunanTerbit.filter((l) => l.sumber === DEP));
+  const lamaTurunan = turunanTerbit.filter((l) => l.sumber !== DEP);
   const idEnt = new Set(entitas.entitas.filter((e) => e.yurisdiksi === "ID" && e.jenis !== "penerbit").map((e) => e.id));
   const harga = baca(join(terbit, "harga", "harga.json"), { seri: {} }).seri;
   const kurs = baca(join(terbit, "harga", "kurs.json"), { seri: {} }).seri;
   const nilai = buatPenilai({ aset, harga, kurs });
-  const semuaLabel = gabung(reg.label, lamaTurunan);
+  const semuaLabel = gabung(reg.label.filter((l) => l.sumber !== DEP), lamaTurunan, lamaDeposit);
   const kelas = buatKlasifikasi(entitas, indeks(semuaLabel));
   const A = parameter.anggaran.perluas || {};
   const habis = tenggat(Number(arg.menit || A.menit || 15));
@@ -102,6 +110,41 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
       }
     }
   }
+  // ---- 2b. EVM dan TRON: deposit address exchange lokal dari pola sapuan
+  const labelDeposit = [];
+  const D = P.deposit || {};
+  laporan.deposit = {};
+  if (D.aktif !== false) {
+    const sudahDep = new Set(lamaDeposit.map((l) => `${l.rantai}:${l.alamat}`));
+    let diujiRun = 0;
+    for (const rantai of Object.keys(aset.rantai).filter((r) => r !== "bitcoin")) {
+      const pihak = new Map(Object.entries(baca(join(cache, `pihak-${rantai}.json.gz`), {})));
+      const kandidat = pilihDeposit(pihak, { perEntitas: D.kandidat_per_entitas ?? 60, minUsd: D.min_usd_masuk ?? 2_000, rasioBalik: D.rasio_balik_maks ?? 0.02 })
+        .filter((k) => idEnt.has(k.entitas) && !sudahDep.has(`${rantai}:${k.alamat}`) && diuji[`dep:${rantai}:${k.alamat}`] === undefined);
+      for (const k of kandidat) {
+        if (habis() || diujiRun >= (D.maks_uji_per_jalan ?? 400)) break;
+        if (rantai !== "tron" && !esAsli && !aset.rantai[rantai].blockscout) break;
+        try {
+          diujiRun++;
+          const transfer = await riwayatPihak({ rantai, alamat: k.alamat, aset, klien: { es, tg }, halaman: 1 });
+          const h = ujiDeposit({ alamat: k.alamat, transfer, kelas, nilai, entitas: k.entitas, ambang: D.porsi_keluar_min ?? 0.95, minKeluarUsd: D.min_keluar_usd ?? 1_000 });
+          diuji[`dep:${rantai}:${k.alamat}`] = h ? h.keyakinan : 0;
+          if (h) {
+            labelDeposit.push({
+              rantai, alamat: k.alamat, entitas: k.entitas, nama: `${k.entitas} (deposit address)`, sumber: DEP, keyakinan: h.keyakinan,
+              heuristik: h.gas ? "deposit address: diisi gas oleh exchange lalu disapu ke wallet exchange" : "deposit address: disapu berulang ke wallet exchange dari beberapa pengirim",
+              porsi: Number(h.porsi.toFixed(3)), bukti: h.bukti,
+            });
+            laporan.deposit[k.entitas] = (laporan.deposit[k.entitas] || 0) + 1;
+          }
+        } catch (err) {
+          laporan.galat.push(`deposit ${rantai} ${k.alamat.slice(0, 8)}…: ${err.message}`);
+          if (err instanceof GalatSumber && err.status === "kuota") break;
+        }
+      }
+    }
+    laporan.deposit_diuji = diujiRun;
+  }
   tulis(join(cache, "perluas-diuji.json"), diuji);
 
   // ---- 3. TRON: label publik Tronscan untuk pihak lawan dompet exchange lokal (butuh TRONSCAN_API_KEY gratis)
@@ -143,12 +186,32 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
 
   kh.simpan(pb);
   // ---- 4. Gabungkan dan terbitkan
-  const turunan = gabung(lamaTurunan, labelBtc, labelInternal, labelTronscan).filter((l) => l.sumber?.startsWith("heuristik:") || l.sumber === "tronscan-tag");
+  const deposit = gabung(lamaDeposit, labelDeposit);
+  tulis(join(cache, "label-deposit.json"), { dibuat: laporan.dibuat, label: deposit });
+  laporan.deposit_total = {};
+  for (const l of deposit) laporan.deposit_total[l.entitas] = (laporan.deposit_total[l.entitas] || 0) + 1;
+  // porsi nilai arus masuk dari pihak tanpa label yang kini dikenali sebagai deposit address
+  laporan.deposit_porsi_nilai = {};
+  for (const rantai of Object.keys(aset.rantai).filter((r) => r !== "bitcoin")) {
+    const pihak = baca(join(cache, `pihak-${rantai}.json.gz`), {});
+    const dep = new Set(deposit.filter((l) => l.rantai === rantai).map((l) => l.alamat));
+    for (const [k, p] of Object.entries(pihak)) {
+      if (!idEnt.has(p?.e)) continue;
+      let masuk = 0;
+      for (const r of Object.values(p.t || {})) masuk += r[0] || 0;
+      const x = (laporan.deposit_porsi_nilai[p.e] ||= { masuk_usd: 0, dari_deposit_usd: 0 });
+      x.masuk_usd += masuk;
+      if (dep.has(k.slice(k.indexOf(":") + 1))) x.dari_deposit_usd += masuk;
+    }
+  }
+  for (const x of Object.values(laporan.deposit_porsi_nilai)) { x.porsi = x.masuk_usd ? Number((x.dari_deposit_usd / x.masuk_usd).toFixed(4)) : 0; x.masuk_usd = Math.round(x.masuk_usd); x.dari_deposit_usd = Math.round(x.dari_deposit_usd); }
+  laporan.deposit_keyakinan = { sedang: deposit.filter((l) => l.keyakinan === "sedang").length, rendah: deposit.filter((l) => l.keyakinan === "rendah").length };
+  const turunan = gabung(lamaTurunan, labelBtc, labelInternal, labelTronscan).filter((l) => (l.sumber?.startsWith("heuristik:") && l.sumber !== DEP) || l.sumber === "tronscan-tag");
   laporan.jumlah = turunan.length;
   laporan.per_entitas = {};
   for (const l of turunan) laporan.per_entitas[l.entitas] = (laporan.per_entitas[l.entitas] || 0) + 1;
   tulis(join(terbit, "label", "turunan.json"), { ...laporan, label: turunan }, { rapi: false });
-  const semua = gabung(reg.label, turunan);
+  const semua = gabung(reg.label.filter((l) => l.sumber !== DEP), turunan);
   const perEntitas = {};
   for (const l of semua) {
     const k = l.entitas || `protokol:${l.protokol}`;
@@ -158,8 +221,8 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   tulis(join(terbit, "label", "alamat.json"), { ...reg, sumber, jumlah: semua.length, per_entitas: perEntitas, label: semua }, { rapi: false });
   const ringkas = baca(join(terbit, "label", "ringkas.json"), {});
   tulis(join(terbit, "label", "ringkas.json"), { ...ringkas, sumber, jumlah: semua.length, per_entitas: perEntitas }, { rapi: false });
-  log(`perluas: ${turunan.length} label turunan`, JSON.stringify({ bitcoin: laporan.bitcoin, internal: laporan.internal, galat: laporan.galat.length }));
-  laporTahap(cache, "perluas", { mulai, pb, dariPeringatan, hasil: { label_turunan: turunan.length, baru: turunan.length - lamaTurunan.length, per_entitas: laporan.per_entitas, galat: laporan.galat.length } });
+  log(`perluas: ${turunan.length} label turunan`, JSON.stringify({ bitcoin: laporan.bitcoin, internal: laporan.internal, deposit: laporan.deposit, diuji_deposit: laporan.deposit_diuji, galat: laporan.galat.length }));
+  laporTahap(cache, "perluas", { mulai, pb, dariPeringatan, hasil: { label_turunan: turunan.length, baru: turunan.length - lamaTurunan.length, per_entitas: laporan.per_entitas, deposit_address: deposit.length, deposit_baru: labelDeposit.length, galat: laporan.galat.length } });
   return laporan;
 }
 

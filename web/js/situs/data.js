@@ -21,18 +21,33 @@ const jenisBerkas = (j) => (j.endsWith(".csv") ? "csv" : "json");
 // Katalog
 
 async function katalog(K) {
-  $("isi-data").replaceChildren(...K.kelompok.map((g) => el("section", { class: "bagian data-kelompok ungkap", "aria-labelledby": `g-${g.id}` },
+  const jumlah = (id) => K.berkas.filter((b) => b.kelompok === id).length;
+  const nama = (id) => K.kelompok.find((g) => g.id === id)?.nama || id;
+  const stasiun = (id, ket) => el("a", { class: "stasiun", href: `#g-${id}` }, el("b", {}, nama(id)), el("span", {}, `${jumlah(id)} berkas`), ket ? el("small", {}, ket) : null);
+  // Alur berkas: dari mana setiap kelompok berkas datang dan ke mana ia mengalir
+  const alur = el("section", { class: "alur-berkas", "aria-label": "Alur berkas data" },
+    el("div", { class: "kolom-alur masukan" }, el("small", { class: "kaki-alur" }, "Masukan"), stasiun("konfigurasi", "disunting manusia, dengan rujukan"), stasiun("osint", "ditarik bulanan dan mingguan")),
+    el("div", { class: "kolom-alur mesin" }, el("small", { class: "kaki-alur" }, "Workflow harian, 02.17 WIB"),
+      el("ol", {}, ...["Registri label", "Harga dan kurs", "Perluasan label", "Riwayat wallet", "Sampling", "Penyusunan neraca"].map((t) => el("li", {}, t))),
+      el("a", { class: "tautan-kecil", href: "audit.html" }, "Lihat audit jalan terakhir")),
+    el("div", { class: "kolom-alur keluaran" }, el("small", { class: "kaki-alur" }, "Keluaran"), stasiun("hasil", "JSON lengkap dengan evidence hash"), stasiun("unduh", "CSV untuk spreadsheet")));
+  const urutan = ["hasil", "unduh", "konfigurasi", "osint"].filter((id) => K.kelompok.some((g) => g.id === id));
+  const kelompok = [...urutan.map((id) => K.kelompok.find((g) => g.id === id)), ...K.kelompok.filter((g) => !urutan.includes(g.id))];
+  $("isi-data").replaceChildren(alur, ...kelompok.map((g) => el("section", { class: "bagian data-kelompok ungkap", "aria-labelledby": `g-${g.id}` },
     el("div", { class: "kepala-bagian" }, el("div", {}, el("h2", { id: `g-${g.id}` }, g.nama), el("p", {}, g.ket))),
-    el("ul", { class: "kartu-data" }, ...K.berkas.filter((b) => b.kelompok === g.id).map((b) => {
-      const meta = el("small", { class: "meta-kartu" }, "Memeriksa…");
+    el("ul", { class: "buku-berkas" }, ...K.berkas.filter((b) => b.kelompok === g.id).map((b) => {
+      const tanggal = el("span", {}, "Memeriksa…"), besar = el("span", { class: "besar" });
       fetch(DASAR + b.jalur, { method: "HEAD", cache: "no-cache" }).then((r) => {
-        if (!r.ok) { meta.textContent = "Belum terbit"; return; }
+        if (!r.ok) { tanggal.textContent = "Belum terbit"; return; }
         const lm = r.headers.get("last-modified"), cl = r.headers.get("content-length");
-        meta.textContent = [lm ? `Diperbarui ${new Date(lm).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}` : null, cl ? ukuran(Number(cl)) : null].filter(Boolean).join(" · ") || "Tersedia";
-      }).catch(() => (meta.textContent = "Tersedia"));
+        tanggal.textContent = lm ? new Date(lm).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "Tersedia";
+        besar.textContent = cl ? ukuran(Number(cl)) : "";
+      }).catch(() => (tanggal.textContent = "Tersedia"));
       return el("li", {}, el("a", { href: `data.html?berkas=${encodeURIComponent(b.jalur)}` },
         el("span", { class: "ikon-berkas", "data-j": jenisBerkas(b.jalur) }, jenisBerkas(b.jalur).toUpperCase()),
-        el("span", { class: "isi-kartu" }, el("b", {}, b.judul), el("span", {}, b.ket), el("code", {}, b.jalur), meta)));
+        el("span", { class: "isi-baris" }, el("b", {}, b.judul), el("span", {}, b.ket)),
+        el("code", { class: "jalur-berkas" }, b.jalur),
+        el("span", { class: "meta-baris" }, tanggal, besar)));
     })))));
   pasangUngkap();
 }

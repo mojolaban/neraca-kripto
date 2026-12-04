@@ -112,11 +112,11 @@
       "menit": 90
     },
     "perluas": {
-      "etherscan": 1500,
-      "trongrid": 1500,
+      "etherscan": 2500,
+      "trongrid": 3000,
       "mempool": 300,
       "blockstream": 300,
-      "menit": 20,
+      "menit": 30,
       "tronscan": 300
     },
     "batas_harian": {
@@ -164,7 +164,17 @@
     "min_usd": 50000,
     "ambang_porsi": 0.85,
     "min_transfer": 4,
-    "min_tx_input_bersama": 1
+    "min_tx_input_bersama": 1,
+    "deposit": {
+      "dasar": "Deposit address exchange lokal dikenali dari pola sapuan: alamat yang hampir seluruh nilai keluarnya menuju wallet berlabel satu exchange lokal, tidak pernah mengirim ke entitas berlabel lain, dan hanya menerima biaya gas dari exchange itu. Bukti pengisian gas memberi keyakinan sedang; tanpa itu (disapu minimal dua kali dari minimal dua pengirim) keyakinan rendah.",
+      "aktif": true,
+      "kandidat_per_entitas": 60,
+      "min_usd_masuk": 2000,
+      "rasio_balik_maks": 0.02,
+      "porsi_keluar_min": 0.95,
+      "min_keluar_usd": 1000,
+      "maks_uji_per_jalan": 400
+    }
   },
   "cermin_evm": {
     "dasar": "Alamat EVM yang sama dikendalikan kunci privat yang sama di semua chain EVM. Wallet exchange lokal yang berlabel di Ethereum juga ditarik riwayatnya di chain berikut, dengan keyakinan rendah. Alamat yang tidak pernah aktif di chain itu tidak dihitung.",
