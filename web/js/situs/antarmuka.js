@@ -74,7 +74,7 @@ let nomorLambang = 0;
 export function lambang() {
   const n = ++nomorLambang;
   const t = document.createElement("template");
-  t.innerHTML = `<svg class="lambang" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ld${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16304F"/><stop offset="1" stop-color="#0A1727"/></linearGradient><linearGradient id="lm${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DB6FF"/><stop offset="1" stop-color="#2F7BE0"/></linearGradient><linearGradient id="lk${n}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#F5A66E"/><stop offset="1" stop-color="#E0651F"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#ld${n})"/><rect x=".5" y=".5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity=".1"/><path d="M10.2 10.2 21.8 21.8" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><rect x="7.6" y="7.6" width="5.2" height="16.8" rx="2.6" fill="url(#lm${n})"/><rect x="19.2" y="7.6" width="5.2" height="16.8" rx="2.6" fill="url(#lk${n})"/></svg>`;
+  t.innerHTML = `<svg class="lambang" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ld${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14325A"/><stop offset="1" stop-color="#07152A"/></linearGradient><linearGradient id="lg${n}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2FC4AE"/><stop offset="1" stop-color="#4C9BFF"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#ld${n})"/><rect x=".5" y=".5" width="31" height="31" rx="8.5" fill="none" stroke="#fff" stroke-opacity=".12"/><path d="M16.4 4.5c-3.2 5.6 3.4 9.4 0 14.6-1.8 2.8-1.2 5.6.3 8.4" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1.3" stroke-dasharray="1.4 2.1" stroke-linecap="round"/><path d="M9.6 20.6 12.2 10.4M22.6 11 23.2 22.4M9.6 20.6 23.2 22.4" stroke="#9FC3EC" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/><path d="M9.6 20.6 22.6 11" stroke="url(#lg${n})" stroke-width="2.6" stroke-linecap="round"/><circle cx="12.2" cy="10.4" r="1.7" fill="#DCE9F8"/><circle cx="23.2" cy="22.4" r="1.7" fill="#DCE9F8"/><circle cx="9.6" cy="20.6" r="3.3" fill="#2FC4AE" stroke="#07152A" stroke-width="1.2"/><circle cx="22.6" cy="11" r="3.3" fill="#4C9BFF" stroke="#07152A" stroke-width="1.2"/></svg>`;
   return t.content.firstChild;
 }
 
@@ -95,7 +95,7 @@ function kepala(halaman) {
   const tombolMenu = el("button", { class: "tombol-ikon tombol-menu", type: "button", "aria-label": "Buka menu", "aria-expanded": "false", "aria-controls": "laci" }, ikon("menu", 20));
   const h = el("header", { class: "kepala-situs", "data-gaya": "gelap" },
     el("div", { class: "wadah" },
-      el("a", { class: "merek", href: "./" }, lambang(), el("span", {}, "Neraca Kripto", el("small", {}, "Indonesia"))),
+      el("a", { class: "merek", href: "./", "aria-label": "Lintas, beranda" }, lambang(), el("span", { class: "nama-merek" }, "Lintas", el("small", {}, "Arus kripto Indonesia"))),
       nav,
       el("div", { class: "kanan-kepala" }, status,
         el("a", { class: "tombol-ikon tombol-github", href: GITHUB, rel: "noopener", "aria-label": "Source code di GitHub" }, ikon("github", 19)),
@@ -126,14 +126,14 @@ function kaki() {
   return el("footer", { class: "kaki" },
     el("div", { class: "wadah" },
       el("div", { class: "kisi-kaki" },
-        el("div", {}, el("a", { class: "merek", href: "./" }, lambang(), el("span", {}, "Neraca Kripto", el("small", {}, "Indonesia"))),
+        el("div", {}, el("a", { class: "merek", href: "./", "aria-label": "Lintas, beranda" }, lambang(), el("span", { class: "nama-merek" }, "Lintas", el("small", {}, "Arus kripto Indonesia"))),
           el("p", {}, "Alat kajian open-source untuk mendukung analisis Direktorat Jenderal Pajak. Situs ini bukan publikasi resmi pemerintah. Semua datanya berasal dari blockchain publik dan sumber terbuka, tanpa data wajib pajak.")),
         kol("Situs", [["Ringkasan", "./"], ["Analisis", "analisis.html"], ["Potensi pajak", "pajak.html"], ["Panduan dasar", "panduan.html"], ["Metodologi", "metodologi.html"], ["Cek Wallet", "jelajah.html"]]),
         kol("Data", [["Katalog data terbuka", "data.html"], ["Semua unduhan", "./#data"], ["neraca.json", "data/neraca.json"], ["Estimasi tahunan (CSV)", "data/unduh/neraca-tahunan.csv"], ["Arus bulanan (arus.json)", "data/arus.json"], ["Registri label", "data/label/alamat.json"]]),
         kol("Proyek", [["Source code", GITHUB], ["Status pembaruan data", "metodologi.html#pembaruan"], ["Status workflow", `${GITHUB}/actions`], ["Usulkan label wallet", "./#usul-label"], ["Lisensi MIT", `${GITHUB}/blob/main/LICENSE`]])),
       el("div", { class: "bawah-kaki" },
-        el("span", {}, "Semua angka di situs ini adalah estimasi dan indikasi, bukan temuan pasti."),
-        el("span", {}, "Huruf Plus Jakarta Sans (Tokotype) dan IBM Plex Mono berlisensi SIL OFL."))));
+        el("span", {}, "Dirancang dan dikembangkan oleh ", el("b", {}, "Jema"), ", pegawai Direktorat Jenderal Pajak."),
+        el("span", {}, "© 2026 Jema · ", el("a", { href: `${GITHUB}/blob/main/LICENSE`, rel: "noopener" }, "Lisensi MIT")))));
 }
 
 // ---------------------------------------------------------------------------
@@ -293,6 +293,8 @@ export async function statusData(cadanganIso) {
 
 export function pasang({ halaman }) {
   requestAnimationFrame(() => pasangMuncul());
+  const kepalaKecil = document.querySelector(".pahlawan.kecil");
+  if (kepalaKecil) latarJaringan(kepalaKecil);
   import("./singkatan.js").then((m) => { m.pasangSingkatan(); setTimeout(() => m.pasangSingkatan(), 2500); setTimeout(() => m.pasangSingkatan(), 7000); }).catch(() => {});
   const [h, laci] = kepala(halaman);
   document.body.prepend(h, laci);
@@ -355,4 +357,53 @@ export function pasangMuncul(selektor = ".kisi-ikon > li, .kartu-guna > li, .tig
     x.classList.add("siap-muncul");
     io.observe(x);
   });
+}
+
+// Latar jaringan di kepala halaman: simpul yang bergeser pelan dan paket yang berpindah antarsimpul.
+// Selaras dengan lambang (simpul teal dan biru yang terhubung melintasi batas).
+export function latarJaringan(wadah) {
+  if (!wadah || wadah.querySelector(".jaring-latar")) return;
+  const kanvas = document.createElement("canvas");
+  kanvas.className = "jaring-latar";
+  kanvas.setAttribute("aria-hidden", "true");
+  wadah.prepend(kanvas);
+  const ctx = kanvas.getContext("2d");
+  const diam = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W = 0, H = 0, simpul = [], paket = [], jalan = true;
+  const acak = (a, b) => a + Math.random() * (b - a);
+  const ukur = () => {
+    const r = wadah.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+    W = r.width; H = r.height; kanvas.width = W * d; kanvas.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.round(Math.min(70, Math.max(24, (W * H) / 16000)));
+    simpul = Array.from({ length: n }, () => ({ x: acak(W * 0.35, W), y: acak(0, H), vx: acak(-0.12, 0.12), vy: acak(-0.08, 0.08), r: acak(1.2, 2.6), t: Math.random() < 0.5 ? 0 : 1 }));
+  };
+  const BATAS = 150;
+  const gambar = () => {
+    ctx.clearRect(0, 0, W, H);
+    for (const s of simpul) {
+      if (!diam) { s.x += s.vx; s.y += s.vy; if (s.x < W * 0.3 || s.x > W) s.vx *= -1; if (s.y < 0 || s.y > H) s.vy *= -1; }
+    }
+    for (let i = 0; i < simpul.length; i++) for (let j = i + 1; j < simpul.length; j++) {
+      const a = simpul[i], b = simpul[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < BATAS) { ctx.strokeStyle = `rgba(143,194,255,${0.16 * (1 - d / BATAS)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    }
+    for (const s of simpul) { ctx.fillStyle = s.t ? "rgba(76,155,255,.75)" : "rgba(47,196,174,.75)"; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); }
+    if (!diam) {
+      if (paket.length < 6 && Math.random() < 0.04) {
+        const a = simpul[Math.floor(Math.random() * simpul.length)];
+        const b = simpul.filter((x) => x !== a && Math.hypot(a.x - x.x, a.y - x.y) < BATAS).sort(() => Math.random() - 0.5)[0];
+        if (b) paket.push({ a, b, t: 0 });
+      }
+      paket = paket.filter((p) => (p.t += 0.012) < 1);
+      for (const p of paket) {
+        const x = p.a.x + (p.b.x - p.a.x) * p.t, y = p.a.y + (p.b.y - p.a.y) * p.t;
+        ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  };
+  const putar = () => { if (jalan && !document.hidden) gambar(); if (!diam) requestAnimationFrame(putar); };
+  ukur(); gambar();
+  new ResizeObserver(() => { ukur(); gambar(); }).observe(wadah);
+  new IntersectionObserver(([e]) => { jalan = e.isIntersecting; }).observe(wadah);
+  if (!diam) requestAnimationFrame(putar);
 }

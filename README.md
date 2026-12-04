@@ -1,4 +1,4 @@
-# Neraca Kripto Indonesia
+# Lintas: arus kripto Indonesia
 
 Estimasi terbuka nilai aset kripto yang **masuk ke** dan **keluar dari** Indonesia sepanjang riwayat on-chain, dari data blockchain publik. Situs statis di GitHub Pages; pipa data berjalan harian di GitHub Actions tanpa server dan tanpa dependensi npm.
 
