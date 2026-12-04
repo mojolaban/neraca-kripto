@@ -125,6 +125,7 @@ function tampilkan(rantai, alamat, transfer, d) {
   }
 
   $("hasil").hidden = false;
+  $("pratinjau")?.setAttribute("hidden", "");
   $("judul-hasil").textContent = labelSendiri?.entitas || labelSendiri?.protokol ? `Alamat berlabel: ${labelSendiri.nama}` : "Alamat tanpa label";
   $("ringkas-hasil").replaceChildren(el("button", { class: "salin", type: "button", title: "Salin alamat", onclick: () => navigator.clipboard?.writeText(alamat).then(() => roti("Alamat berhasil disalin")) }, alamat, ikon("salin", 14)));
   const waktu = transfer.map((t) => t.waktu).filter(Boolean).sort((a, b) => a - b);
