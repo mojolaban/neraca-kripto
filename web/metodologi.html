@@ -6,6 +6,7 @@
 <title>Metodologi · Rasi</title>
 <meta name="description" content="Penjelasan cara Rasi menghitung arus aset kripto lintas negara dari data blockchain publik, termasuk model berlapis, sampling, asumsi, dan keterbatasannya.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="author" content="Yayan Puji R.">
 <meta name="theme-color" content="#0B1B2E">
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="gaya.css">
@@ -120,7 +121,8 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
         <div class="gulir"><table class="data">
           <thead><tr><th>Sumber</th><th>Kegunaan</th><th>Akses</th></tr></thead>
           <tbody>
-            <tr><td class="nama">Etherscan API V2</td><td>Transaksi, internal transaction, dan transfer token di Ethereum, Polygon, dan Arbitrum</td><td>Gratis hingga 3 call per detik dan 100.000 call per hari. BNB Chain, Base, OP, dan Avalanche hanya tersedia pada paket berbayar.</td></tr>
+            <tr><td class="nama">Etherscan API V2</td><td>Transaksi, internal transaction, dan transfer token di Ethereum, Polygon, dan Arbitrum</td><td>Gratis hingga 3 call per detik dan 100.000 call per hari. BNB Chain, Base, OP, dan Avalanche hanya tersedia pada paket berbayar, sehingga Base dan OP ditarik lewat Blockscout.</td></tr>
+            <tr><td class="nama">Blockscout</td><td>Transaksi dan transfer token di Base dan OP Mainnet lewat API yang kompatibel dengan Etherscan; cadangan untuk Ethereum, Polygon, dan Arbitrum saat kuota Etherscan habis. Wallet exchange lokal yang berlabel di Ethereum ikut diperiksa di Base dan OP karena alamat EVM yang sama dikendalikan kunci yang sama.</td><td>Instans publik tanpa key, dengan batas laju</td></tr>
             <tr><td class="nama">TronGrid</td><td>Transfer TRC-20 dan TRX di TRON</td><td>Gratis dengan API key dan kuota harian untuk setiap key</td></tr>
             <tr><td class="nama">mempool.space dan blockstream.info</td><td>Transaksi Bitcoin melalui API Esplora. Keduanya saling menjadi cadangan.</td><td>Tanpa key, dengan batas laju</td></tr>
             <tr><td class="nama">Blockchain.com (blockchain.info)</td><td>Cadangan ketiga untuk Bitcoin apabila kedua penyedia Esplora menolak permintaan dari server GitHub</td><td>Tanpa key, dengan batas laju</td></tr>

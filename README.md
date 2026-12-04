@@ -20,7 +20,7 @@ Halaman **Analisis** (`web/analisis.html`) menghitung di browser dari `data/arus
 
 Halaman **Potensi pajak** (`web/pajak.html`) memuat ketentuan pajak kripto per periode, realisasi penerimaan DJP dan tarif efektifnya, simulasi potensi pajak atas arus ke exchange luar negeri (tarif dan asumsi di `konfigurasi/pajak.json`), pemadanan data on-chain dan off-chain (CARF, travel rule), on-ramp dan off-ramp, serta mixer dan teknik pengaburan jejak. Halaman **Panduan** (`web/panduan.html`) adalah pengantar konsep kripto bagi pembaca awam dan kaitannya dengan bidang lain.
 
-Chain: Ethereum, Polygon, Arbitrum (Etherscan API V2 paket gratis), TRON (TronGrid), Bitcoin (mempool.space, cadangan blockstream.info). Harga: DefiLlama. Kurs: Frankfurter (ECB). Label dan OSINT: adapter DefiLlama, eth-labels, etherscan-labels, Binance PoR, daftar sanksi OFAC SDN (0xB10C), dan MyEtherWallet darklist.
+Chain: Ethereum, Polygon, Arbitrum (Etherscan API V2 paket gratis), Base dan OP Mainnet (Blockscout publik, juga cadangan saat kuota Etherscan habis), TRON (TronGrid), Bitcoin (mempool.space, cadangan blockstream.info). Harga: DefiLlama. Kurs: Frankfurter (ECB). Label dan OSINT: adapter DefiLlama, eth-labels, etherscan-labels, Binance PoR, daftar sanksi OFAC SDN (0xB10C), dan MyEtherWallet darklist.
 
 ## Menyiapkan
 

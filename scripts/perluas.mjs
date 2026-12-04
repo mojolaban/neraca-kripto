@@ -11,7 +11,7 @@
 
 import { join } from "node:path";
 import { konfigurasi, baca, tulis, log, tenggat, argumen, kuotaHarian, laporTahap, PERINGATAN, CACHE, TERBIT } from "./umum.mjs";
-import { etherscan, trongrid, mempool, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber } from "../web/js/inti/sumber.js";
+import { etherscan, trongrid, mempool, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber, klienBlockscout, klienEvm } from "../web/js/inti/sumber.js";
 import { indeks, gabung } from "../web/js/inti/label.js";
 import { buatPenilai } from "../web/js/inti/nilai.js";
 import { buatKlasifikasi } from "../web/js/inti/agregat.js";
@@ -43,7 +43,9 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     mempool: buatPembatas({ qps: Number(arg.qps || 0.5), kuota: A.mempool ?? 120, nama: "mempool" }),
     blockstream: buatPembatas({ qps: Number(arg.qps || 0.5), kuota: A.blockstream ?? 120, nama: "blockstream" }),
   };
-  const es = env.ETHERSCAN_API_KEY ? etherscan({ kunci: env.ETHERSCAN_API_KEY, ambil, pembatas: pb.etherscan }) : null;
+  for (const r of Object.keys(aset.rantai).filter((x) => aset.rantai[x].blockscout)) pb[`blockscout_${r}`] = buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(A.blockscout ?? 400), nama: `blockscout_${r}` });
+  const esAsli = env.ETHERSCAN_API_KEY ? etherscan({ kunci: env.ETHERSCAN_API_KEY, ambil, pembatas: pb.etherscan }) : null;
+  const es = klienEvm({ es: esAsli, bs: klienBlockscout({ aset, ambil, pembatas: (n) => pb[`blockscout_${n}`] }), aset });
   const tg = trongrid({ kunci: env.TRONGRID_API_KEY, ambil, pembatas: pb.trongrid });
   const bsEnt = env.BLOCKSTREAM_CLIENT_ID && env.BLOCKSTREAM_CLIENT_SECRET
     ? [{ dasar: DASAR_BLOCKSTREAM_ENT, nama: "kunci", pembatas: buatPembatas({ qps: 2, kuota: 300, nama: "blockstream_kunci" }), header: tokenBlockstream({ ambil, id: env.BLOCKSTREAM_CLIENT_ID, rahasia: env.BLOCKSTREAM_CLIENT_SECRET }) }]
@@ -82,7 +84,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
       .filter((k) => idEnt.has(k.entitas) && !sudahDiuji.has(`${rantai}:${k.alamat}`) && !diuji[`${rantai}:${k.alamat}`]);
     for (const k of kandidat) {
       if (habis()) break;
-      if (rantai !== "tron" && !es) break;
+      if (rantai !== "tron" && !esAsli && !aset.rantai[rantai].blockscout) break;
       try {
         const transfer = await riwayatPihak({ rantai, alamat: k.alamat, aset, klien: { es, tg }, halaman: 1 });
         const hasil = ujiDompetInternal({ alamat: k.alamat, transfer, kelas, nilai, ambang: P.ambang_porsi ?? 0.85, minUsd: P.min_usd ?? 50_000, minN: P.min_transfer ?? 4 });

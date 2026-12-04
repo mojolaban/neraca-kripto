@@ -10,18 +10,21 @@
 import { join } from "node:path";
 import { konfigurasi, baca, tulis, log, tenggat, argumen, kuotaHarian, laporTahap, PERINGATAN, CACHE, TERBIT } from "./umum.mjs";
 import { migrasiCache, VERSI_NORMALISASI } from "./migrasi.mjs";
-import { etherscan, trongrid, mempool, blockchainInfo, blockcypher, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber, HALAMAN_BCI } from "../web/js/inti/sumber.js";
+import { etherscan, trongrid, mempool, blockchainInfo, blockcypher, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber, HALAMAN_BCI, klienBlockscout, klienEvm } from "../web/js/inti/sumber.js";
 import { dariEtherscanTx, dariEtherscanToken, dariTronTrc20, dariTronTrx, dariMempool } from "../web/js/inti/normalisasi.js";
 import { indeks } from "../web/js/inti/label.js";
 import { buatPenilai } from "../web/js/inti/nilai.js";
 import { buatKlasifikasi, agregatBaru, catat } from "../web/js/inti/agregat.js";
 import { kunci as kunciAlamat } from "../web/js/inti/kode.js";
 
-const EVM = ["ethereum", "polygon", "arbitrum"];
 
 export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cache = CACHE, terbit = TERBIT } = {}) {
   const mulai = Date.now(), dariPeringatan = PERINGATAN.length;
   const { aset, entitas, parameter } = konfigurasi();
+  const EVM = Object.keys(aset.rantai).filter((r) => aset.rantai[r].jenis === "evm");
+  // Alamat EVM yang sama dipakai pemilik yang sama di semua chain EVM (kunci privat yang sama).
+  // Wallet exchange lokal yang dikenal di Ethereum ikut ditarik di chain "cermin" dengan keyakinan rendah.
+  const CERMIN = (parameter.cermin_evm?.rantai || []).filter((r) => EVM.includes(r));
   const label = baca(join(terbit, "label", "alamat.json"), { label: [] }).label;
   const harga = baca(join(terbit, "harga", "harga.json"), { seri: {} }).seri;
   const kurs = baca(join(terbit, "harga", "kurs.json"), { seri: {} }).seri;
@@ -46,10 +49,10 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const sasaran = [];
   for (const l of label) {
     if (!idEnt.has(l.entitas)) continue;
-    const daftar = l.rantai === "evm" ? EVM : [l.rantai];
+    const daftar = l.rantai === "evm" ? EVM : l.rantai === "ethereum" ? ["ethereum", ...CERMIN] : [l.rantai];
     for (const r of daftar) {
       if (!aset.rantai[r] || (pilihRantai && !pilihRantai.has(r))) continue;
-      sasaran.push({ rantai: r, alamat: l.alamat, entitas: l.entitas, keyakinan: l.rantai === "evm" ? "rendah" : l.keyakinan });
+      sasaran.push({ rantai: r, alamat: l.alamat, entitas: l.entitas, keyakinan: l.rantai === "evm" || r !== l.rantai ? "rendah" : l.keyakinan, cermin: l.rantai !== "evm" && r !== l.rantai });
     }
   }
   const unik = [...new Map(sasaran.map((s) => [kunciAlamat(s.rantai, s.alamat), s])).values()];
@@ -63,9 +66,11 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     blockcypher: buatPembatas({ qps: Number(arg.qps || 0.4), kuota: Number(arg.kuota_bcy || parameter.anggaran.tarik.blockcypher || 0), nama: "blockcypher" }),
     blockchain_info: buatPembatas({ qps: Number(arg.qps || 0.2), kuota: kh.jatah("blockchain_info", Number(arg.kuota_bci || parameter.anggaran.tarik.blockchain_info || 0)), nama: "blockchain_info" }),
   };
+  for (const r of EVM.filter((x) => aset.rantai[x].blockscout)) pb[`blockscout_${r}`] = buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(parameter.anggaran.tarik.blockscout ?? 3000), nama: `blockscout_${r}` });
   const kunciEs = env.ETHERSCAN_API_KEY;
   const kunciTg = env.TRONGRID_API_KEY;
   const es = kunciEs ? etherscan({ kunci: kunciEs, ambil, pembatas: pb.etherscan }) : null;
+  const evm = klienEvm({ es, bs: klienBlockscout({ aset, ambil, pembatas: (n) => pb[`blockscout_${n}`] }), aset });
   const tg = trongrid({ kunci: kunciTg, ambil, pembatas: pb.trongrid });
   // Blockstream Explorer API berkunci (opsional, gratis 500.000 panggilan/bulan) ikut digilir bersama penyedia publik.
   const bsEnt = env.BLOCKSTREAM_CLIENT_ID && env.BLOCKSTREAM_CLIENT_SECRET
@@ -77,7 +82,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   if (bsEnt.length) log("bitcoin: Blockstream Explorer API berkunci aktif");
   const bci = blockchainInfo({ ambil, pembatas: pb.blockchain_info });
   const bciAktif = Number(arg.kuota_bci || parameter.anggaran.tarik.blockchain_info || 0) > 0;
-  if (!es) log("ETHERSCAN_API_KEY tidak ada; rantai EVM dilewati.");
+  if (!es) log("ETHERSCAN_API_KEY tidak ada; rantai EVM selain yang dilayani Blockscout dilewati.");
   if (!kunciTg) log("TRONGRID_API_KEY tidak ada; TronGrid dipakai tanpa kunci dengan batas ketat.");
 
   const statistik = { transfer: 0, dicatat: 0, internal: 0, ganda: 0, panggilan: 0 };
@@ -319,11 +324,14 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     for (const s of urut) {
       if (habis()) break;
       try {
-        if (EVM.includes(s.rantai) && es && !habisPenyedia.has("etherscan")) {
+        if (EVM.includes(s.rantai) && (es || aset.rantai[s.rantai].blockscout) && !habisPenyedia.has(evm.penyedia(s.rantai))) {
           const r = aset.rantai[s.rantai];
-          await aliranEvm(s, "txlist", es.txlist, (rt, b) => dariEtherscanTx(rt, b, r.asli.desimal));
-          await aliranEvm(s, "internal", es.internal, (rt, b) => dariEtherscanTx(rt, b, r.asli.desimal));
-          await aliranEvm(s, "tokentx", es.tokentx, dariEtherscanToken);
+          await aliranEvm(s, "txlist", evm.txlist, (rt, b) => dariEtherscanTx(rt, b, r.asli.desimal));
+          // alamat cermin yang tidak pernah aktif di chain itu: jangan habiskan panggilan untuk dua aliran lain
+          const stCermin = keadaan.alamat[kunciAlamat(s.rantai, s.alamat)]?.aliran?.txlist;
+          if (s.cermin && stCermin?.selesai && !stCermin.n) continue;
+          await aliranEvm(s, "internal", evm.internal, (rt, b) => dariEtherscanTx(rt, b, r.asli.desimal));
+          await aliranEvm(s, "tokentx", evm.tokentx, dariEtherscanToken);
         } else if (s.rantai === "tron" && !habisPenyedia.has("trongrid")) {
           await aliranTron(s, "trc20", tg.trc20, dariTronTrc20);
           await aliranTron(s, "trx", tg.trx, dariTronTrx);
@@ -331,7 +339,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
       } catch (e) {
         if (e instanceof GalatSumber && e.status === "kuota") {
           // kuota satu penyedia habis: lewati rantai penyedia itu saja, lanjutkan yang lain
-          habisPenyedia.add(EVM.includes(s.rantai) ? "etherscan" : "trongrid");
+          habisPenyedia.add(EVM.includes(s.rantai) ? evm.penyedia(s.rantai) : "trongrid");
           log(e.message);
           continue;
         }
@@ -349,8 +357,8 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     const st = keadaan.alamat[kunciAlamat(s.rantai, s.alamat)];
     const aliran = Object.values(st?.aliran || {});
     const selesai = aliran.length > 0 && aliran.every((x) => x.selesai || x.mundurSelesai);
-    return { rantai: s.rantai, alamat: s.alamat, entitas: s.entitas, keyakinan: s.keyakinan, transfer: aliran.reduce((a, x) => a + (x.n || 0), 0), selesai, galat: st?.galat || null };
-  });
+    return { rantai: s.rantai, alamat: s.alamat, entitas: s.entitas, keyakinan: s.keyakinan, cermin: s.cermin || undefined, transfer: aliran.reduce((a, x) => a + (x.n || 0), 0), selesai, galat: st?.galat || null };
+  }).filter((c) => !(c.cermin && c.selesai && c.transfer === 0)); // alamat cermin yang tidak aktif di chain itu tidak dihitung sebagai sasaran
   const ringkas = { ...statistik, panggilan_per_penyedia: Object.fromEntries(Object.entries(pb).map(([k, v]) => [k, v.terpakai])), selesai: new Date().toISOString() };
   tulis(join(cache, "jalan-terakhir.json"), ringkas, { rapi: true });
   kh.simpan(pb);

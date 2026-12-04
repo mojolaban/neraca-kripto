@@ -11,7 +11,7 @@
 
 import { join } from "node:path";
 import { konfigurasi, baca, tulis, log, tenggat, argumen, kuotaHarian, laporTahap, PERINGATAN, CACHE, TERBIT } from "./umum.mjs";
-import { etherscan, trongrid, mempool, blockchainInfo, blockcypher, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber } from "../web/js/inti/sumber.js";
+import { etherscan, trongrid, mempool, blockchainInfo, blockcypher, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber, klienBlockscout, klienEvm } from "../web/js/inti/sumber.js";
 import { indeks } from "../web/js/inti/label.js";
 import { buatPenilai } from "../web/js/inti/nilai.js";
 import { buatKlasifikasi } from "../web/js/inti/agregat.js";
@@ -102,8 +102,12 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     blockstream: buatPembatas({ qps: Number(arg.qps || 0.5), kuota: Number(arg.kuota_blockstream || ang.blockstream || 0), nama: "blockstream" }),
     blockcypher: buatPembatas({ qps: Number(arg.qps || 0.4), kuota: Number(arg.kuota_bcy || ang.blockcypher || 0), nama: "blockcypher" }),
   };
+  const EVM = Object.keys(aset.rantai).filter((r) => aset.rantai[r].jenis === "evm");
+  for (const r of EVM.filter((x) => aset.rantai[x].blockscout)) pb[`blockscout_${r}`] = buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(ang.blockscout ?? 1500), nama: `blockscout_${r}` });
+  const es = env.ETHERSCAN_API_KEY ? etherscan({ kunci: env.ETHERSCAN_API_KEY, ambil, pembatas: pb.etherscan }) : null;
+  const evm = klienEvm({ es, bs: klienBlockscout({ aset, ambil, pembatas: (n) => pb[`blockscout_${n}`] }), aset });
   const klien = {
-    es: env.ETHERSCAN_API_KEY ? etherscan({ kunci: env.ETHERSCAN_API_KEY, ambil, pembatas: pb.etherscan }) : null,
+    es: evm,
     tg: trongrid({ kunci: env.TRONGRID_API_KEY, ambil, pembatas: pb.trongrid }),
     mp: mempool({ ambil, pembatas: { "mempool.space": pb.mempool, "blockstream.info": pb.blockstream }, jedaPulih: Number(arg.jeda_pulih ?? 120_000), tidurMaks: Number(arg.tidur_maks ?? 180_000),
       tambahan: env.BLOCKSTREAM_CLIENT_ID && env.BLOCKSTREAM_CLIENT_SECRET ? [{ dasar: DASAR_BLOCKSTREAM_ENT, nama: "kunci", pembatas: buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(ang.blockstream_kunci || 0), nama: "blockstream_kunci" }), header: tokenBlockstream({ ambil, id: env.BLOCKSTREAM_CLIENT_ID, rahasia: env.BLOCKSTREAM_CLIENT_SECRET }) }] : [] }),
@@ -152,7 +156,9 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     } catch (e) {
       if (e instanceof GalatSumber && (e.status === "kuota" || e.status === "tanpa-kunci" || e.status === "tak-terjangkau")) {
         // penyedia satu rantai tidak dapat dipakai lagi pada jalan ini: lewati rantai itu, lanjutkan yang lain
-        const grup = ["ethereum", "polygon", "arbitrum"].includes(rantai) ? ["ethereum", "polygon", "arbitrum"] : [rantai];
+        // chain yang dilayani penyedia yang sama ikut dilewati (mis. semua chain lewat Etherscan)
+        const pny = EVM.includes(rantai) ? evm.penyedia(rantai) : null;
+        const grup = pny === "etherscan" ? EVM.filter((r) => evm.penyedia(r) === "etherscan") : [rantai];
         grup.forEach((r) => lewatiRantai.add(r));
         if (e.status !== "tanpa-kunci") log(`sampel: ${e.message} Rantai ${grup.join(", ")} dilewati pada jalan ini.`);
         stat.dilewati++; continue;

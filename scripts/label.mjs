@@ -70,7 +70,7 @@ async function main() {
   } catch (e) { log("PoR Binance gagal:", e.message); laporan["binance-por"] = `gagal: ${e.message}`; }
 
   // etherscan-labels: snapshot label Etherscan, Polygonscan, Arbiscan
-  for (const [folder, rantai] of [["etherscan", "ethereum"], ["polygonscan", "polygon"], ["arbiscan", "arbitrum"]]) {
+  for (const [folder, rantai] of [["etherscan", "ethereum"], ["polygonscan", "polygon"], ["arbiscan", "arbitrum"], ["optimism", "optimism"]]) {
     try {
       const teks = await ambilTeks(`${ES_LABELS}${folder}/combined/combinedAccountLabels.json`, lokal ? join(lokal, "etherscan-labels/data", folder, "combined/combinedAccountLabels.json") : null);
       const l = dariEtherscanLabels(JSON.parse(teks), rantai, cocok);

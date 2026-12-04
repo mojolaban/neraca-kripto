@@ -2,7 +2,7 @@
 // dan ekosistem pasar aset kripto Indonesia dibandingkan dengan pasar saham.
 import { el } from "./umum.js";
 import { ikon } from "./antarmuka.js";
-import { bingkai, panggung, pemutar, kartuLangkah, WARNA, kotak, tulis, bulatan, partikel, lembut } from "./peraga-mesin.js";
+import { bingkai, panggung, pemutar, kartuLangkah, WARNA, kotak, tulis, bulatan, partikel, lembut, bezier } from "./peraga-mesin.js";
 
 const kurangi = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -216,156 +216,228 @@ export function ekosistemSro(wadah) {
 
 // ---------------------------------------------------------------------------
 // 6. Animasi: perjalanan rupiah dan aset kripto melewati pelaku pasar
+//
+// Empat skenario (beli, jual, tarik ke luar, setor dari luar). Kanvas dibagi tiga
+// jalur yang dipisahkan menurut jenis arus: order dan laporan, rupiah, dan aset
+// kripto. Kolom menunjukkan pelaku. Hanya bagian kanan jalur aset kripto yang
+// on-chain; sisanya pembukuan internal yang tidak terlihat publik.
 
-const ALUR_SRO = [
-  { j: "Setor rupiah", aktif: ["nasabah", "pjp", "bpdk", "kliring"],
-    t: "Nasabah mentransfer rupiah lewat virtual account dari penyedia jasa pembayaran. Seluruh dana konsumen (100%) wajib masuk ke rekening terpisah yang ditempatkan di lembaga kliring, di bank penyimpan dana konsumen, bukan ke kas pedagang. Dana itu tetap milik nasabah.",
-    jejak: "Off-chain: mutasi rekening bank dan catatan saldo di aplikasi pedagang.", pajak: "Belum ada objek pajak; baru perpindahan dana." },
-  { j: "Order dicocokkan: maker dan taker", aktif: ["nasabah", "pedagang"],
-    t: "Order book berisi order yang sudah menunggu dengan harga tertentu. Pemasangnya disebut maker karena menambah likuiditas. Nasabah yang menekan \"beli sekarang\" disebut taker: ordernya langsung mengambil order jual termurah yang tersedia. Market maker adalah pihak, sering perusahaan khusus, yang terus memasang order beli dan jual agar pasar tidak sepi. Pencocokan ini hanya mengubah database pedagang, belum ada transaksi blockchain.",
-    jejak: "Off-chain: database order book pedagang.", pajak: "Pedagang memungut PPh Pasal 22 final atas penjualan aset kripto; tarifnya dibahas di halaman Potensi pajak." },
-  { j: "Dilaporkan ke bursa", aktif: ["pedagang", "bursa"],
-    t: "Setiap transaksi dilaporkan ke bursa tempat pedagang menjadi anggota, yaitu CFX atau ICEX. Bursa menetapkan daftar aset yang boleh diperdagangkan dan memantau kewajaran harga serta volume.",
-    jejak: "Off-chain: laporan transaksi pedagang ke bursa.", pajak: "Tidak ada pungutan tambahan di tahap ini." },
-  { j: "Kliring dan penyelesaian", aktif: ["kliring", "bpdk", "kustodian", "pedagang"],
-    t: "Lembaga kliring (KKI atau Pranata Karya Solusi) menjamin transaksi selesai: rupiah pembeli berpindah ke penjual di rekening terpisah, dan hak atas aset kripto berpindah ke pembeli. Kliring, kustodian, dan bursa mencocokkan catatan mereka secara berkala.",
-    jejak: "Off-chain: pembukuan kliring dan rekonsiliasi antarlembaga.", pajak: "Bukti potong PPh disusun dari catatan pedagang, bukan dari blockchain." },
-  { j: "Aset disimpan: 70% di kustodian", aktif: ["kustodian", "hot", "dingin", "cold"],
-    t: "Koin yang sebenarnya ada di blockchain, di wallet gabungan milik pedagang dan kustodian. Sedikitnya 70% aset kripto konsumen wajib disimpan kustodian (ICC atau Arganis). Pedagang boleh memegang paling banyak 30%. Dari bagian pedagang itu, paling banyak 30% boleh online di hot wallet dan sisanya (sedikitnya 70%) harus offline di cold wallet. Jadi hot wallet paling banyak memegang 30% × 30% = 9% dari seluruh aset konsumen. Batas ini berlaku untuk saldo simpanan, bukan per transaksi.",
-    jejak: "On-chain: transfer gabungan antara hot wallet, cold wallet pedagang, dan wallet kustodian.", pajak: "Transfer internal ini bukan transaksi jual-beli." },
-  { j: "Ditarik ke luar", aktif: ["nasabah", "hot", "pribadi", "luar"],
-    t: "Ketika nasabah menarik asetnya, pedagang mengirim koin dari hot wallet ke alamat tujuan. Barulah di sini nasabah memegang private key sendiri. Tujuannya bisa wallet pribadi atau exchange luar negeri.",
-    jejak: "On-chain: transfer keluar dari wallet pedagang. Inilah arus yang diukur situs ini.", pajak: "Penarikan bukan penjualan, tetapi aset yang keluar tidak lagi terpantau pemungut PPh dalam negeri." },
+const SIMPUL_SRO = {
+  app: { kol: 0, jalur: 0, n: "Aplikasi nasabah", s: "pasang order" },
+  ob: { kol: 1, jalur: 0, n: "Sistem pedagang", s: "order book", buku: true },
+  bursa: { kol: 2, jalur: 0, n: "Bursa CFX / ICEX", s: "menerima laporan" },
+  bank: { kol: 0, jalur: 1, n: "Rekening bank nasabah", s: "di bank umum" },
+  pjp: { kol: 1, jalur: 1, n: "Jasa pembayaran", s: "virtual account" },
+  rek: { kol: 2, jalur: 1, n: "Rekening terpisah", s: "dikelola lembaga kliring", lebar: 1.2 },
+  saldo: { kol: 0, jalur: 2, n: "Saldo kripto nasabah", s: "catatan di aplikasi", catatan: true },
+  hot: { kol: 1, jalur: 2, baris: 0, n: "Hot wallet pedagang", s: "melayani penarikan" },
+  dep: { kol: 1, jalur: 2, baris: 1, n: "Deposit address", s: "khusus satu nasabah" },
+  kust: { kol: 3, jalur: 2, n: "Wallet kustodian", s: "minimal 70% aset" },
+  pribadi: { kol: 4, jalur: 2, baris: 0, n: "Wallet pribadi", s: "nasabah pegang kunci" },
+  luar: { kol: 4, jalur: 2, baris: 1, n: "Exchange luar negeri", s: "di luar pengawasan OJK" },
+};
+const KOLOM_SRO = ["Nasabah", "Pedagang (PAKD)", "Bursa dan kliring", "Kustodian", "Di luar sistem pedagang"];
+const JALUR_SRO = [["Order dan laporan", "#D08ACB"], ["Rupiah", "#2FC4AE"], ["Aset kripto", "#F5C542"]];
+
+// gerak: [dari, ke, jenis, label]; jenis: order | rp | kripto | laporan
+const SKENARIO_SRO = [
+  { id: "beli", nama: "Beli kripto", sub: "rupiah menjadi aset kripto", langkah: [
+    { j: "Setor rupiah", aktif: ["bank", "pjp", "rek", "app"], gerak: [["bank", "pjp", "rp"], ["pjp", "rek", "rp"]], saldo: ["Rp10.000.000", "0 BTC"],
+      ket: "Uang nasabah masuk ke rekening terpisah, bukan ke kas pedagang",
+      t: "Andi mentransfer Rp10 juta dari rekening banknya ke virtual account yang disediakan jasa pembayaran. Seluruh dana konsumen wajib masuk ke rekening terpisah yang ditempatkan di lembaga kliring, di bank penyimpan dana konsumen. Uang itu tetap milik Andi; aplikasi hanya mencatat saldo rupiahnya.",
+      jejak: "Off-chain: mutasi rekening bank dan catatan saldo di aplikasi.", pajak: "Belum ada objek pajak; baru perpindahan dana milik sendiri." },
+    { j: "Pasang order beli (taker)", aktif: ["app", "ob"], gerak: [["app", "ob", "order", "BELI"]], buku: "ambil", saldo: ["Rp10.000.000", "0 BTC"],
+      ket: "Order beli Andi mengambil order jual termurah yang sudah menunggu",
+      t: "Andi menekan \"beli sekarang\" senilai Rp10 juta. Karena ordernya langsung mengambil order jual yang sudah ada, Andi disebut taker. Order jual yang menunggu itu dipasang lebih dulu oleh nasabah lain atau oleh market maker; pemasangnya disebut maker. Bila Andi memasang harga sendiri di bawah harga pasar, ordernya akan menunggu dan ia menjadi maker.",
+      jejak: "Off-chain: order book di database pedagang.", pajak: "Pembeli tidak dipungut PPN sejak 1 Agustus 2025 (PMK 50/2025)." },
+    { j: "Order cocok, rupiah berpindah", aktif: ["ob", "rek", "bursa"], gerak: [["rek", "rek", "rp", "Andi → penjual"], ["ob", "bursa", "laporan", "laporan"]], saldo: ["Rp0", "+0,006 BTC (ilustrasi)"],
+      ket: "Rupiah berpindah di dalam rekening terpisah; transaksi dilaporkan ke bursa",
+      t: "Setelah order cocok, rupiah Andi berpindah ke penjual di dalam rekening terpisah yang dikelola lembaga kliring (KKI atau Pranata Karya Solusi). Lembaga kliring menjamin penyelesaiannya. Pedagang melaporkan transaksi ke bursa tempatnya menjadi anggota, CFX atau ICEX, yang memantau kewajaran harga dan volume.",
+      jejak: "Off-chain: database pedagang, laporan ke bursa, dan pembukuan kliring.", pajak: "Penjual dipungut PPh Pasal 22 final 0,21% oleh pedagang." },
+    { j: "Saldo kripto bertambah, koin tidak bergerak", aktif: ["saldo", "hot", "kust"], gerak: [], saldo: ["Rp0", "0,006 BTC"], diam: true,
+      ket: "Tidak ada transaksi blockchain: yang berubah hanya catatan pemilik",
+      t: "Aplikasi kini mencatat 0,006 BTC milik Andi, tetapi tidak ada koin yang berpindah di blockchain. Koinnya tetap di wallet gabungan: sedikitnya 70% aset kripto konsumen di kustodian, sisanya di cold wallet dan hot wallet pedagang. Hot wallet paling banyak memegang 9% dari seluruh aset konsumen.",
+      jejak: "Tidak ada jejak on-chain untuk pembelian ini.", pajak: "Kepemilikan aset kripto dilaporkan dalam daftar harta SPT Tahunan." },
+  ] },
+  { id: "jual", nama: "Jual kripto", sub: "aset kripto menjadi rupiah", langkah: [
+    { j: "Pasang order jual (maker)", aktif: ["app", "ob"], gerak: [["app", "ob", "order", "JUAL"]], buku: "pasang", saldo: ["Rp0", "0,006 BTC"],
+      ket: "Order jual Budi menunggu di order book dengan harga yang ia tentukan",
+      t: "Budi ingin menjual 0,006 BTC dengan harga sedikit di atas harga pasar. Ordernya tidak langsung cocok, jadi ia masuk ke order book dan menunggu. Budi menjadi maker: ordernya menambah pilihan bagi pembeli.",
+      jejak: "Off-chain: order book di database pedagang.", pajak: "Belum ada pajak sampai order cocok." },
+    { j: "Pembeli datang, order cocok", aktif: ["ob", "rek", "bursa"], gerak: [["rek", "rek", "rp", "pembeli → Budi"], ["ob", "bursa", "laporan", "laporan"]], buku: "diambil", saldo: ["Rp9,97 juta (setelah PPh dan biaya)", "0 BTC"],
+      ket: "Rupiah pembeli berpindah ke Budi dalam rekening terpisah",
+      t: "Seorang pembeli menekan \"beli sekarang\" dan mengambil order Budi. Rupiah berpindah dari pembeli ke Budi di dalam rekening terpisah di lembaga kliring. Pedagang memotong PPh final dan biaya transaksi sebelum menambah saldo rupiah Budi, lalu melaporkan transaksi ke bursa.",
+      jejak: "Off-chain: database pedagang, laporan ke bursa, dan pembukuan kliring.", pajak: "PPh Pasal 22 final 0,21% dari nilai transaksi dipungut pedagang dan disetor ke kas negara." },
+    { j: "Tarik rupiah ke rekening bank", aktif: ["rek", "pjp", "bank", "app"], gerak: [["rek", "pjp", "rp"], ["pjp", "bank", "rp"]], saldo: ["Rp0", "0 BTC"],
+      ket: "Rupiah keluar dari rekening terpisah ke rekening bank Budi",
+      t: "Budi menarik saldo rupiahnya. Dana dikirim dari rekening terpisah, lewat jasa pembayaran, ke rekening bank atas nama Budi. Seluruh perjalanan ini terjadi di sistem perbankan; blockchain tidak tersentuh sama sekali.",
+      jejak: "Off-chain: mutasi rekening bank.", pajak: "Penarikan rupiah bukan objek pajak baru; pajaknya sudah dipungut saat penjualan." },
+  ] },
+  { id: "tarik", nama: "Tarik ke luar", sub: "ke wallet pribadi atau exchange luar negeri", langkah: [
+    { j: "Ajukan penarikan", aktif: ["app", "ob", "saldo"], gerak: [["app", "ob", "order", "TARIK"]], saldo: ["Rp0", "0,006 BTC → 0 BTC"],
+      ket: "Pedagang memeriksa alamat tujuan sebelum mengirim",
+      t: "Citra meminta 0,006 BTC dikirim ke alamat tujuan: wallet pribadinya, atau akunnya di exchange luar negeri. Pedagang memeriksa alamat itu. Bila tujuannya exchange lain, travel rule mewajibkan data pengirim dan penerima ikut dikirim. Saldo di aplikasi dikurangi jumlah penarikan dan biaya jaringan.",
+      jejak: "Off-chain: permintaan penarikan di sistem pedagang.", pajak: "Penarikan bukan penjualan, jadi tidak dipungut PPh." },
+    { j: "Dikirim dari hot wallet", aktif: ["hot", "pribadi", "luar"], gerak: [["hot", "pribadi", "kripto"], ["hot", "luar", "kripto"]], saldo: ["Rp0", "0 BTC"], keluar: true,
+      ket: "Transfer on-chain ke luar inilah yang diukur situs ini",
+      t: "Pedagang mengirim koin dari hot wallet ke alamat tujuan. Transfer ini tercatat di blockchain dan bisa dilihat siapa pun lewat block explorer. Bila tujuannya wallet pribadi, Citra kini memegang private key sendiri. Bila tujuannya exchange luar negeri, aset itu keluar dari pengawasan OJK dan dari pemungut PPh dalam negeri.",
+      jejak: "On-chain: txid dari hot wallet pedagang ke alamat tujuan.", pajak: "Bila kemudian dijual di platform luar negeri, PPh final 1% dipungut platform yang ditunjuk atau disetor sendiri oleh penjual." },
+    { j: "Hot wallet diisi ulang", aktif: ["kust", "hot"], gerak: [["kust", "hot", "kripto"]], saldo: ["Rp0", "0 BTC"],
+      ket: "Pengisian ulang ini transfer internal dan tidak dihitung lintas negara",
+      t: "Karena hot wallet hanya boleh memegang porsi kecil, pedagang berkala mengisinya ulang dari cold wallet atau dari kustodian. Transfer ini juga on-chain, tetapi hanya memindahkan aset antar-wallet milik sistem yang sama.",
+      jejak: "On-chain: transfer antar-wallet berlabel milik pedagang dan kustodian.", pajak: "Bukan transaksi jual-beli." },
+  ] },
+  { id: "setor", nama: "Setor dari luar negeri", sub: "aset kripto masuk ke exchange lokal", langkah: [
+    { j: "Minta alamat setoran", aktif: ["app", "ob", "dep"], gerak: [["app", "ob", "order", "minta alamat"]], saldo: ["Rp0", "0 BTC"],
+      ket: "Pedagang memberi deposit address khusus untuk nasabah ini",
+      t: "Dewi ingin memindahkan USDT atau BTC dari akunnya di exchange luar negeri. Aplikasi menampilkan deposit address khusus untuk Dewi. Alamat itu milik pedagang, tetapi setiap setoran ke sana otomatis dicatat sebagai milik Dewi.",
+      jejak: "Off-chain: pemetaan deposit address ke akun nasabah di database pedagang.", pajak: "Belum ada pajak." },
+    { j: "Kiriman masuk dari exchange luar negeri", aktif: ["luar", "dep"], gerak: [["luar", "dep", "kripto"]], saldo: ["Rp0", "0 BTC"], masuk: true,
+      ket: "Transfer on-chain dari luar negeri inilah arus masuk yang diukur situs ini",
+      t: "Exchange luar negeri mengirim aset Dewi ke deposit address. Transfer ini tercatat di blockchain. Situs ini menghitungnya sebagai arus masuk ke Indonesia karena pengirimnya berlabel exchange luar negeri dan penerimanya deposit address pedagang lokal.",
+      jejak: "On-chain: txid dari alamat exchange luar negeri ke deposit address.", pajak: "Memindahkan aset milik sendiri bukan penghasilan." },
+    { j: "Disapu ke hot wallet", aktif: ["dep", "hot"], gerak: [["dep", "hot", "kripto"]], saldo: ["Rp0", "0 BTC"],
+      ket: "Pola sapuan ini dipakai untuk mengenali deposit address",
+      t: "Pedagang mengumpulkan saldo dari banyak deposit address ke hot wallet atau cold wallet, yang disebut sweep. Karena hampir seluruh isi deposit address diteruskan ke satu tujuan, pola ini dipakai situs untuk mengenali deposit address yang belum berlabel.",
+      jejak: "On-chain: transfer dari deposit address ke wallet utama pedagang.", pajak: "Transfer internal, bukan transaksi." },
+    { j: "Saldo bertambah di aplikasi", aktif: ["saldo", "app"], gerak: [], saldo: ["Rp0", "+0,006 BTC"], diam: true,
+      ket: "Setelah konfirmasi cukup, saldo Dewi bertambah; menjualnya mengikuti skenario Jual",
+      t: "Setelah transaksi mendapat cukup konfirmasi, aplikasi menambah saldo kripto Dewi. Bila Dewi menjualnya ke rupiah, alurnya sama dengan skenario Jual kripto, termasuk PPh final 0,21%.",
+      jejak: "Off-chain: catatan saldo di aplikasi.", pajak: "Kepemilikan dilaporkan dalam daftar harta SPT; penjualannya dipungut PPh final." },
+  ] },
 ];
 
 export function peragaAlurSro(figura) {
   const isi = bingkai(figura, { judul: "Perjalanan rupiah dan aset kripto" });
-  const kanvas = el("canvas", { class: "peraga-kanvas", role: "img", "aria-label": "Animasi alur setor rupiah, beli, kliring, kustodian, dan tarik aset kripto" });
+  const kanvas = el("canvas", { class: "peraga-kanvas", role: "img", "aria-label": "Animasi arus order, rupiah, dan aset kripto antara nasabah, pedagang, lembaga kliring, kustodian, dan pihak di luar sistem" });
   const kartu = el("div", { class: "peraga-kartu-wadah", "aria-live": "polite" });
-  const S = { i: 0, t: 0 };
-  const tulisK = () => { const x = ALUR_SRO[S.i]; kartu.replaceChildren(kartuLangkah({ judul: `${S.i + 1}. ${x.j}`, teks: x.t, jejak: x.jejak, pajak: x.pajak })); };
-  const pm = pemutar({ jumlah: ALUR_SRO.length, ubah: (i) => { S.i = i; S.t = 0; tulisK(); } });
-  isi.append(el("div", { class: "peraga-badan" }, el("div", { class: "peraga-layar" }, kanvas), el("div", { class: "peraga-samping satu nft-samping" }, pm.akar, kartu)));
+  const S = { sk: 0, i: 0, t: 0 };
+  const sk = () => SKENARIO_SRO[S.sk];
+  const tulisK = () => {
+    const x = sk().langkah[S.i];
+    kartu.replaceChildren(kartuLangkah({ judul: `${S.i + 1}. ${x.j}`, teks: x.t, jejak: x.jejak, pajak: x.pajak, tambahan: [["Saldo di aplikasi", `${x.saldo[0]} · ${x.saldo[1]}`]] }));
+  };
+  const pm = pemutar({ jumlah: sk().langkah.length, ubah: (i) => { S.i = i; S.t = 0; tulisK(); } });
+  const pilih = el("div", { class: "pilih-skenario", role: "group", "aria-label": "Pilih skenario" }, ...SKENARIO_SRO.map((x, i) => el("button", { type: "button", "aria-pressed": String(i === 0), onclick: () => {
+    S.sk = i; S.i = 0; S.t = 0; pm.setJumlah(x.langkah.length); tulisK();
+    pilih.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+  } }, el("b", {}, x.nama), el("small", {}, x.sub))));
+  isi.append(pilih, el("div", { class: "peraga-badan" }, el("div", { class: "peraga-layar" }, kanvas), el("div", { class: "peraga-samping satu nft-samping" }, pm.akar, kartu)));
   pm.pasangKunci(figura);
   tulisK();
   const cair = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-  const sepanjang = (titik, t) => { const n = titik.length - 1, u = Math.min(0.9999, Math.max(0, t)) * n, i = Math.floor(u); return cair(titik[i], titik[i + 1], lembut(u - i)); };
   panggung(kanvas, (s, dt) => {
     const { ctx, W, H, k } = s;
     S.t += dt;
-    if (pm.S.jalan && S.t > 6.8 / pm.S.cepat) pm.maju();
+    const L = sk().langkah[S.i];
+    if (pm.S.jalan && S.t > 7.2 / pm.S.cepat) pm.maju();
     ctx.clearRect(0, 0, W, H);
-    const f = Math.min(1, S.t / 3.2), kk = Math.max(0.72, k), u = Math.max(10.5, 12.5 * k);
-    const aktif = new Set(ALUR_SRO[S.i].aktif);
-    // dua zona
-    const yBatas = H * 0.74;
-    kotak(ctx, 6, 6, W - 12, yBatas - 12, 14, "rgba(255,255,255,.025)", "rgba(255,255,255,.08)");
-    kotak(ctx, 6, yBatas + 4, W - 12, H - yBatas - 10, 14, "rgba(76,155,255,.08)", "rgba(76,155,255,.35)");
-    tulis(ctx, "Pembukuan internal (off-chain): tidak terlihat publik", 20, 22, { ukuran: Math.max(10, 11 * k), rata: "left", warna: "rgba(220,230,242,.55)" });
-    tulis(ctx, "Blockchain (on-chain): terlihat publik", 20, yBatas + 20, { ukuran: Math.max(10, 11 * k), rata: "left", warna: WARNA.kripto });
-    const P = {
-      nasabah: { x: W * 0.08, y: H * 0.36 }, pjp: { x: W * 0.19, y: H * 0.6 }, bpdk: { x: W * 0.42, y: H * 0.6 },
-      pedagang: { x: W * 0.4, y: H * 0.28 }, bursa: { x: W * 0.73, y: H * 0.17 }, kliring: { x: W * 0.73, y: H * 0.42 }, kustodian: { x: W * 0.73, y: H * 0.63 },
-      hot: { x: W * 0.33, y: H * 0.88 }, dingin: { x: W * 0.52, y: H * 0.88 }, cold: { x: W * 0.73, y: H * 0.88 }, pribadi: { x: W * 0.1, y: H * 0.88 }, luar: { x: W * 0.9, y: H * 0.88 },
-    };
-    const redup = (id) => (aktif.has(id) ? 1 : 0.5);
-    const simpul = (id, w, h, judul, sub, warna) => {
-      const p = P[id]; ctx.globalAlpha = redup(id);
-      kotak(ctx, p.x - w / 2, p.y - h / 2, w, h, 10, aktif.has(id) ? "#1B3558" : "#12263F", warna);
-      tulis(ctx, judul, p.x, p.y - (sub ? 8 * kk : 0), { ukuran: u, tebal: 700, warna: "#fff" });
-      if (sub) tulis(ctx, sub, p.x, p.y + 10 * kk, { ukuran: Math.max(9.5, 10.5 * k), warna: WARNA.teks2 });
-      ctx.globalAlpha = 1;
-    };
-    const dompet = (id, judul, warna) => {
-      const p = P[id]; ctx.globalAlpha = redup(id);
-      bulatan(ctx, p.x, p.y - 4 * kk, 13 * kk, "#0E2238", warna, 2);
-      tulis(ctx, judul, p.x, p.y + 18 * kk, { ukuran: Math.max(9.5, 10.5 * k), warna: WARNA.teks });
-      ctx.globalAlpha = 1;
-    };
-    const garis = (a, b, warna = WARNA.garis, putus = false) => { ctx.save(); if (putus) ctx.setLineDash([4, 5]); ctx.strokeStyle = warna; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore(); };
-    const keping = (q, teks, warna) => { bulatan(ctx, q.x, q.y, 11 * kk, warna); tulis(ctx, teks, q.x, q.y + 0.5, { ukuran: Math.max(9, 10 * kk), tebal: 800, warna: "#0B1B2E" }); };
-    const kunci = (x, y, warna = WARNA.kuning) => { bulatan(ctx, x, y, 4.5 * kk, null, warna, 2); ctx.strokeStyle = warna; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 4.5 * kk, y); ctx.lineTo(x + 13 * kk, y); ctx.moveTo(x + 10 * kk, y); ctx.lineTo(x + 10 * kk, y + 4 * kk); ctx.stroke(); };
-    // garis hubung
-    garis(P.nasabah, P.pedagang); garis(P.nasabah, P.pjp); garis(P.pjp, P.bpdk); garis(P.pedagang, P.bursa); garis(P.pedagang, P.kliring); garis(P.kliring, P.bpdk, "rgba(47,196,174,.45)", true); garis(P.kliring, P.kustodian);
-    garis(P.pedagang, P.hot, "rgba(76,155,255,.35)", true); garis(P.kustodian, P.cold, "rgba(76,155,255,.35)", true);
-    // simpul
-    const bw = 178 * kk, bh = 46 * kk;
-    ctx.globalAlpha = redup("nasabah"); bulatan(ctx, P.nasabah.x, P.nasabah.y - 10 * kk, 9 * kk, WARNA.teks); kotak(ctx, P.nasabah.x - 13 * kk, P.nasabah.y + 2 * kk, 26 * kk, 16 * kk, 8, WARNA.teks); tulis(ctx, "Nasabah", P.nasabah.x, P.nasabah.y + 32 * kk, { ukuran: u, tebal: 700, warna: "#fff" }); ctx.globalAlpha = 1;
-    simpul("pjp", 140 * kk, bh, "Jasa pembayaran", "virtual account", WARNA.fiat);
-    simpul("bpdk", bw, bh, "Bank penyimpan dana", "rekening terpisah kliring", WARNA.fiat);
-    simpul("pedagang", 200 * kk, 54 * kk, "Pedagang (PAKD)", "aplikasi dan order book", WARNA.ungu);
-    simpul("bursa", bw, bh, "Bursa CFX / ICEX", "daftar aset, pemantauan", WARNA.kuning);
-    simpul("kliring", bw, bh, "Lembaga kliring", "KKI / Pranata, 100% dana", WARNA.fiat);
-    simpul("kustodian", bw, bh, "Kustodian", "ICC / Arganis, ≥70% aset", WARNA.kripto);
-    dompet("hot", "Hot wallet pedagang", WARNA.ungu); dompet("dingin", "Cold wallet pedagang", WARNA.ungu); dompet("cold", "Cold wallet kustodian", WARNA.kripto);
-    dompet("pribadi", "Wallet pribadi", WARNA.keluar); dompet("luar", "Exchange luar negeri", WARNA.keluar);
-    tulis(ctx, "OJK mengawasi semua pelaku di area ini", W - 20, 22, { ukuran: Math.max(10, 11 * k), rata: "right", warna: "rgba(220,230,242,.55)" });
-    // gerak per langkah
-    const ket = (teks, warna = WARNA.kuning) => tulis(ctx, teks, W / 2, yBatas - 14 * kk, { ukuran: u, tebal: 700, warna });
-    if (S.i === 0) {
-      keping(sepanjang([P.nasabah, P.pjp, P.bpdk], f), "Rp", WARNA.fiat);
-      if (f >= 1) ket("Dana nasabah terpisah dari kas pedagang", WARNA.fiat);
-    } else if (S.i === 1) {
-      // order book kecil di samping pedagang: order jual (maker) menunggu, order beli (taker) datang
-      const rw = 120 * kk, rh = 14 * kk, ox = Math.max(P.nasabah.x + 30 * kk, P.pedagang.x - 100 * kk - rw - 30 * kk), oy = H * 0.1 + 20 * kk;
-      kotak(ctx, ox - 6, oy - 20 * kk, rw + 12, rh * 6 + 36 * kk, 8, "#0E2238", "rgba(255,255,255,.18)");
-      tulis(ctx, "Order book pedagang", ox + rw / 2, oy - 10 * kk, { ukuran: Math.max(9.5, 10.5 * k), tebal: 700, warna: WARNA.teks });
-      const jual = [["1.015", 0.4], ["1.010", 0.7], ["1.005", 1]], beli = [["1.000", 0.8], ["995", 0.5]];
-      const ambil = Math.min(1, Math.max(0, (f - 0.45) / 0.4));
-      jual.forEach(([h, w], i) => {
-        const y = oy + i * rh, hilang = i === 2 ? ambil : 0;
-        ctx.globalAlpha = 1 - hilang * 0.85;
-        kotak(ctx, ox + rw * (1 - w * 0.6), y + 1, rw * w * 0.6, rh - 2, 3, "rgba(228,106,46,.35)");
-        tulis(ctx, `jual ${h}`, ox + 4, y + rh / 2, { ukuran: Math.max(9, 9.5 * k), rata: "left", warna: "#FFB48A" });
-        ctx.globalAlpha = 1;
-      });
-      beli.forEach(([h, w], i) => {
-        const y = oy + (i + 3.4) * rh;
-        kotak(ctx, ox + rw * (1 - w * 0.6), y + 1, rw * w * 0.6, rh - 2, 3, "rgba(47,196,174,.3)");
-        tulis(ctx, `beli ${h}`, ox + 4, y + rh / 2, { ukuran: Math.max(9, 9.5 * k), rata: "left", warna: WARNA.fiat });
-      });
-      tulis(ctx, "order menunggu = maker", ox + rw / 2, oy + rh * 6 + 4 * kk, { ukuran: Math.max(9, 9.5 * k), warna: WARNA.teks2 });
-      const a = sepanjang([P.nasabah, { x: ox + rw + 50 * kk, y: oy + rh * 4 }, { x: ox - 44 * kk, y: oy + rh * 2.5 }], Math.min(1, f * 1.8));
-      kotak(ctx, a.x - 30 * kk, a.y - 9 * kk, 60 * kk, 18 * kk, 5, WARNA.fiat); tulis(ctx, "BELI (taker)", a.x, a.y, { ukuran: Math.max(8.5, 9 * kk), tebal: 800, warna: "#0B1B2E" });
-      if (f > 0.85) ket("Taker mengambil order maker termurah. Blockchain belum tersentuh.");
-    } else if (S.i === 2) {
-      const q = cair(P.pedagang, P.bursa, f);
-      kotak(ctx, q.x - 10 * kk, q.y - 13 * kk, 20 * kk, 26 * kk, 3, WARNA.teks); for (let i = 0; i < 3; i++) kotak(ctx, q.x - 6 * kk, q.y - 7 * kk + i * 6 * kk, 12 * kk, 2, 1, "#0B1B2E");
-      if (f >= 1) ket("Bursa menerima laporan transaksi dari semua pedagang");
-    } else if (S.i === 3) {
-      const g = (f * 2) % 1;
-      keping(cair({ x: P.bpdk.x - 50 * kk, y: P.bpdk.y + 34 * kk }, { x: P.bpdk.x + 50 * kk, y: P.bpdk.y + 34 * kk }, Math.min(1, f * 1.3)), "Rp", WARNA.fiat);
-      tulis(ctx, "pembeli → penjual", P.bpdk.x, P.bpdk.y + 54 * kk, { ukuran: Math.max(9.5, 10 * k), warna: WARNA.teks2 });
-      for (const [a, b] of [[P.kliring, P.bpdk], [P.kliring, P.kustodian], [P.kliring, P.pedagang]]) partikel(ctx, cair(a, b, g), WARNA.fiat, 0.9, 2.6);
-      if (f >= 1) ket("Hak atas koin berpindah lewat catatan, bukan lewat blockchain", WARNA.fiat);
-    } else if (S.i === 4) {
-      for (let i = 0; i < 4; i++) { const t = Math.min(1, Math.max(0, f * 1.4 - i * 0.12)); if (t > 0 && t < 1) keping(cair(P.hot, i % 2 ? P.dingin : P.cold, t), "₿", WARNA.kuning); }
-      kunci(P.cold.x + 18 * kk, P.cold.y - 18 * kk); kunci(P.dingin.x + 18 * kk, P.dingin.y - 18 * kk); kunci(P.hot.x + 18 * kk, P.hot.y - 18 * kk);
-      // batang porsi simpanan
-      const bx = W * 0.13, by = H * 0.4, bwid = W * 0.44, bhgt = 16 * kk, u2 = lembut(Math.min(1, f * 1.2));
-      const bagian = [[0.7, WARNA.kripto], [0.21, WARNA.ungu], [0.09, WARNA.keluar]];
-      let x0 = bx;
-      kotak(ctx, bx - 10, by - 6 * kk, bwid + 20, bhgt + 52 * kk, 10, "#0E2238", "rgba(255,255,255,.16)");
-      x0 = bx;
-      for (const [p, w] of bagian) {
-        const lw = bwid * p * u2;
-        kotak(ctx, x0, by + 18 * kk, Math.max(0, lw - 2), bhgt, 4, w);
-        x0 += lw;
-      }
-      [[0, "Kustodian, minimal 70%"], [0.47, "Cold wallet pedagang"], [0.8, "Hot wallet, maks. 9%"]].forEach(([px, n], i) => {
-        ctx.globalAlpha = Math.max(0, (u2 - 0.6) / 0.4);
-        bulatan(ctx, bx + bwid * px + 4, by + 18 * kk + bhgt + 12 * kk, 4, bagian[i][1]);
-        tulis(ctx, n, bx + bwid * px + 12, by + 18 * kk + bhgt + 12 * kk, { ukuran: Math.max(9, 9.5 * k), warna: WARNA.teks, rata: "left" });
-        ctx.globalAlpha = 1;
-      });
-      tulis(ctx, "Batas simpanan bila pedagang memakai jatah 30%", bx, by + 8 * kk, { ukuran: Math.max(9.5, 10.5 * k), tebal: 700, warna: WARNA.teks, rata: "left" });
-      if (f >= 1) ket("Satu transfer gabungan mewakili aset banyak nasabah", WARNA.kripto);
-    } else if (S.i === 5) {
-      keping(sepanjang([P.hot, { x: (P.hot.x + P.pribadi.x) / 2, y: P.hot.y - 26 * kk }, P.pribadi], f), "₿", WARNA.kuning);
-      ctx.globalAlpha = 0.8; keping(sepanjang([P.hot, { x: (P.hot.x + P.luar.x) / 2, y: P.hot.y - 30 * kk }, P.luar], Math.max(0, f * 1.15 - 0.15)), "₿", WARNA.kuning); ctx.globalAlpha = 1;
-      if (f >= 1) { kunci(P.pribadi.x + 18 * kk, P.pribadi.y - 18 * kk, WARNA.keluar); ket("Arus keluar inilah yang diukur situs ini", WARNA.keluar); }
+    const kk = Math.max(0.72, k), u = Math.max(10, 12 * k), kecil = Math.max(9, 10.2 * k);
+    const f = kurangi() ? 1 : Math.min(1, S.t / 3.4);
+    const aktif = new Set(L.aktif);
+    // tata letak
+    const kiri = 30 * kk, xs = [0.14, 0.35, 0.56, 0.75, 0.905].map((p) => kiri + (W - kiri) * ((p - 0.07) / 0.93));
+    const pita = [[0.1, 0.36], [0.38, 0.6], [0.62, 0.93]].map(([a, b]) => [H * a, H * b]);
+    const lbr = Math.min((W - kiri) * 0.165, 168 * kk), tg = 38 * kk;
+    // judul kolom
+    KOLOM_SRO.forEach((n, i) => tulis(ctx, n, xs[i], H * 0.05, { ukuran: kecil, tebal: 700, warna: "rgba(220,230,242,.7)", maks: lbr + 16 }));
+    // pita jalur
+    JALUR_SRO.forEach(([n, w], i) => {
+      const [a, b] = pita[i];
+      kotak(ctx, 4, a, W - 8, b - a, 12, "rgba(255,255,255,.025)", "rgba(255,255,255,.07)");
+      ctx.save(); ctx.translate(16 * kk, (a + b) / 2); ctx.rotate(-Math.PI / 2);
+      tulis(ctx, n, 0, 0, { ukuran: kecil, tebal: 700, warna: w, maks: b - a - 12 });
+      ctx.restore();
+    });
+    // bagian on-chain pada jalur aset kripto
+    const [ka, kb] = pita[2], xOn = (xs[0] + xs[1]) / 2;
+    kotak(ctx, xOn, ka + 3, W - 7 - xOn, kb - ka - 6, 10, "rgba(76,155,255,.07)", "rgba(76,155,255,.32)");
+    tulis(ctx, "On-chain: terlihat publik", W - 14, kb - 11 * kk, { ukuran: kecil, tebal: 700, rata: "right", warna: WARNA.kripto });
+    for (const j of [0, 1]) tulis(ctx, "Off-chain: hanya di pembukuan", W - 14, pita[j][1] - 11 * kk, { ukuran: kecil, rata: "right", warna: "rgba(220,230,242,.45)" });
+    // posisi simpul
+    const P = {};
+    for (const [id, d] of Object.entries(SIMPUL_SRO)) {
+      const [a, b] = pita[d.jalur];
+      const y = d.baris == null ? (a + b) / 2 : a + (b - a) * (d.baris === 0 ? 0.3 : 0.7);
+      P[id] = { x: xs[d.kol], y, w: lbr * (d.lebar || 1), h: d.buku ? Math.min(b - a - 12, 92 * kk) : d.baris == null ? tg : 32 * kk, ...d };
     }
-  }, { rasio: (w, p) => (p ? 0.5 : w < 700 ? 0.7 : 0.56), tinggiMaya: 520, figura, lebarMin: 640 });
+    const terang = (id) => aktif.has(id);
+    const tepi = (d) => (d.jalur === 0 ? "#D08ACB" : d.jalur === 1 ? WARNA.fiat : d.catatan ? "rgba(220,230,242,.5)" : WARNA.kuning);
+    for (const [id, p] of Object.entries(P)) {
+      ctx.globalAlpha = terang(id) ? 1 : 0.45;
+      if (p.catatan) ctx.setLineDash([4, 4]);
+      kotak(ctx, p.x - p.w / 2, p.y - p.h / 2, p.w, p.h, 9, terang(id) ? "#1B3558" : "#12263F", tepi(p));
+      ctx.setLineDash([]);
+      const ya = p.buku ? p.y - p.h / 2 + 12 * kk : p.y - 7 * kk;
+      tulis(ctx, p.n, p.x, ya, { ukuran: u, tebal: 700, warna: "#fff", maks: p.w - 12 });
+      if (!p.buku) tulis(ctx, id === "saldo" ? L.saldo[1] : p.s, p.x, p.y + 8 * kk, { ukuran: kecil, warna: id === "saldo" && terang(id) ? WARNA.kuning : WARNA.teks2, maks: p.w - 12 });
+      ctx.globalAlpha = 1;
+    }
+    // order book mini di dalam simpul sistem pedagang
+    {
+      const p = P.ob, bx = p.x - p.w / 2 + 10, bw = p.w - 20, rh = Math.max(6, (p.h - 30 * kk) / 6.4), y0 = p.y - p.h / 2 + 24 * kk;
+      ctx.globalAlpha = terang("ob") ? 1 : 0.38;
+      const ask = [0.45, 0.7, 0.9], bid = [0.8, 0.55];
+      const ambil = L.buku === "ambil" ? Math.min(1, Math.max(0, (f - 0.55) / 0.35)) : 0;
+      const pasang = L.buku === "pasang" ? Math.min(1, Math.max(0, (f - 0.5) / 0.3)) : 0;
+      const diambil = L.buku === "diambil" ? Math.min(1, f / 0.6) : 0;
+      if (L.buku === "pasang" || L.buku === "diambil") {
+        ctx.globalAlpha *= L.buku === "pasang" ? pasang : 1 - diambil * 0.9;
+        kotak(ctx, bx + bw * (1 - 0.35), y0 - rh * 1.05, bw * 0.35, rh * 0.8, 2, "rgba(228,106,46,.75)", "#fff");
+        tulis(ctx, "Budi", bx + 2, y0 - rh * 0.65, { ukuran: Math.max(8, 8.5 * k), rata: "left", warna: "#FFB48A" });
+        ctx.globalAlpha = terang("ob") ? 1 : 0.38;
+      }
+      ask.forEach((w, i) => {
+        ctx.globalAlpha = (terang("ob") ? 1 : 0.38) * (i === 2 ? 1 - ambil * 0.9 : 1);
+        kotak(ctx, bx + bw * (1 - w * 0.6), y0 + i * rh, bw * w * 0.6, rh * 0.8, 2, "rgba(228,106,46,.45)");
+      });
+      ctx.globalAlpha = terang("ob") ? 1 : 0.38;
+      ctx.strokeStyle = WARNA.kuning; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx, y0 + rh * 3.05); ctx.lineTo(bx + bw, y0 + rh * 3.05); ctx.stroke();
+      bid.forEach((w, i) => kotak(ctx, bx + bw * (1 - w * 0.6), y0 + (i + 3.3) * rh, bw * w * 0.6, rh * 0.8, 2, "rgba(47,196,174,.4)"));
+      tulis(ctx, "jual", bx + 2, y0 + rh * 1.4, { ukuran: Math.max(8, 8.5 * k), rata: "left", warna: "#FFB48A" });
+      tulis(ctx, "beli", bx + 2, y0 + rh * 4.2, { ukuran: Math.max(8, 8.5 * k), rata: "left", warna: WARNA.fiat });
+      ctx.globalAlpha = 1;
+    }
+    // gerak: dibagi berurutan sepanjang f
+    const n = L.gerak.length;
+    L.gerak.forEach(([dari, ke, jenis, label], gi) => {
+      const a = P[dari], b = P[ke];
+      const t0 = n > 1 ? gi / n : 0, t = Math.min(1, Math.max(0, (f - t0) * (n > 1 ? n : 1)));
+      const warna = jenis === "rp" ? WARNA.fiat : jenis === "kripto" ? WARNA.kuning : "#D08ACB";
+      let dariT, keT;
+      if (dari === ke) { dariT = { x: a.x - a.w * 0.32, y: a.y + a.h / 2 + 12 * kk }; keT = { x: a.x + a.w * 0.32, y: a.y + a.h / 2 + 12 * kk }; }
+      else {
+        const sx = Math.sign(b.x - a.x), sy = Math.sign(b.y - a.y);
+        // token berangkat dan berhenti sedikit di luar tepi kotak agar label simpul tetap terbaca
+        const m = 14 * kk;
+        dariT = sx ? { x: a.x + sx * (a.w / 2 + m), y: a.y } : { x: a.x, y: a.y + sy * (a.h / 2 + m) };
+        keT = sx ? { x: b.x - sx * (b.w / 2 + m), y: b.y } : { x: b.x, y: b.y - sy * (b.h / 2 + m) };
+      }
+      // jalur antara kolom pedagang dan kolom luar yang beda baris dilengkungkan ke bawah agar tidak menembus simpul kustodian
+      const lengkung = dari !== ke && Math.abs(a.kol - b.kol) >= 3 && Math.abs(a.y - b.y) > 1 ? { x: (dariT.x + keT.x) / 2, y: Math.max(dariT.y, keT.y) + (kb - Math.max(dariT.y, keT.y)) * 1.1 } : null;
+      ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = warna; ctx.globalAlpha = 0.6; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(dariT.x, dariT.y);
+      if (lengkung) ctx.quadraticCurveTo(lengkung.x, lengkung.y, keT.x, keT.y); else ctx.lineTo(keT.x, keT.y);
+      ctx.stroke(); ctx.restore();
+      if (t <= 0) return;
+      const q = lengkung ? bezier(dariT, lengkung, keT, lembut(t)) : cair(dariT, keT, lembut(t));
+      if (jenis === "order" || jenis === "laporan") {
+        kotak(ctx, q.x - 7 * kk, q.y - 9 * kk, 14 * kk, 18 * kk, 2, "#fff");
+        for (let r = 0; r < 3; r++) kotak(ctx, q.x - 4 * kk, q.y - 5 * kk + r * 4.5 * kk, 8 * kk, 1.5, 1, "#0B1B2E");
+        if (label) tulis(ctx, label, q.x, q.y - 17 * kk, { ukuran: kecil, tebal: 800, warna: "#F3D2F0" });
+      } else {
+        bulatan(ctx, q.x, q.y, 10 * kk, warna);
+        tulis(ctx, jenis === "rp" ? "Rp" : "₿", q.x, q.y + 0.5, { ukuran: Math.max(8.5, 9.5 * kk), tebal: 800, warna: "#0B1B2E" });
+        if (label) tulis(ctx, label, (dariT.x + keT.x) / 2, dariT.y + 18 * kk, { ukuran: kecil, warna: WARNA.teks2 });
+      }
+    });
+    if (L.diam) {
+      const g = (Math.sin(S.t * 3) + 1) / 2;
+      for (const id of ["hot", "kust"]) { const p = P[id]; ctx.globalAlpha = 0.25 + 0.35 * g; kotak(ctx, p.x - p.w / 2 - 3, p.y - p.h / 2 - 3, p.w + 6, p.h + 6, 11, null, WARNA.kuning); ctx.globalAlpha = 1; }
+    }
+    const warnaKet = L.keluar ? WARNA.keluar : L.masuk ? WARNA.kripto : WARNA.kuning;
+    if (f > 0.6) { ctx.globalAlpha = Math.min(1, (f - 0.6) / 0.25); tulis(ctx, L.ket, W / 2 + kiri / 2, H * 0.968, { ukuran: u, tebal: 700, warna: warnaKet, maks: W - kiri - 20 }); ctx.globalAlpha = 1; }
+  }, { rasio: (w, p) => (p ? 0.5 : w < 700 ? 0.74 : 0.6), tinggiMaya: 560, figura, lebarMin: 660 });
 }
 
 // ---------------------------------------------------------------------------

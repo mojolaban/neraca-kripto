@@ -27,7 +27,7 @@ export const PENYEDIA = {
   frankfurter: { nama: "Frankfurter, ECB (kurs)", rantai: [] },
 };
 
-const NAMA_RANTAI = { ethereum: "Ethereum", polygon: "Polygon", arbitrum: "Arbitrum", tron: "TRON", bitcoin: "Bitcoin", bsc: "BNB Chain" };
+const NAMA_RANTAI = { ethereum: "Ethereum", polygon: "Polygon", arbitrum: "Arbitrum", base: "Base", optimism: "OP Mainnet", tron: "TRON", bitcoin: "Bitcoin", bsc: "BNB Chain" };
 const HARI = 864e5;
 
 /** Status langkah GitHub Actions + isi laporan → status tahap. */

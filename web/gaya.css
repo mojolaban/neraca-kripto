@@ -1906,7 +1906,6 @@ nav.utama a[aria-current="page"]::after{left:50%!important;right:auto!important;
 .peraga.layar-penuh::after,.peraga:fullscreen::after{display:none}
 
 /* kaki: tanda pembuat */
-.bawah-kaki b{color:#fff;font-weight:700}
 .bawah-kaki a{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:3px}
 footer.kaki .i-bintang svg{fill:var(--bintang)}
 
@@ -2037,3 +2036,27 @@ ul.cakupan-dompet span,ul.cakupan-dompet small{font-size:13px;color:var(--tinta-
 .teks-redup{color:var(--tinta-3);font-size:13px}
 .bagian .judul-kecil{margin-top:32px}
 .riwayat-audit li[data-s="tidak diketahui"]{background:#C3CCD8}
+footer.kaki .hak-cipta{color:#5F7590}
+footer.kaki .hak-cipta a{text-decoration-color:rgba(255,255,255,.18)}
+
+/* Pilihan skenario di dalam peraga gelap */
+.pilih-skenario{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.pilih-skenario button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:#CFDBEA;font:inherit;text-align:left;cursor:pointer;transition:background var(--cepat),border-color var(--cepat),color var(--cepat)}
+.pilih-skenario button:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.24)}
+.pilih-skenario button b{font-size:14px;font-weight:700;color:#fff}
+.pilih-skenario button small{font-size:12px;color:rgba(207,219,234,.72);line-height:1.35}
+.pilih-skenario button[aria-pressed="true"]{background:rgba(76,155,255,.14);border-color:#4C9BFF}
+.pilih-skenario button[aria-pressed="true"] small{color:#BFDCFF}
+.pilih-skenario button:focus-visible{outline:2px solid #8FC2FF;outline-offset:2px}
+@media (max-width:760px){.pilih-skenario{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ringkasan audit di panel Status pipeline beranda */
+.ringkas-audit{margin-top:22px;padding-top:18px;border-top:1px solid var(--garis-2)}
+.ra-kepala{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ra-kepala b{font-size:14.5px}
+.ringkas-audit p{margin:8px 0 12px;font-size:14px;color:var(--tinta-2)}
+.ra-riwayat{list-style:none;margin:0 0 14px;padding:0;display:flex;gap:3px}
+.ra-riwayat li{flex:1;max-width:14px;height:18px;border-radius:2px;background:var(--hijau)}
+.ra-riwayat li[data-s="sebagian"]{background:#E0B04A}
+.ra-riwayat li[data-s="gagal"]{background:var(--merah)}
+.ra-riwayat li[data-s="tidak diketahui"]{background:#C3CCD8}
+.ringkas-audit .tautan-panah{font-size:14px;font-weight:600}
