@@ -10,14 +10,16 @@
 
 import { el, bilangan } from "./umum.js";
 
-const BLOCKSCOUT = { ethereum: "eth.blockscout.com", polygon: "polygon.blockscout.com", arbitrum: "arbitrum.blockscout.com" };
-const CHAINID = { ethereum: 1, polygon: 137, arbitrum: 42161 };
-const KOIN = { ethereum: "ETH", polygon: "POL", arbitrum: "ETH", tron: "TRX", bitcoin: "BTC" };
+const BLOCKSCOUT = { ethereum: "eth.blockscout.com", polygon: "polygon.blockscout.com", arbitrum: "arbitrum.blockscout.com", base: "base.blockscout.com", optimism: "optimism.blockscout.com" };
+const CHAINID = { ethereum: 1, polygon: 137, arbitrum: 42161, base: 8453, optimism: 10 };
+const KOIN = { ethereum: "ETH", polygon: "POL", arbitrum: "ETH", base: "ETH", optimism: "ETH", tron: "TRX", bitcoin: "BTC" };
 
 export const PENJELAJAH = {
   ethereum: (a) => [["Etherscan", `https://etherscan.io/address/${a}`], ["Blockscout", `https://eth.blockscout.com/address/${a}`], ["Arkham", `https://intel.arkm.com/explorer/address/${a}`], ["OKLink", `https://www.oklink.com/eth/address/${a}`], ["Breadcrumbs", `https://www.breadcrumbs.app/reports/${a}`]],
   polygon: (a) => [["Polygonscan", `https://polygonscan.com/address/${a}`], ["Blockscout", `https://polygon.blockscout.com/address/${a}`], ["Arkham", `https://intel.arkm.com/explorer/address/${a}`], ["OKLink", `https://www.oklink.com/polygon/address/${a}`]],
   arbitrum: (a) => [["Arbiscan", `https://arbiscan.io/address/${a}`], ["Blockscout", `https://arbitrum.blockscout.com/address/${a}`], ["Arkham", `https://intel.arkm.com/explorer/address/${a}`], ["OKLink", `https://www.oklink.com/arbitrum-one/address/${a}`]],
+  base: (a) => [["Basescan", `https://basescan.org/address/${a}`], ["Blockscout", `https://base.blockscout.com/address/${a}`], ["Arkham", `https://intel.arkm.com/explorer/address/${a}`], ["OKLink", `https://www.oklink.com/base/address/${a}`]],
+  optimism: (a) => [["Optimistic Etherscan", `https://optimistic.etherscan.io/address/${a}`], ["Blockscout", `https://optimism.blockscout.com/address/${a}`], ["Arkham", `https://intel.arkm.com/explorer/address/${a}`], ["OKLink", `https://www.oklink.com/optimism/address/${a}`]],
   tron: (a) => [["Tronscan", `https://tronscan.org/#/address/${a}`], ["Arkham", `https://intel.arkm.com/explorer/address/${a}`], ["OKLink", `https://www.oklink.com/tron/address/${a}`]],
   bitcoin: (a) => [["mempool.space", `https://mempool.space/address/${a}`], ["Blockchain.com", `https://www.blockchain.com/explorer/addresses/btc/${a}`], ["Blockstream", `https://blockstream.info/address/${a}`], ["Arkham", `https://intel.arkm.com/explorer/address/${a}`], ["OKLink", `https://www.oklink.com/btc/address/${a}`]],
 };

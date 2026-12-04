@@ -11,7 +11,9 @@ const RANTAI = [
   { id: "bitcoin", nama: "Bitcoin", pola: /^(bc1[02-9ac-hj-np-z]{11,71}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/, contoh: "bc1… / 1… / 3…" },
   { id: "polygon", nama: "Polygon", pola: /^0x[0-9a-fA-F]{40}$/, contoh: "0x…" },
   { id: "arbitrum", nama: "Arbitrum", pola: /^0x[0-9a-fA-F]{40}$/, contoh: "0x…" },
-  { id: "evm", nama: "EVM lain", pola: /^0x[0-9a-fA-F]{40}$/, contoh: "0x… (BNB Chain, Base, dan lain-lain)" },
+  { id: "base", nama: "Base", pola: /^0x[0-9a-fA-F]{40}$/, contoh: "0x…" },
+  { id: "optimism", nama: "OP Mainnet", pola: /^0x[0-9a-fA-F]{40}$/, contoh: "0x…" },
+  { id: "evm", nama: "EVM lain", pola: /^0x[0-9a-fA-F]{40}$/, contoh: "0x… (BNB Chain dan lain-lain)" },
 ];
 const PERAN = [
   ["hot", "Hot wallet", "Wallet harian untuk melayani setoran dan penarikan"],

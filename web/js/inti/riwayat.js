@@ -3,12 +3,11 @@
 import { GalatSumber } from "./sumber.js";
 import { dariEtherscanTx, dariEtherscanToken, dariTronTrc20, dariTronTrx, dariMempool } from "./normalisasi.js";
 
-const EVM = ["ethereum", "polygon", "arbitrum"];
 
 /** Ambil riwayat ringkas satu pihak lawan (paling banyak `halaman` halaman per aliran). */
 export async function riwayatPihak({ rantai, alamat, aset, klien, halaman, kabar = () => {} }) {
   const out = [];
-  if (EVM.includes(rantai)) {
+  if (aset?.rantai?.[rantai]?.jenis === "evm") {
     if (!klien.es) throw new GalatSumber("Tanpa kunci Etherscan", { status: "tanpa-kunci" });
     const r = aset.rantai[rantai];
     for (const [aksi, ubah] of [["txlist", (b) => dariEtherscanTx(rantai, b, r.asli.desimal)], ["tokentx", (b) => dariEtherscanToken(rantai, b)]]) {

@@ -130,6 +130,76 @@ export function hasilEtherscan(j) {
 }
 
 // ---------------------------------------------------------------------------
+// Blockscout (API RPC yang kompatibel dengan Etherscan)
+//
+// Instans publik Blockscout (misalnya base.blockscout.com, optimism.blockscout.com)
+// menyediakan module=account action=txlist, txlistinternal, tokentx dengan format
+// Etherscan, tanpa API key, maksimal 10.000 baris per panggilan (dokumentasi Blockscout,
+// dibaca 4 Desember 2026). Dipakai untuk chain yang tidak tersedia di Etherscan API V2
+// paket gratis (Base, OP Mainnet) dan sebagai cadangan saat kuota Etherscan habis.
+// Perbedaan kecil: internal transaction memakai transactionHash, bukan hash.
+
+export function blockscout({ dasar, ambil = fetch, pembatas, kunci = null }) {
+  const minta = async (aksi, alamat, startblock) => {
+    const q = new URLSearchParams({ module: "account", action: aksi, address: alamat, startblock: String(startblock), endblock: "999999999", page: "1", offset: "10000", sort: "asc" });
+    if (kunci) q.set("apikey", kunci);
+    let tunda = 1500;
+    for (let i = 0; ; i++) {
+      const j = await panggil(ambil, `${dasar.replace(/\/$/, "")}/api?${q}`, { pembatas });
+      try { return hasilEtherscan(j).map((b) => (b.hash || !b.transactionHash ? b : { ...b, hash: b.transactionHash })); }
+      catch (e) {
+        if (!(e instanceof GalatSumber) || e.status !== "laju" || i >= 4) throw new GalatSumber(e.message.replace(/^Etherscan/, "Blockscout"), { status: e.status, dapatDiulang: e.dapatDiulang });
+        await tidur(tunda); tunda *= 2;
+      }
+    }
+  };
+  return {
+    txlist: (alamat, startblock = 0) => minta("txlist", alamat, startblock),
+    internal: (alamat, startblock = 0) => minta("txlistinternal", alamat, startblock),
+    tokentx: (alamat, startblock = 0) => minta("tokentx", alamat, startblock),
+  };
+}
+
+/** Klien Blockscout untuk setiap chain EVM yang punya instans Blockscout di aset.json. */
+export function klienBlockscout({ aset, ambil = fetch, pembatas, kunci = null }) {
+  return Object.fromEntries(Object.entries(aset.rantai).filter(([, r]) => r.jenis === "evm" && r.blockscout)
+    .map(([nama, r]) => [nama, blockscout({ dasar: r.blockscout, ambil, pembatas: typeof pembatas === "function" ? pembatas(nama) : pembatas, kunci })]));
+}
+
+/**
+ * Klien EVM gabungan dengan antarmuka Etherscan (chainid, alamat, startblock).
+ * Chain bertanda sumber "blockscout" di aset.json selalu lewat Blockscout. Chain lain lewat
+ * Etherscan; bila kuota Etherscan habis dan chain itu punya instans Blockscout, panggilan
+ * dialihkan ke sana. Nomor blok sama di kedua penyedia, jadi titik lanjut tetap berlaku.
+ */
+export function klienEvm({ es = null, bs = {}, aset }) {
+  const perChain = Object.fromEntries(Object.entries(aset.rantai).filter(([, r]) => r.jenis === "evm").map(([nama, r]) => [r.chainid, { nama, r }]));
+  let esHabis = false;
+  const jalankan = (aksi) => async (chainid, alamat, startblock = 0) => {
+    const c = perChain[chainid];
+    const cadangan = c ? bs[c.nama] : null;
+    if (c?.r.sumber === "blockscout") {
+      if (!cadangan) throw new GalatSumber(`Blockscout untuk ${c.nama} tidak tersedia.`, { status: "tanpa-kunci" });
+      return cadangan[aksi](alamat, startblock);
+    }
+    if (es && !esHabis) {
+      try { return await es[aksi](chainid, alamat, startblock); }
+      catch (e) {
+        if (!(e instanceof GalatSumber) || e.status !== "kuota" || !cadangan) throw e;
+        esHabis = true;
+      }
+    }
+    if (cadangan) return cadangan[aksi](alamat, startblock);
+    throw new GalatSumber(es ? "Kuota Etherscan habis." : "ETHERSCAN_API_KEY tidak tersedia.", { status: es ? "kuota" : "tanpa-kunci" });
+  };
+  return {
+    txlist: jalankan("txlist"), internal: jalankan("internal"), tokentx: jalankan("tokentx"),
+    /** Penyedia yang melayani chain ini sekarang; dipakai untuk mengelompokkan kuota. */
+    penyedia: (rantai) => (aset.rantai[rantai]?.sumber === "blockscout" || esHabis || !es ? `blockscout:${rantai}` : "etherscan"),
+  };
+}
+
+// ---------------------------------------------------------------------------
 // TronGrid
 
 export function trongrid({ kunci, ambil = fetch, pembatas, jeda429 = 8000 }) {

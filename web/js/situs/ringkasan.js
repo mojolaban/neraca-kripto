@@ -4,7 +4,7 @@ import { pasang, ikon, hitungNaik, pasangSegmen, pasangTab, pasangUngkap, saatTe
 import { arusPahlawan } from "./arus.js";
 
 const SK = ["rendah", "tengah", "tinggi"];
-const NAMA_RANTAI = { ethereum: "Ethereum", polygon: "Polygon", arbitrum: "Arbitrum", tron: "TRON", bitcoin: "Bitcoin" };
+const NAMA_RANTAI = { ethereum: "Ethereum", polygon: "Polygon", arbitrum: "Arbitrum", base: "Base", optimism: "OP Mainnet", tron: "TRON", bitcoin: "Bitcoin" };
 const JENIS = { asing: "Exchange luar negeri", id: "Exchange lokal", protokol: "Protokol", risiko: "Risiko" };
 const keadaan = { def: "A", mata: "idr" };
 let N = null;
@@ -258,6 +258,16 @@ function gambarCakupan() {
     return el("li", {}, el("div", { class: "atas" }, el("b", {}, x.nama), el("span", {}, `${bilangan(x.selesai)} dari ${bilangan(x.alamat)} wallet selesai`)), el("div", { class: "meter" }, i));
   }));
   saatTerlihat($("kemajuan-entitas"), () => meter.forEach(([i, p], k) => setTimeout(() => (i.style.width = `${p * 100}%`), k * 70)));
+  ambilJson("data/audit.json").then((a) => {
+    const NAMA = { lengkap: "Lengkap", sebagian: "Sebagian", gagal: "Gagal", "tidak diketahui": "Tidak diketahui" };
+    const w = $("ringkas-audit");
+    w.replaceChildren(
+      el("div", { class: "ra-kepala" }, el("b", {}, "Pembaruan terakhir"), el("span", { class: "lencana-audit", "data-s": a.status }, NAMA[a.status] || a.status)),
+      el("p", {}, a.judul),
+      el("ol", { class: "ra-riwayat", "aria-label": "Status jalan-jalan terakhir" }, ...a.riwayat.slice(-30).map((r) => el("li", { "data-s": r.status, title: `${tanggal(r.tanggal)}: ${NAMA[r.status] || r.status}` }))),
+      el("a", { href: "audit.html", class: "tautan-panah" }, "Lihat audit: sumber, panggilan gagal, dan dampaknya"));
+    w.hidden = false;
+  }).catch(() => {});
   const rantai = Object.entries(N.per_rantai).sort((a, b) => b[1].masuk + b[1].keluar - a[1].masuk - a[1].keluar);
   $("tabel-rantai").replaceChildren(
     el("thead", {}, el("tr", {}, el("th", {}, "Chain"), el("th", { class: "ka" }, "Masuk"), el("th", { class: "ka" }, "Keluar"), el("th", { class: "ka" }, "Transfer"))),

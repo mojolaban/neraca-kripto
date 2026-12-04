@@ -98,7 +98,8 @@
       "blockchain_info": 180,
       "blockcypher": 90,
       "menit": 210,
-      "menit_bitcoin": 35
+      "menit_bitcoin": 35,
+      "blockscout": 3000
     },
     "sampel": {
       "etherscan": 12000,
@@ -164,5 +165,12 @@
     "ambang_porsi": 0.85,
     "min_transfer": 4,
     "min_tx_input_bersama": 1
+  },
+  "cermin_evm": {
+    "dasar": "Alamat EVM yang sama dikendalikan kunci privat yang sama di semua chain EVM. Wallet exchange lokal yang berlabel di Ethereum juga ditarik riwayatnya di chain berikut, dengan keyakinan rendah. Alamat yang tidak pernah aktif di chain itu tidak dihitung.",
+    "rantai": [
+      "base",
+      "optimism"
+    ]
   }
 }

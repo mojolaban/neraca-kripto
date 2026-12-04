@@ -532,3 +532,34 @@ test("Bitcoin: penyedia Esplora yang gagal beruntun diistirahatkan lalu dicoba l
   const lama = mempool({ ambil: async () => { throw new TypeError("fetch failed"); }, pembatas: buatPembatas({ qps: 1000, nama: "uji" }), dasar: ["https://a.test"], batasGagal: 1 });
   await assert.rejects(lama.txs("bc1qx"), (e) => e.status === "tak-terjangkau");
 });
+
+test("EVM: Base lewat Blockscout, Etherscan dialihkan ke Blockscout saat kuota habis", async () => {
+  const { klienEvm, klienBlockscout, etherscan, buatPembatas } = await import("../web/js/inti/sumber.js");
+  const aset = { rantai: {
+    ethereum: { jenis: "evm", chainid: 1, sumber: "etherscan", blockscout: "https://eth.blockscout.test" },
+    base: { jenis: "evm", chainid: 8453, sumber: "blockscout", blockscout: "https://base.blockscout.test" },
+    tron: { jenis: "tron" },
+  } };
+  const host = [];
+  let esHabis = false;
+  const ambil = async (url) => {
+    const u = new URL(url); host.push(u.hostname + ":" + u.searchParams.get("action"));
+    if (u.hostname === "api.etherscan.io") {
+      const j = esHabis ? { status: "0", message: "NOTOK", result: "Max daily rate limit reached" } : { status: "1", message: "OK", result: [{ hash: "0xa", blockNumber: "5", from: "0x1", to: "0x2", value: "1" }] };
+      return { ok: true, status: 200, text: async () => JSON.stringify(j) };
+    }
+    const baris = u.searchParams.get("action") === "txlistinternal" ? [{ transactionHash: "0xb", blockNumber: "7", from: "0x1", to: "0x2", value: "1" }] : [];
+    return { ok: true, status: 200, text: async () => JSON.stringify({ status: baris.length ? "1" : "0", message: baris.length ? "OK" : "No transactions found", result: baris }) };
+  };
+  const es = etherscan({ kunci: "uji", ambil, pembatas: buatPembatas({ qps: 1000, nama: "es" }) });
+  const evm = klienEvm({ es, bs: klienBlockscout({ aset, ambil, pembatas: buatPembatas({ qps: 1000, nama: "bs" }) }), aset });
+  assert.equal((await evm.txlist(1, "0x1"))[0].hash, "0xa", "Ethereum lewat Etherscan");
+  assert.equal(evm.penyedia("ethereum"), "etherscan");
+  const internal = await evm.internal(8453, "0x1");
+  assert.equal(internal[0].hash, "0xb", "transactionHash Blockscout dipetakan ke hash");
+  assert.ok(host.includes("base.blockscout.test:txlistinternal"), "Base selalu lewat Blockscout");
+  esHabis = true;
+  assert.deepEqual(await evm.tokentx(1, "0x1"), [], "kuota Etherscan habis: dialihkan ke Blockscout Ethereum");
+  assert.ok(host.includes("eth.blockscout.test:tokentx"));
+  assert.equal(evm.penyedia("ethereum"), "blockscout:ethereum");
+});

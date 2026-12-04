@@ -8,8 +8,8 @@
 
 import { normal, kunci } from "./kode.js";
 
-export const RANTAI_EVM = { 1: "ethereum", 137: "polygon", 42161: "arbitrum" };
-export const DIDUKUNG = new Set(["ethereum", "polygon", "arbitrum", "tron", "bitcoin", "evm"]);
+export const RANTAI_EVM = { 1: "ethereum", 137: "polygon", 42161: "arbitrum", 8453: "base", 10: "optimism" };
+export const DIDUKUNG = new Set(["ethereum", "polygon", "arbitrum", "base", "optimism", "tron", "bitcoin", "evm"]);
 // "evm" = alamat berlabel pada rantai EVM yang tidak ditarik (mis. BNB Chain, Base, World Chain).
 // Alamat EOA bursa umumnya sama di semua rantai EVM, sehingga dipakai sebagai label
 // berkeyakinan rendah di rantai EVM yang ditarik.
@@ -65,7 +65,7 @@ export function dariEthLabels(baris, cocok) {
   return out;
 }
 
-const NAMA_RANTAI_DL = { ethereum: "ethereum", polygon: "polygon", arbitrum: "arbitrum", tron: "tron", bitcoin: "bitcoin" };
+const NAMA_RANTAI_DL = { ethereum: "ethereum", polygon: "polygon", arbitrum: "arbitrum", base: "base", optimism: "optimism", op: "optimism", tron: "tron", bitcoin: "bitcoin" };
 
 /**
  * Ekstrak `owners` per rantai dari teks adaptor DefiLlama tanpa menjalankannya.
@@ -96,7 +96,7 @@ export function bacaBukuBitcoin(teks) {
   return buku;
 }
 
-const JARINGAN_BINANCE = { ETH: "ethereum", ERC20: "ethereum", MATIC: "polygon", POLYGON: "polygon", ARBITRUM: "arbitrum", ARB: "arbitrum", TRX: "tron", TRON: "tron", BTC: "bitcoin" };
+const JARINGAN_BINANCE = { ETH: "ethereum", ERC20: "ethereum", MATIC: "polygon", POLYGON: "polygon", ARBITRUM: "arbitrum", ARB: "arbitrum", BASE: "base", OPTIMISM: "optimism", OP: "optimism", TRX: "tron", TRON: "tron", BTC: "bitcoin" };
 
 /** Proof of Reserves Binance: data[].{network, address} atau bentuk serupa. */
 export function dariPorBinance(json) {
@@ -206,7 +206,7 @@ export function dariDarklist(json) {
 
 // ---------------------------------------------------------------------------
 // CoinMarketCap /v1/exchange/assets: dompet Proof of Reserves yang dilaporkan exchange sendiri.
-const PLATFORM_CMC = { ethereum: "ethereum", tron: "tron", bitcoin: "bitcoin", polygon: "polygon", "polygon pos": "polygon", arbitrum: "arbitrum", "arbitrum one": "arbitrum" };
+const PLATFORM_CMC = { ethereum: "ethereum", tron: "tron", bitcoin: "bitcoin", polygon: "polygon", "polygon pos": "polygon", arbitrum: "arbitrum", "arbitrum one": "arbitrum", base: "base", optimism: "optimism", "op mainnet": "optimism" };
 export function dariCmcAssets(j, entitas) {
   const out = [];
   for (const w of j?.data || []) {

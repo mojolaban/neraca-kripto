@@ -8,7 +8,7 @@ import { saring, jaringan, metrikJaringan, perYurisdiksi, perPeriode, kalender, 
 
 const $ = (id) => document.getElementById(id);
 const kurangiGerak = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const NAMA_RANTAI = { ethereum: "Ethereum", polygon: "Polygon", arbitrum: "Arbitrum", tron: "TRON", bitcoin: "Bitcoin" };
+const NAMA_RANTAI = { ethereum: "Ethereum", polygon: "Polygon", arbitrum: "Arbitrum", base: "Base", optimism: "OP Mainnet", tron: "TRON", bitcoin: "Bitcoin" };
 const NEGARA = {
   GLOBAL: "Global", SC: "Seychelles", AE: "Uni Emirat Arab", SG: "Singapura", US: "Amerika Serikat", KR: "Korea Selatan",
   TH: "Thailand", GB: "Inggris", VG: "British Virgin Islands", LU: "Luksemburg", IN: "India", HK: "Hong Kong", ID: "Indonesia", "?": "Tidak diketahui",

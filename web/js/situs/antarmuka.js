@@ -140,8 +140,8 @@ function kaki() {
         kol("Data", [["Katalog data terbuka", "data.html"], ["Audit pembaruan data", "audit.html"], ["Semua unduhan", "./#data"], ["neraca.json", "data/neraca.json"], ["Estimasi tahunan (CSV)", "data/unduh/neraca-tahunan.csv"], ["Arus bulanan (arus.json)", "data/arus.json"], ["Registri label", "data/label/alamat.json"]]),
         kol("Proyek", [["Source code", GITHUB], ["Jadwal pembaruan", "metodologi.html#pembaruan"], ["Status workflow", `${GITHUB}/actions`], ["Usulkan label wallet", "./#usul-label"], ["Lisensi MIT", `${GITHUB}/blob/main/LICENSE`]])),
       el("div", { class: "bawah-kaki" },
-        el("span", {}, "Dirancang dan dikembangkan oleh ", el("b", {}, "Yayan Puji R."), ", pegawai Direktorat Jenderal Pajak."),
-        el("span", {}, "© 2026 Yayan Puji R. · ", el("a", { href: `${GITHUB}/blob/main/LICENSE`, rel: "noopener" }, "Lisensi MIT")))));
+        el("span", {}, "Data dari blockchain publik dan sumber terbuka."),
+        el("span", { class: "hak-cipta" }, "© 2026 Yayan Puji R. · ", el("a", { href: `${GITHUB}/blob/main/LICENSE`, rel: "noopener" }, "MIT")))));
 }
 
 // ---------------------------------------------------------------------------
@@ -336,6 +336,7 @@ export function pasang({ halaman }) {
     bukaUsul({ entitas: t.dataset.entitas || "" });
   });
   if (location.hash === "#usul-label") bukaUsul();
+  else jagaJangkar();
   // Tautan ke berkas data dibuka di penampil Data terbuka; unduhan (atribut download) dan tautan "mentah" tetap langsung.
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[href]");
@@ -426,4 +427,34 @@ export function latarBintang(wadah) {
   new ResizeObserver(() => { ukur(); gambar(performance.now() / 1000); }).observe(wadah);
   new IntersectionObserver(([e]) => { jalan = e.isIntersecting; }).observe(wadah);
   if (!diam) requestAnimationFrame(putar);
+}
+
+/**
+ * Tautan ke #bagian dari halaman lain: peramban menggulir ke sasaran sebelum grafik dan
+ * tabel di atasnya selesai dimuat, lalu isi yang tumbuh mendorong sasaran ke bawah sehingga
+ * pembaca mendarat di bagian lain. Selama beberapa detik pertama, selama pembaca belum
+ * menggulir sendiri, sasaran dikembalikan ke atas layar setiap kali tinggi halaman berubah.
+ */
+export function jagaJangkar(batasMs = 6000) {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (!id) return;
+  const sasaran = () => document.getElementById(id);
+  let selesai = false;
+  const henti = () => { selesai = true; ro.disconnect(); ["wheel", "touchstart", "keydown", "mousedown"].forEach((e) => removeEventListener(e, henti)); };
+  ["wheel", "touchstart", "keydown", "mousedown"].forEach((e) => addEventListener(e, henti, { passive: true }));
+  let jadwal = 0;
+  const luruskan = () => {
+    if (selesai) return;
+    cancelAnimationFrame(jadwal);
+    jadwal = requestAnimationFrame(() => {
+      const t = sasaran();
+      if (!t) return;
+      const atas = t.getBoundingClientRect().top;
+      if (Math.abs(atas - 84) > 6) window.scrollTo({ top: scrollY + atas - 84, behavior: "instant" });
+    });
+  };
+  const ro = new ResizeObserver(luruskan);
+  ro.observe(document.body);
+  luruskan();
+  setTimeout(henti, batasMs);
 }

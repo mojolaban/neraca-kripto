@@ -1,6 +1,6 @@
 // Halaman Jelajah: menerapkan label dan heuristik pipa pada satu alamat, di peramban.
 // Kunci API hanya hidup di variabel memori; tidak ditulis ke penyimpanan apa pun.
-import { etherscan, trongrid, mempool, buatPembatas } from "../inti/sumber.js";
+import { etherscan, trongrid, mempool, buatPembatas, klienBlockscout, klienEvm } from "../inti/sumber.js";
 import { riwayatPihak } from "../inti/riwayat.js";
 import { indeks } from "../inti/label.js";
 import { buatPenilai } from "../inti/nilai.js";
@@ -12,7 +12,9 @@ import { pasang, ikon, roti, pasangUngkap } from "./antarmuka.js";
 import { verifikasiSilang } from "./verifikasi.js";
 
 const $ = (id) => document.getElementById(id);
-const EVM = ["ethereum", "polygon", "arbitrum"];
+const EVM = ["ethereum", "polygon", "arbitrum", "base", "optimism"];
+// chain yang dibaca lewat Blockscout publik tidak memerlukan API key
+const TANPA_KUNCI = new Set(["base", "optimism"]);
 const HALAMAN = 2;
 let data = null;
 
@@ -53,9 +55,9 @@ function langkah(i, s) { const li = $("langkah").children[i]; li.dataset.s = s; 
 function aturKunci() {
   const r = rantaiTerpilih();
   $("alamat").placeholder = CONTOH[EVM.includes(r) ? "evm" : r];
-  $("label-kunci").hidden = r === "bitcoin";
+  $("label-kunci").hidden = r === "bitcoin" || TANPA_KUNCI.has(r);
   $("nama-kunci").textContent = r === "tron" ? "TronGrid, opsional" : "Etherscan";
-  $("kunci").required = EVM.includes(r);
+  $("kunci").required = EVM.includes(r) && !TANPA_KUNCI.has(r);
 }
 
 function namaPihak(k) {
@@ -68,7 +70,7 @@ async function telusuri(ev) {
   ev.preventDefault();
   if (!periksaAlamat()) { $("alamat").focus(); if (!$("alamat").value.trim()) $("pesan-alamat").textContent = "Masukkan alamat wallet yang ingin diperiksa."; return; }
   const rantai = rantaiTerpilih();
-  if (EVM.includes(rantai) && !$("kunci").value.trim()) { $("kunci").focus(); $("kunci").setAttribute("aria-invalid", "true"); return; }
+  if (EVM.includes(rantai) && !TANPA_KUNCI.has(rantai) && !$("kunci").value.trim()) { $("kunci").focus(); $("kunci").setAttribute("aria-invalid", "true"); return; }
   $("kunci").removeAttribute("aria-invalid");
   const alamat = normal($("alamat").value);
   const kunci = $("kunci").value.trim();
@@ -82,7 +84,7 @@ async function telusuri(ev) {
     const d = await muatData(kabar);
     langkah(0, "selesai"); tahap = 1; langkah(1, "jalan");
     const klien = {
-      es: EVM.includes(rantai) ? etherscan({ kunci, pembatas: buatPembatas({ qps: 2.5, nama: "etherscan" }) }) : null,
+      es: EVM.includes(rantai) ? klienEvm({ es: kunci ? etherscan({ kunci, pembatas: buatPembatas({ qps: 2.5, nama: "etherscan" }) }) : null, bs: klienBlockscout({ aset: d.aset, pembatas: buatPembatas({ qps: 2, nama: "blockscout" }) }), aset: d.aset }) : null,
       tg: trongrid({ kunci: kunci || undefined, pembatas: buatPembatas({ qps: 4, nama: "trongrid" }) }),
       mp: mempool({ pembatas: buatPembatas({ qps: 1, nama: "mempool" }) }),
     };

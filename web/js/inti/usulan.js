@@ -23,7 +23,7 @@ export const DASAR = {
 
 export const KEPALA_CSV = "rantai,alamat,entitas,peran,dasar,tanggal_cek,keyakinan";
 
-const evm = (r) => ["ethereum", "polygon", "arbitrum", "evm"].includes(r);
+const evm = (r) => ["ethereum", "polygon", "arbitrum", "base", "optimism", "evm"].includes(r);
 export const normalAlamat = (rantai, a) => (evm(rantai) ? String(a).trim().toLowerCase() : String(a).trim());
 
 /** Kenali rantai dari bentuk alamat; null untuk alamat EVM (bisa di beberapa chain). */

@@ -11,7 +11,7 @@ const NAMA_KELAS = {
 };
 const WARNA_KELAS = { layanan_asing: "var(--keluar)", layanan_id: "var(--lokal)", protokol: "var(--banding)", pribadi_id: "var(--masuk)", pribadi_lain: "#8FB8EC", internal: "#C3CCD8", tak_diketahui: "#E3E8EF" };
 const JENIS_ENT = { pedagang: "Pedagang (exchange)", bursa: "Bursa", kustodian: "Kustodian", penerbit: "Penerbit stablecoin" };
-const RANTAI = { ethereum: "Ethereum", polygon: "Polygon", arbitrum: "Arbitrum", tron: "TRON", bitcoin: "Bitcoin" };
+const RANTAI = { ethereum: "Ethereum", polygon: "Polygon", arbitrum: "Arbitrum", base: "Base", optimism: "OP Mainnet", tron: "TRON", bitcoin: "Bitcoin" };
 const tgl = (iso) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }) + " WIB";
 const ukuran = (n) => (n == null ? "–" : n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toLocaleString("id-ID", { maximumFractionDigits: 1 })} KB` : `${(n / 1048576).toLocaleString("id-ID", { maximumFractionDigits: 1 })} MB`);
 const angka = (v) => (typeof v === "number" ? (Math.abs(v) >= 1000 ? v.toLocaleString("id-ID", { maximumFractionDigits: 0 }) : v.toLocaleString("id-ID", { maximumFractionDigits: 4 })) : v);
