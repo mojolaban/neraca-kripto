@@ -111,12 +111,18 @@
       "menit": 90
     },
     "perluas": {
-      "etherscan": 600,
-      "trongrid": 600,
-      "mempool": 120,
-      "blockstream": 120,
-      "menit": 15,
+      "etherscan": 1500,
+      "trongrid": 1500,
+      "mempool": 300,
+      "blockstream": 300,
+      "menit": 20,
       "tronscan": 300
+    },
+    "batas_harian": {
+      "dasar": "Plafon pemakaian per hari UTC untuk semua tahap dan semua jalan pada hari itu, dicatat di .cache/kuota-harian.json. Diletakkan di bawah kuota paket gratis agar jalan manual pada hari yang sama tidak menghabiskan kuota: Etherscan 100.000/hari; TronGrid tidak lagi menerbitkan angka (konsol akun menunjukkan sekitar 100.000/hari); blockchain.info sekitar 300/hari.",
+      "etherscan": 90000,
+      "trongrid": 85000,
+      "blockchain_info": 280
     }
   },
   "batas_pihak_per_rantai": 2000000,
@@ -152,8 +158,8 @@
   "perluas": {
     "dasar": "Perluasan label exchange lokal dengan heuristik on-chain. Input bersama (Bitcoin): alamat yang dibelanjakan bersama dompet berlabel dalam satu transaksi dianggap milik pemilik yang sama; transaksi mirip CoinJoin dilewati. Dompet internal (EVM dan TRON): pihak lawan tak berlabel yang sedikitnya ambang_porsi nilai transfernya terjadi dengan satu exchange lokal, bernilai sedikitnya min_usd dan sedikitnya min_transfer kali, dianggap dompet internal exchange itu. Semua label turunan berkeyakinan sedang dan menyimpan txid bukti. Label publik Tronscan (opsional, TRONSCAN_API_KEY gratis): pihak lawan dompet TRON exchange lokal dan pemegang USDT terbesar yang labelnya cocok dengan pola entitas diberi keyakinan sedang; label lain dicatat di laporan untuk ditinjau.",
     "aktif": true,
-    "halaman_btc": 4,
-    "kandidat_per_entitas": 12,
+    "halaman_btc": 8,
+    "kandidat_per_entitas": 20,
     "min_usd": 50000,
     "ambang_porsi": 0.85,
     "min_transfer": 4,

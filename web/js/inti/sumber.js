@@ -7,8 +7,10 @@
 //   txlist/tokentx mengembalikan paling banyak 10.000 baris per panggilan; paginasi
 //   dilakukan dengan menggeser startblock.
 // - TronGrid: kunci lewat header TRON-PRO-API-KEY; kuota harian dan batas per detik
-//   ditetapkan per kunci (sekitar 100.000/hari dan belasan QPS pada paket gratis);
-//   429/403 harus dijawab dengan jeda.
+//   ditetapkan per kunci, dan key dalam satu akun dapat berbagi plafon total;
+//   angka pastinya tidak lagi diterbitkan dan harus dilihat di konsol TronGrid
+//   (dibaca ulang 4 Desember 2026). Lonjakan dijawab 429; polling berlebihan dapat
+//   diblokir sementara dengan 403 atau 429.
 // - mempool.space / blockstream.info (Esplora): tanpa kunci; /api/address/:a/txs/chain/:last_txid, 25 tx per halaman.
 // - DeFiLlama coins: tanpa kunci; /chart/{coins}?start=&span=&period=1d.
 // - Frankfurter: tanpa kunci; /v2/rates?from=&to=&base=usd&quotes=idr.
@@ -32,12 +34,12 @@ export function buatPembatas({ qps, kuota = Infinity, nama, batasDitolak = 3 }) 
     nama,
     get terpakai() { return terpakai; },
     get sisa() { return kuota - terpakai; },
-    /** Catat hasil akhir panggilan. Penolakan 429 beruntun berarti kuota harian penyedia habis. */
-    catat(ok, status) { ditolak = ok ? 0 : status === 429 ? ditolak + 1 : ditolak; },
+    /** Catat hasil akhir panggilan. Penolakan 429/403 beruntun berarti kuota harian penyedia habis atau key diblokir sementara. */
+    catat(ok, status) { ditolak = ok ? 0 : status === 429 || status === 403 ? ditolak + 1 : ditolak; },
     get diblokir() { return ditolak >= batasDitolak; },
     async tunggu() {
       if (terpakai >= kuota) throw new GalatSumber(`Kuota ${nama} habis (${kuota}).`, { status: "kuota" });
-      if (ditolak >= batasDitolak) throw new GalatSumber(`Penyedia ${nama} terus menolak (429); kuota harian dianggap habis.`, { status: "kuota" });
+      if (ditolak >= batasDitolak) throw new GalatSumber(`Penyedia ${nama} terus menolak (429/403); kuota harian dianggap habis.`, { status: "kuota" });
       terpakai++;
       const kini = Date.now();
       const giliran = Math.max(kini, berikut);

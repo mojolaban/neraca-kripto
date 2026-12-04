@@ -453,3 +453,29 @@ test("pembatas: penolakan 429 beruntun dianggap kuota harian habis", async () =>
   pb.catat(false, 429);
   await assert.rejects(pb.tunggu(), (e) => e instanceof GalatSumber && e.status === "kuota");
 });
+
+test("kuota harian: jatah tahap dikurangi pemakaian hari yang sama, buku diganti saat hari berganti", async () => {
+  const { bukuHariIni, jatah, tambahkan } = await import("../web/js/inti/kuota.js");
+  const batas = { trongrid: 85000 };
+  const pagi = bukuHariIni(null, new Date("2026-12-03T20:12:00Z"));
+  assert.equal(jatah(pagi, "trongrid", 40000, batas), 40000);
+  assert.equal(jatah(pagi, "mempool", 1500, batas), 1500, "penyedia tanpa batas harian memakai anggaran tahap");
+  // jalan terjadwal memakai 52.600; jalan manual pada hari UTC yang sama hanya mendapat sisa
+  const sore = bukuHariIni(tambahkan(pagi, { trongrid: 52600, mempool: 900 }), new Date("2026-12-03T23:00:00Z"));
+  assert.equal(jatah(sore, "trongrid", 40000, batas), 32400);
+  assert.equal(jatah(bukuHariIni(tambahkan(sore, { trongrid: 40000 }), new Date("2026-12-03T23:59:00Z")), "trongrid", 12000, batas), 0);
+  // hari berikutnya mulai dari nol
+  const besok = bukuHariIni(tambahkan(sore, { trongrid: 40000 }), new Date("2026-12-04T00:01:00Z"));
+  assert.equal(besok.tanggal, "2026-12-04");
+  assert.equal(jatah(besok, "trongrid", 40000, batas), 40000);
+  // tambahkan idempoten terhadap buku awal (simpan berulang dengan angka kumulatif)
+  assert.deepEqual(tambahkan(pagi, { trongrid: 10 }).terpakai, tambahkan(pagi, { trongrid: 10 }).terpakai);
+});
+
+test("pembatas: 403 beruntun (blokir sementara TronGrid) juga menghentikan penyedia", async () => {
+  const { buatPembatas } = await import("../web/js/inti/sumber.js");
+  const pb = buatPembatas({ qps: 1000, nama: "trongrid" });
+  pb.catat(false, 403); pb.catat(false, 429); assert.equal(pb.diblokir, false);
+  pb.catat(false, 403); assert.equal(pb.diblokir, true);
+  await assert.rejects(pb.tunggu(), (e) => e.status === "kuota");
+});

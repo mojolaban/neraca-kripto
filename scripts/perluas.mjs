@@ -10,7 +10,7 @@
 // Variabel lingkungan: ETHERSCAN_API_KEY, TRONGRID_API_KEY, BLOCKSTREAM_CLIENT_ID/SECRET (opsional).
 
 import { join } from "node:path";
-import { konfigurasi, baca, tulis, log, tenggat, argumen, CACHE, TERBIT } from "./umum.mjs";
+import { konfigurasi, baca, tulis, log, tenggat, argumen, kuotaHarian, CACHE, TERBIT } from "./umum.mjs";
 import { etherscan, trongrid, mempool, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber } from "../web/js/inti/sumber.js";
 import { indeks, gabung } from "../web/js/inti/label.js";
 import { buatPenilai } from "../web/js/inti/nilai.js";
@@ -35,9 +35,10 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const A = parameter.anggaran.perluas || {};
   const habis = tenggat(Number(arg.menit || A.menit || 15));
 
+  const kh = kuotaHarian(cache, parameter.anggaran.batas_harian);
   const pb = {
-    etherscan: buatPembatas({ qps: Number(arg.qps || 2), kuota: A.etherscan ?? 600, nama: "etherscan" }),
-    trongrid: buatPembatas({ qps: Number(arg.qps || 4), kuota: A.trongrid ?? 600, nama: "trongrid" }),
+    etherscan: buatPembatas({ qps: Number(arg.qps || 2), kuota: kh.jatah("etherscan", A.etherscan ?? 600), nama: "etherscan" }),
+    trongrid: buatPembatas({ qps: Number(arg.qps || 4), kuota: kh.jatah("trongrid", A.trongrid ?? 600), nama: "trongrid" }),
     mempool: buatPembatas({ qps: Number(arg.qps || 0.5), kuota: A.mempool ?? 120, nama: "mempool" }),
     blockstream: buatPembatas({ qps: Number(arg.qps || 0.5), kuota: A.blockstream ?? 120, nama: "blockstream" }),
   };
@@ -137,6 +138,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     laporan.tronscan.tak_dikenal = [...tak.entries()].sort((x, y) => y[1] - x[1]).slice(0, 60).map(([tag, n]) => ({ tag, n }));
   }
 
+  kh.simpan(pb);
   // ---- 4. Gabungkan dan terbitkan
   const turunan = gabung(lamaTurunan, labelBtc, labelInternal, labelTronscan).filter((l) => l.sumber?.startsWith("heuristik:") || l.sumber === "tronscan-tag");
   laporan.jumlah = turunan.length;

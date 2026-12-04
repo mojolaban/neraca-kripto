@@ -8,7 +8,7 @@
 // Opsi: --rantai=ethereum,tron  --menit=300  --ambil=modul-uji (untuk tes)
 
 import { join } from "node:path";
-import { konfigurasi, baca, tulis, log, tenggat, argumen, CACHE, TERBIT } from "./umum.mjs";
+import { konfigurasi, baca, tulis, log, tenggat, argumen, kuotaHarian, CACHE, TERBIT } from "./umum.mjs";
 import { migrasiCache, VERSI_NORMALISASI } from "./migrasi.mjs";
 import { etherscan, trongrid, mempool, blockchainInfo, blockcypher, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber, HALAMAN_BCI } from "../web/js/inti/sumber.js";
 import { dariEtherscanTx, dariEtherscanToken, dariTronTrc20, dariTronTrx, dariMempool } from "../web/js/inti/normalisasi.js";
@@ -53,13 +53,14 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   }
   const unik = [...new Map(sasaran.map((s) => [kunciAlamat(s.rantai, s.alamat), s])).values()];
 
+  const kh = kuotaHarian(cache, parameter.anggaran.batas_harian);
   const pb = {
-    etherscan: buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(arg.kuota_etherscan || parameter.anggaran.tarik.etherscan), nama: "etherscan" }),
-    trongrid: buatPembatas({ qps: Number(arg.qps || 5), kuota: Number(arg.kuota_trongrid || parameter.anggaran.tarik.trongrid), nama: "trongrid" }),
+    etherscan: buatPembatas({ qps: Number(arg.qps || 2), kuota: kh.jatah("etherscan", Number(arg.kuota_etherscan || parameter.anggaran.tarik.etherscan)), nama: "etherscan" }),
+    trongrid: buatPembatas({ qps: Number(arg.qps || 5), kuota: kh.jatah("trongrid", Number(arg.kuota_trongrid || parameter.anggaran.tarik.trongrid)), nama: "trongrid" }),
     mempool: buatPembatas({ qps: Number(arg.qps || 0.5), kuota: Number(arg.kuota_mempool || parameter.anggaran.tarik.mempool), nama: "mempool" }),
     blockstream: buatPembatas({ qps: Number(arg.qps || 0.5), kuota: Number(arg.kuota_blockstream || parameter.anggaran.tarik.blockstream || 0), nama: "blockstream" }),
     blockcypher: buatPembatas({ qps: Number(arg.qps || 0.4), kuota: Number(arg.kuota_bcy || parameter.anggaran.tarik.blockcypher || 0), nama: "blockcypher" }),
-    blockchain_info: buatPembatas({ qps: Number(arg.qps || 0.2), kuota: Number(arg.kuota_bci || parameter.anggaran.tarik.blockchain_info || 0), nama: "blockchain_info" }),
+    blockchain_info: buatPembatas({ qps: Number(arg.qps || 0.2), kuota: kh.jatah("blockchain_info", Number(arg.kuota_bci || parameter.anggaran.tarik.blockchain_info || 0)), nama: "blockchain_info" }),
   };
   const kunciEs = env.ETHERSCAN_API_KEY;
   const kunciTg = env.TRONGRID_API_KEY;
@@ -80,6 +81,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
 
   const statistik = { transfer: 0, dicatat: 0, internal: 0, ganda: 0, panggilan: 0 };
   const simpan = () => {
+    kh.simpan(pb);
     tulis(join(cache, "keadaan.json"), keadaan);
     tulis(join(cache, "agregat.json"), ag);
     for (const [r, m] of Object.entries(pihak)) tulis(join(cache, `pihak-${r}.json.gz`), Object.fromEntries(m));
@@ -350,6 +352,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   });
   const ringkas = { ...statistik, panggilan_per_penyedia: Object.fromEntries(Object.entries(pb).map(([k, v]) => [k, v.terpakai])), selesai: new Date().toISOString() };
   tulis(join(cache, "jalan-terakhir.json"), ringkas, { rapi: true });
+  kh.simpan(pb);
   tulis(join(cache, "cakupan.json"), cakupan);
   log("tarik:", JSON.stringify(ringkas));
   return { ringkas, cakupan };
