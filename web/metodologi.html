@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Metodologi · Lintas</title>
-<meta name="description" content="Penjelasan cara Lintas menghitung arus aset kripto lintas negara dari data blockchain publik, termasuk model berlapis, sampling, asumsi, dan keterbatasannya.">
+<title>Metodologi · Rasi</title>
+<meta name="description" content="Penjelasan cara Rasi menghitung arus aset kripto lintas negara dari data blockchain publik, termasuk model berlapis, sampling, asumsi, dan keterbatasannya.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0B1B2E">
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -188,7 +188,7 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
           <li data-c="semi"><b>Otomatis dengan persetujuan</b><p>Usulan label wallet diperiksa mesin begitu formulirnya dikirim, lalu disiapkan sebagai pull request. Label baru baru dipakai setelah pengelola menyetujuinya, supaya data yang salah atau iseng tidak langsung masuk.</p></li>
           <li data-c="manual"><b>Manual dengan pengingat</b><p>Angka resmi seperti nilai transaksi OJK, penerimaan pajak DJP, whitelist exchange, dan dasar hukum tidak punya API. Setiap Senin, pemantau memeriksa situs sumbernya dan umur setiap angka. Bila ada rilis baru atau angka melewati batas umurnya, pengelola menerima issue berisi daftar yang perlu diperbarui.</p></li>
         </ul>
-        <p>Jalan harian dijadwalkan pukul 02.17 WIB (GitHub kadang menundanya hingga sekitar satu jam saat antrean padat) dan biasanya selesai dalam dua jam. Urutannya: registri label, harga dan kurs, perluasan label dengan heuristik on-chain, penarikan riwayat wallet exchange lokal, sampling counterparty, lalu penyusunan neraca. Penyedia data gratis membatasi jumlah panggilan per hari, jadi semua tahap dan semua jalan pada hari UTC yang sama berbagi satu buku kuota. Jalan manual di hari yang sama hanya memakai sisa kuota, sehingga penyedia tidak memblokir jalan terjadwal berikutnya.</p>
+        <p>Jalan harian dijadwalkan pukul 02.17 WIB (GitHub kadang menundanya hingga sekitar satu jam saat antrean padat) dan biasanya selesai dalam dua jam. Urutannya: registri label, harga dan kurs, perluasan label dengan heuristik on-chain, penarikan riwayat wallet exchange lokal, sampling counterparty, lalu penyusunan neraca. Penyedia data gratis membatasi jumlah panggilan per hari, jadi semua tahap dan semua jalan pada hari UTC yang sama berbagi satu buku kuota. Jalan manual di hari yang sama hanya memakai sisa kuota, sehingga penyedia tidak memblokir jalan terjadwal berikutnya. Tahap yang gagal tidak menghentikan tahap berikutnya; tahap itu memakai data terakhir yang tersedia. Hasil setiap jalan, termasuk panggilan yang gagal dan dampaknya pada angka, dicatat di halaman <a href="audit.html">Audit pembaruan data</a>.</p>
         <p>Tabel berikut dibaca langsung dari berkas yang sedang terbit, jadi selalu menunjukkan keadaan terkini. Jadwal dan batas umur setiap sumber tersimpan di <a href="data/konfigurasi/pembaruan.json">pembaruan.json</a>.</p>
         <div class="gulir"><table class="data tabel-segar" id="tabel-segar"><tbody><tr><td class="kosong-tabel">Memuat status…</td></tr></tbody></table></div>
         <p class="bantu" id="ket-segar"></p>

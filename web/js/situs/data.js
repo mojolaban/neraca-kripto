@@ -41,7 +41,7 @@ async function katalog(K) {
 // Kerangka penampil
 
 function kepalaBerkas(b, isi, mentah) {
-  document.title = `${b.judul} · Data terbuka · Lintas`;
+  document.title = `${b.judul} · Data terbuka · Rasi`;
   $("judul-teks").textContent = b.judul;
   $("lead").textContent = b.ket;
   $("remah-pisah").hidden = false; $("remah-berkas").hidden = false; $("remah-berkas").textContent = b.jalur;

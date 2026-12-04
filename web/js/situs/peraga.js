@@ -12,7 +12,7 @@ const SIMPUL = {
   bank: { x: 95, y: 285, nama: "Bank dan e-wallet", sub: "rupiah", sisi: "id", label: "kiri",
     jejak: "Mutasi rekening, virtual account, dan transfer e-wallet. Dapat diakses lewat UU 9/2017, pemeriksaan, atau laporan PPATK.",
     pajak: "Transfer uang tidak dikenai pajak. Sumber dan penggunaan dananya diuji terhadap SPT." },
-  merchant: { x: 110, y: 488, nama: "Penjual barang/jasa", sub: "menerima kripto", sisi: "id", label: "bawah",
+  merchant: { x: 110, y: 488, nama: "Penjual barang/jasa", sub: "menerima kripto", namaKecil: "Penjual", subKecil: "barang/jasa", sisi: "id", label: "atas",
     jejak: "Alamat pembayaran yang dipublikasikan, arus masuk on-chain, dan pencairan berkala ke exchange.",
     pajak: "Penjualannya tetap objek PPh dan PPN. Kripto bukan alat pembayaran yang sah (UU 7/2011 Pasal 21), tetapi itu tidak menghapus pajaknya." },
   lokal: { x: 315, y: 120, nama: "Exchange lokal", sub: "berizin OJK", sisi: "id", label: "atas",
@@ -249,9 +249,14 @@ export function petaRamp(figura) {
       if (S.fokus === id) bulatan(ctx, x, y, r + 9, "rgba(76,155,255,.22)");
       bulatan(ctx, x, y, r, n.sisi === "ln" ? "#3A2518" : n.sisi === "batas" ? "#1F2C3D" : "#12304F", "rgba(255,255,255,.6)");
       const pos = kecil && n.label === "kanan" ? "bawah" : n.label;
-      const [lx, ly, rata] = pos === "kiri" ? [x - r + 2, y - r - f1 - 6, "left"] : pos === "kanan" ? [x + r + 8, y - 6, "left"] : pos === "bawah" ? [x, y + r + f1 * 0.9, "center"] : [x, y - r - f1 - 6, "center"];
-      tulis(ctx, n.nama, lx, ly, { ukuran: f1, tebal: 700, warna: WARNA.teks, rata });
-      tulis(ctx, n.sub, lx, ly + f1 * 0.62 + f2 * 0.62, { ukuran: f2, tebal: 500, rata });
+      let [lx, ly, rata] = pos === "kiri" ? [x - r + 2, y - r - f1 - 6, "left"] : pos === "kanan" ? [x + r + 8, y - 6, "left"] : pos === "bawah" ? [x, y + r + f1 * 0.9, "center"] : [x, y - r - f1 - 6, "center"];
+      // jaga label tetap di dalam kanvas (di layar sempit label di tepi sempat terpotong)
+      ctx.font = `700 ${f1}px Jakarta, system-ui`;
+      const lb = Math.max(ctx.measureText(kecil && n.namaKecil ? n.namaKecil : n.nama).width, (ctx.font = `500 ${f2}px Jakarta, system-ui`, ctx.measureText(kecil && n.subKecil ? n.subKecil : n.sub).width));
+      if (rata === "center") lx = Math.min(Math.max(lx, lb / 2 + 4), W - lb / 2 - 4);
+      else lx = Math.min(Math.max(lx, 4), W - lb - 4);
+      tulis(ctx, kecil && n.namaKecil ? n.namaKecil : n.nama, lx, ly, { ukuran: f1, tebal: 700, warna: WARNA.teks, rata });
+      tulis(ctx, kecil && n.subKecil ? n.subKecil : n.sub, lx, ly + f1 * 0.62 + f2 * 0.62, { ukuran: f2, tebal: 500, rata });
       ctx.globalAlpha = 1;
     }
   }, { rasio: (w, p) => (p ? 0.56 : w < 560 ? 1.05 : 0.56), tinggiMaya: 560, figura });

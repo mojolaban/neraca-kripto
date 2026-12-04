@@ -2,7 +2,7 @@
 // Keluaran: web/data/harga/harga.json dan web/data/harga/kurs.json (data publik).
 
 import { join } from "node:path";
-import { konfigurasi, baca, tulis, log, TERBIT } from "./umum.mjs";
+import { konfigurasi, baca, tulis, log, laporTahap, PERINGATAN, CACHE, TERBIT } from "./umum.mjs";
 import { defillama, frankfurter, buatPembatas } from "../web/js/inti/sumber.js";
 import { kunciHarga } from "../web/js/inti/nilai.js";
 
@@ -11,12 +11,15 @@ const HARI = 864e5;
 const tgl = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 async function main() {
+  const mulai = Date.now(), dariPeringatan = PERINGATAN.length;
+  const tambah = {};
   const { aset } = konfigurasi();
   const jalurH = join(TERBIT, "harga", "harga.json");
   const jalurK = join(TERBIT, "harga", "kurs.json");
   const harga = baca(jalurH, { diperbarui: null, seri: {} });
   const kurs = baca(jalurK, { diperbarui: null, sumber: "Frankfurter (ECB)", seri: {} });
-  const dl = defillama({ pembatas: buatPembatas({ qps: 2, nama: "defillama" }) });
+  const pbDl = buatPembatas({ qps: 2, nama: "defillama" }), pbFr = buatPembatas({ qps: 1, nama: "frankfurter" });
+  const dl = defillama({ pembatas: pbDl });
   const kini = Date.now();
 
   for (const koin of kunciHarga(aset)) {
@@ -34,6 +37,7 @@ async function main() {
       mulai += span * HARI;
     }
     log(`harga ${koin}: +${baru} titik, total ${Object.keys(seri).length}`);
+    tambah[koin] = baru;
   }
   harga.diperbarui = new Date().toISOString();
   tulis(jalurH, harga);
@@ -42,14 +46,16 @@ async function main() {
   const dariK = terakhirK ? tgl(Date.parse(terakhirK) + HARI) : MULAI;
   if (dariK <= tgl(kini)) {
     try {
-      const fr = frankfurter({ pembatas: buatPembatas({ qps: 1, nama: "frankfurter" }) });
+      const fr = frankfurter({ pembatas: pbFr });
       const k = await fr.idrPerUsd(dariK, tgl(kini));
       Object.assign(kurs.seri, k);
       log(`kurs: +${Object.keys(k).length} hari`);
+      tambah.kurs_idr = Object.keys(k).length;
     } catch (e) { log("kurs gagal:", e.message); }
   }
   kurs.diperbarui = new Date().toISOString();
   tulis(jalurK, kurs);
+  laporTahap(CACHE, "harga", { mulai, dariPeringatan, pb: { defillama: pbDl, frankfurter: pbFr }, hasil: { titik_baru: tambah, kurs_terakhir: Object.keys(kurs.seri).sort().pop() || null } });
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

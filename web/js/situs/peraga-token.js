@@ -93,6 +93,17 @@ export function nilaiFiat(figura) {
     ctx.clearRect(0, 0, W, H);
     const lebarBuku = Math.min(W * 0.46, 420 * Math.max(1, k)), x0 = 24, tengah = x0 + lebarBuku / 2, atas = 34, bawah = H - 24;
     const yHarga = (atas + bawah) / 2;
+    // pesanan bergerak ke garis harga (digambar lebih dulu agar label harga tetap terbaca)
+    S.order = S.order.filter((o) => {
+      o.t += dt * 0.8;
+      const yAwal = o.sisi === "beli" ? bawah : atas;
+      const xx = x0 + 20 + o.y * (lebarBuku - 40);
+      const yy = lerp(yAwal, yHarga, lembut(Math.min(1, o.t)));
+      partikel(ctx, { x: xx, y: yy }, o.sisi === "beli" ? WARNA.fiat : WARNA.keluar, 1 - Math.max(0, o.t - 1) * 3, 3);
+      if (o.t > 1 && !o.cocok) { o.cocok = true; S.transaksi.push({ x: xx, t: 0 }); }
+      return o.t < 1.3;
+    });
+    S.transaksi = S.transaksi.filter((t) => { t.t += dt * 2; bulatan(ctx, t.x, yHarga, 4 + t.t * 14, null, `rgba(245,197,66,${Math.max(0, 0.8 - t.t * 0.8)})`, 2); return t.t < 1; });
     tulis(ctx, "Order book di exchange", x0, atas - 18, { ukuran: Math.max(11, 13 * k), rata: "left", tebal: 700, warna: WARNA.teks });
     // tingkat harga
     const n = 9, tinggiTingkat = (bawah - atas) / (n * 2 + 1);
@@ -112,17 +123,7 @@ export function nilaiFiat(figura) {
     tulis(ctx, `Harga terakhir Rp${fmt(S.harga, 0)}`, tengah, yHarga, { ukuran: Math.max(11, 13.5 * k), tebal: 800, warna: WARNA.kuning });
     tulis(ctx, "Pembeli (bid)", tengah - lebarBuku / 4, bawah + 12, { ukuran: Math.max(10, 11.5 * k), warna: WARNA.fiat });
     tulis(ctx, "Penjual (ask)", tengah + lebarBuku / 4, atas + 4, { ukuran: Math.max(10, 11.5 * k), warna: WARNA.keluar });
-    // pesanan bergerak ke garis harga
-    S.order = S.order.filter((o) => {
-      o.t += dt * 0.8;
-      const yAwal = o.sisi === "beli" ? bawah : atas;
-      const xx = x0 + 20 + o.y * (lebarBuku - 40);
-      const yy = lerp(yAwal, yHarga, lembut(Math.min(1, o.t)));
-      partikel(ctx, { x: xx, y: yy }, o.sisi === "beli" ? WARNA.fiat : WARNA.keluar, 1 - Math.max(0, o.t - 1) * 3, 3);
-      if (o.t > 1 && !o.cocok) { o.cocok = true; S.transaksi.push({ x: xx, t: 0 }); }
-      return o.t < 1.3;
-    });
-    S.transaksi = S.transaksi.filter((t) => { t.t += dt * 2; bulatan(ctx, t.x, yHarga, 4 + t.t * 14, null, `rgba(245,197,66,${Math.max(0, 0.8 - t.t * 0.8)})`, 2); return t.t < 1; });
+
     // grafik harga di kanan
     const gx = x0 + lebarBuku + 40 * k, gw = W - gx - 20, gy = atas, gh = bawah - atas;
     tulis(ctx, "Riwayat harga", gx, atas - 18, { ukuran: Math.max(11, 13 * k), rata: "left", tebal: 700, warna: WARNA.teks });

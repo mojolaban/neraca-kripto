@@ -1841,23 +1841,117 @@ table.data tbody tr:hover td:first-child{box-shadow:inset 2px 0 0 var(--masuk)}
 /* peraga gelap: bingkai halus dengan cahaya tepi */
 .peraga{border:1px solid rgba(255,255,255,.06);background:radial-gradient(1200px 400px at 100% 0,rgba(76,155,255,.08),transparent 60%),var(--malam)}
 
-/* ---- Identitas Lintas ---- */
-.merek .nama-merek{font-size:18px;font-weight:800;letter-spacing:-.04em;line-height:1.05}
-.merek .nama-merek small{font-size:11px;font-weight:550;letter-spacing:.005em;opacity:.66;margin-top:1px}
-.merek .lambang{width:32px;height:32px;transition:transform .5s var(--lentur);filter:drop-shadow(0 4px 10px rgba(47,196,174,.22))}
-.merek:hover .lambang{transform:rotate(-10deg) scale(1.05)}
-.jaring-latar{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;mask-image:linear-gradient(90deg,transparent 25%,#000 60%)}
-/* garis bawah navigasi aktif bergradasi teal-biru, warna lambang */
-.kepala-situs nav a[aria-current="page"]::after{background:linear-gradient(90deg,#2FC4AE,#4C9BFF)!important}
-/* kicker bagian: titik bergradasi */
-.kicker::before{background:linear-gradient(90deg,#2FC4AE,#4C9BFF)!important}
-/* kartu interaktif: tepi bergradasi saat disorot */
-.kartu-guna a,.kartu-fitur{position:relative}
-.kartu-guna a::before,.kartu-fitur::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(135deg,#2FC4AE,#4C9BFF);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s;pointer-events:none}
-.kartu-guna a:hover::before,.kartu-fitur:hover::before{opacity:1}
+/* ---- Identitas Rasi ----
+   Gagasan: peta langit. Rasi bintang dipakai pelaut Nusantara untuk menyeberang
+   laut; situs ini membaca jejak on-chain untuk melihat arus yang menyeberang batas.
+   Satu warna merek (emas bintang) dipakai hemat: lambang, penanda aktif, tombol utama
+   di latar gelap. Warna data (masuk, keluar, lokal, banding) tidak berubah. */
+:root{--bintang:#F1C96B;--bintang-tua:#8A6410;--bintang-svg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 2 2'%3E%3Cpath d='M0-1C.16-.16.16-.16 1 0 .16.16.16.16 0 1-.16.16-.16.16-1 0-.16-.16-.16-.16 0-1Z'/%3E%3C/svg%3E")}
+.merek{gap:10px;align-items:center}
+.merek .lambang{width:30px;height:30px;transition:transform .7s var(--lentur)}
+.merek:hover .lambang{transform:rotate(-12deg)}
+.nama-merek{font-size:24px;font-weight:800;letter-spacing:-.06em;line-height:1;padding:0 2px 2px 0}
+.i-bintang{position:relative;display:inline-block}
+.i-bintang svg{position:absolute;left:50%;bottom:.34em;width:.42em;height:.42em;margin-left:-.27em;fill:var(--bintang);transition:transform .7s var(--lentur)}
+.merek:hover .i-bintang svg{transform:rotate(90deg)}
+.kepala-situs.tergulir .i-bintang svg,.kepala-situs:not([data-gaya="gelap"]) .i-bintang svg{fill:var(--bintang-tua)}
+
+/* langit di hero: grid kotak diganti planisfer dan bintang (lihat latarBintang) */
+.pahlawan::after{display:none}
+.pahlawan::before{background:radial-gradient(1000px 520px at 78% 115%,rgba(76,155,255,.12),transparent 62%),radial-gradient(600px 380px at 8% -10%,rgba(241,201,107,.05),transparent 60%)}
+.langit-latar{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.4) 38%,#000 62%);mask-image:linear-gradient(90deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.4) 38%,#000 62%)}
+.lencana-pahlawan{display:none}
+.pahlawan:not(.kecil) h1{margin-top:0}
+
+/* diagram arus di hero: melayang di langit, tanpa panel kaca */
+.panggung{background:none;border:0;box-shadow:none;border-radius:0}
+.panggung .keterangan{left:0;right:0;bottom:4px}
+
+/* navigasi: penanda halaman aktif berupa bintang kecil, bukan garis */
+nav.utama a[aria-current="page"]::after{left:50%!important;right:auto!important;bottom:0;width:7px;height:7px;margin-left:-3.5px;border-radius:0;background:var(--bintang-tua)!important;-webkit-mask:var(--bintang-svg) center/contain no-repeat;mask:var(--bintang-svg) center/contain no-repeat}
+.kepala-situs[data-gaya="gelap"]:not(.tergulir) nav.utama a[aria-current="page"]::after{background:var(--bintang)!important}
+
+/* tombol: datar, tanpa gradasi dan cahaya */
+.tombol.utama,.tombol.utama:hover{background:var(--tinta);color:#fff;box-shadow:none}
+.tombol.utama:hover{background:#1A3150}
+.pahlawan .tombol.utama{background:var(--bintang);color:var(--tinta)}
+.pahlawan .tombol.utama:hover{background:#F6D88F;color:var(--tinta)}
+.tombol.hantu{background:transparent;border-color:rgba(255,255,255,.28)}
+.tombol.hantu:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.5)}
+
+/* kicker: bintang kecil emas menggantikan garis */
+.kicker{color:var(--tinta-2)}
+.kicker::before{width:10px!important;height:10px!important;border-radius:0!important;background:var(--bintang-tua)!important;-webkit-mask:var(--bintang-svg) center/contain no-repeat;mask:var(--bintang-svg) center/contain no-repeat}
+.pahlawan .kicker,.gelap .kicker{color:#B9C7D8}
+.pahlawan .kicker::before,.gelap .kicker::before{background:var(--bintang)!important}
+
+/* bagian prosa: tanpa batang aksen bergradasi; pemisah berupa garis rambut dengan bintang */
+.prosa>section>h2::before,.prosa.lebar>section>h2::before{display:none}
+.prosa section+section::before{background:var(--garis)}
+.prosa section+section::after{content:"";position:absolute;top:-5px;left:0;width:11px;height:11px;background:var(--bintang-tua);-webkit-mask:var(--bintang-svg) center/contain no-repeat;mask:var(--bintang-svg) center/contain no-repeat}
+
+/* kartu interaktif: tanpa tepi bergradasi; terangkat tipis dengan tepi gelap */
+.kartu-guna a::before,.kartu-fitur::before{display:none}
+.kartu-guna a:hover,.kartu-fitur a:hover{border-color:#9FB0C6;box-shadow:0 10px 24px -18px rgba(11,27,46,.45)}
+.metrik-kartu::after{background:var(--tinta)}
+
+/* peraga: bingkai instrumen dengan tanda sudut */
+.peraga{background:var(--malam);border:1px solid rgba(255,255,255,.07);position:relative}
+.peraga::after{content:"";position:absolute;inset:6px;pointer-events:none;border-radius:inherit;
+  background:
+    linear-gradient(var(--bintang),var(--bintang)) left top/12px 1px no-repeat,linear-gradient(var(--bintang),var(--bintang)) left top/1px 12px no-repeat,
+    linear-gradient(var(--bintang),var(--bintang)) right top/12px 1px no-repeat,linear-gradient(var(--bintang),var(--bintang)) right top/1px 12px no-repeat,
+    linear-gradient(var(--bintang),var(--bintang)) left bottom/12px 1px no-repeat,linear-gradient(var(--bintang),var(--bintang)) left bottom/1px 12px no-repeat,
+    linear-gradient(var(--bintang),var(--bintang)) right bottom/12px 1px no-repeat,linear-gradient(var(--bintang),var(--bintang)) right bottom/1px 12px no-repeat;opacity:.5}
+.peraga.layar-penuh::after,.peraga:fullscreen::after{display:none}
+
 /* kaki: tanda pembuat */
 .bawah-kaki b{color:#fff;font-weight:700}
 .bawah-kaki a{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:3px}
+footer.kaki .i-bintang svg{fill:var(--bintang)}
+
+/* Konsep kunci: kartu sama tinggi, contoh konkret di kaki kartu */
+.kisi-konsep li{display:flex;flex-direction:column}
+.kisi-konsep li>p{margin-bottom:0}
+.kisi-konsep .spesimen{margin-top:auto;padding-top:14px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:baseline}
+.kisi-konsep .spesimen{border-top:1px dashed var(--garis);margin-top:14px}
+.kisi-konsep li>em+.spesimen,.kisi-konsep li>p+.spesimen{margin-top:auto}
+.kisi-konsep li>*:nth-last-child(2){margin-bottom:14px}
+.kisi-konsep .spesimen small{grid-row:span 2;font-size:11.5px;font-weight:700;color:var(--bintang-tua);white-space:nowrap}
+.kisi-konsep .spesimen span{font-size:13.5px;font-weight:600;color:var(--tinta);line-height:1.45;overflow-wrap:anywhere}
+.kisi-konsep .spesimen span.kode{font-family:var(--kode);font-size:12.5px;font-weight:500;letter-spacing:-.01em}
+.kisi-konsep .spesimen i{font-style:normal;font-size:12.5px;color:var(--tinta-3)}
+
+/* Anggapan keliru: ikon topik di ruang kosong kartu, kartu lebih ringkas */
+.kartu-mitos{min-height:176px}
+.kartu-mitos .depan{position:relative;overflow:hidden}
+.kartu-mitos .depan b{font-size:19px;line-height:1.3;letter-spacing:-.015em;max-width:90%;position:relative}
+.kartu-mitos .depan small{color:var(--keluar)}
+.kartu-mitos .depan em{display:inline-flex;align-items:center;gap:6px;color:var(--tinta-2);font-weight:600;position:relative}
+.kartu-mitos .depan em svg{width:14px;height:14px}
+.kartu-mitos .tanda-mitos{position:absolute;right:-10px;bottom:-12px;width:96px;height:96px;color:#E6EBF2;transition:transform .6s var(--lentur),color .3s}
+.kartu-mitos .tanda-mitos svg{width:100%;height:100%;stroke-width:1.1}
+.kartu-mitos:hover .tanda-mitos{transform:rotate(-8deg) scale(1.05);color:#D7DFEA}
+.kartu-mitos .belakang small{color:var(--bintang)}
+
+/* Contoh nyata: kotak kasus dengan rincian dan lini masa */
+.contoh-nyata{margin:22px 0 8px;padding:22px 24px;border:1px solid var(--garis);border-left:3px solid var(--bintang-tua);border-radius:var(--r);background:var(--putih)}
+.cn-kepala{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:8px}
+.cn-label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--bintang-tua)}
+.cn-label::before{content:"";width:10px;height:10px;background:currentColor;-webkit-mask:var(--bintang-svg) center/contain no-repeat;mask:var(--bintang-svg) center/contain no-repeat}
+.cn-kepala b{font-size:16.5px;letter-spacing:-.015em;color:var(--tinta)}
+.contoh-nyata>p{margin:0 0 12px}
+.cn-rincian{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.cn-rincian div{padding:12px 14px;border-radius:var(--r-kecil);background:var(--sorot);border:1px solid var(--garis-2)}
+.cn-rincian dt{font-size:12.5px;font-weight:700;color:var(--tinta-2);margin-bottom:4px}
+.cn-rincian dd{margin:0;font-size:14px;line-height:1.55;color:var(--tinta)}
+.prosa ol.cn-lini{list-style:none;padding:0;margin:14px 0;border-left:1px solid var(--garis)}
+.prosa ol.cn-lini li{position:relative;margin:0 0 10px;padding-left:18px;font-size:14.5px;line-height:1.55}
+.prosa ol.cn-lini li::before{content:"";position:absolute;left:-5px;top:6px;width:9px;height:9px;background:var(--bintang-tua);-webkit-mask:var(--bintang-svg) center/contain no-repeat;mask:var(--bintang-svg) center/contain no-repeat}
+.cn-lini b{display:inline-block;min-width:44px;font-variant-numeric:tabular-nums}
+.cn-sumber{font-size:12.5px!important;color:var(--tinta-3)!important;margin:6px 0 0!important}
+.contoh-nyata code{overflow-wrap:anywhere}
+@media (max-width:820px){.cn-rincian{grid-template-columns:minmax(0,1fr)}}
 
 /* Cek Wallet: pratinjau isi hasil sebelum pencarian */
 .pratinjau-hasil{padding:56px 0 72px}
@@ -1868,3 +1962,78 @@ table.data tbody tr:hover td:first-child{box-shadow:inset 2px 0 0 var(--masuk)}
 .pratinjau-hasil li p{margin:0;color:var(--tinta-2);font-size:14px;line-height:1.6}
 .pratinjau-hasil .bantu{margin-top:28px}
 @media (max-width:820px){.pratinjau-hasil ul{grid-template-columns:minmax(0,1fr)}}
+.kisi-konsep li{position:relative}
+.kisi-konsep .label-konsep{position:absolute;top:16px;right:18px;float:none;margin:0}
+.kisi-konsep li>b{padding-right:78px}
+.peraga::before{background:none}
+.peraga::after{opacity:.75;z-index:3}
+
+/* ---- Halaman audit pembaruan data ---- */
+.lencana-audit{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:3px 10px 3px 8px;border-radius:999px;background:var(--hijau-bg);color:var(--hijau);white-space:nowrap}
+.lencana-audit svg{width:13px;height:13px}
+.lencana-audit[data-s="sebagian"],.lencana-audit[data-s="dilewati"]{background:var(--kuning-bg);color:var(--kuning)}
+.lencana-audit[data-s="gagal"]{background:var(--merah-bg);color:var(--merah)}
+.lencana-audit[data-s="tidak diketahui"]{background:var(--garis-2);color:var(--tinta-2)}
+.audit-kepala{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr);gap:28px;align-items:center;padding:24px 28px;border:1px solid var(--garis);border-radius:var(--r-besar);background:var(--putih);margin-bottom:22px}
+.audit-status{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.audit-status b{font-size:19px;line-height:1.35;letter-spacing:-.015em;text-wrap:balance}
+.audit-angka{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;border-left:1px solid var(--garis)}
+.audit-angka div{padding:4px 18px;border-right:1px solid var(--garis-2)}
+.audit-angka div:last-child{border-right:0}
+.audit-angka dt{font-size:12.5px;color:var(--tinta-2);font-weight:600}
+.audit-angka dd{margin:4px 0 0;font-size:24px;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.alur-audit{list-style:none;margin:0;padding:0;counter-reset:aa;position:relative}
+.alur-audit::before{content:"";position:absolute;left:15px;top:18px;bottom:18px;width:1px;background:var(--garis)}
+.alur-audit li{counter-increment:aa;position:relative;padding:14px 0 14px 52px}
+.alur-audit li::before{content:counter(aa);position:absolute;left:0;top:12px;width:31px;height:31px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:750;background:var(--putih);border:1.5px solid var(--hijau);color:var(--hijau)}
+.alur-audit li[data-s="sebagian"]::before,.alur-audit li[data-s="dilewati"]::before{border-color:#C99A2E;color:var(--kuning)}
+.alur-audit li[data-s="gagal"]::before{border-color:var(--merah);color:var(--merah)}
+.aa-kepala{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.aa-kepala b{font-size:16px}
+.aa-kepala small{color:var(--tinta-3);font-size:12.5px;margin-left:auto}
+.aa-peran{margin:4px 0 0;color:var(--tinta-3);font-size:13.5px}
+.aa-ringkas{margin:6px 0 0;font-size:14.5px;color:var(--tinta)}
+.aa-log{margin-top:8px;font-size:13px}
+.aa-log summary{cursor:pointer;color:var(--tinta-2);font-weight:600}
+.aa-log ul{margin:8px 0 0;padding:10px 14px 10px 28px;background:var(--sorot);border:1px solid var(--garis-2);border-radius:var(--r-kecil);font-family:var(--kode);font-size:12px;line-height:1.6;color:var(--tinta-2);overflow-wrap:anywhere}
+ul.implikasi{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+ul.implikasi li{padding:18px 22px;border:1px solid var(--garis);border-left:3px solid var(--tinta-3);border-radius:var(--r);background:var(--putih)}
+ul.implikasi li[data-t="tinggi"]{border-left-color:var(--merah)}
+ul.implikasi li[data-t="sedang"]{border-left-color:#C99A2E}
+.tingkat-imp{font-size:12px;font-weight:700;color:var(--tinta-3)}
+li[data-t="tinggi"] .tingkat-imp{color:var(--merah)}
+li[data-t="sedang"] .tingkat-imp{color:var(--kuning)}
+ul.implikasi b{display:block;font-size:16px;margin:4px 0 10px;letter-spacing:-.01em}
+ul.implikasi dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0}
+ul.implikasi dt{font-size:12.5px;font-weight:700;color:var(--tinta-2);margin-bottom:3px}
+ul.implikasi dd{margin:0;font-size:14px;line-height:1.6;color:var(--tinta)}
+.batang-kuota{position:relative;min-width:170px;height:22px;border-radius:6px;background:var(--garis-2);overflow:hidden}
+.batang-kuota i{position:absolute;inset:0 auto 0 0;width:var(--p);background:#C8D6E8}
+.batang-kuota span{position:relative;display:block;padding:0 8px;font-size:12px;line-height:22px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--tinta)}
+.tanda-blokir{display:block;color:var(--merah);font-size:12px;font-weight:600}
+td[data-gagal="ya"]{color:var(--merah);font-weight:700}
+td small{color:var(--tinta-3);font-weight:500}
+.teks-galat{color:var(--merah);font-size:13px}
+tr[data-basi="ya"] td{background:#FFF8EA}
+ul.cakupan-dompet{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+ul.cakupan-dompet li{padding:14px 16px;border:1px solid var(--garis);border-radius:var(--r);background:var(--putih);display:grid;gap:4px}
+ul.cakupan-dompet b{font-size:15px}
+ul.cakupan-dompet span,ul.cakupan-dompet small{font-size:13px;color:var(--tinta-2)}
+.batang-cakupan{height:6px;border-radius:3px;background:var(--garis-2);overflow:hidden;margin:4px 0 2px}
+.batang-cakupan i{display:block;height:100%;width:var(--p);background:var(--lokal)}
+.riwayat-audit ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px}
+.riwayat-audit li{width:16px;height:28px;border-radius:3px;background:var(--hijau)}
+.riwayat-audit li[data-s="sebagian"]{background:#E0B04A}
+.riwayat-audit li[data-s="gagal"]{background:var(--merah)}
+.legenda-riwayat{display:flex;gap:18px;margin-top:12px;font-size:13px;color:var(--tinta-2)}
+.legenda-riwayat span{display:inline-flex;align-items:center;gap:6px}
+.legenda-riwayat i{width:10px;height:10px;border-radius:2px;background:var(--hijau)}
+.legenda-riwayat [data-s="sebagian"] i{background:#E0B04A}
+.legenda-riwayat [data-s="gagal"] i{background:var(--merah)}
+@media (max-width:900px){.audit-kepala{grid-template-columns:1fr}.audit-angka{grid-template-columns:repeat(2,minmax(0,1fr));border-left:0}.audit-angka div{padding:8px 0}ul.implikasi dl{grid-template-columns:1fr}}
+.meta-hal a{display:inline-flex;align-items:center;gap:6px;color:#BFDCFF}
+.meta-hal a:hover{color:#fff}
+.lencana-audit[data-s="kosong"]{background:var(--garis-2);color:var(--tinta-2)}
+.teks-redup{color:var(--tinta-3);font-size:13px}
+.bagian .judul-kecil{margin-top:32px}
+.riwayat-audit li[data-s="tidak diketahui"]{background:#C3CCD8}

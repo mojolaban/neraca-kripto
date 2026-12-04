@@ -389,11 +389,11 @@ export function alurModel(figura, N) {
     }
     S.p = S.p.filter((p) => p.t < 1);
     // label: hindari tumpang tindih dalam satu kolom, beri garis penunjuk bila label digeser
-    const jarak = Math.max(30, 34 * k);
+    const jarak = Math.max(40, 40 * k); // kotak label setinggi 34 px; sisakan celah
     kol.forEach((c) => {
       const L = c.map((n) => letak[n.id]).sort((a, b) => a.y - b.y);
       let akhir = -Infinity;
-      L.forEach((o) => { o.ly = Math.max(o.y + o.h / 2, akhir + jarak); akhir = o.ly; });
+      L.forEach((o) => { o.ly = Math.max(o.y + o.h / 2, akhir + jarak, 22); akhir = o.ly; });
       const lebih = akhir - (H - 14);
       if (lebih > 0) { let batas = H - 14; for (let j = L.length - 1; j >= 0; j--) { L[j].ly = Math.min(L[j].ly, batas); batas = L[j].ly - jarak; } }
     });
@@ -407,8 +407,11 @@ export function alurModel(figura, N) {
         ctx.beginPath(); ctx.moveTo(kiri ? x - lebar / 2 : x + lebar / 2, pusat); ctx.lineTo(lx + (kiri ? 4 : -4), ly); ctx.stroke();
       }
       const ukur = Math.max(10, 12 * k);
+      const baris2 = `${dolar(n.v)} · ${persen(n.v / total, 1)}`;
       ctx.font = `700 ${ukur}px Jakarta, system-ui`;
-      const lb = Math.max(ctx.measureText(n.n).width, ctx.measureText(`${dolar(n.v)} · ${persen(n.v / total, 1)}`).width * 0.95) + 12;
+      const l1 = ctx.measureText(n.n).width;
+      ctx.font = `600 ${Math.max(9, 11 * k)}px Jakarta, system-ui`;
+      const lb = Math.max(l1, ctx.measureText(baris2).width) + 14;
       kotak(ctx, kiri ? lx - lb + 6 : lx - 6, ly - 17, lb, 34, 6, "rgba(11,27,46,.78)");
       tulis(ctx, n.n, lx, ly - 7, { ukuran: ukur, tebal: 700, warna: WARNA.teks, rata: kiri ? "right" : "left" });
       tulis(ctx, `${dolar(n.v)} · ${persen(n.v / total, 1)}`, lx, ly + 9, { ukuran: Math.max(9, 11 * k), rata: kiri ? "right" : "left" });

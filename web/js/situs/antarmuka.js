@@ -70,11 +70,19 @@ export function ikon(nama, ukuran = 18) {
 }
 
 /** Lambang: monogram N dari dua pilar (masuk biru, keluar jingga) yang dihubungkan garis diagonal. */
-let nomorLambang = 0;
+// Lambang Rasi: rasi Gubuk Penceng (Crux, Bintang Pari), penunjuk arah selatan
+// bagi pelaut dan petani Nusantara. Empat bintang dihubungkan dua garis silang;
+// Gacrux di puncak berwarna emas.
+const bintang4 = (x, y, r) => `M${x} ${y - r}C${x + r * 0.16} ${y - r * 0.16} ${x + r * 0.16} ${y - r * 0.16} ${x + r} ${y}C${x + r * 0.16} ${y + r * 0.16} ${x + r * 0.16} ${y + r * 0.16} ${x} ${y + r}C${x - r * 0.16} ${y + r * 0.16} ${x - r * 0.16} ${y + r * 0.16} ${x - r} ${y}C${x - r * 0.16} ${y - r * 0.16} ${x - r * 0.16} ${y - r * 0.16} ${x} ${y - r}Z`;
 export function lambang() {
-  const n = ++nomorLambang;
   const t = document.createElement("template");
-  t.innerHTML = `<svg class="lambang" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ld${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14325A"/><stop offset="1" stop-color="#07152A"/></linearGradient><linearGradient id="lg${n}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2FC4AE"/><stop offset="1" stop-color="#4C9BFF"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#ld${n})"/><rect x=".5" y=".5" width="31" height="31" rx="8.5" fill="none" stroke="#fff" stroke-opacity=".12"/><path d="M16.4 4.5c-3.2 5.6 3.4 9.4 0 14.6-1.8 2.8-1.2 5.6.3 8.4" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1.3" stroke-dasharray="1.4 2.1" stroke-linecap="round"/><path d="M9.6 20.6 12.2 10.4M22.6 11 23.2 22.4M9.6 20.6 23.2 22.4" stroke="#9FC3EC" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/><path d="M9.6 20.6 22.6 11" stroke="url(#lg${n})" stroke-width="2.6" stroke-linecap="round"/><circle cx="12.2" cy="10.4" r="1.7" fill="#DCE9F8"/><circle cx="23.2" cy="22.4" r="1.7" fill="#DCE9F8"/><circle cx="9.6" cy="20.6" r="3.3" fill="#2FC4AE" stroke="#07152A" stroke-width="1.2"/><circle cx="22.6" cy="11" r="3.3" fill="#4C9BFF" stroke="#07152A" stroke-width="1.2"/></svg>`;
+  t.innerHTML = `<svg class="lambang" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0B1B2E"/><rect x=".5" y=".5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity=".14"/><path d="M16.6 6.4 14.8 25.4M7.6 15.4 24.4 13.4" stroke="#fff" stroke-opacity=".32" stroke-width="1"/><path d="${bintang4(16.6, 5.8, 3.4)}" fill="#F1C96B"/><path d="${bintang4(14.8, 26, 3.6)}" fill="#fff"/><path d="${bintang4(7.4, 15.4, 2.8)}" fill="#fff"/><path d="${bintang4(24.6, 13.4, 2.4)}" fill="#fff"/><circle cx="21" cy="20.4" r="1" fill="#fff" fill-opacity=".8"/></svg>`;
+  return t.content.firstChild;
+}
+/** Tanda kata "rasi": titik huruf i diganti bintang emas. */
+export function tandaKata() {
+  const t = document.createElement("template");
+  t.innerHTML = `<span class="nama-merek" aria-hidden="true">ras<span class="i-bintang">ı<svg viewBox="-1 -1 2 2"><path d="${bintang4(0, 0, 1)}"/></svg></span></span>`;
   return t.content.firstChild;
 }
 
@@ -90,12 +98,12 @@ const MENU = [
 function kepala(halaman) {
   const nav = el("nav", { class: "utama", "aria-label": "Halaman" },
     MENU.map(([id, href, teks]) => el("a", { href, "aria-current": id === halaman ? "page" : null }, teks)));
-  const status = el("a", { class: "pil-status", id: "pil-status", href: `${GITHUB}/actions`, rel: "noopener", "data-s": "netral", title: "Status pembaruan data di GitHub Actions" },
+  const status = el("a", { class: "pil-status", id: "pil-status", href: "audit.html", "data-s": "netral", title: "Audit pembaruan data: sumber, hasil, dan implikasinya" },
     el("span", { class: "titik" }), el("span", { class: "teks" }, "Memeriksa status data"));
   const tombolMenu = el("button", { class: "tombol-ikon tombol-menu", type: "button", "aria-label": "Buka menu", "aria-expanded": "false", "aria-controls": "laci" }, ikon("menu", 20));
   const h = el("header", { class: "kepala-situs", "data-gaya": "gelap" },
     el("div", { class: "wadah" },
-      el("a", { class: "merek", href: "./", "aria-label": "Lintas, beranda" }, lambang(), el("span", { class: "nama-merek" }, "Lintas", el("small", {}, "Arus kripto Indonesia"))),
+      el("a", { class: "merek", href: "./", "aria-label": "Rasi, beranda" }, lambang(), tandaKata()),
       nav,
       el("div", { class: "kanan-kepala" }, status,
         el("a", { class: "tombol-ikon tombol-github", href: GITHUB, rel: "noopener", "aria-label": "Source code di GitHub" }, ikon("github", 19)),
@@ -126,14 +134,14 @@ function kaki() {
   return el("footer", { class: "kaki" },
     el("div", { class: "wadah" },
       el("div", { class: "kisi-kaki" },
-        el("div", {}, el("a", { class: "merek", href: "./", "aria-label": "Lintas, beranda" }, lambang(), el("span", { class: "nama-merek" }, "Lintas", el("small", {}, "Arus kripto Indonesia"))),
+        el("div", {}, el("a", { class: "merek", href: "./", "aria-label": "Rasi, beranda" }, lambang(), tandaKata()),
           el("p", {}, "Alat kajian open-source untuk mendukung analisis Direktorat Jenderal Pajak. Situs ini bukan publikasi resmi pemerintah. Semua datanya berasal dari blockchain publik dan sumber terbuka, tanpa data wajib pajak.")),
         kol("Situs", [["Ringkasan", "./"], ["Analisis", "analisis.html"], ["Potensi pajak", "pajak.html"], ["Panduan dasar", "panduan.html"], ["Metodologi", "metodologi.html"], ["Cek Wallet", "jelajah.html"]]),
-        kol("Data", [["Katalog data terbuka", "data.html"], ["Semua unduhan", "./#data"], ["neraca.json", "data/neraca.json"], ["Estimasi tahunan (CSV)", "data/unduh/neraca-tahunan.csv"], ["Arus bulanan (arus.json)", "data/arus.json"], ["Registri label", "data/label/alamat.json"]]),
-        kol("Proyek", [["Source code", GITHUB], ["Status pembaruan data", "metodologi.html#pembaruan"], ["Status workflow", `${GITHUB}/actions`], ["Usulkan label wallet", "./#usul-label"], ["Lisensi MIT", `${GITHUB}/blob/main/LICENSE`]])),
+        kol("Data", [["Katalog data terbuka", "data.html"], ["Audit pembaruan data", "audit.html"], ["Semua unduhan", "./#data"], ["neraca.json", "data/neraca.json"], ["Estimasi tahunan (CSV)", "data/unduh/neraca-tahunan.csv"], ["Arus bulanan (arus.json)", "data/arus.json"], ["Registri label", "data/label/alamat.json"]]),
+        kol("Proyek", [["Source code", GITHUB], ["Jadwal pembaruan", "metodologi.html#pembaruan"], ["Status workflow", `${GITHUB}/actions`], ["Usulkan label wallet", "./#usul-label"], ["Lisensi MIT", `${GITHUB}/blob/main/LICENSE`]])),
       el("div", { class: "bawah-kaki" },
-        el("span", {}, "Dirancang dan dikembangkan oleh ", el("b", {}, "Jema"), ", pegawai Direktorat Jenderal Pajak."),
-        el("span", {}, "© 2026 Jema · ", el("a", { href: `${GITHUB}/blob/main/LICENSE`, rel: "noopener" }, "Lisensi MIT")))));
+        el("span", {}, "Dirancang dan dikembangkan oleh ", el("b", {}, "Yayan Puji R."), ", pegawai Direktorat Jenderal Pajak."),
+        el("span", {}, "© 2026 Yayan Puji R. · ", el("a", { href: `${GITHUB}/blob/main/LICENSE`, rel: "noopener" }, "Lisensi MIT")))));
 }
 
 // ---------------------------------------------------------------------------
@@ -293,8 +301,7 @@ export async function statusData(cadanganIso) {
 
 export function pasang({ halaman }) {
   requestAnimationFrame(() => pasangMuncul());
-  const kepalaKecil = document.querySelector(".pahlawan.kecil");
-  if (kepalaKecil) latarJaringan(kepalaKecil);
+  document.querySelectorAll(".pahlawan").forEach(latarBintang);
   import("./singkatan.js").then((m) => { m.pasangSingkatan(); setTimeout(() => m.pasangSingkatan(), 2500); setTimeout(() => m.pasangSingkatan(), 7000); }).catch(() => {});
   const [h, laci] = kepala(halaman);
   document.body.prepend(h, laci);
@@ -361,49 +368,62 @@ export function pasangMuncul(selektor = ".kisi-ikon > li, .kartu-guna > li, .tig
 
 // Latar jaringan di kepala halaman: simpul yang bergeser pelan dan paket yang berpindah antarsimpul.
 // Selaras dengan lambang (simpul teal dan biru yang terhubung melintasi batas).
-export function latarJaringan(wadah) {
-  if (!wadah || wadah.querySelector(".jaring-latar")) return;
+/**
+ * Latar hero: peta langit. Garis lintang dan bujur langit seperti planisfer,
+ * bintang kecil yang berkelip pelan, dan beberapa bintang terang. Statis bila
+ * pengguna memilih mengurangi gerakan.
+ */
+export function latarBintang(wadah) {
+  if (!wadah || wadah.querySelector(".langit-latar")) return;
   const kanvas = document.createElement("canvas");
-  kanvas.className = "jaring-latar";
+  kanvas.className = "langit-latar";
   kanvas.setAttribute("aria-hidden", "true");
   wadah.prepend(kanvas);
   const ctx = kanvas.getContext("2d");
   const diam = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let W = 0, H = 0, simpul = [], paket = [], jalan = true;
-  const acak = (a, b) => a + Math.random() * (b - a);
+  let W = 0, H = 0, bintang = [], terang = [], jalan = true, akhir = 0;
+  const prng = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const ukur = () => {
     const r = wadah.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
     W = r.width; H = r.height; kanvas.width = W * d; kanvas.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
-    const n = Math.round(Math.min(70, Math.max(24, (W * H) / 16000)));
-    simpul = Array.from({ length: n }, () => ({ x: acak(W * 0.35, W), y: acak(0, H), vx: acak(-0.12, 0.12), vy: acak(-0.08, 0.08), r: acak(1.2, 2.6), t: Math.random() < 0.5 ? 0 : 1 }));
+    const acak = prng(20201206);
+    const n = Math.round(Math.min(260, (W * H) / 4200));
+    bintang = Array.from({ length: n }, () => {
+      const x = acak() * W, y = acak() * H;
+      const redup = x < W * 0.45 ? 0.45 : 1;
+      return { x, y, r: 0.35 + acak() ** 3 * 1.1, a: (0.18 + acak() * 0.6) * redup, k: acak() < 0.18 ? 0.6 + acak() * 1.4 : 0, f: acak() * 6.28, emas: acak() < 0.07 };
+    });
+    terang = Array.from({ length: W > 900 ? 6 : 3 }, () => ({ x: W * (0.52 + acak() * 0.46), y: H * (0.08 + acak() * 0.8), r: 2.2 + acak() * 2.2, f: acak() * 6.28 }));
   };
-  const BATAS = 150;
-  const gambar = () => {
+  const kilau = (x, y, r, a) => {
+    ctx.globalAlpha = a; ctx.fillStyle = "#fff"; ctx.beginPath();
+    ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill();
+    ctx.globalAlpha = a * 0.25; ctx.beginPath(); ctx.arc(x, y, r * 0.9, 0, Math.PI * 2); ctx.fill();
+  };
+  const gambar = (t) => {
     ctx.clearRect(0, 0, W, H);
-    for (const s of simpul) {
-      if (!diam) { s.x += s.vx; s.y += s.vy; if (s.x < W * 0.3 || s.x > W) s.vx *= -1; if (s.y < 0 || s.y > H) s.vy *= -1; }
+    // planisfer: kutub di bawah kanan, lingkar lintang dan garis bujur
+    const kx = W * 0.74, ky = H * 1.75, R = Math.max(W, H);
+    ctx.lineWidth = 1; ctx.strokeStyle = "rgba(190,210,235,.07)";
+    for (let i = 1; i <= 6; i++) { ctx.beginPath(); ctx.arc(kx, ky, R * (0.55 + i * 0.16), Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); }
+    for (let i = 0; i <= 12; i++) { const s = Math.PI * (1.08 + i * 0.07); ctx.beginPath(); ctx.moveTo(kx + Math.cos(s) * R * 0.6, ky + Math.sin(s) * R * 0.6); ctx.lineTo(kx + Math.cos(s) * R * 1.6, ky + Math.sin(s) * R * 1.6); ctx.stroke(); }
+    // skala derajat di satu lingkar
+    const rs = R * 1.03; ctx.strokeStyle = "rgba(241,201,107,.22)";
+    for (let i = 0; i <= 90; i++) { const s = Math.PI * (1.1 + i * 0.0088), p = i % 5 === 0 ? 7 : 3.5; ctx.beginPath(); ctx.moveTo(kx + Math.cos(s) * rs, ky + Math.sin(s) * rs); ctx.lineTo(kx + Math.cos(s) * (rs + p), ky + Math.sin(s) * (rs + p)); ctx.stroke(); }
+    for (const b of bintang) {
+      const a = b.k && !diam ? b.a * (0.55 + 0.45 * Math.sin(t * b.k + b.f)) : b.a;
+      ctx.globalAlpha = a; ctx.fillStyle = b.emas ? "#F1C96B" : "#DCE7F5";
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
     }
-    for (let i = 0; i < simpul.length; i++) for (let j = i + 1; j < simpul.length; j++) {
-      const a = simpul[i], b = simpul[j], d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (d < BATAS) { ctx.strokeStyle = `rgba(143,194,255,${0.16 * (1 - d / BATAS)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
-    }
-    for (const s of simpul) { ctx.fillStyle = s.t ? "rgba(76,155,255,.75)" : "rgba(47,196,174,.75)"; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); }
-    if (!diam) {
-      if (paket.length < 6 && Math.random() < 0.04) {
-        const a = simpul[Math.floor(Math.random() * simpul.length)];
-        const b = simpul.filter((x) => x !== a && Math.hypot(a.x - x.x, a.y - x.y) < BATAS).sort(() => Math.random() - 0.5)[0];
-        if (b) paket.push({ a, b, t: 0 });
-      }
-      paket = paket.filter((p) => (p.t += 0.012) < 1);
-      for (const p of paket) {
-        const x = p.a.x + (p.b.x - p.a.x) * p.t, y = p.a.y + (p.b.y - p.a.y) * p.t;
-        ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill();
-      }
-    }
+    for (const b of terang) kilau(b.x, b.y, b.r * (diam ? 1 : 0.85 + 0.15 * Math.sin(t * 0.7 + b.f)), 0.55);
+    ctx.globalAlpha = 1;
   };
-  const putar = () => { if (jalan && !document.hidden) gambar(); if (!diam) requestAnimationFrame(putar); };
-  ukur(); gambar();
-  new ResizeObserver(() => { ukur(); gambar(); }).observe(wadah);
+  const putar = (ms) => {
+    if (jalan && !document.hidden && ms - akhir > 60) { akhir = ms; gambar(ms / 1000); }
+    requestAnimationFrame(putar);
+  };
+  ukur(); gambar(0);
+  new ResizeObserver(() => { ukur(); gambar(performance.now() / 1000); }).observe(wadah);
   new IntersectionObserver(([e]) => { jalan = e.isIntersecting; }).observe(wadah);
   if (!diam) requestAnimationFrame(putar);
 }
