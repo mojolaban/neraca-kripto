@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Panduan dasar kripto | Neraca Kripto Indonesia</title>
+<title>Panduan dasar kripto · Lintas</title>
 <meta name="description" content="Pengantar singkat aset kripto bagi pembaca awam: blockchain, wallet, exchange, stablecoin, DeFi, serta kaitannya dengan perpajakan, anti pencucian uang, sistem pembayaran, dan pengawasan keuangan di Indonesia.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0B1B2E">
@@ -89,6 +89,7 @@
           <li><b>Maker, taker, dan market maker</b><p>Maker memasang order dengan harga tertentu yang menunggu di order book, sehingga menambah likuiditas. Taker mengambil order yang sudah ada, misalnya lewat tombol beli atau jual instan. Market maker adalah pihak, biasanya perusahaan khusus, yang terus memasang order beli dan jual agar selisih harga sempit.</p><em>Exchange sering memberi biaya maker lebih rendah daripada taker. Transfer besar dan rutin antara exchange dan market maker bisa tampak seperti arus lintas negara.</em></li>
           <li><b>Hot wallet dan cold wallet</b><p>Hot wallet terhubung ke internet dan dipakai melayani penarikan sehari-hari. Cold wallet disimpan offline untuk simpanan besar. Di Indonesia, pedagang paling banyak menyimpan sendiri 30% aset kripto konsumen, dan dari bagian itu sedikitnya 70% harus offline, sehingga hot wallet paling banyak memegang 30% × 30% = 9% dari total.</p><em>Hot wallet exchange lokal adalah titik awal penelusuran situs ini, karena arus keluar dan masuk nasabah melewatinya.</em></li>
           <li><b>UTXO dan model akun</b><p>Bitcoin mencatat kepingan koin yang belum dibelanjakan (UTXO); setiap transaksi menghabiskan kepingan lama dan membuat kepingan baru, termasuk kembalian. Ethereum dan TRON mencatat saldo per alamat seperti rekening.</p><em>Pada Bitcoin, alamat yang dibelanjakan bersama dalam satu transaksi dianggap milik pemilik yang sama. Heuristik ini dipakai untuk menemukan wallet exchange tambahan.</em></li>
+          <li><b>DAO (Decentralized Autonomous Organization)</b><p>Organisasi yang aturan, kas, dan keputusannya dijalankan smart contract. Pemegang token tata kelola memberi suara atas proposal, dan kontrak membayar dari kas setelah proposal lolos.</p><em>Pembayaran DAO selalu tercatat on-chain, tetapi status hukum dan subjek pajaknya belum diatur khusus di Indonesia.</em></li>
           <li><b>Mixer</b><p>Layanan yang mencampur dana dari banyak pengguna agar asal dan tujuan dana sulit dilacak. Penjelasan lebih lengkap tersedia di halaman Potensi pajak.</p><em>Transfer dengan mixer berlabel dipisahkan sebagai arus dengan protokol.</em></li>
         </ul>
       </section>
@@ -104,6 +105,7 @@
           <li><a href="#nilai"><b>Dari kode menjadi rupiah</b><span>Bagaimana harga terbentuk dan dari mana nilainya</span></a></li>
           <li><a href="#siklus"><b>Siklus hidup token</b><span>Mint, ICO, airdrop, staking, slashing, wrapping, fork, burn</span></a></li>
           <li><a href="#nft"><b>NFT</b><span>Apa yang sebenarnya dimiliki pembeli</span></a></li>
+          <li><a href="#dao"><b>DAO</b><span>Organisasi yang dijalankan smart contract, voting token, dan kaitannya dengan pajak</span></a></li>
           <li><a href="#kategori"><b>Kategori token</b><span>Menurut fungsi, lembaga internasional, hukum Indonesia, dan pajak</span></a></li>
           <li><a href="pajak.html#ramp"><b>Lanjutan: jalur dana</b><span>On-ramp, off-ramp, dan pengaburan jejak di halaman Potensi pajak</span></a></li>
         </ol>
@@ -136,7 +138,15 @@
         <p>NFT (non-fungible token) adalah token yang masing-masing unik, sehingga satu NFT tidak bisa ditukar setara dengan NFT lain seperti satu rupiah ditukar dengan satu rupiah. Peraga berikut menelusuri satu NFT dari dibuat sampai dijual kembali.</p>
         <figure class="peraga" id="peraga-nft" aria-label="Animasi alur NFT"></figure>
 
-        <h3 id="kategori">8. Kategori token</h3>
+        <h3 id="dao">8. DAO: organisasi yang dijalankan smart contract</h3>
+        <p><strong>DAO (Decentralized Autonomous Organization)</strong> adalah organisasi yang aturan, kas, dan cara mengambil keputusannya ditulis dalam smart contract. Tidak ada direksi yang menandatangani pembayaran. Pemegang token tata kelola memberi suara, dan kontrak menjalankan hasilnya. Contoh yang dikenal antara lain Uniswap, Arbitrum, dan MakerDAO (kini Sky). DAO pertama yang terkenal, The DAO, diretas pada 2016; perdebatan cara menanganinya membelah Ethereum menjadi Ethereum dan Ethereum Classic.</p>
+        <figure class="peraga" id="peraga-dao" aria-label="Animasi cara kerja DAO"></figure>
+        <div class="dua-catatan">
+          <div><span class="lencana-ikon" data-ikon="timbang"></span><p><strong>Status hukum.</strong> Di Indonesia belum ada bentuk hukum khusus untuk DAO, sehingga pertanyaan siapa yang bertanggung jawab dan siapa subjek pajaknya masih terbuka. Beberapa yurisdiksi menyediakan bungkus hukum, misalnya DAO LLC di negara bagian Wyoming (Amerika Serikat) dan di Kepulauan Marshall.</p></div>
+          <div><span class="lencana-ikon" data-ikon="pajak"></span><p><strong>Kaitan dengan pajak.</strong> Bagi penerima, hibah, gaji kontributor, airdrop, dan imbalan delegasi dari DAO merupakan tambahan kemampuan ekonomis, termasuk yang berasal dari luar Indonesia. Penjualan token tata kelola lewat pedagang dalam negeri dipungut PPh final. Karena semua pembayaran DAO tercatat on-chain, penelusuran berangkat dari alamat kas DAO ke wallet penerima.</p></div>
+        </div>
+
+        <h3 id="kategori">9. Kategori token</h3>
         <p>Token bisa dikelompokkan dari beberapa sudut pandang. Menurut fungsinya, kategori menentukan cara menilai dan risikonya. Menurut lembaga dan aturan, kategori menentukan siapa yang mengawasi, data apa yang tersedia, dan pajak apa yang berlaku.</p>
         <div id="kategori-token"></div>
       </section>

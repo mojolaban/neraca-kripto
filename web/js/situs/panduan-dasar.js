@@ -112,7 +112,7 @@ const KELOMPOK_KONSEP = {
   "Dasar": ["Alamat", "Wallet", "Private key dan seed phrase", "On-chain dan off-chain", "Block explorer", "Hot wallet dan cold wallet"],
   "Pelaku": ["Exchange terpusat (CEX)", "Exchange terdesentralisasi (DEX)", "KYC dan travel rule", "Maker, taker, dan market maker"],
   "Aset": ["Token dan smart contract", "Stablecoin", "NFT"],
-  "Jaringan": ["Gas fee", "Mining dan staking", "DeFi", "Bridge", "UTXO dan model akun"],
+  "Jaringan": ["Gas fee", "Mining dan staking", "DeFi", "Bridge", "UTXO dan model akun", "DAO"],
   "Risiko": ["Mixer"],
 };
 
@@ -380,7 +380,7 @@ export function peragaPencatatan(figura) {
       kotak(ctx, tx.x - 70 * kk, tx.y - 60 * kk, 140 * kk, 120 * kk, 12, "#12263F", "rgba(255,255,255,.2)");
       tulis(ctx, "Transaksi", tx.x, tx.y - 42 * kk, { ukuran: u, tebal: 700, warna: "#fff" });
       tulis(ctx, "input → output", tx.x, tx.y - 22 * kk, { ukuran: kecil, warna: WARNA.teks2 });
-      tulis(ctx, "Input milik Alice", W * 0.14, H * 0.18, { ukuran: kecil, warna: WARNA.teks2 });
+      tulis(ctx, "Input milik Andi", W * 0.14, H * 0.18, { ukuran: kecil, warna: WARNA.teks2 });
       const masuk = [[0.5, H * 0.35], [0.3, H * 0.62]];
       masuk.forEach(([v, y]) => { if (f > 0.62) { keping(W * 0.14, y, `${v} BTC`, "rgba(245,197,66,.25)"); tulis(ctx, "terpakai", W * 0.14, y + 24 * kk, { ukuran: kecil, warna: WARNA.teks2 }); } });
       masuk.forEach(([v, y], i) => {
@@ -389,7 +389,7 @@ export function peragaPencatatan(figura) {
       });
       if (f > 0.5) {
         const v = Math.min(1, (f - 0.5) / 0.45);
-        const keluar = [["0,6 BTC → Bob", H * 0.25, WARNA.fiat], ["0,19 BTC kembalian", H * 0.5, WARNA.kripto], ["0,01 biaya", H * 0.75, WARNA.ungu]];
+        const keluar = [["0,6 BTC → Budi", H * 0.25, WARNA.fiat], ["0,19 BTC kembalian", H * 0.5, WARNA.kripto], ["0,01 biaya", H * 0.75, WARNA.ungu]];
         keluar.forEach(([teks, y], i) => {
           const p = cair({ x: tx.x + 40 * kk, y: tx.y }, { x: W * 0.84, y }, v);
           ctx.globalAlpha = v; kotak(ctx, p.x - 66 * kk, p.y - 15 * kk, 132 * kk, 30 * kk, 15 * kk, keluar[i][2]); tulis(ctx, teks, p.x, p.y, { ukuran: kecil, tebal: 800, warna: "#0B1B2E" }); ctx.globalAlpha = 1;
@@ -397,7 +397,7 @@ export function peragaPencatatan(figura) {
       }
       tulis(ctx, "Kepingan lama habis dipakai; kepingan baru dibuat", W / 2, H * 0.94, { ukuran: u, tebal: 700, warna: WARNA.kuning });
     } else if (S.id === "akun") {
-      const baris = [["Alice", 1.0, 0.39, 7, 8], ["Bob", 0.2, 0.8, 3, 3]];
+      const baris = [["Andi", 1.0, 0.39, 7, 8], ["Budi", 0.2, 0.8, 3, 3]];
       const x0 = W * 0.18, y0 = H * 0.22, lw = W * 0.64, rh = 48 * kk;
       kotak(ctx, x0, y0 - 34 * kk, lw, 34 * kk + rh * 2 + 8, 10, "#12263F", "rgba(255,255,255,.2)");
       ["Alamat", "Saldo ETH", "Nonce"].forEach((h, i) => tulis(ctx, h, x0 + lw * (0.15 + i * 0.35), y0 - 16 * kk, { ukuran: kecil, warna: WARNA.teks2, tebal: 700 }));
@@ -410,14 +410,14 @@ export function peragaPencatatan(figura) {
       });
       const p = cair({ x: x0 + lw * 0.5, y: y0 + rh / 2 }, { x: x0 + lw * 0.5, y: y0 + rh * 1.5 }, Math.min(1, f * 1.3));
       if (f < 0.95) { bulatan(ctx, p.x + 60 * kk, p.y, 7 * kk, WARNA.kuning); }
-      tulis(ctx, "Alice mengirim 0,6 ETH ke Bob (biaya 0,01 ETH)", W / 2, H * 0.78, { ukuran: u, warna: WARNA.teks });
+      tulis(ctx, "Andi mengirim 0,6 ETH ke Budi (biaya 0,01 ETH)", W / 2, H * 0.78, { ukuran: u, warna: WARNA.teks });
       tulis(ctx, "Saldo dikurangi dan ditambah; nonce pengirim naik satu", W / 2, H * 0.92, { ukuran: u, tebal: 700, warna: WARNA.kuning });
     } else if (S.id === "token") {
       const k0 = { x: W * 0.5, y: H * 0.46 };
       kotak(ctx, k0.x - 150 * kk, k0.y - 90 * kk, 300 * kk, 170 * kk, 12, "#12263F", WARNA.ungu);
       tulis(ctx, "Kontrak USDT", k0.x, k0.y - 70 * kk, { ukuran: u, tebal: 700, warna: "#fff" });
       tulis(ctx, "balanceOf (daftar saldo)", k0.x, k0.y - 50 * kk, { ukuran: kecil, warna: WARNA.teks2 });
-      const rows = [["0xAlice…", 500, 400], ["0xBob…", 20, 120], ["0xLain…", 9000, 9000]];
+      const rows = [["0xAndi…", 500, 400], ["0xBudi…", 20, 120], ["0xLain…", 9000, 9000]];
       rows.forEach(([n, a, b], i) => {
         const y = k0.y - 22 * kk + i * 30 * kk;
         tulis(ctx, n, k0.x - 100 * kk, y, { ukuran: kecil, rata: "left", warna: WARNA.teks });
@@ -426,9 +426,9 @@ export function peragaPencatatan(figura) {
       });
       const dompetA = { x: W * 0.12, y: H * 0.46 };
       bulatan(ctx, dompetA.x, dompetA.y, 18 * kk, "#0E2238", WARNA.kripto, 2);
-      tulis(ctx, "Wallet Alice", dompetA.x, dompetA.y + 32 * kk, { ukuran: kecil, warna: WARNA.teks });
+      tulis(ctx, "Wallet Andi", dompetA.x, dompetA.y + 32 * kk, { ukuran: kecil, warna: WARNA.teks });
       const pang = cair({ x: dompetA.x + 20 * kk, y: dompetA.y }, { x: k0.x - 150 * kk, y: k0.y }, Math.min(1, f * 2));
-      kotak(ctx, pang.x - 46 * kk, pang.y - 11 * kk, 92 * kk, 22 * kk, 5, WARNA.kripto); tulis(ctx, "transfer(Bob,100)", pang.x, pang.y, { ukuran: Math.max(8.5, 9.5 * k), tebal: 700, warna: "#0B1B2E" });
+      kotak(ctx, pang.x - 46 * kk, pang.y - 11 * kk, 92 * kk, 22 * kk, 5, WARNA.kripto); tulis(ctx, "transfer(Budi,100)", pang.x, pang.y, { ukuran: Math.max(8.5, 9.5 * k), tebal: 700, warna: "#0B1B2E" });
       if (f > 0.7) {
         const e = cair({ x: k0.x + 150 * kk, y: k0.y }, { x: W * 0.88, y: k0.y }, Math.min(1, (f - 0.7) / 0.3));
         kotak(ctx, e.x - 50 * kk, e.y - 12 * kk, 100 * kk, 24 * kk, 6, WARNA.kuning); tulis(ctx, "event Transfer", e.x, e.y, { ukuran: Math.max(9, 10 * k), tebal: 800, warna: "#0B1B2E" });
@@ -455,3 +455,107 @@ export function peragaPencatatan(figura) {
   }, { rasio: (w, p) => (p ? 0.5 : w < 700 ? 0.68 : 0.42), tinggiMaya: 420, figura, lebarMin: 640 });
 }
 
+
+// ---------------------------------------------------------------------------
+// 8. Animasi: cara kerja DAO (Decentralized Autonomous Organization)
+
+const ALUR_DAO = [
+  { j: "Token tata kelola dibagikan", t: "DAO adalah organisasi yang aturannya ditulis dalam smart contract. Hak suara diwakili token tata kelola (governance token) yang dibagikan kepada pendiri, kontributor, dan pengguna, atau dijual ke publik. Makin banyak token, makin besar bobot suara.",
+    jejak: "On-chain: saldo token tata kelola setiap alamat.", pajak: "Token yang diterima tanpa membeli, misalnya lewat airdrop, merupakan tambahan kemampuan ekonomis bagi penerimanya." },
+  { j: "Proposal diajukan", t: "Anggota yang memenuhi syarat mengajukan proposal, misalnya membayar hibah 50.000 USDC dari kas DAO kepada tim pengembang. Isi proposal sudah berupa perintah yang siap dijalankan smart contract.",
+    jejak: "On-chain: transaksi pengajuan proposal di kontrak governor.", pajak: "Belum ada pajak; baru rencana pengeluaran kas." },
+  { j: "Pemungutan suara", t: "Pemegang token memberi suara setuju atau tolak selama masa voting. Proposal lolos bila suara setuju lebih banyak dan jumlah suara mencapai kuorum. Pemegang token juga bisa mendelegasikan suaranya kepada pihak lain.",
+    jejak: "On-chain: setiap suara tercatat beserta alamat dan bobotnya.", pajak: "Imbalan yang diterima delegasi atau validator atas jasanya merupakan penghasilan." },
+  { j: "Masa tunggu (timelock)", t: "Proposal yang lolos tidak langsung dijalankan. Kontrak timelock menahannya beberapa jam atau hari, sehingga anggota yang tidak setuju sempat keluar dan kesalahan sempat dicegah.",
+    jejak: "On-chain: antrean eksekusi di kontrak timelock.", pajak: "Tidak ada peristiwa pajak." },
+  { j: "Kas DAO membayar", t: "Setelah masa tunggu, siapa pun dapat memicu eksekusi. Kontrak kas (treasury) mengirim 50.000 USDC ke wallet penerima tanpa persetujuan direksi, bank, atau notaris, karena aturannya sudah dijalankan kode.",
+    jejak: "On-chain: transfer dari treasury ke penerima, lengkap dengan txid.", pajak: "Hibah, gaji kontributor, atau imbalan dalam token merupakan penghasilan bagi penerima, walaupun pembayarnya tidak berbadan hukum di Indonesia." },
+  { j: "Penerima mencairkan", t: "Penerima menukar USDC atau token tata kelola ke rupiah, misalnya lewat pedagang dalam negeri. Di sinilah jejak on-chain DAO bertemu sistem keuangan yang diawasi.",
+    jejak: "On-chain sampai deposit ke exchange; off-chain setelahnya.", pajak: "Penjualan lewat pedagang dalam negeri dipungut PPh final. Status DAO sendiri sebagai subjek pajak belum diatur khusus di Indonesia." },
+];
+
+export function peragaDao(figura) {
+  const isi = bingkai(figura, { judul: "Cara kerja DAO" });
+  const kanvas = el("canvas", { class: "peraga-kanvas", role: "img", "aria-label": "Animasi pembagian token tata kelola, proposal, voting, timelock, pembayaran kas, dan pencairan" });
+  const kartu = el("div", { class: "peraga-kartu-wadah", "aria-live": "polite" });
+  const S = { i: 0, t: 0 };
+  const tulisK = () => { const x = ALUR_DAO[S.i]; kartu.replaceChildren(kartuLangkah({ judul: `${S.i + 1}. ${x.j}`, teks: x.t, jejak: x.jejak, pajak: x.pajak })); };
+  const pm = pemutar({ jumlah: ALUR_DAO.length, ubah: (i) => { S.i = i; S.t = 0; tulisK(); } });
+  isi.append(el("div", { class: "peraga-badan" }, el("div", { class: "peraga-layar" }, kanvas), el("div", { class: "peraga-samping satu nft-samping" }, pm.akar, kartu)));
+  pm.pasangKunci(figura);
+  tulisK();
+  const cair = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  const ANGGOTA = [["Rina", 0.30], ["Budi", 0.22], ["Sari", 0.18], ["Andi", 0.16], ["Dewi", 0.14]];
+  const SUARA = [1, 1, 0, 1, 0]; // setuju = 1
+  panggung(kanvas, (s, dt) => {
+    const { ctx, W, H, k } = s;
+    S.t += dt;
+    if (pm.S.jalan && S.t > 6.5 / pm.S.cepat) pm.maju();
+    ctx.clearRect(0, 0, W, H);
+    const kk = Math.max(0.72, k), u = Math.max(10.5, 12.5 * k), kecil = Math.max(9.5, 10.5 * k);
+    const f = kurangi() ? 1 : lembut(Math.min(1, S.t / 3));
+    // anggota di kiri
+    const ax = W * 0.1;
+    const posA = ANGGOTA.map((_, i) => ({ x: ax, y: H * (0.16 + i * 0.16) }));
+    ANGGOTA.forEach(([n, p], i) => {
+      const q = posA[i];
+      const pilih = S.i >= 2 ? SUARA[i] : null;
+      bulatan(ctx, q.x, q.y, 13 * kk, "#12263F", pilih == null ? WARNA.garis : pilih ? WARNA.fiat : WARNA.keluar, 2);
+      tulis(ctx, n[0], q.x, q.y, { ukuran: u, tebal: 800, warna: "#fff" });
+      const lw = 70 * kk * p / 0.3 * (S.i === 0 ? f : 1);
+      kotak(ctx, q.x + 20 * kk, q.y - 5 * kk, lw, 10 * kk, 4, WARNA.ungu);
+      tulis(ctx, `${n} · ${Math.round(p * 100)}%`, q.x + 22 * kk, q.y + 15 * kk, { ukuran: kecil, rata: "left", warna: WARNA.teks2 });
+    });
+    tulis(ctx, "Pemegang token tata kelola", ax - 10 * kk, H * 0.05, { ukuran: kecil, tebal: 700, rata: "left", warna: WARNA.teks });
+    // kontrak governor + treasury di tengah
+    const g = { x: W * 0.5, y: H * 0.3 }, tr = { x: W * 0.5, y: H * 0.74 };
+    const aktifG = S.i >= 1 && S.i <= 3;
+    kotak(ctx, g.x - 95 * kk, g.y - 55 * kk, 190 * kk, 110 * kk, 12, aktifG ? "#1B3558" : "#12263F", WARNA.ungu);
+    tulis(ctx, "Kontrak governor", g.x, g.y - 38 * kk, { ukuran: u, tebal: 700, warna: "#fff" });
+    kotak(ctx, tr.x - 95 * kk, tr.y - 34 * kk, 190 * kk, 68 * kk, 12, S.i >= 4 ? "#1B3558" : "#12263F", WARNA.kripto);
+    tulis(ctx, "Kas DAO (treasury)", tr.x, tr.y - 14 * kk, { ukuran: u, tebal: 700, warna: "#fff" });
+    const saldo = S.i < 4 ? 1_250_000 : 1_250_000 - 50_000 * (S.i === 4 ? f : 1);
+    tulis(ctx, `${Math.round(saldo).toLocaleString("id-ID")} USDC`, tr.x, tr.y + 10 * kk, { ukuran: u, tebal: 800, warna: WARNA.kripto });
+    if (S.i >= 1) {
+      const a = S.i === 1 ? f : 1;
+      ctx.globalAlpha = a;
+      kotak(ctx, g.x - 80 * kk, g.y - 22 * kk, 160 * kk, 30 * kk, 7, "#0E2238", "rgba(255,255,255,.2)");
+      tulis(ctx, "Proposal #42: hibah 50.000 USDC", g.x, g.y - 7 * kk, { ukuran: kecil, tebal: 700, warna: WARNA.kuning });
+      ctx.globalAlpha = 1;
+    }
+    if (S.i >= 2) {
+      const v = S.i === 2 ? f : 1, setuju = 0.30 + 0.22 + 0.16, tolak = 0.18 + 0.14;
+      const bx = g.x - 80 * kk, bw = 160 * kk, by = g.y + 18 * kk;
+      kotak(ctx, bx, by, bw, 9 * kk, 4, "rgba(255,255,255,.08)");
+      kotak(ctx, bx, by, bw * setuju * v, 9 * kk, 4, WARNA.fiat);
+      kotak(ctx, bx + bw * setuju * v, by, bw * tolak * v, 9 * kk, 4, WARNA.keluar);
+      ctx.strokeStyle = "#fff"; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(bx + bw * 0.4, by - 4 * kk); ctx.lineTo(bx + bw * 0.4, by + 13 * kk); ctx.stroke(); ctx.setLineDash([]);
+      tulis(ctx, `Setuju ${Math.round(setuju * 100 * v)}% · Tolak ${Math.round(tolak * 100 * v)}% · kuorum 40%`, g.x, by + 24 * kk, { ukuran: kecil, warna: WARNA.teks });
+      if (S.i === 2) posA.forEach((q, i) => { const t = Math.min(1, Math.max(0, f * 1.5 - i * 0.1)); if (t > 0 && t < 1) bulatan(ctx, cair(q, g, t).x, cair(q, g, t).y, 4 * kk, SUARA[i] ? WARNA.fiat : WARNA.keluar); });
+    }
+    if (S.i === 3) {
+      const jam = { x: g.x + 130 * kk, y: g.y };
+      bulatan(ctx, jam.x, jam.y, 22 * kk, "#0E2238", WARNA.kuning, 2);
+      const sudut = -Math.PI / 2 + f * Math.PI * 2;
+      ctx.strokeStyle = WARNA.kuning; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(jam.x, jam.y); ctx.lineTo(jam.x + Math.cos(sudut) * 15 * kk, jam.y + Math.sin(sudut) * 15 * kk); ctx.stroke();
+      tulis(ctx, `timelock ${Math.round(48 * (1 - f))} jam`, jam.x, jam.y + 36 * kk, { ukuran: kecil, tebal: 700, warna: WARNA.kuning });
+    }
+    // garis governor -> treasury
+    ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = S.i >= 4 ? WARNA.kuning : WARNA.garis; ctx.beginPath(); ctx.moveTo(g.x, g.y + 55 * kk); ctx.lineTo(tr.x, tr.y - 34 * kk); ctx.stroke(); ctx.restore();
+    // penerima dan exchange di kanan
+    const p = { x: W * 0.84, y: H * 0.74 }, ex = { x: W * 0.84, y: H * 0.3 };
+    bulatan(ctx, p.x, p.y, 16 * kk, "#0E2238", S.i >= 4 ? WARNA.fiat : WARNA.garis, 2);
+    tulis(ctx, "Wallet penerima", p.x, p.y + 30 * kk, { ukuran: kecil, warna: WARNA.teks });
+    kotak(ctx, ex.x - 60 * kk, ex.y - 20 * kk, 120 * kk, 40 * kk, 10, S.i === 5 ? "#1B3558" : "#12263F", S.i === 5 ? WARNA.fiat : WARNA.garis);
+    tulis(ctx, "Pedagang dalam negeri", ex.x, ex.y - 4 * kk, { ukuran: kecil, tebal: 700, warna: "#fff" });
+    tulis(ctx, "rupiah", ex.x, ex.y + 10 * kk, { ukuran: kecil, warna: WARNA.teks2 });
+    const keping = (q, teks, w) => { bulatan(ctx, q.x, q.y, 11 * kk, w); tulis(ctx, teks, q.x, q.y + 0.5, { ukuran: Math.max(8.5, 9 * kk), tebal: 800, warna: "#0B1B2E" }); };
+    if (S.i === 4) keping(cair({ x: tr.x + 95 * kk, y: tr.y }, { x: p.x - 16 * kk, y: p.y }, f), "USDC", WARNA.kripto);
+    if (S.i === 5) {
+      keping(cair({ x: p.x, y: p.y - 16 * kk }, { x: ex.x, y: ex.y + 20 * kk }, Math.min(1, f * 1.3)), "USDC", WARNA.kripto);
+      if (f > 0.8) tulis(ctx, "PPh final dipungut pedagang", ex.x, ex.y - 34 * kk, { ukuran: kecil, tebal: 700, warna: WARNA.kuning });
+    }
+    const ket = ["Bobot suara mengikuti jumlah token", "Proposal berisi perintah yang siap dijalankan", "Suara tercatat terbuka di blockchain", "Waktu untuk keberatan dan keluar", "Kode membayar, tanpa direksi atau bank", "Jejak on-chain bertemu sistem keuangan"][S.i];
+    tulis(ctx, ket, W / 2, H * 0.97, { ukuran: u, tebal: 700, warna: WARNA.kuning });
+  }, { rasio: (w, p) => (p ? 0.5 : w < 700 ? 0.7 : 0.56), tinggiMaya: 520, figura, lebarMin: 640 });
+}
