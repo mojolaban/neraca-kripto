@@ -510,6 +510,7 @@ test("audit: status tahap, penyedia gabungan, dan implikasi bagi estimasi", asyn
   assert.deepEqual(etherscan.rantai, ["Ethereum", "Polygon", "Arbitrum"]);
   const teks = a.implikasi.map((i) => i.apa).join(" | ");
   assert.match(teks, /TronGrid menolak/);
+  assert.ok(a.implikasi.find((i) => /TronGrid menolak/.test(i.apa)).tingkat === "sedang", "tanpa penyedia pengganti untuk TRON");
   assert.match(teks, /Sampling counterparty untuk TRON dilewati/);
   assert.match(teks, /40 dari 100 wallet/);
   assert.match(teks, /Kuota harian TronGrid hampir habis/);
