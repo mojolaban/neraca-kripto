@@ -1,12 +1,12 @@
 kunci,nama,jenis,yurisdiksi,masuk_usd,keluar_usd
-"asing:binance","Binance","asing","GLOBAL",1078515779.57,33453777.52
+"asing:binance","Binance","asing","GLOBAL",1103719868.64,33453777.52
 "id:reku","Reku (Rekeningku)","id","ID",0.00,5199771.65
 "protokol:jembatan","jembatan","protokol","—",0.00,1312427.24
 "protokol:phishing","phishing","protokol","—",0.00,1203645.73
 "id:tokocrypto","Tokocrypto","id","ID",0.00,652238.80
-"asing:bitget","Bitget","asing","SC",0.00,351341.43
+"asing:bitget","Bitget","asing","SC",0.00,628675.04
+"asing:okx","OKX","asing","SC",292231.70,0.00
 "asing:zipmex","Zipmex (grup)","asing","TH",139997.00,0.00
-"asing:okx","OKX","asing","SC",92231.70,0.00
 "id:triv","Triv","id","ID",0.00,83732.46
 "asing:htx","HTX (Huobi)","asing","SC",42897.83,0.00
 "asing:bitfinex","Bitfinex","asing","VG",33101.11,0.00
