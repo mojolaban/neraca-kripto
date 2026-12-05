@@ -185,28 +185,30 @@
           </div>
           <div class="panel isi ungkap">
             <h3>Apakah minat mengikuti transaksi?</h3>
-            <p class="bantu">Minat pencarian hanya berguna bila naik-turunnya sejalan dengan aktivitas sungguhan. Ujinya dilakukan per bulan: perubahan minat pencarian exchange lokal dibandingkan dengan perubahan nilai transfer on-chain wallet exchange lokal yang dicatat situs ini, lalu dicek ulang dengan nilai transaksi bulanan yang diumumkan OJK setiap Rapat Dewan Komisioner.</p>
+            <p class="bantu">Data minat pencarian baru layak dipakai kalau naik-turunnya mengikuti kegiatan yang sebenarnya. Karena itu, setiap bulan kami membandingkan dua hal: seberapa sering orang di Indonesia mencari nama exchange lokal di Google, dan seberapa besar kripto yang keluar-masuk wallet exchange lokal. Hasilnya lalu dicocokkan dengan nilai transaksi bulanan yang diumumkan OJK.</p>
+            <div class="baca-mudah" id="baca-mudah" aria-live="polite"></div>
             <div class="hasil-uji" id="hasil-uji"></div>
             <div class="kisi-uji">
               <figure class="fig-uji">
-                <figcaption><b>Minat dan aktivitas, per bulan</b><span>Indeks, median = 100, skala logaritma</span></figcaption>
+                <figcaption><b>Minat pencarian dan kegiatan exchange, tiap bulan</b><span>Garis disetarakan: bulan biasa = 100</span></figcaption>
                 <div class="legenda" id="legenda-indeks"></div>
                 <div class="grafik" id="grafik-indeks"></div>
+                <p class="bantu kecil">Yang perlu dilihat adalah apakah garis-garis itu naik dan turun pada bulan yang sama, bukan seberapa tinggi garisnya.</p>
               </figure>
               <figure class="fig-uji">
-                <figcaption><b>Siapa yang mendahului?</b><span>Korelasi perubahan bulanan pada tiap jeda</span></figcaption>
+                <figcaption><b>Mana yang bergerak lebih dulu?</b><span>Makin tinggi batang, makin searah pada jarak bulan itu</span></figcaption>
                 <div class="grafik" id="grafik-lag"></div>
                 <p class="bantu kecil" id="ket-lag"></p>
               </figure>
             </div>
             <p class="wawasan kecil" id="wawasan-validasi"></p>
             <details class="akordeon kecil-akordeon" id="apa-korelasi">
-              <summary>Mengapa bukan korelasi Pearson tahunan? <span class="panah" data-ikon="panah"></span></summary>
+              <summary>Cara pengujiannya <span class="panah" data-ikon="panah"></span></summary>
               <div class="isi-akordeon">
-                <p>Versi sebelumnya membandingkan rata-rata minat dan nilai transaksi OJK per tahun dengan korelasi Pearson. Cara itu hanya punya enam titik, sangat dipengaruhi satu tahun ekstrem seperti 2021, dan menggelembung karena kedua deret sama-sama naik-turun mengikuti harga kripto.</p>
-                <p>Uji yang sekarang dipakai: (1) data bulanan, sehingga titiknya puluhan; (2) yang dibandingkan adalah perubahan dari bulan ke bulan, bukan tingkatnya, agar tren bersama tidak ikut terhitung; (3) korelasi peringkat Spearman (ρ), yang tidak terpengaruh nilai ekstrem; (4) korelasi parsial yang mengeluarkan pengaruh perubahan harga BTC; (5) interval kepercayaan 90% dari block bootstrap, yang mempertahankan ketergantungan antarbulan.</p>
-                <p>Pembanding resmi: sejak Januari 2025 OJK mengumumkan nilai transaksi aset kripto per bulan. Angka itu dicatat di buku pedagang, sebagian besar di luar rantai, jadi tingkatnya tidak sebanding dengan transfer on-chain. Yang dibandingkan hanya perubahannya. Pada grafik, titik emas diselaraskan ke garis on-chain pada bulan yang sama agar naik-turunnya mudah dibandingkan; nilai rupiah aslinya muncul saat kursor diarahkan.</p>
-                <p>Batasannya: nilai on-chain hanya mencakup wallet exchange lokal yang sudah dikenali, dan cakupan itu bertambah dari waktu ke waktu. Korelasi juga tidak membuktikan sebab-akibat. Minat pencarian tetap dipakai hanya untuk membaca arah, bukan untuk menaksir nilai rupiah.</p>
+                <p>Membandingkan rata-rata minat dan nilai transaksi per tahun memang sederhana, tetapi hanya menghasilkan beberapa titik. Hasilnya mudah dibelokkan oleh satu tahun yang luar biasa, seperti 2021, dan tampak lebih kuat dari kenyataan karena keduanya sama-sama naik ketika harga kripto naik.</p>
+                <p>Karena itu pengujian di sini memakai lima langkah. Pertama, data bulanan, sehingga ada puluhan titik. Kedua, yang dibandingkan adalah perubahan dari bulan ke bulan, bukan besarnya, supaya kenaikan bersama dalam jangka panjang tidak ikut terhitung. Ketiga, korelasi peringkat Spearman (ρ), yang tidak mudah terpengaruh satu bulan yang ekstrem. Keempat, korelasi parsial, yaitu menghitung ulang setelah pengaruh perubahan harga BTC disisihkan. Kelima, rentang keyakinan 90% dari block bootstrap, yaitu mengacak ulang data dalam potongan tiga bulan sebanyak seribu kali agar kaitan antarbulan tetap terjaga.</p>
+                <p>OJK mengumumkan nilai transaksi aset kripto per bulan sejak Januari 2025. Angka itu berasal dari pembukuan exchange, yang sebagian besar tidak tercatat di blockchain, sehingga besarnya tidak bisa disamakan dengan transfer on-chain; yang dibandingkan hanya naik-turunnya. Di grafik, titik emas digeser ke ketinggian garis on-chain agar arahnya mudah dibandingkan; nilai rupiah aslinya muncul saat kursor diarahkan ke titik itu.</p>
+                <p>Batasannya: transfer on-chain hanya mencakup wallet exchange lokal yang sudah dikenali, dan jumlahnya bertambah dari waktu ke waktu. Kecocokan juga tidak membuktikan sebab-akibat. Minat pencarian dipakai untuk membaca arah, bukan untuk menaksir nilai rupiah.</p>
               </div>
             </details>
           </div>

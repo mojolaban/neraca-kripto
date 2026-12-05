@@ -50,7 +50,7 @@ const SISI = [
   ["wallet", "dex", "kripto", 26], ["dex", "wallet", "kripto", 26],
   ["wallet", "bridge", "kripto", 26], ["bridge", "ln", "kripto", 36],
   ["wallet", "mixer", "kripto", 40], ["mixer", "wallet", "kripto", 40], ["mixer", "ln", "kripto", 40],
-  ["wallet", "p2p", "kripto", 30], ["ln", "p2p", "kripto", -40], ["p2p", "bank", "fiat", 40],
+  ["wallet", "p2p", "kripto", 30], ["p2p", "wallet", "kripto", 30], ["ln", "p2p", "kripto", -40], ["p2p", "bank", "fiat", 40], ["bank", "p2p", "fiat", 40],
   ["wallet", "merchant", "kripto", -70], ["merchant", "lokal", "kripto", 80],
   ["ln", "bankln", "fiat", 30], ["bankln", "bank", "fiat", -200],
 ].map(([a, b, jenis, lengkung]) => ({ a, b, jenis, lengkung, id: `${a}-${b}` }));
@@ -85,6 +85,11 @@ const RUTE = [
     L("wallet-merchant", "Pembeli membayar", "Pembeli mengirim kripto dari wallet-nya ke alamat pembayaran penjual.", "Transfer on-chain ke alamat yang sering dipublikasikan penjual.", "Penjualan barang atau jasa tetap objek PPN dan PPh."),
     L("merchant-lokal", "Penjual mencairkan", "Penjual mengumpulkan pembayaran lalu menyetornya ke exchange lokal.", "Pola banyak setoran kecil masuk, satu setoran besar keluar.", "Peredaran usaha dihitung dari nilai kripto saat diterima."),
     L("lokal-bank", "Jadi rupiah", "Kripto dijual dan rupiahnya ditarik ke rekening usaha.", "Bukti pungut dan mutasi bank.", "PPh 22 final 0,21% atas penjualan kripto, di luar pajak atas penjualan barangnya.")] },
+  { id: "upah-usdt", tingkat: 2, nama: "Upah dari luar negeri dalam USDT", ringkas: "Pekerja lepas atau penjual jasa dibayar klien luar negeri dengan stablecoin, lalu menjualnya kepada pembeli lokal.", langkah: [
+    L("ln-wallet", "Klien membayar", "Klien di luar negeri membayar jasa dengan USDT, langsung dari akun exchange-nya ke wallet pekerja.", "Transfer on-chain dari wallet exchange luar negeri; faktur atau kontrak jasa di sisi pekerja.", "Imbalan jasa adalah penghasilan biasa (tarif Pasal 17), bukan PPh final."),
+    N("wallet", "Ditahan sebagai dolar", "Sebagian USDT disimpan sebagai tabungan dolar, sebagian dijual saat butuh rupiah.", "Saldo USDT terlihat di blockchain tanpa nama pemilik.", "Saldo akhir tahun dicantumkan sebagai harta."),
+    L("wallet-p2p", "Dijual ke pembeli lokal", "USDT dijual kepada pembeli di Indonesia secara P2P, tanpa melewati exchange lokal.", "Transfer USDT ke alamat pembeli; tidak ada bukti pungut.", "Selisih kurs saat dijual juga penghasilan."),
+    L("p2p-bank", "Rupiah diterima", "Pembeli mentransfer rupiah ke rekening pekerja.", "Mutasi masuk berulang dari pengirim yang berbeda-beda.", "Tanpa pemotong maupun pemungut; seluruhnya dilaporkan sendiri di SPT.")] },
   { id: "memutar", tingkat: 3, nama: "Memutar lewat wallet dan P2P", ringkas: "Satu hop tambahan lewat wallet pribadi, lalu keluar lewat P2P agar tidak kembali ke exchange lokal.", langkah: [
     L("bank-lokal", "Setor rupiah", "Rupiah masuk ke exchange lokal dan dibelikan kripto.", "Mutasi bank dan KYC.", "Belum ada pajak."),
     L("lokal-wallet", "Ke wallet pribadi", "Kripto ditarik ke wallet pribadi. Hash penarikannya tersimpan di exchange.", "Hash penarikan menjadi kunci pemadanan.", "Pemindahan bukan penjualan."),
@@ -108,6 +113,11 @@ const RUTE = [
     N("dex", "Menghasilkan imbalan", "Protokol membayar bunga, reward, atau token baru secara berkala.", "Setiap pembayaran reward tercatat on-chain.", "Imbalan adalah penghasilan yang tidak dipotong final; dilaporkan sendiri."),
     L("dex-wallet", "Ditarik kembali", "Pokok dan imbalan ditarik ke wallet.", "Transfer dari kontrak ke wallet.", "Keuntungan dihitung saat diterima atau dijual."),
     L("wallet-lokal", "Dicairkan", "Dikirim kembali ke exchange lokal untuk dijual.", "Setoran on-chain ke exchange lokal.", "PPh 22 final 0,21% saat dijual.")] },
+  { id: "judol", tingkat: 4, nama: "Dana judi daring dibawa ke luar negeri", ringkas: "Setoran pemain dikumpulkan lewat QRIS dan rekening penampung, ditukar ke USDT oleh broker OTC, lalu dikirim ke luar negeri.", langkah: [
+    L("bank-p2p", "Setoran ke rekening penampung", "Pemain menyetor lewat QRIS merchant fiktif atau rekening hasil jual beli. PPATK mencatat 88,6% frekuensi setoran judi daring triwulan I 2026 memakai QRIS.", "Mutasi bank dan data merchant QRIS; laporan transaksi mencurigakan ke PPATK.", "Penghasilan bandar dari mana pun asalnya tetap objek PPh (UU PPh Pasal 4 ayat 1)."),
+    L("p2p-wallet", "Ditukar ke USDT", "Broker OTC menerima rupiah di rekening penampung dan mengirim USDT, biasanya di jaringan TRON.", "Transfer USDT dari wallet broker yang melayani banyak klien; pola volume besar dan berulang.", "Tanpa pemungut. Broker OTC sendiri menjalankan usaha yang penghasilannya wajib dilaporkan."),
+    L("wallet-ln", "Dikirim ke luar negeri", "USDT dikirim ke exchange atau wallet pengelola di luar negeri. PPATK menyebut sekitar Rp28 triliun dana judi daring 2024 keluar dengan cara ini.", "Transfer on-chain yang bisa dikenali heuristik deposit address; data travel rule bila lewat exchange.", "Indikasi tindak pidana asal; DJP berkoordinasi dengan PPATK dan penegak hukum."),
+    L("ln-bankln", "Dicairkan di luar negeri", "USDT dijual dan dananya ditarik ke rekening di luar negeri.", "Catatan exchange luar negeri; permintaan informasi atau CARF.", "Pemulihan aset lewat UU 8/2010; pajaknya dapat ditetapkan atas aset yang dirampas.")] },
   { id: "mixer", tingkat: 4, nama: "Mixer sebelum keluar", ringkas: "Hubungan antara wallet asal dan tujuan diputus dengan mixer sebelum dana dikirim ke luar negeri.", langkah: [
     L("lokal-wallet", "Ke wallet pribadi", "Kripto ditarik dari exchange lokal.", "Hash penarikan.", "Bukan penjualan."),
     L("wallet-mixer", "Masuk mixer", "Dana disetor ke kontrak mixer dalam pecahan standar.", "Setoran ke kontrak mixer terlihat jelas dan bisa ditandai.", "Tidak mengubah kewajiban pajak; menjadi indikator risiko."),
@@ -272,10 +282,13 @@ const TEKNIK = [
   { id: "peel", tingkat: 1, nama: "Peel chain", sulit: 2, kerja: "Saldo besar dipindah berantai dari alamat ke alamat. Di setiap langkah sedikit dana dikupas ke tujuan lain.", terlihat: "Rantainya panjang tetapi teratur. Setiap kupasan yang berakhir di exchange membuka peluang permintaan data KYC.", telusur: "Ikuti saldo terbesar di setiap hop; tandai kupasan yang masuk ke deposit address exchange." },
   { id: "swap", tingkat: 2, nama: "Swap di DEX", sulit: 2, kerja: "Satu token ditukar dengan token lain di bursa terdesentralisasi tanpa KYC, sehingga jenis aset yang ditelusuri berubah.", terlihat: "Swap tercatat lengkap: alamat, pool, jumlah masuk dan keluar.", telusur: "Baca log event swap di kontrak pool untuk menyambung jejak dari token lama ke token baru." },
   { id: "hop", tingkat: 2, nama: "Chain-hopping", sulit: 3, kerja: "Dana dipindah ke blockchain lain lewat bridge, misalnya dari Ethereum ke TRON, sering sekalian ditukar asetnya.", terlihat: "Bridge mencatat setoran di chain asal dan penarikan di chain tujuan.", telusur: "Cocokkan nilai dan waktu setoran–penarikan bridge lintas chain; beberapa bridge menyimpan ID transfer." },
-  { id: "mixer", tingkat: 3, nama: "Mixer", sulit: 4, kerja: "Dana dari banyak pengirim masuk ke satu kolam, diaduk, lalu keluar ke alamat baru dengan jeda acak.", terlihat: "Alamat yang menyetor ke mixer dan alamat yang menarik darinya. Penarikan tak lama setelah setoran dengan nominal sama tetap bisa dicocokkan.", telusur: "Analisis waktu dan nominal, kebiasaan biaya gas, dan perilaku setelah penarikan. Hasilnya probabilistik." },
+  { id: "mixer", tingkat: 3, nama: "Mixer", sulit: 4, kerja: "Dana dari banyak pengirim masuk ke satu kolam, diaduk, lalu keluar ke alamat baru dengan jeda acak. Contoh paling dikenal di Ethereum adalah Tornado Cash. Sanksi AS atasnya dicabut Maret 2025 setelah pengadilan banding memutus kontrak pintarnya tidak dapat disanksi, tetapi salah satu pendirinya dinyatakan bersalah pada Agustus 2025 atas persekongkolan menjalankan usaha pengiriman uang tanpa izin.", terlihat: "Alamat yang menyetor ke mixer dan alamat yang menarik darinya. Penarikan tak lama setelah setoran dengan nominal sama tetap bisa dicocokkan.", telusur: "Analisis waktu dan nominal, kebiasaan biaya gas, dan perilaku setelah penarikan. Hasilnya probabilistik." },
   { id: "coinjoin", tingkat: 3, nama: "CoinJoin", sulit: 4, kerja: "Beberapa pengguna menggabungkan input dalam satu transaksi Bitcoin dan menerima output bernilai sama.", terlihat: "Pola output bernilai sama sangat khas, sehingga transaksinya mudah ditandai. Output kembalian sering membuka kembali jejak.", telusur: "Tandai transaksi CoinJoin, lalu ikuti output kembalian dan penggabungan output di transaksi berikutnya." },
   { id: "privasi", tingkat: 4, nama: "Privacy coin", sulit: 5, kerja: "Aset seperti Monero menyembunyikan pengirim, penerima, dan nilai transaksi secara bawaan.", terlihat: "Hampir tidak ada di blockchain-nya. Yang terlihat hanya titik masuk dan keluar di exchange yang memperdagangkannya.", telusur: "Fokus pada on-ramp dan off-ramp: exchange yang menukar Monero dengan aset lain menyimpan KYC dan riwayat penukaran." },
   { id: "nominee", tingkat: 4, nama: "Akun pinjam nama", sulit: 4, kerja: "Akun exchange dibuka memakai identitas orang lain, sehingga KYC menunjuk ke orang yang salah.", terlihat: "Banyak akun berbeda menarik ke alamat yang sama, atau memakai perangkat dan rekening bank yang sama.", telusur: "Analisis jaringan akun bersama exchange dan OJK: alamat penarikan, perangkat, dan rekening yang dipakai bersama." },
+  { id: "qris", tingkat: 2, nama: "Merchant fiktif dan rekening penampung", sulit: 3, kerja: "Uang dikumpulkan lewat QRIS milik usaha fiktif atau rekening hasil jual beli, lalu dipindah ke rekening penampung sebelum ditukar ke kripto. Pola ini dilaporkan PPATK pada setoran judi daring.", terlihat: "Banyak pembayaran kecil ke merchant yang usahanya tidak jelas, lalu dana mengalir ke satu rekening yang sama.", telusur: "Data merchant QRIS dan mutasi rekening dari bank; cocokkan waktu pemindahan ke rekening penampung dengan pembelian kripto di exchange atau OTC." },
+  { id: "otc", tingkat: 3, nama: "Broker OTC dan jasa penjamin", sulit: 4, kerja: "Broker menerima rupiah atau uang tunai di satu tempat dan mengirim USDT di tempat lain, sering diiklankan lewat grup Telegram dengan platform penjamin sebagai escrow. Chainalysis memperkirakan jaringan pencucian berbahasa Tionghoa saja memproses US$16,1 miliar pada 2025.", terlihat: "Dua jejak yang terpisah: mutasi rekening penampung dan transfer USDT dari wallet broker ke banyak penerima.", telusur: "Kelompokkan wallet broker dari volume dan lawan transaksinya, lalu cocokkan waktu dan nominal transfer USDT dengan mutasi rekening penampung." },
+  { id: "penerus", tingkat: 4, nama: "Exchange penerus dan token pengganti", sulit: 3, kerja: "Saat exchange disanksi atau disita, operatornya membuka exchange baru dan memindahkan saldo nasabah lewat token lain. Garantex, misalnya, dilanjutkan oleh Grinex, dan saldo nasabah dipindah lewat stablecoin rubel A7A5.", terlihat: "Pemindahan dari wallet exchange lama ke wallet penerus tercatat on-chain, kadang dimulai beberapa minggu sebelum penindakan.", telusur: "Ikuti wallet panas exchange lama ke penerusnya. Daftar sanksi OFAC, Inggris, dan Uni Eropa memberi titik awal alamat." },
   { id: "lapisan", tingkat: 4, nama: "Lapisan gabungan", sulit: 5, kerja: "Beberapa teknik dirangkai: pecah ke banyak alamat, swap, bridge, mixer, lalu masuk exchange luar negeri.", terlihat: "Setiap lapisan meninggalkan jejaknya sendiri. Makin banyak lapisan, makin banyak titik yang bisa dicocokkan.", telusur: "Telusuri per lapisan dengan teknik masing-masing, lalu gabungkan dengan data off-chain di titik masuk dan keluar." },
 ];
 const WARNA_ASAL = ["#4C9BFF", "#E46A2E", "#2FC4AE", "#D08ACB", "#F5C542"];
@@ -434,6 +447,60 @@ export function peragaPengaburan(figura) {
       const t = f(3.5);
       akun.forEach((a, i) => { const u = Math.min(1, Math.max(0, t * 1.4 - i * 0.08)); partikel(ctx, { x: a.x + 55 * k + (w.x - a.x - 55 * k) * u, y: a.y + (w.y - a.y) * u }, WARNA.kripto, 1, 2.6); });
       lbl("Pemersatu: alamat penarikan, perangkat, dan rekening bank yang sama", 500 * k, H - 14);
+    } else if (id === "qris") {
+      const sempit = W < 560, X = (d, m) => (sempit ? m * W : d * k);
+      const pemain = Array.from({ length: 6 }, (_, i) => ({ x: X(90, 0.06), y: H * (0.14 + i * 0.13) }));
+      const qw = X(120, 0.2), tw = X(156, 0.27), ew = X(140, 0.25);
+      const qr = [0.22, 0.47, 0.72].map((v) => ({ x: X(330, 0.27), y: H * v }));
+      const tampung = { x: X(600, 0.57), y: H * 0.47 }, ex = { x: X(870, 0.86), y: H * 0.47 };
+      pemain.forEach((p) => bulatan(ctx, p.x, p.y, 6 * k + 2, "#22344B", WARNA.garis));
+      qr.forEach((q, i) => { kotak(ctx, q.x - qw / 2, q.y - 24 * k - 6, qw, 48 * k + 12, 8, "rgba(255,255,255,.05)", "rgba(255,255,255,.35)"); lbl(["Toko A", "Toko B", "Toko C"][i], q.x, q.y - 7, { warna: WARNA.teks }); lbl("QRIS", q.x, q.y + 9); });
+      kotak(ctx, tampung.x - tw / 2, tampung.y - 26 * k - 8, tw, 52 * k + 16, 10, "rgba(69,196,160,.1)", "rgba(69,196,160,.55)");
+      lbl(sempit ? "Penampung" : "Rekening penampung", tampung.x, tampung.y - 7, { warna: WARNA.teks }); lbl(sempit ? "nama lain" : "atas nama orang lain", tampung.x, tampung.y + 10);
+      kotak(ctx, ex.x - ew / 2, ex.y - 26 * k - 8, ew, 52 * k + 16, 10, "rgba(228,106,46,.1)", "rgba(228,106,46,.55)");
+      lbl(sempit ? "Exchange/OTC" : "Exchange atau OTC", ex.x, ex.y - 7, { warna: WARNA.teks }); lbl("rupiah → USDT", ex.x, ex.y + 10);
+      lbl("Pemain", pemain[0].x, 16, { rata: sempit ? "left" : "center" }); lbl(sempit ? "Merchant" : "Merchant fiktif", qr[0].x, 16);
+      const t = f(5);
+      pemain.forEach((p, i) => { const q = qr[i % 3], u = Math.min(1, Math.max(0, t * 2.4 - (i % 3) * 0.12)); if (u > 0 && u < 1) partikel(ctx, { x: p.x + (q.x - qw / 2 - p.x) * u, y: p.y + (q.y - p.y) * u }, WARNA.fiat, 1, 2.4); });
+      qr.forEach((q) => { const u = Math.min(1, Math.max(0, (t - 0.42) * 3)); if (u > 0 && u < 1) partikel(ctx, { x: q.x + qw / 2 + (tampung.x - tw / 2 - q.x - qw / 2) * u, y: q.y + (tampung.y - q.y) * u }, WARNA.fiat, 1, 3); });
+      if (t > 0.76) partikel(ctx, { x: tampung.x + tw / 2 + (ex.x - ew / 2 - tampung.x - tw / 2) * lembut((t - 0.76) / 0.24), y: tampung.y }, WARNA.kripto, 1, 4.2);
+      lbl(sempit ? "Jejaknya di data merchant dan mutasi bank" : "Jejaknya ada di data merchant dan mutasi bank, sebelum menyentuh blockchain", W / 2, H - 14);
+    } else if (id === "otc") {
+      const sempit = W < 560, X = (d, m) => (sempit ? m * W : d * k);
+      const kiri = Array.from({ length: 4 }, (_, i) => ({ x: X(100, 0.06), y: H * (0.2 + i * 0.18) }));
+      const kanan = Array.from({ length: 4 }, (_, i) => ({ x: X(900, 0.94), y: H * (0.2 + i * 0.18) }));
+      const rek = { x: X(330, 0.3), y: H * 0.47 }, brk = { x: X(640, 0.66), y: H * 0.47 }, rw = X(150, 0.3);
+      kiri.forEach((p) => bulatan(ctx, p.x, p.y, 7 * k + 2, "#22344B", WARNA.garis));
+      kanan.forEach((p) => bulatan(ctx, p.x, p.y, 7 * k + 2, "#2A3B52", "rgba(255,255,255,.4)"));
+      kotak(ctx, rek.x - rw / 2, rek.y - 26 * k - 8, rw, 52 * k + 16, 10, "rgba(69,196,160,.1)", "rgba(69,196,160,.55)");
+      lbl(sempit ? "Penampung" : "Rekening penampung", rek.x, rek.y - 7, { warna: WARNA.teks }); lbl("jejak di bank", rek.x, rek.y + 10);
+      bulatan(ctx, brk.x, brk.y, 24 * k + 4, "rgba(228,106,46,.15)", "rgba(228,106,46,.7)");
+      lbl(sempit ? "Broker" : "Wallet broker", brk.x, brk.y + 30 * k + 16, { warna: WARNA.teks }); lbl(sempit ? "blockchain" : "jejak di blockchain", brk.x, brk.y + 30 * k + 32);
+      ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.beginPath(); ctx.moveTo(rek.x + rw / 2, rek.y); ctx.lineTo(brk.x - 24 * k - 4, brk.y); ctx.stroke(); ctx.restore();
+      lbl(sempit ? "escrow" : "Penjamin (escrow)", (rek.x + rw / 2 + brk.x) / 2, rek.y - 26 * k - 20);
+      const yk = kiri[3].y + 7 * k + 16;
+      lbl(sempit ? "Rupiah" : "Pengirim rupiah", kiri[0].x, yk, { rata: sempit ? "left" : "center" }); lbl(sempit ? "USDT" : "Penerima USDT", kanan[0].x, yk, { rata: sempit ? "right" : "center" });
+      const t = f(4.5);
+      kiri.forEach((p, i) => { const u = Math.min(1, Math.max(0, t * 2.2 - i * 0.08)); if (u > 0 && u < 1) partikel(ctx, { x: p.x + (rek.x - rw / 2 - p.x) * u, y: p.y + (rek.y - p.y) * u }, WARNA.fiat, 1, 2.6); });
+      kanan.forEach((p, i) => { const u = Math.min(1, Math.max(0, (t - 0.5) * 2.2 - i * 0.08)); if (u > 0 && u < 1) partikel(ctx, { x: brk.x + (p.x - brk.x) * u, y: brk.y + (p.y - brk.y) * u }, WARNA.kripto, 1, 2.6); });
+      lbl(sempit ? "Dipadankan lewat waktu dan nominal" : "Tidak ada satu transaksi pun yang menghubungkan kedua sisi. Pemadannya lewat waktu dan nominal.", W / 2, H - 14);
+    } else if (id === "penerus") {
+      const sempit = W < 560, X = (d, m) => (sempit ? m * W : d * k), bw = X(180, 0.3);
+      const lama = { x: X(170, 0.16), y: H * 0.45 }, token = { x: X(500, 0.5), y: H * 0.45 }, baru = { x: X(830, 0.84), y: H * 0.45 };
+      kotak(ctx, lama.x - bw / 2, lama.y - 32 * k - 8, bw, 64 * k + 16, 10, "rgba(255,90,110,.08)", "rgba(255,90,110,.55)");
+      ctx.strokeStyle = "rgba(255,90,110,.45)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(lama.x - bw / 2 + 8, lama.y + 32 * k + 2); ctx.lineTo(lama.x + bw / 2 - 8, lama.y - 32 * k - 2); ctx.stroke();
+      lbl(sempit ? "Exchange lama" : "Exchange lama", lama.x, lama.y - 8, { warna: WARNA.teks }); lbl(sempit ? "disita" : "disanksi dan disita", lama.x, lama.y + 10);
+      bulatan(ctx, token.x, token.y, 30 * k + 4, "rgba(208,138,203,.12)", "rgba(208,138,203,.6)");
+      lbl("Token pengganti", token.x, token.y + 30 * k + 18, { warna: WARNA.teks }); lbl("saldo dikonversi", token.x, token.y + 30 * k + 34);
+      kotak(ctx, baru.x - bw / 2, baru.y - 32 * k - 8, bw, 64 * k + 16, 10, "rgba(76,155,255,.1)", "rgba(76,155,255,.55)");
+      lbl(sempit ? "Penerus" : "Exchange penerus", baru.x, baru.y - 8, { warna: WARNA.teks }); lbl(sempit ? "domain baru" : "nama dan domain baru", baru.x, baru.y + 10);
+      const t = f(5), x1 = lama.x + bw / 2, x2 = token.x - 30 * k - 4, x3 = token.x + 30 * k + 4, x4 = baru.x - bw / 2;
+      for (let j = 0; j < 5; j++) {
+        const u = (t + j * 0.2) % 1, y = lama.y + (j - 2) * 6 * k;
+        const q = u < 0.5 ? { x: x1 + (x2 - x1) * (u / 0.5), y } : { x: x3 + (x4 - x3) * ((u - 0.5) / 0.5), y };
+        partikel(ctx, q, u < 0.5 ? WARNA.kripto : WARNA.ungu, 1, 2.6);
+      }
+      lbl(sempit ? "Perpindahannya tercatat on-chain" : "Perpindahan wallet lama ke wallet baru tercatat on-chain", W / 2, H - 14);
     } else {
       const tahap = ["Pecah", "Swap", "Bridge", "Mixer", "Exchange LN"], wTahap = [WARNA.kripto, WARNA.ungu, WARNA.fiat, "#9FB0C4", WARNA.keluar];
       const x = (i) => (100 + i * 200) * k, y = H * 0.42;

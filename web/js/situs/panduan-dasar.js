@@ -218,7 +218,7 @@ export function ekosistemSro(wadah) {
 // ---------------------------------------------------------------------------
 // 6. Animasi: perjalanan rupiah dan aset kripto melewati pelaku pasar
 //
-// Empat skenario (beli, jual, tarik ke luar, setor dari luar). Kanvas dibagi tiga
+// Tujuh skenario (beli, jual, tarik ke luar, setor dari luar, kirim stablecoin, P2P luar negeri, pasar gelap). Kanvas dibagi tiga
 // jalur yang dipisahkan menurut jenis arus: order dan laporan, rupiah, dan aset
 // kripto. Kolom menunjukkan pelaku. Hanya bagian kanan jalur aset kripto yang
 // on-chain; sisanya pembukuan internal yang tidak terlihat publik.
@@ -236,6 +236,8 @@ const SIMPUL_SRO = {
   kust: { kol: 3, jalur: 2, n: "Wallet kustodian", s: "minimal 70% aset" },
   pribadi: { kol: 4, jalur: 2, baris: 0, n: "Wallet pribadi", s: "nasabah pegang kunci" },
   luar: { kol: 4, jalur: 2, baris: 1, n: "Exchange luar negeri", s: "di luar pengawasan OJK" },
+  obl: { kol: 4, jalur: 0, n: "Platform luar negeri", s: "order book dan pasar P2P" },
+  p2p: { kol: 4, jalur: 1, n: "Penjual P2P", s: "rekening perorangan" },
 };
 const KOLOM_SRO = ["Nasabah", "Pedagang (PAKD)", "Bursa dan kliring", "Kustodian", "Di luar sistem pedagang"];
 const JALUR_SRO = [["Order dan laporan", "#D08ACB"], ["Rupiah", "#2FC4AE"], ["Aset kripto", "#F5C542"]];
@@ -306,6 +308,60 @@ const SKENARIO_SRO = [
       t: "Setelah transaksi mendapat cukup konfirmasi, aplikasi menambah saldo kripto Dewi. Bila Dewi menjualnya ke rupiah, alurnya sama dengan skenario Jual kripto, termasuk PPh final 0,21%.",
       jejak: "Off-chain: catatan saldo di aplikasi.", pajak: "Kepemilikan dilaporkan dalam daftar harta SPT; penjualannya dipungut PPh final." },
   ] },
+  { id: "kirim", nama: "Kirim stablecoin ke luar negeri", sub: "rupiah menjadi dolar digital", langkah: [
+    { j: "Beli USDT dengan rupiah", aktif: ["app", "ob", "rek", "bank", "pjp"], gerak: [["bank", "pjp", "rp"], ["pjp", "rek", "rp"], ["app", "ob", "order", "BELI USDT"]], buku: "ambil", saldo: ["Rp0", "+620 USDT (ilustrasi)"],
+      ket: "Stablecoin dibeli seperti aset kripto lain, di pedagang berizin",
+      t: "Eko perlu membayar pemasok di luar negeri. Ia membeli USDT, stablecoin yang nilainya dipatok ke dolar AS, di pedagang berizin dengan rupiah. Alurnya sama dengan skenario Beli kripto: rupiah masuk ke rekening terpisah dan saldo USDT tercatat di aplikasi.",
+      jejak: "Off-chain: mutasi bank dan order book pedagang.", pajak: "Pembelian tidak dipungut pajak; penjual USDT dipungut PPh final 0,21%." },
+    { j: "Tarik ke wallet sendiri di TRON", aktif: ["hot", "pribadi"], gerak: [["hot", "pribadi", "kripto", "USDT di TRON"]], saldo: ["Rp0", "0 USDT"], keluar: true,
+      ket: "USDT banyak dikirim lewat TRON karena biayanya kecil",
+      t: "Eko menarik USDT ke wallet pribadinya. Ia memilih jaringan TRON karena biaya kirimnya kecil dan banyak dipakai di Asia. Transfer ini on-chain dan terlihat publik.",
+      jejak: "On-chain: transfer USDT dari hot wallet pedagang ke wallet pribadi.", pajak: "Memindahkan milik sendiri bukan penghasilan." },
+    { j: "Dikirim ke penerima di luar negeri", aktif: ["pribadi", "luar"], gerak: [["pribadi", "luar", "kripto", "620 USDT"]], saldo: ["Rp0", "0 USDT"], keluar: true,
+      ket: "Pembayaran lintas negara tanpa bank dan tanpa formulir valuta asing",
+      t: "Eko mengirim USDT ke alamat deposit pemasok di exchange luar negeri. Dalam hitungan menit dana sampai, tanpa lewat bank koresponden. Bank Indonesia melarang kripto sebagai alat pembayaran di dalam negeri; pembayaran ke luar negeri seperti ini tetap meninggalkan jejak on-chain yang dihitung situs ini sebagai arus keluar.",
+      jejak: "On-chain: transfer USDT dari wallet pribadi ke deposit address exchange luar negeri.", pajak: "Pembayaran itu sendiri bukan penghasilan Eko, tetapi biaya impornya perlu didukung bukti. Bagi pemasok, uang yang diterima adalah penghasilannya di negaranya." },
+    { j: "Penerima mencairkan ke mata uang lokal", aktif: ["luar", "obl"], gerak: [["luar", "obl", "order", "JUAL USDT"]], saldo: ["Rp0", "0 USDT"],
+      ket: "Pencairan terjadi di luar Indonesia dan di luar pengawasan OJK",
+      t: "Pemasok menjual USDT di exchange tempat ia menerima, lalu menarik mata uang negaranya. Dari sisi Indonesia, yang tercatat hanya rupiah yang keluar lewat pembelian USDT dan transfer on-chain ke alamat exchange luar negeri.",
+      jejak: "Off-chain di luar negeri: order book exchange penerima.", pajak: "Bagi Indonesia, pola beli stablecoin lalu kirim ke luar negeri relevan untuk pengawasan devisa dan kewajaran biaya." },
+  ] },
+  { id: "p2p", nama: "Beli lewat P2P luar negeri", sub: "rupiah langsung ke platform asing", langkah: [
+    { j: "Pasang order di pasar P2P platform asing", aktif: ["app", "obl"], gerak: [["app", "obl", "order", "BELI P2P"]], saldo: ["Rp0", "0 USDT"],
+      ket: "Pengguna memakai akun di platform luar negeri, bukan pedagang berizin",
+      t: "Fajar ingin berdagang di platform luar negeri tanpa lewat pedagang lokal. Di pasar P2P platform itu ia memilih penjual perorangan yang menerima transfer bank rupiah. Platform mengunci USDT milik penjual di escrow-nya sampai pembayaran dikonfirmasi.",
+      jejak: "Off-chain: basis data platform luar negeri.", pajak: "Belum ada pajak." },
+    { j: "Transfer rupiah ke rekening penjual", aktif: ["bank", "p2p"], gerak: [["bank", "p2p", "rp", "transfer antarorang"]], saldo: ["Rp0", "0 USDT"],
+      ket: "Rupiah berpindah antar-rekening perorangan, bukan ke rekening terpisah pedagang berizin",
+      t: "Fajar mentransfer rupiah langsung ke rekening bank penjual P2P. Di mata bank, ini transfer biasa antarorang. Tidak ada pedagang berizin, lembaga kliring, atau bursa yang terlibat.",
+      jejak: "Off-chain: mutasi rekening bank kedua orang.", pajak: "Penjual P2P memperoleh selisih harga sebagai penghasilan usaha yang harus dilaporkan sendiri." },
+    { j: "USDT dilepas di dalam platform", aktif: ["obl", "luar"], gerak: [["obl", "luar", "order", "lepas escrow"]], saldo: ["Rp0", "+620 USDT di platform asing"], diam: false,
+      ket: "Tidak ada transaksi blockchain: USDT berpindah di buku platform asing",
+      t: "Setelah penjual mengonfirmasi uang masuk, platform melepas USDT dari escrow ke akun Fajar. Perpindahan ini hanya catatan di basis data platform, sama seperti jual-beli di dalam exchange. Karena itu saluran ini tidak terlihat sama sekali dari wallet exchange lokal.",
+      jejak: "Tidak ada jejak on-chain.", pajak: "Transaksi di platform luar negeri dikenai PPh final 1% yang dipungut platform bila ditunjuk, atau disetor sendiri." },
+    { j: "Suatu saat dibawa pulang", aktif: ["luar", "dep", "hot"], gerak: [["luar", "dep", "kripto"], ["dep", "hot", "kripto"]], saldo: ["Rp0", "0 USDT"], masuk: true,
+      ket: "Baru saat kembali ke exchange lokal, saluran ini muncul sebagai arus masuk",
+      t: "Bila Fajar kelak ingin rupiah lewat pedagang berizin, ia menyetor USDT dari platform asing ke deposit address lokal, seperti skenario Setor dari luar negeri. Saluran P2P inilah alasan simulasi pajak memakai triangulasi dengan pangsa minat pencarian, bukan hanya data on-chain.",
+      jejak: "On-chain: dari alamat exchange luar negeri ke deposit address pedagang lokal.", pajak: "Penjualan di pedagang lokal dipungut PPh final 0,21%; aktivitas sebelumnya di luar negeri tetap terutang." },
+  ] },
+  { id: "gelap", nama: "Membayar di pasar gelap", sub: "jejak di awal dan di akhir", ganti: { luar: { n: "Escrow pasar gelap", s: "di web gelap" }, obl: { n: "Pasar gelap daring", s: "situs .onion" }, p2p: { n: "Penjual P2P", s: "tempat vendor mencairkan" } }, langkah: [
+    { j: "Beli kripto di pedagang berizin", aktif: ["app", "ob", "rek", "saldo"], gerak: [["app", "ob", "order", "BELI"]], buku: "ambil", saldo: ["Rp0", "+0,004 BTC"],
+      ket: "Identitas pembeli tercatat sejak awal",
+      t: "Pembeli memulai dari tempat yang mengenal identitasnya: membeli bitcoin di pedagang berizin dengan rupiah dari rekening bank atas namanya. Alurnya sama dengan skenario Beli kripto.",
+      jejak: "Off-chain: data KYC, mutasi bank, dan order book pedagang.", pajak: "Belum ada yang janggal pada tahap ini." },
+    { j: "Tarik ke wallet pribadi", aktif: ["hot", "pribadi"], gerak: [["hot", "pribadi", "kripto"]], saldo: ["Rp0", "0 BTC"], keluar: true,
+      ket: "Penarikan ke wallet pribadi tercatat di blockchain",
+      t: "Bitcoin ditarik ke wallet pribadi. Sebagian pembeli lalu melewatkannya ke layanan pengaburan atau menukarnya ke Monero; langkah-langkah itu dibahas di bagian Kripto dan web gelap di bawah.",
+      jejak: "On-chain: dari hot wallet pedagang ke wallet pribadi.", pajak: "Interaksi dengan layanan pengaburan menjadi sinyal risiko." },
+    { j: "Bayar ke escrow pasar gelap", aktif: ["pribadi", "luar", "obl"], gerak: [["pribadi", "luar", "kripto", "bayar pesanan"]], saldo: ["Rp0", "0 BTC"],
+      ket: "Pembayaran ke escrow pasar tetap tercatat di blockchain",
+      t: "Pesanan dibuat di situs .onion, lalu dibayar ke alamat escrow pasar. Web gelap menyembunyikan siapa yang membuka situsnya, bukan aliran bitcoin-nya. Alamat escrow yang menerima ribuan pembayaran kecil mudah dikenali dan diberi label.",
+      jejak: "On-chain: dari wallet pribadi ke alamat escrow pasar.", pajak: "Hasil penjualan di pasar gelap tetap objek pajak, selain tindak pidananya." },
+    { j: "Penjual mencairkan lewat P2P", aktif: ["p2p", "bank"], gerak: [["p2p", "bank", "rp", "rupiah ke vendor"]], saldo: ["Rp0", "0 BTC"],
+      ket: "Pencairan kembali menyentuh rekening bank yang dikenal identitasnya",
+      t: "Penjual akhirnya butuh rupiah. Ia menjual kripto lewat penjual P2P atau pedagang, dan rupiahnya masuk ke rekening bank. Di sinilah penelusuran biasanya berhasil: arus dari escrow diikuti sampai titik pencairan yang mengenal identitas.",
+      jejak: "On-chain sampai alamat penjual P2P; off-chain mutasi bank.", pajak: "Penelusuran ini memakai teknik yang sama dengan deanonimisasi untuk pajak." },
+  ] },
 ];
 
 export function peragaAlurSro(figura) {
@@ -357,7 +413,8 @@ export function peragaAlurSro(figura) {
     for (const j of [0, 1]) tulis(ctx, "Off-chain: hanya di pembukuan", W - 14, pita[j][1] - 11 * kk, { ukuran: kecil, rata: "right", warna: "rgba(220,230,242,.45)" });
     // posisi simpul
     const P = {};
-    for (const [id, d] of Object.entries(SIMPUL_SRO)) {
+    for (const [id, d0] of Object.entries(SIMPUL_SRO)) {
+      const d = { ...d0, ...(sk().ganti?.[id] || {}) };
       const [a, b] = pita[d.jalur];
       const y = d.baris == null ? (a + b) / 2 : a + (b - a) * (d.baris === 0 ? 0.3 : 0.7);
       P[id] = { x: xs[d.kol], y, w: lbr * (d.lebar || 1), h: d.buku ? Math.min(b - a - 12, 92 * kk) : d.baris == null ? tg : 32 * kk, ...d };
@@ -415,7 +472,17 @@ export function peragaAlurSro(figura) {
         keT = sx ? { x: b.x - sx * (b.w / 2 + m), y: b.y } : { x: b.x, y: b.y - sy * (b.h / 2 + m) };
       }
       // jalur antara kolom pedagang dan kolom luar yang beda baris dilengkungkan ke bawah agar tidak menembus simpul kustodian
-      const lengkung = dari !== ke && Math.abs(a.kol - b.kol) >= 3 && Math.abs(a.y - b.y) > 1 ? { x: (dariT.x + keT.x) / 2, y: Math.max(dariT.y, keT.y) + (kb - Math.max(dariT.y, keT.y)) * 1.1 } : null;
+      let lengkung = dari !== ke && Math.abs(a.kol - b.kol) >= 3 && Math.abs(a.y - b.y) > 1 ? { x: (dariT.x + keT.x) / 2, y: Math.max(dariT.y, keT.y) + (kb - Math.max(dariT.y, keT.y)) * 1.1 } : null;
+      // satu jalur, kolom berjauhan: melengkung di bawah simpul di antaranya
+      if (dari !== ke && a.jalur === b.jalur && Math.abs(a.kol - b.kol) >= 2 && Math.abs(a.y - b.y) < 1) {
+        dariT = { x: a.x + Math.sign(b.x - a.x) * a.w * 0.25, y: a.y + a.h / 2 + 4 }; keT = { x: b.x - Math.sign(b.x - a.x) * b.w * 0.25, y: b.y + b.h / 2 + 4 };
+        lengkung = { x: (a.x + b.x) / 2, y: a.y + a.h / 2 + 34 * kk };
+      }
+      // satu kolom, beda jalur: lewat sisi kiri agar tidak menembus simpul di jalur tengah
+      if (dari !== ke && a.kol === b.kol && a.jalur !== b.jalur) {
+        dariT = { x: a.x - a.w / 2 - 6, y: a.y }; keT = { x: b.x - b.w / 2 - 6, y: b.y };
+        lengkung = { x: a.x - a.w / 2 - 46 * kk, y: (a.y + b.y) / 2 };
+      }
       ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = warna; ctx.globalAlpha = 0.6; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.moveTo(dariT.x, dariT.y);
       if (lengkung) ctx.quadraticCurveTo(lengkung.x, lengkung.y, keT.x, keT.y); else ctx.lineTo(keT.x, keT.y);

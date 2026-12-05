@@ -412,7 +412,7 @@ function gambarBandingLain() {
     } else if (sr.id === "ppatk-judol") kurs = kursRata(v.periode);
     const asli = sr.satuan === "USD" ? dolar(v.nilai) : sr.satuan === "IDR" ? rupiah(v.nilai) : null;
     const nilaiTampil = v.nilai == null ? (v.nilai_teks || "–")
-      : sr.satuan === "orang" ? `${bilangan(v.nilai / 1e6)} juta orang`
+      : sr.satuan === "orang" ? `${bilangan(v.nilai / 1e6)} juta ${/akun/.test(v.periode) ? "akun" : "orang"}`
       : sr.satuan === "USD" ? (keadaan.mata === "idr" ? (kurs ? rupiah(v.nilai * kurs) : asli) : asli)
       : (keadaan.mata === "idr" ? asli : kurs ? dolar(v.nilai / kurs) : asli);
     const dikonversi = v.nilai != null && kurs && ((sr.satuan === "USD" && keadaan.mata === "idr") || (sr.satuan === "IDR" && keadaan.mata === "usd"));

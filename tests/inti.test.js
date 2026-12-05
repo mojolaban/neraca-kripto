@@ -663,3 +663,15 @@ test("nansen: label pemegang dan label alamat dicocokkan ke entitas; 402 menghen
   assert.equal(JSON.parse(panggilan[1][3]).label_type, "exchange");
   assert.equal(panggilan[0][2], "k");
 });
+
+test("hitung pajak: PPh Pasal 17 progresif dan tambahan marjinal", async () => {
+  const { pph17, tambahanPph } = await import("../web/js/inti/hitung-pajak.js");
+  const L = [{ sampai: 60e6, tarif: 0.05 }, { sampai: 250e6, tarif: 0.15 }, { sampai: 500e6, tarif: 0.25 }, { sampai: 5e9, tarif: 0.3 }, { sampai: null, tarif: 0.35 }];
+  assert.equal(pph17(0, L).total, 0);
+  assert.equal(pph17(60e6, L).total, 3e6);
+  assert.equal(pph17(100e6, L).total, 3e6 + 6e6);
+  assert.equal(pph17(6e9, L).total, 3e6 + 28.5e6 + 62.5e6 + 1.35e9 + 0.35e9);
+  const t = tambahanPph({ penghasilan: 100e6, lain: 54e6, ptkp: 54e6, lapisan: L });
+  assert.equal(t.tambahan, 9e6);
+  assert.equal(tambahanPph({ penghasilan: 10e6, lain: 0, ptkp: 54e6, lapisan: L }).tambahan, 0);
+});
