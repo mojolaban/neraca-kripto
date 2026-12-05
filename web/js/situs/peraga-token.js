@@ -2,6 +2,7 @@
 // (mint, penawaran, airdrop, staking, wrapping, fork, burn), dan NFT.
 import { el } from "./umum.js";
 import { WARNA, kurangi, panggung, bingkai, pemutar, lembut, bulatan, partikel, tulis, kotak } from "./peraga-mesin.js";
+import { gambarSketsa, posisi } from "./sketsa.js";
 
 const acak = (benih) => { let x = benih >>> 0; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; };
 const fmt = (v, d = 0) => v.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -165,16 +166,64 @@ const SIKLUS = [
   { id: "burn", n: "Pembakaran (burn)", kerja: "Token dikirim ke alamat yang tidak bisa dibelanjakan atau dihapus oleh kontrak, sehingga pasokan berkurang secara permanen. Ada yang otomatis dari biaya transaksi (Ethereum sejak 2021) dan ada yang lewat pembelian kembali oleh penerbit. Bila permintaan tidak berubah, pasokan yang menyusut membuat setiap token mewakili bagian yang lebih besar, sehingga harganya cenderung naik. Kenaikan itu tidak dijamin, karena harga tetap ditentukan permintaan.", jejak: "Transfer ke alamat nol atau alamat 0x…dEaD, dan penurunan pasokan total. Mudah dihitung dari explorer.", pajak: "Pembakaran tidak menimbulkan penghasilan bagi pemegang lain, meskipun harga bisa naik karena pasokan turun. Bagi penerbit yang membeli kembali lalu membakar, transaksi pembeliannya perlu dicatat." },
 ];
 
+
+// Peristiwa tambahan digambar dengan sketsa (lihat sketsa.js).
+const SIKLUS_TAMBAHAN = {
+  vesting: { n: "Vesting dan lock-up", kerja: "Token jatah tim, investor awal, dan yayasan biasanya tidak langsung bisa dijual. Kontrak vesting melepasnya bertahap, misalnya terkunci 12 bulan (cliff) lalu dibuka sedikit setiap bulan selama tiga tahun. Tanggal pembukaan besar sering diikuti tekanan jual.",
+    jejak: "Kontrak vesting dan jadwalnya bisa dibaca di chain; setiap pelepasan tercatat sebagai transfer ke penerima. Jadwal pembukaan biasanya juga diumumkan proyek.", pajak: "Bila token diberikan sebagai imbalan kerja, saat pengakuan penghasilan perlu ditentukan: saat dijanjikan, saat terbuka, atau saat dijual. Aturan khusus belum ada; prinsip umum mengarah ke saat penerima menguasai token.",
+    adegan: { durasi: 9, simpul: { kv: { x: 0.3, y: 0.45, jenis: "gembok", label: "Kontrak vesting", w: 0.24, h: 62, nilai: [[0, "terkunci 1.200.000"], [0.3, "terkunci 1.100.000"], [0.5, "terkunci 1.000.000"], [0.7, "terkunci 900.000"]], warna: WARNA.ungu },
+      tim: { x: 0.78, y: 0.45, jenis: "orang", label: "Tim proyek", nilai: [[0, "0 token"], [0.3, "100.000"], [0.5, "200.000"], [0.7, "300.000"]], warna: WARNA.fiat }, kal: { x: 0.3, y: 0.12, jenis: "label", label: "Cliff 12 bulan selesai", w: 0.3, warna: WARNA.kuning, muncul: 0.12 } },
+      gerak: [{ dari: "kv", ke: "tim", t: [0.18, 0.3], teks: "T", warna: WARNA.kuning, label: "bulan 13" }, { dari: "kv", ke: "tim", t: [0.38, 0.5], teks: "T", warna: WARNA.kuning, label: "bulan 14" }, { dari: "kv", ke: "tim", t: [0.58, 0.7], teks: "T", warna: WARNA.kuning, label: "bulan 15" }],
+      fase: [[0, "1. Selama cliff, token tidak bisa dipindahkan sama sekali"], [0.18, "2. Setelah cliff, kontrak melepas jatah setiap bulan"], [0.72, "3. Setiap pelepasan tercatat sebagai transfer dari kontrak vesting"]] } },
+  dagang: { n: "Perdagangan dan swap", kerja: "Token berpindah tangan lewat tiga jalur: order book di exchange terpusat (tercatat di database exchange), swap di DEX yang menukar langsung lewat kolam likuiditas (tercatat on-chain), dan transaksi langsung antarorang (P2P, OTC).",
+    jejak: "Swap DEX meninggalkan jejak lengkap: token masuk ke kolam dan token lain keluar dalam satu transaksi. Jual-beli di exchange terpusat hanya terlihat dari setoran dan penarikannya.", pajak: "Selisih nilai jual dan harga perolehan adalah keuntungan. Penjualan lewat exchange berizin dipungut PPh final oleh exchange; swap di DEX atau lewat exchange luar negeri tidak ada pemungutnya, sehingga bergantung pada pelaporan sendiri.",
+    adegan: { durasi: 9, zona: [{ x: 0.03, y: 0.05, w: 0.45, h: 0.86, label: "Exchange terpusat: di database", warna: "#9FB1FF" }, { x: 0.52, y: 0.05, w: 0.45, h: 0.86, label: "DEX: di chain", warna: WARNA.kripto }],
+      simpul: { a: { x: 0.12, y: 0.55, jenis: "orang", label: "Penjual", warna: WARNA.kuning }, ob: { x: 0.26, y: 0.3, jenis: "db", label: "Order book", w: 0.16, warna: "#9FB1FF" }, b: { x: 0.4, y: 0.55, jenis: "orang", label: "Pembeli", warna: WARNA.fiat },
+        c: { x: 0.62, y: 0.55, jenis: "wallet", label: "Wallet pengguna", nilai: [[0, "1 ETH"], [0.75, "3.500 USDC"]] }, kl: { x: 0.85, y: 0.55, jenis: "kontrak", label: "Kolam ETH/USDC", w: 0.18, nilai: [[0, "1.000 ETH"], [0.6, "1.001 ETH"]], warna: WARNA.ungu } },
+      gerak: [{ dari: "a", ke: "ob", t: [0.04, 0.2], bentuk: "paket", warna: WARNA.kuning, label: "jual" }, { dari: "b", ke: "ob", t: [0.04, 0.2], bentuk: "paket", warna: WARNA.fiat, label: "beli" }, { dari: "c", ke: "kl", t: [0.42, 0.58], teks: "Ξ", warna: WARNA.kripto }, { dari: "kl", ke: "c", t: [0.6, 0.75], teks: "$", warna: WARNA.fiat, lengkung: -20 }],
+      fase: [[0, "1. Exchange terpusat mencocokkan order di database: tanpa jejak on-chain"], [0.42, "2. Di DEX, token ditukar langsung dengan kolam dalam satu transaksi on-chain"]] } },
+  lp: { n: "Penyediaan likuiditas", kerja: "Pengguna menyetor dua token sekaligus ke kolam DEX dan menerima token LP sebagai bukti porsi. Setiap swap membayar biaya yang menambah isi kolam, sehingga porsi penyedia bertumbuh. Bila harga kedua token bergeser jauh, penyedia bisa rugi dibanding hanya menyimpan (impermanent loss).",
+    jejak: "Setoran dua token, pencetakan token LP, dan penarikan tercatat on-chain. Pendapatan biaya tidak dikirim sebagai transfer tersendiri; ia baru tampak saat token LP ditukar kembali.", pajak: "Imbalan biaya kolam adalah tambahan kemampuan ekonomis, tetapi baru dapat diukur saat penarikan. Menyetor ke kolam juga bisa dipandang sebagai penukaran token ke token LP. Aturan khususnya belum ada.",
+    adegan: { durasi: 9, simpul: { a: { x: 0.13, y: 0.45, jenis: "wallet", label: "Penyedia", nilai: [[0, "1 ETH + 3.500 USDC"], [0.22, "50 LP"], [0.82, "1 ETH + 3.640 USDC"]] }, k: { x: 0.5, y: 0.45, jenis: "kontrak", label: "Kolam ETH/USDC", w: 0.26, nilai: [[0, "biaya terkumpul 0"], [0.4, "biaya +0,3% per swap"], [0.6, "porsi bertambah"]], warna: WARNA.ungu, sorot: [0.4, 0.6] }, t: { x: 0.87, y: 0.45, jenis: "orang", label: "Para trader", warna: WARNA.keluar } },
+      gerak: [{ dari: "a", ke: "k", t: [0.02, 0.18], teks: "Ξ", warna: WARNA.kripto, label: "setor dua token" }, { dari: "k", ke: "a", t: [0.18, 0.28], teks: "LP", warna: WARNA.kuning, lengkung: -20 }, { dari: "t", ke: "k", t: [0.3, 0.55], teks: "$", n: 4, warna: WARNA.keluar, label: "swap membayar biaya" }, { dari: "k", ke: "a", t: [0.68, 0.82], teks: "$", warna: WARNA.fiat, lengkung: -20, label: "tarik: porsi lebih besar" }],
+      fase: [[0, "1. Setor dua token, terima token LP"], [0.3, "2. Setiap swap menambah isi kolam lewat biaya"], [0.68, "3. Saat ditarik, porsi penyedia ikut bertumbuh"]] } },
+  pinjam: { n: "Pinjam-meminjam dan likuidasi", kerja: "Di protokol seperti Aave, pengguna menyetor jaminan lalu meminjam token lain, misalnya jaminan ETH untuk pinjaman USDC. Bila harga jaminan turun sampai rasio aman terlampaui, siapa pun boleh melunasi sebagian pinjaman dan mengambil jaminan dengan potongan harga (likuidasi).",
+    jejak: "Setoran jaminan, pinjaman, pembayaran bunga, dan likuidasi tercatat sebagai peristiwa kontrak. Pinjaman bukan penghasilan, jadi arus keluar dari kontrak pinjaman perlu dibedakan dari penerimaan biasa.", pajak: "Uang pinjaman bukan penghasilan. Bunga yang diterima pemberi pinjaman adalah penghasilan; likuidasi pada dasarnya penjualan paksa jaminan yang dapat menimbulkan untung atau rugi.",
+    adegan: { durasi: 10, simpul: { a: { x: 0.12, y: 0.45, jenis: "wallet", label: "Peminjam", nilai: [[0, "10 ETH"], [0.15, "0 ETH"], [0.3, "20.000 USDC"]] }, k: { x: 0.5, y: 0.45, jenis: "kontrak", label: "Kontrak pinjaman", w: 0.26, h: 62, nilai: [[0, "jaminan 0"], [0.15, "jaminan 10 ETH, aman"], [0.5, "ETH turun: tidak aman"], [0.75, "jaminan 4 ETH"]], warna: WARNA.ungu, sorot: [0.5, 0.65] },
+      o: { x: 0.5, y: 0.1, jenis: "label", label: "Harga oracle", w: 0.26, warna: WARNA.kuning, nilai: [[0, "ETH 3.500"], [0.5, "ETH 2.200"]] }, l: { x: 0.88, y: 0.45, jenis: "orang", label: "Likuidator", warna: WARNA.merah, muncul: 0.55 } },
+      gerak: [{ dari: "a", ke: "k", t: [0.02, 0.15], teks: "Ξ", warna: WARNA.kripto, label: "jaminan" }, { dari: "k", ke: "a", t: [0.17, 0.3], teks: "$", warna: WARNA.fiat, lengkung: -20, label: "pinjaman USDC" }, { dari: "l", ke: "k", t: [0.58, 0.7], teks: "$", warna: WARNA.fiat, label: "lunasi sebagian" }, { dari: "k", ke: "l", t: [0.7, 0.82], teks: "Ξ", warna: WARNA.kripto, lengkung: -20, label: "ambil jaminan + diskon" }],
+      fase: [[0, "1. Jaminan disetor, pinjaman diterima"], [0.5, "2. Harga jaminan turun di bawah batas aman"], [0.58, "3. Likuidator melunasi utang dan mengambil jaminan dengan diskon"]] } },
+  migrasi: { n: "Migrasi dan redenominasi token", kerja: "Proyek kadang mengganti kontrak tokennya, misalnya karena celah keamanan, perubahan standar, atau penggabungan dua token. Pemegang menukar token lama dengan token baru pada rasio tertentu lewat kontrak migrasi, atau exchange melakukannya otomatis untuk nasabahnya.",
+    jejak: "Token lama masuk ke kontrak migrasi atau dibakar, token baru keluar dari kontrak baru. Alamat kontrak berganti, sehingga riwayat harga dan saldo harus disambung secara manual.", pajak: "Pertukaran 1:1 yang tidak mengubah hak ekonomi umumnya bukan penjualan, sehingga harga perolehan dibawa ke token baru. Rasio selain 1:1 perlu dicatat agar harga perolehan per token disesuaikan.",
+    adegan: { durasi: 8, simpul: { a: { x: 0.12, y: 0.45, jenis: "wallet", label: "Pemegang", nilai: [[0, "1.000 token lama"], [0.3, "0"], [0.7, "100 token baru"]] }, m: { x: 0.5, y: 0.45, jenis: "kontrak", label: "Kontrak migrasi", sub: "rasio 10 : 1", w: 0.24, warna: WARNA.ungu }, lama: { x: 0.5, y: 0.12, jenis: "blok", label: "Kontrak lama", sub: "dihentikan", w: 0.18, warna: "#8FA3BC" }, baru: { x: 0.88, y: 0.45, jenis: "blok", label: "Kontrak baru", w: 0.16, warna: WARNA.fiat } },
+      gerak: [{ dari: "a", ke: "m", t: [0.04, 0.3], teks: "L", warna: "#8FA3BC", n: 3 }, { dari: "baru", ke: "a", t: [0.45, 0.7], teks: "B", warna: WARNA.fiat, lengkung: 40 }],
+      fase: [[0, "1. Token lama diserahkan ke kontrak migrasi"], [0.45, "2. Kontrak baru mengirim token pengganti sesuai rasio"]] } },
+  beku: { n: "Pembekuan oleh penerbit", kerja: "Stablecoin terpusat seperti USDT dan USDC punya fungsi blacklist di kontraknya. Atas permintaan penegak hukum atau karena sanksi, penerbit dapat membekukan alamat sehingga tokennya tidak bisa dipindahkan, lalu dalam kasus tertentu membakar dan menerbitkannya ulang untuk korban.",
+    jejak: "Peristiwa AddedBlackList atau Blacklisted tercatat di kontrak beserta alamatnya. Daftar alamat yang dibekukan bisa disusun dari chain dan dipakai sebagai label risiko.", pajak: "Token yang dibekukan tetap harta pemiliknya secara hukum tetapi tidak bisa dipakai. Bagi otoritas, pembekuan adalah salah satu sarana penyitaan dan pemulihan aset.",
+    adegan: { durasi: 8, simpul: { pen: { x: 0.14, y: 0.25, jenis: "server", label: "Penerbit stablecoin", w: 0.2, warna: WARNA.fiat }, aph: { x: 0.14, y: 0.72, jenis: "orang", label: "Penegak hukum", warna: WARNA.kuning },
+      k: { x: 0.52, y: 0.45, jenis: "kontrak", label: "Kontrak USDT", w: 0.22, nilai: [[0, "alamat X: aktif"], [0.4, "alamat X: dibekukan"]], warna: WARNA.ungu, sorot: [0.4, 0.6] }, x: { x: 0.86, y: 0.45, jenis: "wallet", label: "Alamat X", nilai: [[0, "5 juta USDT"], [0.4, "terkunci"]], warna: WARNA.merah }, y: { x: 0.86, y: 0.85, jenis: "wallet", label: "Tujuan lain", sub: "transfer gagal", muncul: 0.6 } },
+      gerak: [{ dari: "aph", ke: "pen", t: [0.02, 0.18], bentuk: "paket", warna: WARNA.kuning, label: "permintaan resmi" }, { dari: "pen", ke: "k", t: [0.2, 0.38], bentuk: "paket", warna: WARNA.fiat, label: "addBlackList(X)" }, { dari: "x", ke: "y", t: [0.62, 0.72], teks: "✕", warna: WARNA.merah }],
+      fase: [[0, "1. Penegak hukum mengajukan permintaan kepada penerbit"], [0.2, "2. Penerbit memanggil fungsi blacklist di kontrak"], [0.6, "3. Alamat X tidak bisa lagi memindahkan tokennya"]] } },
+  hilang: { n: "Token hilang atau mati", kerja: "Token bisa hilang selamanya: private key atau seed phrase lenyap, token dikirim ke alamat yang salah, atau dikirim ke kontrak yang tidak bisa mengembalikannya. Token juga bisa mati secara ekonomi: proyek ditinggalkan, rug pull, atau tidak ada lagi pembeli.",
+    jejak: "Saldo tetap terlihat di chain tetapi tidak pernah bergerak lagi. Token mati masih tercatat, hanya tanpa harga pasar. Explorer tidak bisa membedakan wallet yang hilang kuncinya dari wallet yang sekadar disimpan lama.", pajak: "Kerugian karena kehilangan atau token yang tidak bernilai sulit dibuktikan. Wajib pajak perlu bukti kuat, misalnya catatan transaksi dan bukti proyek berhenti, sebelum kerugian dapat diperhitungkan.",
+    adegan: { durasi: 8, simpul: { a: { x: 0.14, y: 0.3, jenis: "wallet", label: "Wallet lama", nilai: [[0, "2 BTC"]], warna: WARNA.kuning }, s: { x: 0.14, y: 0.75, jenis: "kunci", label: "Seed phrase", sub: "hilang", w: 0.17, warna: "#8FA3BC", hilang: 0.3 },
+      p: { x: 0.52, y: 0.3, jenis: "server", label: "Proyek token", nilai: [[0, "aktif"], [0.5, "ditinggalkan"]], w: 0.2, warna: WARNA.ungu }, h: { x: 0.52, y: 0.75, jenis: "label", label: "Harga pasar", w: 0.2, warna: WARNA.keluar, nilai: [[0, "Rp1.000"], [0.5, "Rp3"], [0.7, "tidak ada pembeli"]] },
+      x: { x: 0.86, y: 0.5, jenis: "dokumen", label: "Tetap tercatat di chain", sub: "tanpa bisa dipakai", w: 0.22, warna: WARNA.teks2, muncul: 0.75 } },
+      fase: [[0, "1. Tanpa seed phrase, saldo tidak bisa dipindahkan siapa pun"], [0.5, "2. Proyek ditinggalkan: token ada, nilainya hampir nol"], [0.75, "3. Keduanya tetap tercatat; chain tidak tahu alasannya"]] } },
+};
+const URUT_SIKLUS = ["mint", "tawar", "vesting", "airdrop", "dagang", "lp", "stake", "slash", "pinjam", "wrap", "migrasi", "fork", "beku", "burn", "hilang"];
+
 export function siklusToken(figura) {
   const isi = bingkai(figura, { judul: "Siklus hidup token" });
   const pilih = el("div", { class: "peraga-pilih", role: "tablist" });
   const kanvas = el("canvas", { class: "peraga-kanvas", role: "img", "aria-label": "Animasi peristiwa dalam siklus hidup token" });
   const ket = el("div");
   const S = { id: "mint", t: 0, pasok: 1000 };
-  SIKLUS.forEach((x, i) => pilih.append(el("button", { type: "button", role: "tab", "data-id": x.id, onclick: () => set(x.id) }, el("b", {}, String(i + 1)), x.n)));
-  isi.append(el("p", { class: "peraga-ringkas" }, "Urutannya mengikuti perjalanan sebuah token: diciptakan, dijual pertama kali, dibagikan, dikunci untuk menghasilkan imbalan, dipotong sebagai hukuman, dipindah ke chain lain, terbelah karena perubahan aturan, sampai dimusnahkan."), pilih, el("div", { class: "peraga-layar" }, kanvas), ket);
+  const SEMUA = URUT_SIKLUS.map((id) => SIKLUS.find((x) => x.id === id) || { id, ...SIKLUS_TAMBAHAN[id] });
+  SEMUA.forEach((x, i) => pilih.append(el("button", { type: "button", role: "tab", "data-id": x.id, onclick: () => set(x.id) }, el("b", {}, String(i + 1)), x.n)));
+  isi.append(el("p", { class: "peraga-ringkas" }, "Urutannya mengikuti perjalanan sebuah token: diciptakan, dijual pertama kali, dilepas bertahap, dibagikan, diperdagangkan, dititipkan di kolam, dikunci untuk imbalan, dipinjamkan, dipindah ke chain lain, diganti kontraknya, terbelah, dibekukan, dimusnahkan, sampai hilang."), pilih, el("div", { class: "peraga-layar" }, kanvas), ket);
   let pg;
-  const set = (id) => { S.id = id; S.t = 0; S.pasok = id === "burn" ? 1000 : 1000; pilih.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.id === id))); ket.replaceChildren(tigaKolom(SIKLUS.find((x) => x.id === id))); pg?.gambarUlang(); };
+  const set = (id) => { S.id = id; S.t = 0; S.pasok = id === "burn" ? 1000 : 1000; pilih.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.id === id))); ket.replaceChildren(tigaKolom(SEMUA.find((x) => x.id === id))); pg?.gambarUlang(); };
   set("mint");
   pg = panggung(kanvas, (s, dt) => {
     const { ctx, W, H, k } = s;
@@ -182,7 +231,10 @@ export function siklusToken(figura) {
     ctx.clearRect(0, 0, W, H);
     const kk = Math.max(0.95, k * 1.3), ukur = Math.max(12, 15 * k);
     const siklus = (p) => (kurangi() ? 0.6 : (S.t % p) / p);
-    if (S.id === "mint") {
+    if (SIKLUS_TAMBAHAN[S.id]) {
+      const a = SIKLUS_TAMBAHAN[S.id].adegan;
+      gambarSketsa(ctx, W, H, k, a, posisi(S.t, a.durasi), S.t);
+    } else if (S.id === "mint") {
       const c = { x: W * 0.25, y: H / 2 };
       kontrak(ctx, c.x, c.y, 170 * kk, 70 * kk, "Kontrak token", k);
       const tujuan = [0, 1, 2, 3].map((i) => ({ x: W * 0.75, y: H * (0.2 + i * 0.2) }));

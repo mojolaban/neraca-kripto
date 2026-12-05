@@ -15,13 +15,13 @@
 
 import { join } from "node:path";
 import { konfigurasi, baca, tulis, log, tenggat, argumen, kuotaHarian, laporTahap, PERINGATAN, CACHE, TERBIT } from "./umum.mjs";
-import { etherscan, trongrid, mempool, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber, klienBlockscout, klienEvm, panggil } from "../web/js/inti/sumber.js";
+import { etherscan, trongrid, mempool, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber, klienBlockscout, klienEvm, panggil, nansen } from "../web/js/inti/sumber.js";
 import { indeks, gabung } from "../web/js/inti/label.js";
 import { buatPenilai } from "../web/js/inti/nilai.js";
 import { buatKlasifikasi } from "../web/js/inti/agregat.js";
 import { riwayatPihak } from "../web/js/inti/riwayat.js";
 import { inputBersama, labelDariKluster, ujiDompetInternal, pilihKandidat, pilihDeposit, ujiDeposit, dariTronscanTag } from "../web/js/inti/perluas.js";
-import { buatPencocok } from "../web/js/inti/label.js";
+import { buatPencocok, dariNansenPemegang, dariNansenLabel, RANTAI_NANSEN } from "../web/js/inti/label.js";
 
 export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cache = CACHE, terbit = TERBIT } = {}) {
   const mulai = Date.now(), dariPeringatan = PERINGATAN.length;
@@ -82,13 +82,80 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   tulis(join(cache, "btc-kluster.json.gz"), kluster);
   const labelBtc = labelDariKluster(kluster, { minTx: P.min_tx_input_bersama ?? 1 }).filter((l) => idEnt.has(l.entitas));
 
+  // ---- 1b. Nansen (butuh NANSEN_API_KEY). Pedoman redistribusi Nansen melarang label alamatnya
+  // diterbitkan, jadi label Nansen hanya disimpan di cache dan dipakai sebagai PETUNJUK: alamat yang
+  // ditandai Nansen sebagai wallet exchange lokal diuji ulang dengan uji dompet internal (bukti on-chain
+  // sendiri) pada langkah 2. Yang terbit hanya label yang lolos uji itu, dengan bukti transaksinya.
+  // Hemat kredit: pemegang USDT/USDC berlabel exchange (sampai 1.000 alamat, 5 kredit per panggilan)
+  // bergiliran antar chain, lalu label untuk pihak lawan terbesar (jawaban kosong tidak memakan kredit).
+  const N = P.nansen || {};
+  const simpanN = baca(join(cache, "nansen.json"), { posisi: 0, label: [], diuji: {} });
+  laporan.nansen = env.NANSEN_API_KEY && N.aktif !== false ? { panggilan: 0, petunjuk_baru: 0, kredit_awal: null, kredit_akhir: null } : (env.NANSEN_API_KEY ? "nonaktif" : "tanpa kunci");
+  if (env.NANSEN_API_KEY && N.aktif !== false) {
+    const cocok = buatPencocok(entitas);
+    pb.nansen = buatPembatas({ qps: Number(arg.qps_nansen || 2), kuota: A.nansen ?? 120, nama: "nansen" });
+    const ns = nansen({ kunci: env.NANSEN_API_KEY, ambil, pembatas: pb.nansen });
+    const L = laporan.nansen, baruN = [];
+    try { await ns.akun(); } catch (err) { laporan.galat.push(`nansen akun: ${err.message}`); }
+    L.kredit_awal = ns.sisa;
+    const cukup = (biaya) => ns.sisa == null || ns.sisa - biaya >= (N.kredit_cadangan ?? 0);
+    const giliran = [];
+    for (const rantai of N.rantai || Object.keys(RANTAI_NANSEN)) {
+      for (const [alamat, t] of Object.entries(aset.rantai[rantai]?.token || {})) if ((N.simbol || ["USDT", "USDC"]).includes(t.simbol))
+        for (let h = 1; h <= (N.halaman_maks ?? 2); h++) giliran.push({ rantai, token: alamat, halaman: h });
+    }
+    const p0 = simpanN.posisi || 0;
+    for (let i = 0; i < Math.min(giliran.length, N.pemegang_per_jalan ?? 4); i++) {
+      if (habis() || pb.nansen.diblokir || !cukup(5)) break;
+      const g = giliran[(p0 + i) % giliran.length];
+      try {
+        L.panggilan++;
+        baruN.push(...dariNansenPemegang(await ns.pemegangExchange({ chain: RANTAI_NANSEN[g.rantai], token: g.token, halaman: g.halaman, perHalaman: N.per_halaman ?? 1000 }), g.rantai, cocok));
+        simpanN.posisi = (p0 + i + 1) % giliran.length;
+      } catch (err) { laporan.galat.push(`nansen pemegang ${g.rantai}: ${err.message}`); if (err.status === 402 || err.status === 403) break; }
+    }
+    const sudah = new Set([...reg.label, ...simpanN.label].map((l) => `${l.rantai}:${l.alamat}`));
+    const kand = [];
+    for (const rantai of Object.keys(RANTAI_NANSEN)) {
+      for (const [k, p] of Object.entries(baca(join(cache, `pihak-${rantai}.json.gz`), {}))) {
+        if (!idEnt.has(p?.e)) continue;
+        const alamat = k.slice(k.indexOf(":") + 1);
+        if (sudah.has(`${rantai}:${alamat}`) || simpanN.diuji[`${rantai}:${alamat}`]) continue;
+        let v = 0;
+        for (const x of Object.values(p.t || {})) v += (x[0] || 0) + (x[1] || 0);
+        if (v >= (N.min_usd_label ?? 50_000)) kand.push({ rantai, alamat, v });
+      }
+    }
+    kand.sort((a, b) => b.v - a.v);
+    for (const k of kand.slice(0, N.label_per_jalan ?? 40)) {
+      if (habis() || pb.nansen.diblokir || !cukup(10)) break;
+      try {
+        L.panggilan++;
+        const l = dariNansenLabel(await ns.label(k.alamat, RANTAI_NANSEN[k.rantai]), k.rantai, k.alamat, cocok);
+        simpanN.diuji[`${k.rantai}:${k.alamat}`] = laporan.dibuat.slice(0, 10);
+        if (l) baruN.push(l);
+      } catch (err) { laporan.galat.push(`nansen label: ${err.message}`); if (err.status === 402 || err.status === 403) break; }
+    }
+    L.kredit_akhir = ns.sisa;
+    const n0 = simpanN.label.length;
+    simpanN.label = gabung(simpanN.label, baruN);
+    L.petunjuk_baru = simpanN.label.length - n0;
+    tulis(join(cache, "nansen.json"), simpanN);
+  }
+  // petunjuk untuk langkah 2: wallet non-deposit exchange lokal menurut Nansen yang belum berlabel di registri
+  const terdaftar = new Set(semuaLabel.map((l) => `${l.rantai}:${l.alamat}`));
+  const petunjukN = (N.petunjuk_uji_ulang === false ? [] : simpanN.label || []).filter((l) => !l.deposit && idEnt.has(l.entitas) && !terdaftar.has(`${l.rantai}:${l.alamat}`));
+
   // ---- 2. EVM dan TRON: dompet internal dari kandidat pihak lawan bernilai terbesar
   const labelInternal = [];
   const sudahDiuji = new Set(lamaTurunan.filter((l) => l.sumber === "heuristik:dompet-internal").map((l) => `${l.rantai}:${l.alamat}`));
   const diuji = baca(join(cache, "perluas-diuji.json"), {});
   for (const rantai of Object.keys(aset.rantai).filter((r) => r !== "bitcoin")) {
     const pihak = new Map(Object.entries(baca(join(cache, `pihak-${rantai}.json.gz`), {})));
-    const kandidat = pilihKandidat(pihak, { perEntitas: P.kandidat_per_entitas ?? 12, minUsd: P.min_usd ?? 50_000 })
+    const dariPihak = pilihKandidat(pihak, { perEntitas: P.kandidat_per_entitas ?? 12, minUsd: P.min_usd ?? 50_000 });
+    // petunjuk Nansen didahulukan; diuji dengan bukti on-chain yang sama seperti kandidat lain
+    const kandidat = [...petunjukN.filter((l) => l.rantai === rantai).map((l) => ({ alamat: l.alamat, entitas: l.entitas })), ...dariPihak]
+      .filter((k, i, xs) => xs.findIndex((y) => y.alamat === k.alamat) === i)
       .filter((k) => idEnt.has(k.entitas) && !sudahDiuji.has(`${rantai}:${k.alamat}`) && !diuji[`${rantai}:${k.alamat}`]);
     for (const k of kandidat) {
       if (habis()) break;

@@ -27,3 +27,10 @@ import("./panduan-dasar.js").then((m) => {
   }
   try { const ul = document.querySelector("#konsep .kisi-konsep"); if (ul) m.glosarium(ul); } catch (e) { console.error(e); }
 }).catch((e) => console.error(e));
+
+import("./peraga-telusur.js").then((m) => {
+  const $ = (id) => document.getElementById(id);
+  for (const [f, id] of [[m.lapisanWeb, "lapisan-web"], [m.peragaDarkweb, "peraga-darkweb"]]) {
+    try { if ($(id)) f($(id)); } catch (e) { console.error(e); }
+  }
+}).catch((e) => console.error(e));

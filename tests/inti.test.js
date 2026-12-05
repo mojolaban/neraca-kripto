@@ -638,3 +638,28 @@ test("label: contoh alamat Cek Wallet hanya alamat layanan exchange lokal dari s
   assert.deepEqual(c.map((x) => x.alamat), ["Ta", "0xa"]);
   assert.equal(pilihContoh([{ rantai: "evm", alamat: "0xe", entitas: "lokal-b", sumber: "manual", keyakinan: "tinggi" }], entitas)[0].rantai, "ethereum");
 });
+
+test("nansen: label pemegang dan label alamat dicocokkan ke entitas; 402 menghentikan klien", async () => {
+  const { dariNansenPemegang, dariNansenLabel, buatPencocok } = await import("../web/js/inti/label.js");
+  const { nansen } = await import("../web/js/inti/sumber.js");
+  const cocok = buatPencocok({ entitas: [{ id: "lokal-a", pola: ["^Lokal A\\b"] }, { id: "asing-b", pola: ["^Asing B\\b"] }] });
+  const j = JSON.parse(readFileSync(new URL("./fixture/nansen-holders.json", import.meta.url), "utf8"));
+  const h = dariNansenPemegang(j, "tron", cocok);
+  assert.deepEqual(h.map((x) => [x.alamat, x.entitas, !!x.deposit]), [["TSintetis1", "lokal-a", false], ["TSintetis2", "lokal-a", true], ["TSintetis3", "asing-b", false]]);
+  assert.equal(dariNansenLabel({ data: [{ label: "Lokal A: Hot Wallet", category: "cex", kind: "entity" }] }, "ethereum", "0xAB", cocok).entitas, "lokal-a");
+  assert.equal(dariNansenLabel({ data: [] }, "ethereum", "0xab", cocok), null);
+  const panggilan = [];
+  const ambil = async (url, opsi) => {
+    panggilan.push([url, opsi.method, opsi.headers.apikey, opsi.body]);
+    if (url.endsWith("/account")) return { ok: true, status: 200, headers: new Map([["x-nansen-credits-remaining", "15"]]), text: async () => JSON.stringify({ credits_remaining: 15 }) };
+    return { ok: false, status: 402, headers: new Map(), text: async () => "{}" };
+  };
+  const ns = nansen({ kunci: "k", ambil });
+  await ns.akun();
+  assert.equal(ns.sisa, 15);
+  await assert.rejects(ns.pemegangExchange({ chain: "tron", token: "T" }), (e) => e.status === 402);
+  assert.equal(ns.sisa, 0);
+  assert.equal(panggilan[1][1], "POST");
+  assert.equal(JSON.parse(panggilan[1][3]).label_type, "exchange");
+  assert.equal(panggilan[0][2], "k");
+});

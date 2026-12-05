@@ -3,6 +3,7 @@
 import { el, bilangan, dolar, persen } from "./umum.js";
 import { sha256, bitaKeHex } from "../inti/kode.js";
 import { WARNA, kurangi, panggung, bingkai, pemutar, bezier, lembut, bulatan, partikel, tulis, kotak } from "./peraga-mesin.js";
+import { gambarSketsa, posisi } from "./sketsa.js";
 
 const teks = (s) => new TextEncoder().encode(s);
 const hash = (s) => bitaKeHex(sha256(teks(s)));
@@ -172,6 +173,109 @@ const LENSA = {
   },
 };
 
+
+// ---- Visual pendamping tiap lensa kategori ----
+
+// Satu token, empat kerangka. Status: "ya" (masuk cakupan), "tidak" (di luar), "beda" (bergantung syarat).
+const KERANGKA = [["FATF", "Anti pencucian uang"], ["OECD CARF", "Pertukaran data pajak"], ["Basel (BCBS)", "Modal bank"], ["MiCA (Uni Eropa)", "Izin dan konsumen"]];
+const MATRIKS = [
+  { t: "BTC", s: "koin asli, tanpa penerbit", sel: [["ya", "Virtual asset"], ["ya", "Relevant Crypto-Asset"], ["beda", "Kelompok 2a bila lolos kriteria lindung nilai, selain itu 2b"], ["ya", "Aset kripto lainnya (tanpa penerbit; yang diatur penyedia jasanya)"]] },
+  { t: "USDC, USDT", s: "stablecoin dolar", sel: [["ya", "Virtual asset"], ["ya", "Relevant Crypto-Asset"], ["beda", "Kelompok 1b bila mekanisme stabilisasinya lolos uji, selain itu Kelompok 2"], ["ya", "E-money token; di Uni Eropa hanya penerbit berizin yang boleh ditawarkan"]] },
+  { t: "UNI, AAVE", s: "token tata kelola", sel: [["ya", "Virtual asset"], ["ya", "Relevant Crypto-Asset"], ["beda", "Kelompok 2a atau 2b"], ["ya", "Aset kripto lainnya"]] },
+  { t: "NFT karya unik", s: "koleksi, bukan investasi", sel: [["beda", "Bukan virtual asset bila tidak dipakai untuk pembayaran atau investasi"], ["beda", "Dikecualikan bila tidak dapat dipakai untuk pembayaran atau investasi"], ["beda", "Bergantung fungsinya"], ["tidak", "Di luar MiCA bila benar-benar unik"]] },
+  { t: "Obligasi tokenisasi", s: "efek dalam bentuk token", sel: [["tidak", "Efek yang sudah diatur, bukan virtual asset"], ["ya", "Tetap masuk CARF; aturan khusus mencegah pelaporan ganda dengan CRS"], ["ya", "Kelompok 1a: aset tradisional yang ditokenisasi"], ["tidak", "Di luar MiCA; diatur sebagai instrumen keuangan"]] },
+  { t: "CBDC", s: "uang digital bank sentral", sel: [["tidak", "Bukan virtual asset"], ["tidak", "Dilaporkan lewat CRS, bukan CARF"], ["tidak", "Di luar standar aset kripto"], ["tidak", "Di luar MiCA"]] },
+];
+const LABEL_STATUS = { ya: "masuk cakupan", tidak: "di luar cakupan", beda: "bergantung syarat" };
+
+function matriksLembaga() {
+  let pilih = 0;
+  const tabel = el("div", { class: "matriks-lembaga", role: "table", "aria-label": "Satu token menurut empat kerangka internasional" });
+  const ringkas = el("p", { class: "ringkas-matriks", "aria-live": "polite" });
+  const gambar = () => {
+    tabel.replaceChildren(
+      el("div", { class: "mx-baris mx-kepala", role: "row" }, el("span", { role: "columnheader" }, "Token"), ...KERANGKA.map(([n, t]) => el("span", { role: "columnheader" }, el("b", {}, n), el("small", {}, t)))),
+      ...MATRIKS.map((m, i) => el("button", { type: "button", class: "mx-baris", role: "row", "aria-pressed": String(i === pilih), onclick: () => { pilih = i; gambar(); } },
+        el("span", { class: "mx-token", role: "rowheader" }, el("b", {}, m.t), el("small", {}, m.s)),
+        ...m.sel.map(([st, teks]) => el("span", { class: `mx-sel ${st}`, role: "cell", title: teks }, el("i", { "aria-hidden": "true" }), el("span", {}, i === pilih ? teks : LABEL_STATUS[st]))))));
+    const m = MATRIKS[pilih], n = m.sel.filter(([st]) => st === "ya").length;
+    ringkas.textContent = `${m.t}: masuk cakupan ${n} dari 4 kerangka. Satu token yang sama diperlakukan berbeda karena tiap lembaga bertanya hal berbeda: apakah bisa dipakai mencuci uang, apakah perlu dilaporkan ke otoritas pajak, berapa modal yang harus disiapkan bank, dan siapa yang boleh menawarkannya.`;
+  };
+  gambar();
+  return el("figure", { class: "vis-lensa" }, el("figcaption", {}, el("b", {}, "Satu token, empat kerangka"), el("span", {}, "Pilih baris untuk membaca alasannya")), tabel, ringkas,
+    el("div", { class: "mx-legenda" }, ...Object.entries(LABEL_STATUS).map(([k, v]) => el("span", { class: `mx-sel ${k}` }, el("i"), v))));
+}
+
+// Linimasa hukum Indonesia: siapa yang mengatur dan bagaimana statusnya berubah.
+const LINI_HUKUM = [
+  { th: "2014", j: "Bukan alat pembayaran", t: "Bank Indonesia menegaskan bitcoin dan mata uang virtual lain bukan alat pembayaran yang sah, sejalan dengan UU 7/2011 tentang Mata Uang.", jalur: "bi" },
+  { th: "2018", j: "Komoditas berjangka", t: "Permendag 99/2018 menetapkan aset kripto sebagai komoditas yang dapat diperdagangkan di bursa berjangka. Pengawasannya di Bappebti.", jalur: "bappebti" },
+  { th: "2019", j: "Pasar fisik aset kripto", t: "Peraturan Bappebti 5/2019 mengatur pedagang fisik aset kripto, kewajiban izin, dan daftar aset yang boleh diperdagangkan.", jalur: "bappebti" },
+  { th: "2022", j: "Pajak pertama", t: "PMK 68/2022 mulai 1 Mei 2022: PPh 22 final dan PPN atas penyerahan aset kripto lewat exchange.", jalur: "pajak" },
+  { th: "2023", j: "UU P2SK dan bursa", t: "UU 4/2023 menempatkan aset kripto sebagai aset keuangan digital dan memindahkan pengawasannya ke OJK. Bursa, kliring, dan kustodian aset kripto mulai beroperasi.", jalur: "ojk" },
+  { th: "2025", j: "Pindah ke OJK", t: "Sejak 10 Januari 2025 OJK mengawasi perdagangan aset kripto berdasarkan POJK 27/2024. Agustus 2025, PMK 50/2025 menghapus PPN atas penyerahan aset kripto dan mengubah tarif PPh 22 final.", jalur: "ojk" },
+  { th: "2025", j: "CARF diadopsi", t: "PMK 108/2025 mewajibkan penyedia jasa aset kripto melaporkan data pengguna menurut standar CARF untuk pertukaran otomatis antarnegara.", jalur: "pajak" },
+];
+const JALUR_HUKUM = { bi: ["Bank Indonesia", "var(--lokal)"], bappebti: ["Bappebti (Kemendag)", "var(--keluar)"], ojk: ["OJK", "var(--masuk)"], pajak: ["Kemenkeu (pajak)", "var(--banding)"] };
+
+function linimasaHukum() {
+  let aktif = LINI_HUKUM.length - 2;
+  const jalur = el("div", { class: "lh-jalur" });
+  const detail = el("div", { class: "lh-detail", "aria-live": "polite" });
+  const gambar = () => {
+    jalur.replaceChildren(...Object.entries(JALUR_HUKUM).map(([id, [n, w]]) => el("div", { class: "lh-lajur", style: `--w:${w}` }, el("span", { class: "lh-nama" }, n),
+      el("div", { class: "lh-rel" }, ...LINI_HUKUM.map((x, i) => x.jalur === id ? el("button", { type: "button", class: "lh-titik", style: `--x:${i}`, "aria-pressed": String(i === aktif), "aria-label": `${x.th}: ${x.j}`, onclick: () => { aktif = i; gambar(); } }, el("b", {}, x.th)) : null)))),
+      el("div", { class: "lh-sumbu" }, ...LINI_HUKUM.map((x, i) => el("span", { style: `--x:${i}`, class: i === aktif ? "aktif" : null }, x.th))));
+    const x = LINI_HUKUM[aktif];
+    detail.replaceChildren(el("small", { style: `color:${JALUR_HUKUM[x.jalur][1]}` }, `${x.th} · ${JALUR_HUKUM[x.jalur][0]}`), el("b", {}, x.j), el("p", {}, x.t));
+  };
+  gambar();
+  const tangga = el("div", { class: "lh-tangga" },
+    el("div", { class: "uang" }, el("small", {}, "Alat pembayaran sah"), el("b", {}, "Rupiah, termasuk rupiah digital"), el("span", {}, "Bank Indonesia")),
+    el("div", { class: "aset" }, el("small", {}, "Aset keuangan digital"), el("b", {}, "Aset kripto dalam daftar bursa"), el("span", {}, "Boleh diperdagangkan, diawasi OJK")),
+    el("div", { class: "luar" }, el("small", {}, "Di luar daftar"), el("b", {}, "Token lain"), el("span", {}, "Tidak boleh ditawarkan exchange berizin")),
+    el("div", { class: "larang" }, el("small", {}, "Dilarang"), el("b", {}, "Membayar barang dan jasa dengan kripto"), el("span", {}, "UU 7/2011")));
+  return el("figure", { class: "vis-lensa" }, el("figcaption", {}, el("b", {}, "Siapa mengatur apa, dari tahun ke tahun"), el("span", {}, "Klik titik untuk membaca peristiwanya")), jalur, detail, tangga);
+}
+
+// Alur pajak: peristiwa, tempat, lalu pajaknya; dengan kalkulator nilai transaksi.
+const PERISTIWA_PAJAK = [
+  { id: "jual", n: "Menjual atau menukar", tempat: true },
+  { id: "tambang", n: "Menambang" },
+  { id: "imbal", n: "Staking, airdrop, hadiah" },
+  { id: "simpan", n: "Menyimpan sampai akhir tahun" },
+];
+function alurPajak() {
+  const S = { ev: "jual", tempat: "dn", nilai: 100_000_000 };
+  const kol1 = el("div", { class: "ap-kolom" }), kol2 = el("div", { class: "ap-kolom" }), kol3 = el("div", { class: "ap-kolom hasil" });
+  const masukan = el("input", { type: "range", min: "1", max: "1000", step: "1", value: "100", "aria-label": "Nilai transaksi dalam juta rupiah" });
+  const tampilNilai = el("output");
+  const rp = (v) => "Rp" + Math.round(v).toLocaleString("id-ID");
+  const gambar = () => {
+    kol1.replaceChildren(el("small", {}, "1. Peristiwa"), ...PERISTIWA_PAJAK.map((p) => el("button", { type: "button", "aria-pressed": String(p.id === S.ev), onclick: () => { S.ev = p.id; gambar(); } }, p.n)));
+    const pakaiTempat = PERISTIWA_PAJAK.find((p) => p.id === S.ev).tempat;
+    kol2.replaceChildren(el("small", {}, "2. Lewat mana"), ...(pakaiTempat ? [["dn", "Exchange berizin dalam negeri"], ["ln", "Platform luar negeri"], ["p2p", "Langsung antarorang atau DEX"]].map(([v, n]) => el("button", { type: "button", "aria-pressed": String(v === S.tempat), onclick: () => { S.tempat = v; gambar(); } }, n)) : [el("p", { class: "redup" }, "Tidak bergantung tempat")]));
+    let judul, isi, pajak = null;
+    if (S.ev === "jual") {
+      if (S.tempat !== "p2p") pajak = S.nilai * (S.tempat === "dn" ? 0.0021 : 0.01);
+      judul = S.tempat === "dn" ? "PPh 22 final 0,21%" : S.tempat === "ln" ? "PPh 22 final 1%" : "Ketentuan umum UU PPh";
+      isi = S.tempat === "dn" ? "Dipungut otomatis oleh exchange dari nilai transaksi. Penjual tidak menghitung untung atau rugi." : S.tempat === "ln" ? "Dipungut platform luar negeri yang ditunjuk; bila tidak memungut, wajib pajak menyetor sendiri." : "Tidak lewat pedagang yang memungut, sehingga keuntungannya dihitung dan dilaporkan sendiri menurut ketentuan umum. Tidak ada pihak ketiga yang memungut atau melapor; inilah bagian yang paling sulit diawasi.";
+    } else if (S.ev === "tambang") { judul = "PPh tarif umum dan PPN jasa verifikasi"; isi = "Mulai tahun pajak 2026 penghasilan penambang dihitung dari penghasilan neto dengan tarif Pasal 17. Jasa verifikasi oleh penambang yang menjadi PKP dikenai PPN dengan besaran tertentu."; }
+    else if (S.ev === "imbal") { judul = "Penghasilan menurut UU PPh"; isi = "Belum diatur khusus dalam PMK 50/2025. Nilai wajar saat token diterima lazim dipakai sebagai penghasilan dan sekaligus harga perolehan untuk penjualan berikutnya."; }
+    else { judul = "Dilaporkan sebagai harta"; isi = "Saldo pada akhir tahun dilaporkan di SPT Tahunan, termasuk yang disimpan di wallet pribadi dan exchange luar negeri. Kepemilikan saja tidak menimbulkan pajak."; }
+    kol3.replaceChildren(el("small", {}, "3. Pajaknya"), el("b", {}, judul), el("p", {}, isi),
+      pajak != null ? el("div", { class: "ap-hitung" }, el("span", {}, `Untuk transaksi ${rp(S.nilai)}`), el("strong", {}, rp(pajak)), el("span", { class: "redup" }, S.tempat === "dn" ? "dipungut exchange" : "dipungut platform atau disetor sendiri")) : null);
+    tampilNilai.textContent = rp(S.nilai);
+  };
+  masukan.addEventListener("input", () => { S.nilai = Number(masukan.value) * 1e6; gambar(); });
+  gambar();
+  return el("figure", { class: "vis-lensa" }, el("figcaption", {}, el("b", {}, "Dari peristiwa ke pajaknya"), el("span", {}, "Pilih peristiwa dan tempatnya")),
+    el("div", { class: "alur-pajak" }, kol1, kol2, kol3),
+    el("label", { class: "ap-geser" }, el("span", {}, "Nilai transaksi"), masukan, tampilNilai),
+    el("p", { class: "bantu" }, "Tarif menurut PMK 50/2025 yang berlaku sejak 1 Agustus 2025. Ilustrasi ini bukan nasihat pajak."));
+}
+const VISUAL_LENSA = { lembaga: matriksLembaga, hukum: linimasaHukum, pajak: alurPajak };
+
 export function kategoriToken(wadah) {
   const S = { lensa: "fungsi", f: "semua", buka: null };
   const lensa = el("div", { class: "segmen lensa", role: "group", "aria-label": "Sudut pandang kategori" },
@@ -190,7 +294,7 @@ export function kategoriToken(wadah) {
   };
   const gambarLensa = (id) => {
     const L = LENSA[id];
-    return el("div", { class: "lensa-isi" }, el("p", { class: "bantu" }, L.pengantar),
+    return el("div", { class: "lensa-isi" }, el("p", { class: "bantu" }, L.pengantar), VISUAL_LENSA[id]?.(),
       el("ul", { class: "kartu-lensa" }, ...L.kartu.map((x, i) => el("li", { style: `--i:${i}` },
         el("header", {}, el("small", {}, x.tugas), el("h4", {}, x.siapa), el("span", { class: "istilah" }, x.istilah)),
         el("p", {}, x.def),
@@ -218,6 +322,63 @@ const TEK = [
   { id: "l2", nama: "Layer 2", ket: "Layer 2 adalah jaringan terpisah yang berjalan di luar chain utama (Layer 1) tetapi tersambung kepadanya lewat kontrak pintar. Layer 2 sendiri juga blockchain, dengan blok dan biaya sendiri. Aset masuk lewat kontrak jembatan, transaksi diproses murah di Layer 2, lalu ringkasan beserta datanya dicatat berkala di chain utama. Karena ringkasan yang salah bisa dibantah di chain utama, keamanannya menumpang Layer 1. Jaringan terpisah yang tidak mencatat bukti ke chain utama disebut sidechain, bukan Layer 2. Arbitrum yang dipantau situs ini adalah Layer 2 Ethereum." },
 ];
 
+
+const TEK_TAMBAHAN = {
+  tanda: { nama: "Tanda tangan digital", ket: "Setiap transaksi ditandatangani dengan private key. Siapa pun bisa memeriksa keabsahan tanda tangan itu memakai public key, tanpa pernah melihat private key-nya. Mengubah satu angka saja dalam transaksi membuat tanda tangannya tidak cocok lagi, sehingga jaringan menolaknya.",
+    adegan: { durasi: 8, simpul: { pk: { x: 0.12, y: 0.3, jenis: "kunci", label: "Private key", sub: "hanya pemilik", w: 0.16, warna: WARNA.merah }, tx: { x: 0.42, y: 0.3, jenis: "dokumen", label: "Kirim 0,6 ETH ke Budi", w: 0.24, warna: WARNA.teks },
+      ttd: { x: 0.42, y: 0.62, jenis: "label", label: "tanda tangan", w: 0.18, warna: WARNA.kuning, muncul: 0.22 }, node: { x: 0.8, y: 0.45, jenis: "server", label: "Node jaringan", w: 0.2, nilai: [[0, "menunggu"], [0.5, "sah: diteruskan"], [0.78, "ditolak"]], warna: WARNA.fiat, sorot: [0.5, 0.95] },
+      pub: { x: 0.8, y: 0.15, jenis: "kunci", label: "Public key", sub: "boleh diketahui", w: 0.18, warna: WARNA.kuning },
+      palsu: { x: 0.42, y: 0.88, jenis: "dokumen", label: "Diubah: 6 ETH ke Charlie", w: 0.3, warna: WARNA.merah, muncul: 0.62 } },
+      gerak: [{ dari: "pk", ke: "ttd", t: [0.08, 0.22], bentuk: "paket", warna: WARNA.merah, label: "menandatangani" }, { dari: "ttd", ke: "node", t: [0.3, 0.48], bentuk: "paket", warna: WARNA.kuning }, { dari: "palsu", ke: "node", t: [0.64, 0.78], bentuk: "paket", warna: WARNA.merah }],
+      fase: [[0, "1. Pemilik menandatangani isi transaksi dengan private key"], [0.3, "2. Node memeriksa tanda tangan dengan public key: cocok"], [0.62, "3. Isi yang diubah tidak cocok dengan tanda tangannya: ditolak"]] } },
+  seed: { nama: "Seed phrase dan HD wallet", ket: "Satu seed phrase (12 atau 24 kata) adalah sumber semua private key sebuah wallet. Dari seed itu diturunkan pohon kunci untuk banyak chain dan banyak alamat (HD wallet, BIP-32/39/44). Siapa yang memegang 12 kata itu menguasai seluruh aset di semua alamat turunannya.",
+    adegan: { durasi: 8, simpul: { s: { x: 0.12, y: 0.45, jenis: "kunci", label: "Seed phrase", sub: "12 atau 24 kata", w: 0.17, warna: WARNA.kuning, sorot: [0, 0.2] },
+      m: { x: 0.38, y: 0.45, jenis: "kunci", label: "Kunci induk", w: 0.15, warna: WARNA.ungu, muncul: 0.12 },
+      b: { x: 0.64, y: 0.2, jenis: "label", label: "Bitcoin", sub: "m/84'/0'/0'", w: 0.15, warna: WARNA.kuning, muncul: 0.3 }, e: { x: 0.64, y: 0.45, jenis: "label", label: "Ethereum", sub: "m/44'/60'/0'", w: 0.15, warna: WARNA.kripto, muncul: 0.36 }, t: { x: 0.64, y: 0.7, jenis: "label", label: "TRON", sub: "m/44'/195'/0'", w: 0.15, warna: WARNA.merah, muncul: 0.42 },
+      a1: { x: 0.88, y: 0.2, jenis: "wallet", label: "alamat 0, 1, 2…", muncul: 0.55, warna: WARNA.kuning }, a2: { x: 0.88, y: 0.45, jenis: "wallet", label: "alamat 0, 1, 2…", muncul: 0.6 }, a3: { x: 0.88, y: 0.7, jenis: "wallet", label: "alamat 0, 1, 2…", muncul: 0.65, warna: WARNA.merah } },
+      garis: [["s", "m", {}], ["m", "b", {}], ["m", "e", {}], ["m", "t", {}], ["b", "a1", {}], ["e", "a2", {}], ["t", "a3", {}]],
+      fase: [[0, "1. Seed phrase diubah menjadi satu kunci induk"], [0.3, "2. Dari kunci induk diturunkan cabang untuk setiap chain"], [0.55, "3. Setiap cabang menghasilkan alamat sebanyak yang dibutuhkan"]] } },
+  merkle: { nama: "Hash dan Merkle tree", ket: "Hash adalah sidik jari data: data apa pun menjadi kode pendek yang berubah total bila satu huruf saja diubah. Transaksi dalam satu blok di-hash berpasangan sampai tersisa satu hash puncak (Merkle root) yang disimpan di kepala blok. Dengan itu, cukup beberapa hash untuk membuktikan sebuah transaksi ada di blok tanpa mengunduh seluruh blok.",
+    adegan: { durasi: 8, simpul: { t1: { x: 0.14, y: 0.8, jenis: "blok", label: "Tx A", w: 0.1, warna: WARNA.kripto }, t2: { x: 0.36, y: 0.8, jenis: "blok", label: "Tx B", w: 0.1, warna: WARNA.kripto, sorot: [0.6, 1] }, t3: { x: 0.64, y: 0.8, jenis: "blok", label: "Tx C", w: 0.1, warna: WARNA.kripto }, t4: { x: 0.86, y: 0.8, jenis: "blok", label: "Tx D", w: 0.1, warna: WARNA.kripto },
+      h12: { x: 0.25, y: 0.5, jenis: "blok", label: "hash AB", w: 0.14, warna: WARNA.ungu, muncul: 0.15 }, h34: { x: 0.75, y: 0.5, jenis: "blok", label: "hash CD", w: 0.14, warna: WARNA.ungu, muncul: 0.2, sorot: [0.6, 1] },
+      root: { x: 0.5, y: 0.18, jenis: "label", label: "Merkle root", sub: "disimpan di kepala blok", w: 0.24, warna: WARNA.kuning, muncul: 0.35 } },
+      garis: [["t1", "h12", { muncul: 0.15 }], ["t2", "h12", { muncul: 0.15 }], ["t3", "h34", { muncul: 0.2 }], ["t4", "h34", { muncul: 0.2 }], ["h12", "root", { muncul: 0.35 }], ["h34", "root", { muncul: 0.35 }]],
+      fase: [[0, "1. Setiap transaksi di-hash, lalu digabung berpasangan"], [0.35, "2. Tersisa satu hash puncak: Merkle root"], [0.6, "3. Bukti Tx B cukup hash A dan hash CD, bukan seluruh blok"]] } },
+  mempool: { nama: "Mempool dan biaya", ket: "Transaksi yang sudah ditandatangani menunggu di mempool, ruang tunggu setiap node. Penambang atau validator memilih transaksi dengan biaya per ukuran tertinggi lebih dulu karena ruang blok terbatas. Saat jaringan ramai, biaya naik; transaksi berbiaya rendah bisa menunggu lama atau dibatalkan dengan menggantinya (replace-by-fee).",
+    adegan: { durasi: 8, zona: [{ x: 0.04, y: 0.06, w: 0.5, h: 0.84, label: "Mempool: transaksi menunggu", warna: WARNA.teks2, putus: true }],
+      simpul: { a: { x: 0.16, y: 0.25, jenis: "label", label: "biaya 50", w: 0.13, warna: WARNA.kuning }, b: { x: 0.4, y: 0.25, jenis: "label", label: "biaya 5", w: 0.13, warna: "#8FA3BC" }, c: { x: 0.16, y: 0.5, jenis: "label", label: "biaya 30", w: 0.13, warna: WARNA.kuning }, d: { x: 0.4, y: 0.5, jenis: "label", label: "biaya 2", w: 0.13, warna: "#8FA3BC" }, e: { x: 0.28, y: 0.74, jenis: "label", label: "biaya 20", w: 0.13, warna: WARNA.kuning },
+      blok: { x: 0.8, y: 0.45, jenis: "blok", label: "Blok berikutnya", w: 0.24, h: 120, nilai: [[0, "kosong"], [0.25, "1 dari 3 slot"], [0.4, "2 dari 3 slot"], [0.55, "penuh"]], warna: WARNA.fiat } },
+      gerak: [{ dari: "a", ke: "blok", t: [0.08, 0.25], bentuk: "paket", warna: WARNA.kuning }, { dari: "c", ke: "blok", t: [0.22, 0.4], bentuk: "paket", warna: WARNA.kuning }, { dari: "e", ke: "blok", t: [0.36, 0.55], bentuk: "paket", warna: WARNA.kuning }],
+      fase: [[0, "1. Transaksi berbiaya tertinggi dipilih lebih dulu"], [0.55, "2. Blok penuh: transaksi berbiaya 5 dan 2 menunggu blok berikutnya"]] } },
+  dpos: { nama: "Delegated proof of stake (TRON)", ket: "Pemegang TRX memberi suara kepada kandidat. 27 kandidat dengan suara terbanyak menjadi Super Representative yang bergiliran membuat blok setiap tiga detik dan menerima imbalan, sebagian dibagikan kembali kepada pemberi suara. Jumlah pembuat blok yang sedikit membuat TRON cepat dan murah, tetapi lebih terpusat.",
+    adegan: { durasi: 8, simpul: { p1: { x: 0.1, y: 0.2, jenis: "orang", label: "Pemegang TRX" }, p2: { x: 0.1, y: 0.5, jenis: "orang", label: "Pemegang TRX" }, p3: { x: 0.1, y: 0.8, jenis: "orang", label: "Pemegang TRX" },
+      k: { x: 0.45, y: 0.5, jenis: "kontrak", label: "Pemungutan suara", sub: "terus berjalan", w: 0.2, warna: WARNA.ungu }, sr: { x: 0.8, y: 0.35, jenis: "server", label: "27 Super Representative", sub: "bergiliran tiap 3 detik", w: 0.26, warna: WARNA.merah, sorot: [0.4, 0.7] }, blk: { x: 0.8, y: 0.75, jenis: "blok", label: "Blok baru", w: 0.14, warna: WARNA.fiat, muncul: 0.45 } },
+      gerak: [{ dari: "p1", ke: "k", t: [0.02, 0.2], bentuk: "paket", warna: WARNA.kuning, label: "suara" }, { dari: "p2", ke: "k", t: [0.06, 0.24], bentuk: "paket", warna: WARNA.kuning }, { dari: "p3", ke: "k", t: [0.1, 0.28], bentuk: "paket", warna: WARNA.kuning }, { dari: "k", ke: "sr", t: [0.28, 0.4], bentuk: "paket", warna: WARNA.ungu }, { dari: "sr", ke: "p2", t: [0.7, 0.9], teks: "+", warna: WARNA.fiat, label: "bagi hasil imbalan", lengkung: 30 }],
+      fase: [[0, "1. Pemegang TRX memberikan suara kepada kandidat"], [0.3, "2. 27 kandidat teratas bergiliran membuat blok"], [0.7, "3. Imbalan blok sebagian dibagikan kepada pemberi suara"]] } },
+  multisig: { nama: "Multisig dan MPC", ket: "Multisig mensyaratkan beberapa tanda tangan, misalnya 2 dari 3 kunci, sebelum dana bisa dipindahkan. MPC (multi-party computation) mencapai hal serupa dengan membagi satu private key menjadi kepingan yang tidak pernah disatukan. Exchange dan kustodian memakai keduanya agar satu kunci yang bocor tidak cukup untuk mencuri dana.",
+    adegan: { durasi: 8, simpul: { k1: { x: 0.12, y: 0.2, jenis: "kunci", label: "Kunci 1", sub: "direktur keuangan", w: 0.18, warna: WARNA.kuning }, k2: { x: 0.12, y: 0.5, jenis: "kunci", label: "Kunci 2", sub: "kepala keamanan", w: 0.18, warna: WARNA.kuning }, k3: { x: 0.12, y: 0.8, jenis: "kunci", label: "Kunci 3", sub: "cadangan di brankas", w: 0.18, warna: "#8FA3BC" },
+      ms: { x: 0.5, y: 0.5, jenis: "gembok", label: "Wallet 2 dari 3", w: 0.2, nilai: [[0, "0 tanda tangan"], [0.25, "1 tanda tangan"], [0.42, "2: terbuka"]], warna: WARNA.ungu, sorot: [0.42, 0.7] }, tuj: { x: 0.86, y: 0.5, jenis: "wallet", label: "Tujuan", nilai: [[0, "0"], [0.7, "100 ETH"]], warna: WARNA.fiat } },
+      gerak: [{ dari: "k1", ke: "ms", t: [0.08, 0.25], bentuk: "paket", warna: WARNA.kuning }, { dari: "k2", ke: "ms", t: [0.25, 0.42], bentuk: "paket", warna: WARNA.kuning }, { dari: "ms", ke: "tuj", t: [0.52, 0.7], teks: "Ξ", warna: WARNA.kripto }],
+      fase: [[0, "1. Satu tanda tangan belum cukup"], [0.42, "2. Tanda tangan kedua memenuhi syarat 2 dari 3"], [0.52, "3. Dana berpindah; di chain terlihat alamat multisig"]] } },
+  oracle: { nama: "Oracle", ket: "Smart contract tidak bisa membaca dunia luar sendiri: harga BTC, kurs rupiah, atau hasil pertandingan. Oracle adalah layanan yang mengumpulkan data dari banyak sumber, menyepakatinya, lalu menuliskannya ke chain. Protokol pinjaman memakai harga dari oracle untuk menentukan kapan jaminan dilikuidasi.",
+    adegan: { durasi: 8, simpul: { s1: { x: 0.1, y: 0.2, jenis: "server", label: "Exchange A", sub: "BTC 98.010", w: 0.15, warna: WARNA.teks2 }, s2: { x: 0.1, y: 0.5, jenis: "server", label: "Exchange B", sub: "BTC 97.990", w: 0.15, warna: WARNA.teks2 }, s3: { x: 0.1, y: 0.8, jenis: "server", label: "Exchange C", sub: "BTC 98.000", w: 0.15, warna: WARNA.teks2 },
+      o: { x: 0.42, y: 0.5, jenis: "awan", label: "Jaringan oracle", sub: "median: 98.000", w: 0.2, warna: WARNA.kripto }, k: { x: 0.78, y: 0.5, jenis: "kontrak", label: "Kontrak pinjaman", w: 0.22, nilai: [[0, "harga lama 101.000"], [0.5, "harga baru 98.000"], [0.7, "jaminan kurang: likuidasi"]], warna: WARNA.ungu, sorot: [0.7, 1] } },
+      gerak: [{ dari: "s1", ke: "o", t: [0.04, 0.24], bentuk: "paket", warna: WARNA.teks2 }, { dari: "s2", ke: "o", t: [0.06, 0.26], bentuk: "paket", warna: WARNA.teks2 }, { dari: "s3", ke: "o", t: [0.08, 0.28], bentuk: "paket", warna: WARNA.teks2 }, { dari: "o", ke: "k", t: [0.32, 0.5], bentuk: "paket", warna: WARNA.kripto, label: "ditulis on-chain" }],
+      fase: [[0, "1. Oracle mengumpulkan harga dari banyak sumber"], [0.32, "2. Harga yang disepakati ditulis ke chain"], [0.7, "3. Kontrak bertindak berdasarkan harga itu"]] } },
+  bridge: { nama: "Bridge (jembatan lintas chain)", ket: "Bridge memindahkan nilai antar-chain yang tidak saling mengenal. Caranya: aset dikunci atau dibakar di chain asal, sekelompok validator atau bukti kriptografi mengonfirmasinya, lalu aset setara dicetak atau dilepas di chain tujuan. Bridge menyimpan dana besar sehingga sering menjadi sasaran peretasan.",
+    adegan: { durasi: 8, zona: [{ x: 0.03, y: 0.08, w: 0.32, h: 0.8, label: "Chain asal", warna: WARNA.kripto }, { x: 0.65, y: 0.08, w: 0.32, h: 0.8, label: "Chain tujuan", warna: WARNA.merah }],
+      simpul: { a: { x: 0.12, y: 0.5, jenis: "wallet", label: "Pengguna" }, ka: { x: 0.27, y: 0.5, jenis: "gembok", label: "Kontrak kunci", w: 0.12, warna: WARNA.kripto, nilai: [[0, "0"], [0.25, "+1.000 USDT"]] },
+        v: { x: 0.5, y: 0.5, jenis: "awan", label: "Validator bridge", sub: "memeriksa bukti", w: 0.2, warna: WARNA.kuning, sorot: [0.3, 0.5] }, kb: { x: 0.73, y: 0.5, jenis: "kontrak", label: "Kontrak cetak", w: 0.12, warna: WARNA.merah, nilai: [[0, "0"], [0.55, "+1.000"]] }, b: { x: 0.89, y: 0.5, jenis: "wallet", label: "Alamat tujuan", warna: WARNA.merah, nilai: [[0, "0"], [0.75, "1.000 USDT"]] } },
+      gerak: [{ dari: "a", ke: "ka", t: [0.04, 0.24], teks: "$", warna: WARNA.fiat }, { dari: "ka", ke: "v", t: [0.26, 0.38], bentuk: "paket", warna: WARNA.kuning }, { dari: "v", ke: "kb", t: [0.4, 0.55], bentuk: "paket", warna: WARNA.kuning }, { dari: "kb", ke: "b", t: [0.58, 0.75], teks: "$", warna: WARNA.fiat }],
+      fase: [[0, "1. Aset dikunci di chain asal"], [0.26, "2. Validator bridge mengonfirmasi peristiwa penguncian"], [0.58, "3. Aset setara dicetak di chain tujuan, sering ke alamat berbeda"]] } },
+  zk: { nama: "Zero-knowledge proof", ket: "Zero-knowledge proof memungkinkan seseorang membuktikan sebuah pernyataan benar tanpa membuka datanya, misalnya membuktikan saldo cukup tanpa menyebut saldonya, atau membuktikan ribuan transaksi Layer 2 sah tanpa mengulang semuanya. Teknologi ini dipakai kolam privasi (Zcash), rollup zk (zkSync, Linea), dan identitas digital.",
+    adegan: { durasi: 8, simpul: { p: { x: 0.14, y: 0.45, jenis: "orang", label: "Pembukti", sub: "tahu rahasianya", warna: WARNA.ungu }, d: { x: 0.14, y: 0.85, jenis: "dokumen", label: "Data rahasia", sub: "tidak dikirim", w: 0.2, warna: WARNA.merah },
+      bukti: { x: 0.48, y: 0.45, jenis: "label", label: "Bukti", sub: "beberapa ratus byte", w: 0.18, warna: WARNA.kuning, muncul: 0.2 }, v: { x: 0.84, y: 0.45, jenis: "kontrak", label: "Pemeriksa", w: 0.2, nilai: [[0, "menunggu"], [0.6, "pernyataan benar"]], warna: WARNA.fiat, sorot: [0.6, 1] } },
+      gerak: [{ dari: "bukti", ke: "v", t: [0.32, 0.58], bentuk: "paket", warna: WARNA.kuning, label: "hanya bukti yang dikirim" }],
+      fase: [[0, "1. Pembukti membuat bukti dari data rahasianya"], [0.32, "2. Hanya bukti yang dikirim, bukan datanya"], [0.6, "3. Pemeriksa yakin pernyataannya benar tanpa melihat data"]] } },
+};
+const URUT_TEK = ["kunci", "tanda", "seed", "merkle", "mempool", "pow", "pos", "dpos", "kontrak", "multisig", "oracle", "l2", "bridge", "zk"];
+
 export function teknologi(figura) {
   const isi = bingkai(figura, { judul: "Teknologi inti" });
   const pilih = el("div", { class: "peraga-pilih", role: "tablist" });
@@ -225,8 +386,9 @@ export function teknologi(figura) {
   const ket = el("p", { class: "peraga-ringkas besar", "aria-live": "polite" });
   isi.append(pilih, el("div", { class: "peraga-layar" }, kanvas), ket);
   const S = { id: "kunci", jam: 0, nonce: 0 };
-  TEK.forEach((t) => pilih.append(el("button", { type: "button", role: "tab", "data-id": t.id, onclick: () => set(t.id) }, t.nama)));
-  const set = (id) => { S.id = id; S.jam = 0; pilih.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.id === id))); ket.textContent = TEK.find((t) => t.id === id).ket; pg?.gambarUlang(); };
+  const SEMUA = URUT_TEK.map((id) => TEK.find((t) => t.id === id) || { id, ...TEK_TAMBAHAN[id] });
+  SEMUA.forEach((t, i) => pilih.append(el("button", { type: "button", role: "tab", "data-id": t.id, onclick: () => set(t.id) }, el("b", {}, String(i + 1)), t.nama)));
+  const set = (id) => { S.id = id; S.jam = 0; pilih.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.id === id))); ket.textContent = SEMUA.find((t) => t.id === id).ket; pg?.gambarUlang(); };
   let pg;
   pg = panggung(kanvas, (s, dt) => {
     const { ctx, W, H, k } = s; S.jam += dt;
@@ -282,6 +444,9 @@ export function teknologi(figura) {
       if (t < 0.45) partikel(ctx, { x: (120 + 210 * lembut(t / 0.45)) * k, y }, WARNA.fiat, 1, 5);
       else if (t > 0.6) partikel(ctx, { x: (670 + 210 * lembut((t - 0.6) / 0.4)) * k, y }, WARNA.kuning, 1, 5);
       lbl("100 USDT masuk", 200 * k, y - 26 * k); lbl("Tiket keluar", 800 * k, y - 26 * k);
+    } else if (TEK_TAMBAHAN[S.id]) {
+      const a = TEK_TAMBAHAN[S.id].adegan;
+      gambarSketsa(ctx, W, H, k, a, posisi(S.jam, a.durasi), S.jam);
     } else {
       // Dua lapisan: Layer 2 (atas) memproses banyak transaksi, Layer 1 (bawah) menerima ringkasan dan bukti.
       const t = f(6);

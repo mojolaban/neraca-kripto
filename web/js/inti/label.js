@@ -259,3 +259,35 @@ export function pilihContoh(label, entitas, { maksEntitas = 8, perEntitas = 2, m
   }
   return keluar.slice(0, maks);
 }
+
+// ---------------------------------------------------------------------------
+// Nansen: label exchange dari tgm/holders (label_type "exchange") dan profiler/address/labels.
+// Label berisi kata deposit menandai deposit address satu nasabah: dipisah agar tidak diterbitkan.
+
+export const RANTAI_NANSEN = { ethereum: "ethereum", polygon: "polygon", arbitrum: "arbitrum", base: "base", optimism: "optimism", tron: "tron" };
+const POLA_DEPOSIT = /deposit/i;
+
+function labelNansen(rantai, alamat, teks, cocok, asal) {
+  const c = cocok(teks);
+  if (!c?.entitas) return null;
+  return { rantai, alamat: normal(alamat), entitas: c.entitas, nama: String(teks).slice(0, 120), sumber: "nansen", keyakinan: "sedang", heuristik: asal, deposit: POLA_DEPOSIT.test(teks) || undefined };
+}
+
+export function dariNansenPemegang(j, rantai, cocok) {
+  const out = [];
+  for (const d of j?.data || []) {
+    if (!d?.address || !d.address_label) continue;
+    const l = labelNansen(rantai, d.address, d.address_label, cocok, "Nansen tgm/holders, label_type exchange");
+    if (l) out.push(l);
+  }
+  return [...new Map(out.map((x) => [x.rantai + x.alamat, x])).values()];
+}
+
+export function dariNansenLabel(j, rantai, alamat, cocok) {
+  for (const d of j?.data || []) {
+    if (d?.category && !/exchange|cex|centralized/i.test(`${d.category} ${d.kind || ""}`) && !cocok(d.label)?.entitas) continue;
+    const l = labelNansen(rantai, alamat, d.label, cocok, "Nansen profiler/address/labels");
+    if (l) return l;
+  }
+  return null;
+}

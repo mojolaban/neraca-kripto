@@ -31,6 +31,7 @@
         <li><a href="#tercatat">Cara transaksi tercatat</a></li>
         <li><a href="#konsep">Konsep kunci</a></li>
         <li><a href="#dalam">Mengenal aset kripto</a></li>
+        <li><a href="#web-gelap">Kripto dan web gelap</a></li>
         <li><a href="#ekosistem">Ekosistem di Indonesia</a></li>
         <li><a href="#bidang">Kaitan dengan bidang lain</a></li>
         <li><a href="#guna">Cara memanfaatkan situs ini</a></li>
@@ -101,10 +102,10 @@
         <ol class="peta-belajar">
           <li><a href="#sejarah"><b>Sejarah singkat</b><span>Dari uang digital 1983 sampai CARF 2026</span></a></li>
           <li><a href="#cara-kerja"><b>Cara kerja blockchain</b><span>Hash, blok, dan mengapa sulit dipalsukan</span></a></li>
-          <li><a href="#pencatatan"><b>Cara saldo dicatat</b><span>UTXO, model akun, saldo token di kontrak, dan buku internal exchange</span></a></li>
-          <li><a href="#teknologi"><b>Teknologi inti</b><span>Kunci, proof of work, proof of stake, smart contract, Layer 2</span></a></li>
+          <li><a href="#pencatatan"><b>Cara saldo dicatat</b><span>Sepuluh cara: dari UTXO dan akun sampai Layer 2, Lightning, kolam privasi, dan buku internal exchange</span></a></li>
+          <li><a href="#teknologi"><b>Teknologi inti</b><span>Dari kunci dan tanda tangan sampai oracle, bridge, dan zero-knowledge proof</span></a></li>
           <li><a href="#nilai"><b>Dari kode menjadi rupiah</b><span>Bagaimana harga terbentuk dan dari mana nilainya</span></a></li>
-          <li><a href="#siklus"><b>Siklus hidup token</b><span>Mint, ICO, airdrop, staking, slashing, wrapping, fork, burn</span></a></li>
+          <li><a href="#siklus"><b>Siklus hidup token</b><span>Lima belas peristiwa, dari mint dan vesting sampai pembekuan, burn, dan token yang hilang</span></a></li>
           <li><a href="#nft"><b>NFT</b><span>Apa yang sebenarnya dimiliki pembeli</span></a></li>
           <li><a href="#dao"><b>DAO</b><span>Organisasi yang dijalankan smart contract, voting token, dan kaitannya dengan pajak</span></a></li>
           <li><a href="#kategori"><b>Kategori token</b><span>Menurut fungsi, lembaga internasional, hukum Indonesia, dan pajak</span></a></li>
@@ -119,12 +120,12 @@
         <p>Blockchain adalah buku besar yang disalin di ribuan komputer. Transaksi dikelompokkan ke dalam blok, dan setiap blok dikunci dengan sidik jari (hash) yang juga memuat sidik jari blok sebelumnya. Mengubah satu catatan lama berarti mengubah semua sidik jari sesudahnya, dan itu harus dilakukan lebih cepat daripada seluruh jaringan.</p>
         <figure class="peraga" id="peraga-rantai" aria-label="Peraga rantai blok dengan hash SHA-256"></figure>
 
-        <h3 id="pencatatan">3. Cara saldo dicatat: UTXO, akun, kontrak, dan buku internal</h3>
-        <p>Blockchain tidak semuanya mencatat saldo dengan cara yang sama. Bitcoin memakai kepingan koin (UTXO), Ethereum dan TRON memakai saldo per akun, token seperti USDT dicatat di dalam smart contract, dan exchange mencatat saldo nasabah di database-nya sendiri. Perbedaan ini menentukan apa yang bisa dan tidak bisa dilihat dari blockchain.</p>
-        <figure class="peraga" id="peraga-pencatatan" aria-label="Animasi empat cara saldo dicatat"></figure>
+        <h3 id="pencatatan">3. Cara saldo dicatat</h3>
+        <p>Saldo kripto tidak dicatat dengan satu cara. Di lapisan dasar, Bitcoin memakai kepingan koin (UTXO), sedangkan Ethereum dan TRON memakai saldo per akun. Di atasnya, token dan NFT dicatat di dalam smart contract, dan kolam DeFi mencatat porsi, bukan koin. Di samping chain utama ada Layer 2, saluran pembayaran seperti Lightning, token jembatan, dan kolam privasi. Di luar chain sama sekali ada database exchange. Cara pencatatan menentukan apa yang bisa dilihat di blockchain dan apa yang hanya bisa diminta dari pihak tertentu.</p>
+        <figure class="peraga" id="peraga-pencatatan" aria-label="Animasi sepuluh cara saldo dicatat"></figure>
 
         <h3 id="teknologi">4. Teknologi inti</h3>
-        <p>Lima gagasan berikut cukup untuk memahami hampir semua istilah teknis di situs ini.</p>
+        <p>Empat belas gagasan berikut mencakup hampir semua istilah teknis di situs ini. Urutannya dari yang paling dasar (kunci dan tanda tangan) sampai yang dipakai aplikasi modern (oracle, bridge, dan zero-knowledge proof).</p>
         <figure class="peraga" id="peraga-teknologi" aria-label="Animasi teknologi inti kripto"></figure>
 
         <h3 id="nilai">5. Dari kode menjadi rupiah</h3>
@@ -132,7 +133,7 @@
         <figure class="peraga" id="peraga-nilai" aria-label="Animasi order book dan pembentukan harga"></figure>
 
         <h3 id="siklus">6. Siklus hidup token</h3>
-        <p>Selain dibeli dan dijual, token bisa dicetak, dibagikan, dikunci, dibungkus, dibelah, dan dibakar. Setiap peristiwa meninggalkan jejak yang berbeda di blockchain dan menimbulkan pertanyaan pajak yang berbeda pula.</p>
+        <p>Selain dibeli dan dijual, token bisa dicetak, dijual perdana, dikunci bertahap, dibagikan, dipinjamkan, dibungkus, dimigrasikan, dibekukan, dibelah, dibakar, bahkan hilang selamanya. Setiap peristiwa meninggalkan jejak yang berbeda di blockchain dan menimbulkan pertanyaan pajak yang berbeda pula.</p>
         <figure class="peraga" id="peraga-siklus" aria-label="Animasi siklus hidup token"></figure>
 
         <h3 id="nft">7. NFT</h3>
@@ -176,6 +177,26 @@
         <h3 id="kategori">9. Kategori token</h3>
         <p>Token bisa dikelompokkan dari beberapa sudut pandang. Menurut fungsinya, kategori menentukan cara menilai dan risikonya. Menurut lembaga dan aturan, kategori menentukan siapa yang mengawasi, data apa yang tersedia, dan pajak apa yang berlaku.</p>
         <div id="kategori-token"></div>
+      </section>
+
+      <section id="web-gelap">
+        <h2>Kripto dan web gelap</h2>
+        <p><strong>Web gelap</strong>, yang dalam bahasa teknis disebut <em>dark web</em>, adalah bagian internet yang sengaja dirancang menyembunyikan lokasi server dan identitas pengunjungnya. Untuk membukanya dibutuhkan perangkat lunak khusus, yang paling umum Tor Browser untuk situs berakhiran .onion. Teknologinya sendiri sah dan dipakai jurnalis, pembela hak asasi, dan warga di negara yang menyensor internet. Masalahnya, sifat yang sama juga dimanfaatkan pasar gelap daring, dan pasar-pasar itu hampir seluruhnya dibayar dengan kripto.</p>
+        <div id="lapisan-web" class="lapisan-web"></div>
+        <h3 id="pasar-gelap">Bagaimana kripto dipakai di pasar gelap daring</h3>
+        <p>Dark web menyembunyikan jalur komunikasi, bukan aliran uang. Pembayarannya tetap tercatat di blockchain, dan uangnya pada akhirnya harus masuk dan keluar lewat pihak yang mengenal identitas: bank, exchange, atau penjual P2P. Peraga berikut mengikuti satu pembayaran dari awal sampai penindakan.</p>
+        <figure class="peraga" id="peraga-darkweb" aria-label="Animasi kripto di pasar gelap daring"></figure>
+        <h3 id="skala-gelap">Skala dan arahnya</h3>
+        <ul class="kisi-fakta">
+          <li><b>US$2,6 miliar</b><span>Perkiraan arus kripto ke pasar gelap daring dan penjual narkotika di dark web sepanjang 2025, naik tipis dari tahun sebelumnya meski beberapa pasar besar ditutup.</span><a href="https://www.crowdfundinsider.com/2026/02/262988-darknet-markets-remain-resilient-as-crypto-volumes-hold-steady-analysis/" rel="noopener">Crowdfund Insider, mengutip Chainalysis</a></li>
+          <li><b>US$154 miliar</b><span>Nilai yang diterima alamat kripto yang terkait kejahatan pada 2025, rekor tertinggi menurut Chainalysis. Sebanyak 84% di antaranya berupa stablecoin, bukan bitcoin atau koin privasi.</span><a href="https://gizmodo.com/illicit-crypto-flows-climbed-to-154-billion-in-2025-as-nation-states-evade-sanctions-report-finds-2000708055" rel="noopener">Gizmodo, mengutip Chainalysis</a></li>
+          <li><b>US$8 juta</b><span>Tebusan dalam Monero yang diminta kelompok ransomware Brain Cipher setelah melumpuhkan Pusat Data Nasional Sementara 2 di Surabaya pada Juni 2024. Pelaku kemudian membagikan kunci dekripsinya tanpa bayaran.</span><a href="https://www.cnbcindonesia.com/tech/20240703132430-37-551430/profil-brain-cipher-hacker-yang-serang-pusat-data-nasional-ri" rel="noopener">CNBC Indonesia</a></li>
+          <li><b>Rp28,48 triliun</b><span>Dana judi daring yang menurut PPATK dialihkan ke aset kripto sepanjang 2024. Banyak situs judi dan pembayarannya beroperasi di luar jangkauan pengawasan dalam negeri.</span><a href="https://investortrust.id/national/55938/ppatk-ungkap-rp-28-48-triliun-hasil-judi-online-dialihkan-jadi-aset-kripto" rel="noopener">Investortrust, mengutip PPATK</a></li>
+        </ul>
+        <div class="dua-catatan">
+          <div><span class="lencana-ikon" data-ikon="timbang"></span><p><strong>Yang berubah.</strong> Pasar gelap makin banyak meminta Monero dan memecah diri menjadi toko-toko kecil, sementara kejahatan berskala besar beralih ke stablecoin karena likuid dan nilainya stabil. Stablecoin terpusat dapat dibekukan penerbitnya, sehingga menjadi salah satu sarana penindakan.</p></div>
+          <div><span class="lencana-ikon" data-ikon="pajak"></span><p><strong>Kaitan dengan pajak.</strong> Penghasilan dari kegiatan ilegal tetap objek pajak penghasilan, terpisah dari proses pidananya. Teknik penelusuran yang dipakai untuk menindak pasar gelap juga dapat dipakai untuk menguji kelengkapan harta dan penghasilan; lihat <a href="pajak.html#deanonimisasi">deanonimisasi untuk hukum dan pajak</a>.</p></div>
+        </div>
       </section>
 
       <section id="ekosistem">

@@ -89,6 +89,52 @@ export async function panggil(ambil, url, { header = {}, pembatas, percobaan = 5
 }
 
 // ---------------------------------------------------------------------------
+// Nansen (https://docs.nansen.ai). Semua endpoint data memakai POST berbadan JSON dengan header
+// `apikey`. Paket gratis: 100 kredit awal lalu diisi ulang ke 10 kredit per hari; tgm/holders
+// 5 kredit per panggilan (sampai 1.000 pemegang), profiler/address/labels 10 kredit bila ada label,
+// search/entity-name gratis. 402 berarti kredit habis.
+
+export function nansen({ kunci, ambil = fetch, pembatas, dasar = "https://api.nansen.ai/api/v1", percobaan = 4 }) {
+  if (!kunci) throw new GalatSumber("NANSEN_API_KEY tidak tersedia.");
+  let sisa = null;
+  const kirim = async (jalur, badan, metode = "POST") => {
+    let tunda = 2000;
+    for (let i = 0; ; i++) {
+      if (pembatas) await pembatas.tunggu();
+      let r;
+      try {
+        r = await ambil(dasar + jalur, { method: metode, headers: { apikey: kunci, accept: "application/json", ...(badan ? { "content-type": "application/json" } : {}) }, body: badan ? JSON.stringify(badan) : undefined });
+      } catch (e) {
+        if (i + 1 >= percobaan) { pembatas?.catat?.(false, "jaringan"); throw new GalatSumber(`Jaringan gagal: ${e.message}`, { dapatDiulang: true }); }
+        pembatas?.ulangi?.("jaringan"); await tidur(tunda); tunda *= 2; continue;
+      }
+      const h = r.headers?.get?.("x-nansen-credits-remaining");
+      if (h != null && h !== "" && Number.isFinite(Number(h))) sisa = Number(h);
+      if (r.status === 402) { pembatas?.catat?.(false, 402); sisa = 0; throw new GalatSumber("Kredit Nansen habis.", { status: 402 }); }
+      if (r.status === 429 || r.status >= 500) {
+        if (i + 1 >= percobaan) { pembatas?.catat?.(false, r.status); throw new GalatSumber(`Nansen menjawab ${r.status}`, { status: r.status, dapatDiulang: true }); }
+        const ra = Number(r.headers?.get?.("retry-after"));
+        pembatas?.ulangi?.(r.status); await tidur(Number.isFinite(ra) && ra > 0 ? ra * 1000 : tunda); tunda *= 2; continue;
+      }
+      if (!r.ok) { pembatas?.catat?.(false, r.status); throw new GalatSumber(`Nansen menjawab ${r.status} untuk ${jalur}`, { status: r.status }); }
+      pembatas?.catat?.(true);
+      const teks = await r.text();
+      try { return JSON.parse(teks); } catch { throw new GalatSumber(`Jawaban Nansen bukan JSON (${jalur})`); }
+    }
+  };
+  return {
+    get sisa() { return sisa; },
+    async akun() { const j = await kirim("/account", null, "GET"); if (j?.credits_remaining != null) sisa = Number(j.credits_remaining); return j; },
+    namaEntitas: async (q) => ((await kirim("/search/entity-name", { search_query: q })).data || []).map((x) => x.entity_name),
+    pemegangExchange: ({ chain, token, halaman = 1, perHalaman = 1000 }) => kirim("/tgm/holders", {
+      chain, token_address: token, aggregate_by_entity: false, label_type: "exchange", premium_labels: false,
+      pagination: { page: halaman, per_page: perHalaman }, order_by: [{ field: "value_usd", direction: "DESC" }],
+    }),
+    label: (alamat, chain) => kirim("/profiler/address/labels", { address: alamat, chain, pagination: { page: 1, per_page: 100 } }),
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Etherscan V2
 
 export function etherscan({ kunci, ambil = fetch, pembatas }) {

@@ -117,7 +117,8 @@
       "mempool": 300,
       "blockstream": 300,
       "menit": 30,
-      "tronscan": 300
+      "tronscan": 300,
+      "nansen": 120
     },
     "batas_harian": {
       "dasar": "Plafon pemakaian per hari UTC untuk semua tahap dan semua jalan pada hari itu, dicatat di .cache/kuota-harian.json. Diletakkan di bawah kuota paket gratis agar jalan manual pada hari yang sama tidak menghabiskan kuota: Etherscan 100.000/hari; TronGrid tidak lagi menerbitkan angka (konsol akun menunjukkan sekitar 100.000/hari); blockchain.info sekitar 300/hari.",
@@ -174,6 +175,29 @@
       "porsi_keluar_min": 0.95,
       "min_keluar_usd": 1000,
       "maks_uji_per_jalan": 400
+    },
+    "nansen": {
+      "dasar": "Nansen API (docs.nansen.ai, dibaca 5 Desember 2026): paket gratis 100 kredit awal lalu diisi ulang ke 10 kredit per hari; tgm/holders 5 kredit per panggilan sampai 1.000 pemegang; profiler/address/labels 10 kredit bila ada label, 0 bila kosong. Pedoman redistribusi Nansen melarang label alamat diterbitkan, jadi label Nansen hanya disimpan di cache sebagai petunjuk yang diuji ulang dengan bukti on-chain sendiri.",
+      "aktif": true,
+      "rantai": [
+        "tron",
+        "ethereum",
+        "polygon",
+        "arbitrum",
+        "base",
+        "optimism"
+      ],
+      "simbol": [
+        "USDT",
+        "USDC"
+      ],
+      "halaman_maks": 2,
+      "per_halaman": 1000,
+      "pemegang_per_jalan": 4,
+      "label_per_jalan": 40,
+      "min_usd_label": 50000,
+      "kredit_cadangan": 0,
+      "petunjuk_uji_ulang": true
     }
   },
   "cermin_evm": {
