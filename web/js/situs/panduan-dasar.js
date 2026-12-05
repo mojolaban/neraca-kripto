@@ -2,6 +2,7 @@
 // dan ekosistem pasar aset kripto Indonesia dibandingkan dengan pasar saham.
 import { el } from "./umum.js";
 import { ikon } from "./antarmuka.js";
+import { gambarSketsa, posisi } from "./sketsa.js";
 import { bingkai, panggung, pemutar, kartuLangkah, WARNA, kotak, tulis, bulatan, partikel, lembut, bezier } from "./peraga-mesin.js";
 
 const kurangi = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -441,7 +442,8 @@ export function peragaAlurSro(figura) {
 }
 
 // ---------------------------------------------------------------------------
-// 7. Animasi: cara saldo dicatat (UTXO, akun, kontrak token, buku internal exchange)
+// 7. Animasi: cara saldo dicatat (UTXO, akun, kontrak token, NFT, porsi DeFi, Layer 2, saluran
+// pembayaran, token jembatan, kolam privasi, buku internal exchange)
 
 const MODEL_CATAT = [
   { id: "utxo", n: "UTXO (Bitcoin)", t: "Tidak ada saldo per alamat. Yang ada adalah kepingan koin yang belum dibelanjakan, disebut UTXO (Unspent Transaction Output). Untuk membayar, kepingan lama dihabiskan seluruhnya sebagai input, lalu dibuat kepingan baru sebagai output: untuk penerima, kembalian untuk pengirim, dan sisanya menjadi biaya untuk penambang.",
@@ -450,14 +452,74 @@ const MODEL_CATAT = [
     analisis: "Pengirim dan penerima selalu jelas, tetapi orang mudah membuat banyak alamat. Exchange membuat deposit address untuk tiap nasabah lalu menyapu saldonya ke hot wallet." },
   { id: "token", n: "Saldo token di kontrak", t: "Token seperti USDT tidak benar-benar berada di wallet. Saldonya adalah catatan di dalam smart contract token: daftar alamat dan jumlahnya. Transfer berarti memanggil kontrak untuk memindahkan angka dari satu baris ke baris lain, lalu kontrak menyiarkan peristiwa Transfer.",
     analisis: "Explorer dan situs ini membaca peristiwa Transfer itu. Penerbit bisa membekukan alamat atau mencetak token baru, karena kontraknya memberi wewenang itu." },
-  { id: "internal", n: "Buku internal exchange", t: "Di dalam exchange, saldo nasabah hanyalah baris di database perusahaan. Jual-beli, konversi, dan pemindahan antarnasabah cukup mengubah baris itu. Koin sebenarnya tetap diam di wallet gabungan exchange.",
-    analisis: "Tidak ada jejak on-chain sama sekali. Karena itu nilai transaksi exchange jauh lebih besar daripada arus on-chain, dan datanya hanya bisa diperoleh dari exchange atau regulator." },
+  { id: "nft", n: "Kepemilikan unik (NFT)", t: "NFT tidak mencatat jumlah, tetapi pemilik setiap nomor token. Kontraknya menyimpan daftar ownerOf: token #42 milik alamat ini, token #43 milik alamat itu. Memindahkan NFT berarti mengganti nama pemilik pada satu nomor, bukan mengurangi saldo.",
+    analisis: "Setiap token punya riwayat pemilik sendiri dari mint sampai sekarang, sehingga jual-beli antaralamat milik orang yang sama (wash trading) relatif mudah dikenali. Nilainya tidak bisa dibaca dari chain; harga hanya tampak dari pembayaran yang menyertai perpindahan.",
+    adegan: { durasi: 8, zona: [{ x: 0.28, y: 0.06, w: 0.44, h: 0.62, label: "Kontrak NFT: daftar ownerOf", warna: WARNA.ungu }],
+      simpul: { t41: { x: 0.5, y: 0.24, jenis: "label", label: "#41", w: 0.34, warna: "#5B4A7A", nilai: [[0, "milik 0xCitra…"]] },
+        t42: { x: 0.5, y: 0.4, jenis: "label", label: "#42", w: 0.34, warna: WARNA.ungu, nilai: [[0, "milik 0xAndi…"], [0.55, "milik 0xBudi…"]], sorot: [0.5, 0.7] },
+        t43: { x: 0.5, y: 0.56, jenis: "label", label: "#43", w: 0.34, warna: "#5B4A7A", nilai: [[0, "milik 0xAndi…"]] },
+        a: { x: 0.12, y: 0.4, jenis: "wallet", label: "Andi", warna: WARNA.kripto }, b: { x: 0.88, y: 0.4, jenis: "wallet", label: "Budi", warna: WARNA.fiat } },
+      gerak: [{ dari: "a", ke: "t42", t: [0.08, 0.3], bentuk: "paket", warna: WARNA.kripto, label: "transferFrom(Andi, Budi, 42)" }, { dari: "b", ke: "a", t: [0.62, 0.86], teks: "Ξ", warna: WARNA.kuning, label: "1 ETH (transaksi terpisah)", lengkung: -150 }],
+      fase: [[0, "1. Andi memanggil kontrak: pindahkan token #42 ke Budi"], [0.5, "2. Hanya baris #42 yang berganti pemilik; tidak ada saldo yang berkurang"], [0.62, "3. Pembayaran, bila ada, adalah transfer lain yang harus dicocokkan"]] } },
+  { id: "defi", n: "Porsi di kolam DeFi", t: "Di kolam likuiditas, lending, atau vault, penyetor tidak memiliki koin tertentu. Ia menerima token porsi (LP token, aToken, cToken, share vault) yang mewakili bagian kolam. Bila kolam bertambah karena biaya atau bunga, setiap porsi bernilai lebih tinggi tanpa ada transfer ke penyetor.",
+    analisis: "Saldo token porsi tetap, tetapi nilainya naik diam-diam. Keuntungan baru terlihat saat porsi ditukar kembali (redeem). Untuk menilai harta, saldo porsi harus dikalikan nilai kolam pada tanggal tertentu, bukan dibaca langsung dari explorer.",
+    adegan: { durasi: 9,
+      simpul: { a: { x: 0.12, y: 0.42, jenis: "wallet", label: "Andi", nilai: [[0, "100 USDC"], [0.18, "100 porsi"], [0.8, "110 USDC"]] },
+        k: { x: 0.5, y: 0.42, jenis: "kontrak", label: "Kolam DeFi", w: 0.3, h: 62, nilai: [[0, "1.000 USDC / 1.000 porsi"], [0.18, "1.100 USDC / 1.100 porsi"], [0.45, "1.210 USDC / 1.100 porsi"], [0.8, "1.100 USDC / 1.000 porsi"]], warna: WARNA.ungu, sorot: [0.45, 0.6] },
+        p: { x: 0.88, y: 0.42, jenis: "orang", label: "Peminjam dan trader", sub: "membayar bunga dan biaya", warna: WARNA.keluar } },
+      gerak: [{ dari: "a", ke: "k", t: [0.02, 0.16], teks: "$", label: "setor 100 USDC", warna: WARNA.fiat }, { dari: "k", ke: "a", t: [0.18, 0.3], teks: "P", label: "terima 100 porsi", warna: WARNA.kuning, lengkung: -20 },
+        { dari: "p", ke: "k", t: [0.32, 0.45], teks: "$", n: 3, label: "biaya dan bunga 110 USDC", warna: WARNA.keluar }, { dari: "a", ke: "k", t: [0.62, 0.72], teks: "P", label: "tukar 100 porsi", warna: WARNA.kuning }, { dari: "k", ke: "a", t: [0.72, 0.84], teks: "$", label: "110 USDC", warna: WARNA.fiat, lengkung: -20 }],
+      fase: [[0, "1. Setor 100 USDC, terima 100 token porsi"], [0.32, "2. Kolam bertambah dari biaya; saldo porsi Andi tetap 100"], [0.62, "3. Saat ditukar, 100 porsi menjadi 110 USDC: keuntungan baru tampak di sini"]] } },
+  { id: "l2", n: "Layer 2 (rollup)", t: "Saldo pengguna Arbitrum, Optimism, atau Base dicatat di state Layer 2 sendiri. Chain utama (Ethereum) hanya menyimpan aset yang dikunci di kontrak jembatan dan ringkasan state (state root) yang dikirim berkala, bukan saldo setiap orang.",
+    analisis: "Di explorer Ethereum, ribuan pengguna Layer 2 tampak sebagai satu saldo besar di kontrak jembatan. Riwayat per alamat harus ditarik dari Layer 2 itu sendiri. Karena itu situs ini menarik Arbitrum, Base, dan Optimism secara terpisah.",
+    adegan: { durasi: 9, zona: [{ x: 0.03, y: 0.04, w: 0.94, h: 0.42, label: "Layer 2: saldo setiap pengguna", warna: "#28A0F0" }, { x: 0.03, y: 0.55, w: 0.94, h: 0.4, label: "Layer 1 (Ethereum): hanya dana jembatan dan ringkasan", warna: "#9FB1FF" }],
+      simpul: { u1: { x: 0.18, y: 0.27, jenis: "wallet", label: "Pengguna 1", nilai: [[0, "2 ETH"], [0.35, "1,5 ETH"]] }, u2: { x: 0.42, y: 0.27, jenis: "wallet", label: "Pengguna 2", nilai: [[0, "1 ETH"], [0.35, "1,5 ETH"]] }, u3: { x: 0.66, y: 0.27, jenis: "wallet", label: "Pengguna 3", sub: "3 ETH" },
+        sr: { x: 0.86, y: 0.25, jenis: "dokumen", label: "Ringkasan", sub: "state root", w: 0.13, warna: WARNA.kuning, muncul: 0.45 },
+        jb: { x: 0.25, y: 0.76, jenis: "kontrak", label: "Kontrak jembatan", sub: "saldo gabungan 6 ETH", w: 0.26 }, ro: { x: 0.75, y: 0.76, jenis: "kontrak", label: "Kontrak rollup", sub: "menyimpan ringkasan", w: 0.26, warna: WARNA.kuning, sorot: [0.6, 0.8] } },
+      gerak: [{ dari: "u1", ke: "u2", t: [0.12, 0.34], teks: "Ξ", label: "0,5 ETH, murah dan cepat", warna: WARNA.kripto }, { dari: "sr", ke: "ro", t: [0.5, 0.68], bentuk: "paket", warna: WARNA.kuning, label: "dikirim berkala" }],
+      fase: [[0, "1. Transfer antarpengguna hanya mengubah state Layer 2"], [0.45, "2. Layer 2 merangkum seluruh saldo menjadi satu state root"], [0.6, "3. Di Layer 1 hanya terlihat ringkasan dan dana gabungan di jembatan"]] } },
+  { id: "kanal", n: "Saluran pembayaran (Lightning)", t: "Dua pihak mengunci dana bersama dalam satu alamat multisig di chain Bitcoin, lalu bertukar tanda tangan atas pembagian saldo terbaru di luar chain. Ribuan pembayaran hanya mengubah pembagian itu. Saat saluran ditutup, pembagian terakhir dicatat di chain.",
+    analisis: "Yang terlihat di chain hanya transaksi pembukaan dan penutupan saluran. Jumlah dan frekuensi pembayaran di antaranya tidak tercatat di blockchain, sehingga omzet pedagang yang menerima Lightning tidak bisa ditaksir dari chain.",
+    adegan: { durasi: 10, zona: [{ x: 0.2, y: 0.06, w: 0.6, h: 0.46, label: "Di luar chain: pembagian saldo diperbarui", warna: WARNA.fiat, putus: true }, { x: 0.03, y: 0.62, w: 0.94, h: 0.32, label: "Chain Bitcoin", warna: WARNA.kuning }],
+      simpul: { a: { x: 0.1, y: 0.3, jenis: "orang", label: "Kedai kopi", warna: WARNA.fiat }, b: { x: 0.9, y: 0.3, jenis: "orang", label: "Pembeli", warna: WARNA.kripto },
+        kn: { x: 0.5, y: 0.3, jenis: "dokumen", label: "Pembagian terbaru", w: 0.3, warna: WARNA.fiat, nilai: [[0, "Kedai 0 · Pembeli 0,1"], [0.3, "Kedai 0,01 · Pembeli 0,09"], [0.4, "Kedai 0,02 · Pembeli 0,08"], [0.5, "Kedai 0,03 · Pembeli 0,07"]] },
+        buka: { x: 0.25, y: 0.8, jenis: "blok", label: "Buka", sub: "0,1 BTC", w: 0.14, warna: WARNA.kuning }, tutup: { x: 0.75, y: 0.8, jenis: "blok", label: "Tutup", sub: "0,03 / 0,07", w: 0.14, warna: WARNA.kuning, muncul: 0.72 } },
+      gerak: [{ dari: "b", ke: "kn", t: [0.25, 0.55], teks: "⚡", n: 3, warna: WARNA.kuning, label: "pembayaran kecil" }, { dari: "kn", ke: "tutup", t: [0.62, 0.74], bentuk: "paket", warna: WARNA.fiat, label: "pembagian akhir" }],
+      fase: [[0, "1. Pembukaan: 0,1 BTC dikunci di alamat multisig (tercatat di chain)"], [0.25, "2. Setiap pembayaran hanya memperbarui pembagian, tanpa transaksi on-chain"], [0.62, "3. Penutupan: pembagian terakhir dicatat di chain"]] } },
+  { id: "jembatan", n: "Token jembatan (lock and mint)", t: "Aset dari chain A dikunci di kontrak jembatan atau kustodian, lalu versi setaranya dicetak di chain B (misalnya BTC menjadi WBTC, atau USDT Ethereum menjadi USDT di chain lain lewat bridge). Saldo satu aset kini tercatat di dua buku sekaligus: yang terkunci dan yang beredar.",
+    analisis: "Menjumlahkan saldo di kedua chain menghitung aset yang sama dua kali. Menghubungkan penyetor di chain A dengan penerima di chain B butuh data kontrak jembatan atau kustodian; keduanya sering memakai alamat berbeda.",
+    adegan: { durasi: 8, zona: [{ x: 0.03, y: 0.06, w: 0.42, h: 0.82, label: "Chain A (Bitcoin)", warna: WARNA.kuning }, { x: 0.55, y: 0.06, w: 0.42, h: 0.82, label: "Chain B (Ethereum)", warna: WARNA.kripto }],
+      simpul: { a: { x: 0.14, y: 0.45, jenis: "wallet", label: "Penyetor", nilai: [[0, "1 BTC"], [0.3, "0 BTC"]], warna: WARNA.kuning }, kus: { x: 0.34, y: 0.45, jenis: "gembok", label: "Kustodian", w: 0.15, nilai: [[0, "terkunci 0"], [0.3, "terkunci 1 BTC"]], warna: WARNA.kuning },
+        mint: { x: 0.66, y: 0.45, jenis: "kontrak", label: "Kontrak WBTC", w: 0.15, nilai: [[0, "beredar 0"], [0.5, "beredar 1"]], warna: WARNA.ungu }, b: { x: 0.87, y: 0.45, jenis: "wallet", label: "Alamat lain", nilai: [[0, "0 WBTC"], [0.72, "1 WBTC"]] } },
+      garis: [["kus", "mint", { putus: true, label: "pesan jembatan", warna: WARNA.teks2 }]],
+      gerak: [{ dari: "a", ke: "kus", t: [0.06, 0.3], teks: "₿", warna: WARNA.kuning }, { dari: "mint", ke: "b", t: [0.52, 0.72], teks: "W", warna: WARNA.kripto }],
+      fase: [[0, "1. 1 BTC dikunci di chain A"], [0.4, "2. Kontrak di chain B mencetak 1 WBTC"], [0.72, "3. Satu aset kini tercatat di dua buku: terkunci dan beredar"]] } },
+  { id: "privasi", n: "Kolam privasi (shielded)", t: "Pada Zcash (kolam shielded) dan Monero, saldo tidak disimpan sebagai angka terbuka per alamat. Yang tercatat adalah catatan (note) terenkripsi beserta bukti matematis (zero-knowledge proof atau ring signature) bahwa transaksi sah tanpa membuka pengirim, penerima, atau jumlahnya. Untuk mencegah belanja ganda, chain menyimpan nullifier atau key image.",
+    analisis: "Di dalam kolam, analisis graf transaksi hampir tidak mungkin. Yang masih terlihat adalah titik masuk dan keluar dari kolam transparan atau exchange, waktu, dan pola jumlah. Karena itu banyak exchange membatasi atau menghapus koin privasi.",
+    adegan: { durasi: 9, zona: [{ x: 0.3, y: 0.08, w: 0.4, h: 0.72, label: "Kolam terlindung", warna: WARNA.ungu, putus: true }],
+      simpul: { a: { x: 0.12, y: 0.42, jenis: "wallet", label: "Alamat transparan A", nilai: [[0, "5 ZEC"], [0.25, "0 ZEC"]] },
+        n1: { x: 0.5, y: 0.26, jenis: "dokumen", label: "catatan terenkripsi", w: 0.3, warna: WARNA.ungu, muncul: 0.22 }, n2: { x: 0.5, y: 0.44, jenis: "dokumen", label: "bukti zero-knowledge", w: 0.3, warna: WARNA.ungu, muncul: 0.35 }, n3: { x: 0.5, y: 0.62, jenis: "dokumen", label: "nullifier: anti belanja ganda", w: 0.3, warna: WARNA.ungu, muncul: 0.5 },
+        b: { x: 0.88, y: 0.42, jenis: "wallet", label: "Alamat transparan B", nilai: [[0, "0 ZEC"], [0.85, "4,99 ZEC"]], warna: WARNA.fiat } },
+      gerak: [{ dari: "a", ke: "n1", t: [0.04, 0.22], teks: "Z", label: "masuk: terlihat", warna: WARNA.kuning }, { dari: "n3", ke: "b", t: [0.66, 0.85], teks: "Z", label: "keluar: terlihat", warna: WARNA.kuning }],
+      fase: [[0, "1. Masuk ke kolam: alamat dan jumlah masih terlihat"], [0.25, "2. Di dalam kolam: pengirim, penerima, dan jumlah tersembunyi"], [0.66, "3. Keluar dari kolam: hanya waktu dan jumlah yang bisa dicocokkan"]] } },
+  { id: "internal", n: "Buku internal exchange", t: "Di dalam exchange, saldo nasabah hanyalah baris di database perusahaan. Jual-beli, konversi, dan pemindahan antarnasabah cukup mengubah baris itu. Koin sebenarnya tetap diam di wallet gabungan (omnibus) exchange. Transaksi on-chain baru muncul saat nasabah menyetor dari luar atau menarik ke wallet pribadinya.",
+    analisis: "Jual-beli di dalam exchange tidak meninggalkan jejak on-chain sama sekali. Karena itu nilai transaksi exchange jauh lebih besar daripada arus on-chain, dan datanya hanya bisa diperoleh dari exchange atau regulator. Yang terlihat di chain hanya penarikan dari wallet gabungan, tanpa nama nasabahnya.",
+    adegan: { durasi: 10, zona: [{ x: 0.02, y: 0.04, w: 0.56, h: 0.88, label: "Di dalam exchange (database)", warna: "#9FB1FF" }, { x: 0.62, y: 0.04, w: 0.36, h: 0.88, label: "Blockchain", warna: WARNA.kripto }],
+      simpul: { db: { x: 0.3, y: 0.26, jenis: "db", label: "Database saldo nasabah", sub: "order book dan buku besar", w: 0.32, h: 58, sorot: [0.1, 0.3] },
+        a: { x: 0.12, y: 0.7, jenis: "orang", label: "Nasabah A", warna: WARNA.kuning, nilai: [[0, "0,05 BTC"], [0.3, "Rp10 jt"]] },
+        b: { x: 0.45, y: 0.7, jenis: "orang", label: "Nasabah B", warna: WARNA.fiat, nilai: [[0, "Rp10 jt"], [0.3, "0,05 BTC"], [0.58, "0 BTC"]] },
+        om: { x: 0.8, y: 0.28, jenis: "wallet", label: "Wallet gabungan", nilai: [[0, "80 BTC"], [0.8, "79,95 BTC"]], warna: WARNA.ungu },
+        wb: { x: 0.8, y: 0.72, jenis: "wallet", label: "Wallet pribadi B", nilai: [[0.55, "0 BTC"], [0.8, "0,05 BTC"]], warna: WARNA.fiat, muncul: 0.55 } },
+      gerak: [{ dari: "a", ke: "db", t: [0.03, 0.16], bentuk: "paket", warna: WARNA.kuning, label: "order jual" }, { dari: "b", ke: "db", t: [0.03, 0.16], bentuk: "paket", warna: WARNA.fiat, label: "order beli" },
+        { dari: "db", ke: "a", t: [0.18, 0.3], teks: "Rp", warna: WARNA.fiat, lengkung: -10 }, { dari: "db", ke: "b", t: [0.18, 0.3], teks: "₿", warna: WARNA.kuning, lengkung: -10 },
+        { dari: "b", ke: "db", t: [0.46, 0.57], bentuk: "paket", warna: WARNA.fiat, label: "minta tarik" }, { dari: "om", ke: "wb", t: [0.62, 0.8], teks: "₿", warna: WARNA.kuning, label: "0,05 BTC on-chain" }],
+      fase: [[0, "1. Order jual A dan order beli B dicocokkan di database"], [0.3, "2. Hanya baris saldo yang berubah; wallet gabungan tetap 80 BTC"], [0.46, "3. B meminta penarikan ke wallet pribadinya"], [0.62, "4. Baru sekarang ada transaksi on-chain, dikirim dari wallet gabungan"]] } },
 ];
 
 export function peragaPencatatan(figura) {
-  const isi = bingkai(figura, { judul: "Empat cara saldo dicatat" });
+  const isi = bingkai(figura, { judul: "Sepuluh cara saldo dicatat" });
   const pilih = el("div", { class: "peraga-pilih", role: "tablist" });
-  const kanvas = el("canvas", { class: "peraga-kanvas", role: "img", "aria-label": "Animasi perbandingan model UTXO, akun, kontrak token, dan buku internal exchange" });
+  const kanvas = el("canvas", { class: "peraga-kanvas", role: "img", "aria-label": "Animasi sepuluh cara saldo kripto dicatat: UTXO, akun, kontrak token, NFT, porsi kolam DeFi, Layer 2, saluran pembayaran, token jembatan, kolam privasi, dan buku internal exchange" });
   const ket = el("div", { class: "ket-catat", "aria-live": "polite" });
   const S = { id: "utxo", t: 0 };
   MODEL_CATAT.forEach((x, i) => pilih.append(el("button", { type: "button", role: "tab", "data-id": x.id, onclick: () => set(x.id) }, el("b", {}, String(i + 1)), x.n)));
@@ -539,24 +601,10 @@ export function peragaPencatatan(figura) {
       }
       tulis(ctx, "Token tidak berpindah wallet; angka di kontrak yang berubah", W / 2, H * 0.94, { ukuran: u, tebal: 700, warna: WARNA.kuning });
     } else {
-      const db = { x: W * 0.32, y: H * 0.42 }, ch = { x: W * 0.78, y: H * 0.42 };
-      kotak(ctx, db.x - 140 * kk, db.y - 80 * kk, 280 * kk, 160 * kk, 12, "#12263F", "rgba(255,255,255,.25)");
-      tulis(ctx, "Database exchange", db.x, db.y - 60 * kk, { ukuran: u, tebal: 700, warna: "#fff" });
-      const rows = [["Nasabah A", "Rp 10 jt", "0,05 BTC"], ["Nasabah B", "0,05 BTC", "Rp 10 jt"]];
-      rows.forEach(([n, a, b], i) => {
-        const y = db.y - 24 * kk + i * 40 * kk;
-        tulis(ctx, n, db.x - 110 * kk, y, { ukuran: kecil, rata: "left", warna: WARNA.teks });
-        ctx.globalAlpha = 1 - f; tulis(ctx, a, db.x + 110 * kk, y, { ukuran: kecil, tebal: 800, rata: "right", warna: WARNA.teks2 });
-        ctx.globalAlpha = f; tulis(ctx, b, db.x + 110 * kk, y, { ukuran: kecil, tebal: 800, rata: "right", warna: WARNA.fiat }); ctx.globalAlpha = 1;
-      });
-      kotak(ctx, ch.x - 95 * kk, ch.y - 80 * kk, 190 * kk, 160 * kk, 12, "rgba(76,155,255,.08)", "rgba(76,155,255,.45)");
-      tulis(ctx, "Blockchain", ch.x, ch.y - 60 * kk, { ukuran: u, tebal: 700, warna: WARNA.kripto });
-      bulatan(ctx, ch.x, ch.y, 20 * kk, "#0E2238", WARNA.ungu, 2);
-      tulis(ctx, "Wallet gabungan", ch.x, ch.y + 34 * kk, { ukuran: kecil, warna: WARNA.teks });
-      tulis(ctx, "saldo tetap", ch.x, ch.y + 52 * kk, { ukuran: kecil, tebal: 700, warna: WARNA.teks2 });
-      tulis(ctx, "Jual-beli antarnasabah cukup mengubah baris database", W / 2, H * 0.92, { ukuran: u, tebal: 700, warna: WARNA.kuning });
+      const m = MODEL_CATAT.find((x) => x.id === S.id);
+      gambarSketsa(ctx, W, H, k, m.adegan, posisi(S.t, m.adegan.durasi), S.t);
     }
-  }, { rasio: (w, p) => (p ? 0.5 : w < 700 ? 0.68 : 0.42), tinggiMaya: 420, figura, lebarMin: 640 });
+  }, { rasio: (w, p) => (p ? 0.5 : w < 700 ? 0.72 : 0.5), tinggiMaya: 480, figura, lebarMin: 660 });
 }
 
 

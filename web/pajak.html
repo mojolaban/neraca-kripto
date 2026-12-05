@@ -34,6 +34,7 @@
         <li><a href="#kumulasi">Kumulasi sejak awal pemajakan</a></li>
         <li><a href="#selisih">Mengapa potensi tampak kecil</a></li>
         <li><a href="#celah">Sumber potensi lainnya</a></li>
+        <li><a href="#deanonimisasi">Deanonimisasi</a></li>
         <li><a href="#pemadanan">Pemadanan data</a></li>
         <li><a href="#ramp">On-ramp dan off-ramp</a></li>
         <li><a href="#pengaburan">Mixer dan pengaburan jejak</a></li>
@@ -91,14 +92,16 @@
 
       <section id="simulasi">
         <h2>Simulasi potensi pajak</h2>
-        <p>Simulasi ini memperkirakan pajak yang semestinya timbul bila dana yang dipindahkan ke exchange luar negeri lalu diperdagangkan di sana. Dasarnya adalah estimasi arus keluar di halaman Ringkasan. Hasilnya <strong>indikasi</strong> besaran, bukan hitungan pajak terutang.</p>
+        <p>Simulasi ini memperkirakan pajak atas transaksi penduduk di platform luar negeri dengan dua cara yang saling bebas. Cara on-chain memakai arus bolak-balik antara wallet exchange lokal dan exchange luar negeri, dikalikan perputaran yang dikalibrasi dengan nilai transaksi OJK. Cara pangsa platform memakai nilai transaksi OJK dan porsi minat pencarian exchange luar negeri. Bawaannya adalah triangulasi kedua cara itu; masing-masing juga bisa dipilih sendiri. Hasilnya <strong>indikasi</strong> besaran, bukan hitungan pajak terutang.</p>
         <p>Sebagai acuan, hasil simulasi setiap tahun disandingkan dengan realisasi penerimaan pajak kripto dari DJP. Keduanya mengukur hal yang berbeda: realisasi berasal dari transaksi di exchange dalam negeri, sedangkan simulasi menaksir pajak atas transaksi di platform luar negeri. Perbandingan ini untuk menakar luasnya ruang pengawasan, bukan untuk dijumlahkan.</p>
         <div class="panel isi simulasi">
           <div class="kendali-simulasi tiga">
             <div class="kolom-kendali">
               <span class="label-kendali" id="lbl-dasar">Dasar perhitungan</span>
               <div class="segmen" role="group" aria-labelledby="lbl-dasar" id="seg-dasar">
-                <button type="button" data-dasar="exchange" aria-pressed="true" title="Arus keluar ke exchange luar negeri (berlabel dan deposit address asing hasil sampel), dikali peluang dana tetap dimiliki pengirim Indonesia">Ke exchange luar negeri</button>
+                <button type="button" data-dasar="dua_arah" aria-pressed="false" title="Arus on-chain dua arah antara wallet exchange lokal dan exchange luar negeri, dikali peluang dana itu milik orang yang sama. Definisinya sama dengan arus bruto yang dipakai untuk kalibrasi perputaran">Bolak-balik</button>
+                <button type="button" data-dasar="triangulasi" aria-pressed="true" title="Rata-rata geometrik estimasi on-chain dua arah dan pendekatan pangsa platform (Google Trends)">Triangulasi</button>
+                <button type="button" data-dasar="exchange" aria-pressed="false" title="Hanya arus keluar ke exchange luar negeri (berlabel dan deposit address asing hasil sampel), dikali peluang dana tetap dimiliki pengirim Indonesia">Hanya keluar</button>
                 <button type="button" data-dasar="batas_bawah" aria-pressed="false" title="Selisih definisi lokasi exchange dan domisili pengguna. Sangat konservatif karena memakai porsi pengguna Indonesia di exchange tujuan, bukan peluang bersyarat bahwa dana tetap milik pengirim">Batas bawah</button>
                 <button type="button" data-dasar="seluruh" aria-pressed="false" title="Seluruh arus keluar lintas negara menurut definisi lokasi exchange, termasuk ke wallet pribadi bukan penduduk">Seluruh arus keluar</button>
               </div>
@@ -142,13 +145,17 @@
         <p>Rumus yang digunakan untuk setiap tahun adalah sebagai berikut.</p>
         <div class="rumus" tabindex="0">Potensi(t) = D(t) × k(t) × Σ_bulan [ s × PPh_luar(b) + (1 − s) × PPN_luar(b) ] / 12
 
-D(t)  = dana yang keluar ke luar negeri pada tahun t
-        ke exchange luar negeri : (B_asing + U × R_asing) × q_milik
-        batas bawah             : A − B
-        seluruh arus keluar     : A
-k(t)  = kalibrasi OJK : nilai transaksi exchange berizin(t) / arus on-chain bruto teramati(t)
+D(t)  = dasar arus pada tahun t
+        bolak-balik (bawaan) : (ke exchange luar negeri + dari exchange luar negeri) × q_milik
+        hanya keluar         : ke exchange luar negeri × q_milik
+        batas bawah          : A − B
+        seluruh arus keluar  : A
+k(t)  = kalibrasi OJK : nilai transaksi exchange berizin(t) / arus on-chain bruto dua arah teramati(t)
         manual        : angka pilihan pengguna
-s     = porsi nilai transaksi berupa penjualan</div>
+s     = porsi nilai transaksi berupa penjualan
+
+Triangulasi(t) = √( Potensi_bolak-balik(t) × Potensi_pangsa(t) )
+Potensi_pangsa(t) = nilai transaksi OJK(t) × p(t) / (1 − p(t)) × tarif(t),  p = porsi minat pencarian exchange luar negeri</div>
       </section>
 
       <section id="kumulasi">
@@ -163,21 +170,22 @@ s     = porsi nilai transaksi berupa penjualan</div>
       </section>
 
       <section id="selisih">
-        <h2>Mengapa potensi tampak kecil dibanding realisasi</h2>
-        <p>Pada versi sebelumnya, indikasi potensi hanya sekitar 0,02% dari realisasi penerimaan. Angka sekecil itu bukan berarti transaksi di luar negeri tidak penting. Setelah data dan rumusnya ditelusuri, ada empat penyebab. Sebagian besar soal metodologi, sisanya soal cakupan data.</p>
+        <h2>Membaca potensi terhadap realisasi</h2>
+        <p>Realisasi DJP hanya berasal dari transaksi di exchange berizin dalam negeri. Indikasi potensi di atas adalah pajak atas transaksi penduduk di platform luar negeri, yang hampir seluruhnya belum terpungut karena belum ada platform luar negeri yang ditunjuk sebagai pemungut. Keduanya bukan dua ukuran untuk hal yang sama, melainkan dua bagian dari satu basis pajak: yang sudah dipungut dan yang belum. Rasio potensi terhadap realisasi karena itu bisa mendekati atau melampaui 100% tanpa ada yang keliru.</p>
+        <p>OJK sendiri menyebut transaksi investor domestik masih didominasi bursa dan pedagang aset kripto regional maupun global, dan menjadikannya salah satu alasan sebagian besar exchange berizin masih merugi pada 2025. Besarnya angka potensi bergantung pada empat keputusan metode berikut.</p>
         <ol class="alur">
-          <li><b>Dasar perhitungan terlalu sempit.</b> Dasar "milik penduduk" sebelumnya memakai selisih definisi A dan B, yaitu porsi pengguna Indonesia di exchange tujuan. Porsi ini menjawab pertanyaan "berapa peluang pengguna acak Binance adalah orang Indonesia", padahal yang relevan adalah "berapa peluang dana yang ditarik dari akun KYC di Indodax lalu disetor ke Binance masih milik orang yang sama". Peluang bersyarat yang kedua jauh lebih tinggi. Sekarang dasarnya diganti dengan arus ke exchange luar negeri dikali peluang dana itu tetap milik orang yang sama. Cara lama tetap dipakai sebagai batas bawah.</li>
-          <li><b>Perputaran ditetapkan sembarang.</b> Angka perputaran 2× tidak memiliki dasar empiris. Kini perputaran dikalibrasi dengan membandingkan nilai transaksi yang dilaporkan OJK dan Bappebti dengan arus on-chain yang teramati di wallet exchange lokal pada tahun yang sama. Rasio ini sekaligus mengoreksi dua hal: cakupan wallet yang belum lengkap dan seberapa sering dana yang masuk diperdagangkan.</li>
-          <li><b>Cakupan on-chain belum lengkap.</b> Data baru mencakup wallet exchange lokal yang sudah berlabel serta chain Bitcoin, Ethereum, Polygon, Arbitrum, Base, OP Mainnet, dan TRON. Arus melalui BNB Chain dan Solana, yang banyak dipakai untuk USDT, belum tercakup karena memerlukan API berbayar. Kalibrasi OJK menutup kekurangan ini secara rata-rata, dengan asumsi porsi arus ke luar negeri di chain yang belum tercakup kurang lebih sama dengan di chain yang sudah tercakup.</li>
-          <li><b>Sebagian saluran tidak pernah menyentuh blockchain exchange lokal.</b> Pengguna dapat membeli kripto di exchange luar negeri langsung dengan rupiah melalui P2P, kartu, atau agen pembayaran. Saluran ini tidak terlihat dari wallet exchange lokal sehingga tidak masuk ke dalam estimasi on-chain. Untuk mendekatinya, situs ini menambahkan pendekatan pangsa platform: nilai transaksi di exchange berizin dikalikan rasio minat pencarian exchange luar negeri terhadap exchange lokal dari Google Trends. Pendekatan ini kasar karena minat pencarian tidak sama dengan nilai transaksi, sehingga hanya dipakai sebagai pembanding dan diberi tingkat keyakinan rendah. Selain itu, nama beberapa exchange lokal besar seperti Pintu juga merupakan kata sehari-hari sehingga minat pencariannya terhitung terlalu rendah. Akibatnya, hasil pendekatan ini lebih tepat dibaca sebagai batas atas.</li>
+          <li><b>Arus dihitung dua arah, sama dengan definisi perputaran.</b> Perputaran adalah nilai transaksi OJK dibagi arus on-chain dua arah (masuk dan keluar) di wallet exchange lokal. Supaya pembilang dan penyebutnya sejenis, perputaran itu dikalikan dengan arus dua arah ke dan dari exchange luar negeri, bukan arus keluar saja. <span id="pola-arus"></span></li>
+          <li><b>Dana dianggap tetap milik orang yang sama.</b> Yang relevan adalah peluang dana yang ditarik dari akun KYC di exchange lokal lalu disetor ke exchange luar negeri (atau sebaliknya) tetap milik orang yang sama, bukan peluang pengguna acak exchange tujuan adalah orang Indonesia. Peluang bersyarat ini diasumsikan 75%, 90%, dan 100% untuk skenario rendah, tengah, dan tinggi, dan dapat diganti data travel rule bila tersedia. Cara tidak bersyarat tetap tersedia sebagai batas bawah.</li>
+          <li><b>Perputaran dikalibrasi, tidak ditetapkan.</b> Nilai transaksi yang dilaporkan OJK dan Bappebti dibandingkan dengan arus on-chain yang teramati di wallet exchange lokal pada tahun yang sama. Rasio ini sekaligus mengoreksi cakupan wallet yang belum lengkap dan seberapa sering dana diperdagangkan. Asumsinya, dana di platform luar negeri diperdagangkan sesering dana di platform dalam negeri. Banyak platform luar negeri menawarkan lebih banyak pasangan dan biaya lebih rendah, sehingga asumsi ini cenderung konservatif.</li>
+          <li><b>Saluran yang tidak menyentuh exchange lokal didekati dengan pangsa platform, lalu ditriangulasi.</b> Pengguna dapat membeli kripto di exchange luar negeri langsung dengan rupiah lewat P2P, kartu, atau agen pembayaran; saluran ini tidak terlihat dari wallet exchange lokal. Pendekatan pangsa platform mengalikan nilai transaksi di exchange berizin dengan rasio minat pencarian exchange luar negeri terhadap exchange lokal dari Google Trends. Pendekatan ini kasar dan cenderung tinggi, sedangkan estimasi on-chain cenderung rendah karena cakupannya. Triangulasi mengambil rata-rata geometrik keduanya, yaitu rata-rata berbobot sama dalam skala logaritma, dan memakai nilai terkecil dan terbesar keduanya sebagai rentang.</li>
         </ol>
         <div class="panel isi">
-          <h3 style="margin:0 0 12px;font-size:16px">Jembatan dari metode lama ke metode baru</h3>
+          <h3 style="margin:0 0 12px;font-size:16px">Pengaruh setiap pilihan metode</h3>
           <div class="gulir"><table class="data" id="tabel-jembatan"></table></div>
-          <p class="bantu">Setiap baris hanya mengubah satu komponen (skenario tengah), supaya pengaruh tiap komponen terlihat sendiri-sendiri. Angkanya diambil langsung dari estimasi terbaru.</p>
+          <p class="bantu">Setiap baris hanya mengubah satu komponen (skenario tengah), supaya pengaruhnya terlihat sendiri-sendiri. Angkanya dihitung langsung dari estimasi terbaru.</p>
         </div>
         <p id="konteks-semesta"></p>
-        <p>Meski sudah diperbaiki, indikasi potensi ini tetap batas bawah. Yang paling menentukan untuk mempersempit rentangnya adalah data off-chain: laporan CARF dari platform luar negeri mulai 2027, data travel rule dari exchange lokal, dan daftar lengkap wallet exchange berizin dari OJK. Ketiganya bisa langsung dimasukkan ke model lewat berkas konfigurasi.</p>
+        <p>Cakupan on-chain mencakup wallet exchange lokal yang sudah berlabel di Bitcoin, Ethereum, Polygon, Arbitrum, Base, OP Mainnet, dan TRON. Arus lewat BNB Chain dan Solana, yang banyak dipakai untuk USDT, belum tercakup; kalibrasi OJK menutupnya secara rata-rata. Yang paling menentukan untuk mempersempit rentang adalah data off-chain: laporan CARF dari platform luar negeri mulai 2027, data travel rule dari exchange lokal, dan daftar lengkap wallet exchange berizin dari OJK. Ketiganya dapat langsung dimasukkan ke model lewat berkas konfigurasi.</p>
       </section>
 
       <section id="celah">
@@ -191,6 +199,19 @@ s     = porsi nilai transaksi berupa penjualan</div>
           <li><span class="ikon-fitur" data-ikon="tukar"></span><b>Transaksi P2P dan OTC</b><p>Jual beli langsung antarpengguna atau lewat pedagang OTC sering terjadi di luar exchange berizin, sehingga tidak ada yang memungut pajak saat transaksi.</p><small>Data on-chain: transfer langsung antar-wallet pribadi yang berpasangan dengan transfer bank.</small></li>
           <li><span class="ikon-fitur" data-ikon="perisai"></span><b>Dana dari kegiatan ilegal</b><p>Penghasilan dari kegiatan ilegal, seperti judi daring, tetap objek pajak. PPATK mencatat bahwa dana judi daring senilai Rp28,48 triliun dialihkan ke aset kripto sepanjang 2024.</p><small>Data on-chain: paparan terhadap alamat berisiko dan pola pengaburan jejak.</small></li>
         </ul>
+      </section>
+
+      <section id="deanonimisasi">
+        <h2>Deanonimisasi untuk keperluan hukum dan pajak</h2>
+        <p>Alamat kripto tidak memuat nama, tetapi bukan berarti anonim. Kripto bersifat <strong>pseudonim</strong>: setiap transfer tercatat permanen dan terbuka, sehingga satu alamat yang berhasil dikaitkan dengan orang dapat membuka seluruh riwayatnya. Deanonimisasi adalah proses mengaitkan alamat dengan pemiliknya, dengan menggabungkan analisis on-chain dan data dari pihak yang mengenal identitas. Untuk kepentingan hukum dan pajak, setiap mata rantainya harus dapat dijelaskan, diberi tingkat keyakinan, dan diperoleh lewat jalur yang sah.</p>
+        <figure class="peraga" id="peraga-deanonim" aria-label="Animasi studi kasus deanonimisasi"></figure>
+        <h3>Katalog teknik</h3>
+        <p>Teknik di bawah dikelompokkan menurut sumber datanya. Teknik on-chain dapat dikerjakan siapa pun dari data publik dan menghasilkan <em>indikasi</em>; teknik yang menautkan alamat ke orang tertentu hampir selalu memerlukan data pihak ketiga dengan dasar hukum dan prosedur resmi.</p>
+        <div id="katalog-deanonim"></div>
+        <div class="dua-catatan">
+          <div><span class="lencana-ikon" data-ikon="timbang"></span><p><strong>Dasar hukum di Indonesia.</strong> DJP dapat meminta data pihak ketiga (Pasal 35A UU KUP) dan mengakses informasi keuangan untuk kepentingan perpajakan (UU 9/2017), serta menerima data aset kripto lintas negara lewat CARF (PMK 108/2025). PPATK menganalisis transaksi mencurigakan berdasarkan UU 8/2010, dan penyitaan perangkat mengikuti hukum acara pidana. Pengolahan data pribadi tetap tunduk pada UU 27/2022 tentang Pelindungan Data Pribadi.</p></div>
+          <div><span class="lencana-ikon" data-ikon="perisai"></span><p><strong>Kehati-hatian.</strong> Rantai penelusuran hanya sekuat mata rantai terlemahnya. Heuristik bisa keliru, misalnya pada CoinJoin atau wallet kustodian yang dipakai banyak orang. Karena itu setiap kaitan sebaiknya mencatat bukti transaksi, nama heuristik, dan tingkat keyakinannya, dan wajib pajak tetap diberi kesempatan menjelaskan sebelum ada kesimpulan.</p></div>
+        </div>
       </section>
 
       <section id="pemadanan">

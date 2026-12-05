@@ -2,7 +2,7 @@
 // atas dana yang berpindah ke exchange luar negeri. Semua tarif dan asumsi dibaca dari pajak.json.
 import { pasang, ikon, pasangSegmen, pasangUngkap, muat, saatTerlihat } from "./antarmuka.js";
 import { pasangBacaan } from "./bacaan.js";
-import { el, svg, rupiah, persen, bilangan, ambilJson, buatTip, barisTip, sumbu } from "./umum.js";
+import { el, svg, rupiah, persen, bilangan, dolar, ambilJson, buatTip, barisTip, sumbu } from "./umum.js";
 import { grafikGaris, grafikRezim, namaBulan } from "./tren.js";
 import { petaRamp, peragaPengaburan } from "./peraga.js";
 
@@ -140,12 +140,15 @@ function perputaran(t, mode = S.mode) {
 /** Dana yang keluar per tahun dalam rupiah, menurut dasar dan skenario. */
 function danaKeluar(t, sk, dasar = S.dasar) {
   const kurs = t.kurs_rata || 0;
-  if (dasar === "exchange" && t.ke_exchange_asing) return t.ke_exchange_asing.keluar[sk] * (K.simulasi.q_milik?.[sk] ?? 1) * kurs;
-  if (dasar === "batas_bawah" || (dasar === "exchange" && !t.ke_exchange_asing)) return Math.max(0, t.A.keluar[sk] - t.B.keluar[sk]) * kurs;
+  const q = K.simulasi.q_milik?.[sk] ?? 1;
+  if (dasar === "dua_arah" && t.ke_exchange_asing) return (t.ke_exchange_asing.keluar[sk] + t.ke_exchange_asing.masuk[sk]) * q * kurs;
+  if (dasar === "exchange" && t.ke_exchange_asing) return t.ke_exchange_asing.keluar[sk] * q * kurs;
+  if (dasar === "batas_bawah" || ((dasar === "exchange" || dasar === "dua_arah") && !t.ke_exchange_asing)) return Math.max(0, t.A.keluar[sk] - t.B.keluar[sk]) * kurs;
   return t.A.keluar[sk] * kurs;
 }
 
 function hitungSimulasi({ dasar = S.dasar, mode = S.mode } = {}) {
+  if (dasar === "triangulasi") return hitungTriangulasi(mode);
   const penerimaan = new Map(K.penerimaan.per_tahun.map((x) => [x.tahun, x]));
   return N.tahunan.map((t) => {
     const dana = danaKeluar(t, S.sk, dasar);
@@ -157,6 +160,23 @@ function hitungSimulasi({ dasar = S.dasar, mode = S.mode } = {}) {
       penerimaan: real?.nilai ?? null, catatanPenerimaan: real?.catatan ?? null,
       // perputaran yang membuat indikasi potensi setara dengan penerimaan tahun itu
       kSetara: real && dana * tarif > 0 ? real.nilai / (dana * tarif) : null, keyakinan: t.keyakinan };
+  });
+}
+
+/**
+ * Triangulasi: rata-rata geometrik estimasi on-chain dua arah dan pendekatan pangsa platform pada
+ * tahun yang keduanya tersedia; rentang = nilai terkecil dan terbesar dari kedua metode.
+ */
+function hitungTriangulasi(mode = S.mode) {
+  const dasar = K.simulasi.triangulasi?.komponen?.[0] || "dua_arah";
+  const H = hitungSimulasi({ dasar, mode });
+  const pangsa = new Map((hitungPangsa() || []).map((x) => [x.tahun, x]));
+  return H.map((x) => {
+    const p = pangsa.get(x.tahun);
+    if (!p || !(x.pajak > 0)) return { ...x, metode: "on-chain saja" };
+    const g = Math.sqrt(x.pajak * p.pajak);
+    return { ...x, pajak: g, bawah: Math.min(x.bawah, p.pajak), atas: Math.max(x.atas, p.pajak), metode: "on-chain dan pangsa", pajakOnchain: x.pajak, pajakPangsa: p.pajak,
+      kSetara: x.kSetara != null ? x.kSetara * (x.pajak / g) : null };
   });
 }
 
@@ -231,7 +251,7 @@ function dekade(p) {
 const persenRasio = (r) => r >= 0.1 ? persen(r, 0) : r >= 0.001 ? persen(r, 2) : `${(r * 100).toLocaleString("id-ID", { maximumSignificantDigits: 2 })}%`;
 
 const formatK = (k) => `${k >= 1000 ? Math.round(k).toLocaleString("id-ID") : bilangan(Math.round(k * 10) / 10)}×`;
-const LABEL_DASAR = { exchange: "Dana ke exchange luar negeri", batas_bawah: "Dana milik penduduk (batas bawah)", seluruh: "Seluruh arus keluar" };
+const LABEL_DASAR = { triangulasi: "Dasar on-chain dua arah (triangulasi)", dua_arah: "Arus dua arah dengan exchange luar negeri", exchange: "Dana ke exchange luar negeri", batas_bawah: "Dana milik penduduk (batas bawah)", seluruh: "Seluruh arus keluar" };
 
 function gambarSimulasi() {
   if (!N?.tahunan?.length) return;
@@ -240,7 +260,8 @@ function gambarSimulasi() {
   const riil = H.reduce((a, x) => a + (x.penerimaan || 0), 0);
   $("total-simulasi").textContent = rupiah(total);
   const kTeks = S.mode === "manual" || !rinciTersedia() ? `perputaran ${bilangan(S.k)}× per tahun` : "perputaran terkalibrasi OJK";
-  $("sub-simulasi").textContent = `dari dana keluar sebesar ${rupiah(dana)} dengan ${kTeks}, skenario ${S.sk}`;
+  const namaDana = S.dasar === "dua_arah" || S.dasar === "triangulasi" ? "arus dua arah dengan exchange luar negeri" : "dana keluar";
+  $("sub-simulasi").textContent = S.dasar === "triangulasi" ? `rata-rata geometrik estimasi on-chain (${namaDana} ${rupiah(dana)}, ${kTeks}) dan pangsa platform, skenario ${S.sk}` : `dari ${namaDana} sebesar ${rupiah(dana)} dengan ${kTeks}, skenario ${S.sk}`;
   $("nilai-perputaran").textContent = `${bilangan(S.k)}×`;
   dumbbell($("grafik-simulasi"), H);
 
@@ -316,6 +337,16 @@ function gambarKumulasi(H) {
 }
 
 /** Tabel jembatan: pengaruh tiap perubahan metodologi terhadap potensi kumulatif (skenario tengah). */
+/** Pola arus dengan exchange luar negeri pada tahun penuh terakhir: masuk dibanding keluar. */
+function gambarPolaArus() {
+  const t = [...(N?.tahunan || [])].reverse().find((x) => x.ke_exchange_asing && Number(x.tahun) < new Date().getFullYear()) || N?.tahunan?.find((x) => x.ke_exchange_asing);
+  if (!t || !$("pola-arus")) return;
+  const m = t.ke_exchange_asing.masuk.tengah, k = t.ke_exchange_asing.keluar.tengah;
+  $("pola-arus").textContent = m > k
+    ? `Pada ${t.tahun}, arus dari exchange luar negeri ke exchange lokal (${dolar(m)}) justru ${bilangan(Math.round((m / k) * 10) / 10)} kali arus sebaliknya (${dolar(k)}). Pola ini khas pengguna yang berdagang di platform luar negeri lalu menjual hasilnya ke rupiah lewat exchange lokal; menghitung arus keluar saja melewatkan sebagian besar aktivitas itu.`
+    : `Pada ${t.tahun}, arus ke exchange luar negeri ${dolar(k)} dan arus sebaliknya ${dolar(m)}; keduanya mencerminkan aktivitas di platform luar negeri.`;
+}
+
 function gambarJembatan() {
   if (!N?.tahunan?.length || !$("tabel-jembatan")) return;
   const sk = S.sk; S.sk = "tengah";
@@ -323,13 +354,17 @@ function gambarJembatan() {
   const jumlah = (H) => H.filter((x) => x.tarif > 0).reduce((a, x) => a + x.pajak, 0);
   const riil = K.penerimaan.per_tahun.reduce((a, x) => a + x.nilai, 0);
   const baris = [
-    ["Metode sebelumnya", "Milik penduduk (batas bawah)", "2× (tetap)", jumlah(hitungSimulasi({ dasar: "batas_bawah", mode: "manual" }))],
-    ["Dasar diganti ke arus ke exchange luar negeri", "Ke exchange luar negeri", "2× (tetap)", jumlah(hitungSimulasi({ dasar: "exchange", mode: "manual" }))],
-    ["Perputaran dikalibrasi dengan nilai transaksi OJK", "Ke exchange luar negeri", "Kalibrasi OJK", jumlah(hitungSimulasi({ dasar: "exchange", mode: "kalibrasi" }))],
+    ["Dasar paling sempit", "Milik penduduk (batas bawah)", "2× (tetap)", jumlah(hitungSimulasi({ dasar: "batas_bawah", mode: "manual" }))],
+    ["Hanya arus keluar ke exchange luar negeri", "Ke exchange luar negeri", "2× (tetap)", jumlah(hitungSimulasi({ dasar: "exchange", mode: "manual" }))],
+    ["Perputaran dikalibrasi nilai transaksi OJK", "Ke exchange luar negeri", "Kalibrasi OJK", jumlah(hitungSimulasi({ dasar: "exchange", mode: "kalibrasi" }))],
+    ["Arus dua arah, sesuai definisi perputaran", "Bolak-balik dengan exchange luar negeri", "Kalibrasi OJK", jumlah(hitungSimulasi({ dasar: "dua_arah", mode: "kalibrasi" }))],
     ["Pembanding atas: seluruh arus keluar", "Seluruh arus keluar", "Kalibrasi OJK", jumlah(hitungSimulasi({ dasar: "seluruh", mode: "kalibrasi" }))],
   ];
   const pangsa = hitungPangsa();
-  if (pangsa) baris.push(["Pendekatan pangsa platform (Google Trends, batas atas)", "Nilai transaksi OJK × pangsa minat luar negeri", "Tidak dipakai", pangsa.reduce((a, x) => a + x.pajak, 0)]);
+  if (pangsa) {
+    baris.push(["Pendekatan pangsa platform (Google Trends)", "Nilai transaksi OJK × pangsa minat luar negeri", "Tidak dipakai", pangsa.reduce((a, x) => a + x.pajak, 0)]);
+    baris.push(["Triangulasi: rata-rata geometrik keduanya", "On-chain dua arah dan pangsa platform", "Kalibrasi OJK", jumlah(hitungSimulasi({ dasar: "triangulasi", mode: "kalibrasi" }))]);
+  }
   S.sk = sk; S.k = kLama;
   const kalibrasiSiap = rinciTersedia();
   $("tabel-jembatan").replaceChildren(
@@ -378,6 +413,7 @@ function pasangSimulasi() {
   if (pesan.length) { $("peringatan-simulasi").hidden = false; $("peringatan-simulasi").replaceChildren(...pesan); }
   gambarSimulasi();
   gambarJembatan();
+  gambarPolaArus();
   addEventListener("resize", () => { clearTimeout(pasangSimulasi.t); pasangSimulasi.t = setTimeout(gambarSimulasi, 180); });
 }
 
@@ -526,6 +562,9 @@ async function mulai() {
   gambarMinat();
   const PB = await ambilJson("data/konfigurasi/proses-bisnis.json").catch(() => null);
   gambarProses(PB);
+  import("./peraga-telusur.js").then((m) => {
+    for (const [f, id] of [[m.peragaDeanonim, "peraga-deanonim"], [m.katalogDeanonim, "katalog-deanonim"]]) { try { if ($(id)) f($(id)); } catch (e) { console.error(e); } }
+  }).catch((e) => console.error(e));
   if (PB) import("./peraga-pelajaran.js").then((m) => m.alurProses(document.getElementById("alur-proses"), PB, (id) => document.querySelector(`#peta-proses .pilih-tahap[data-t="${id}"]`)?.click())).catch((e) => console.error(e));
   pasangUngkap();
 }
