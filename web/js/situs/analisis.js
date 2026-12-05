@@ -5,7 +5,7 @@ import { rupiah, dolar, sumbu, bilangan, persen, el, svg, ambilJson, buatTip, ba
 import { pasang, ikon, pasangSegmen, pasangUngkap, saatTerlihat, hitungNaik, muat, salin } from "./antarmuka.js";
 import { namaBulan, grafikRezim, grafikPorsi } from "./tren.js";
 import { saring, jaringan, metrikJaringan, perYurisdiksi, perPeriode, kalender, kategoriAset, konsentrasiTahunan, paparanRisiko, jenisLawan } from "../inti/analisis.js";
-import { ujiKesesuaian, ujiPasangan, spearman, kekuatan } from "../inti/korelasi.js";
+import { ujiKesesuaian, ujiPasangan, spearman, kekuatan, perubahanLog } from "../inti/korelasi.js";
 
 const $ = (id) => document.getElementById(id);
 const kurangiGerak = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -696,8 +696,17 @@ function grafikLag(wadah, silang) {
   wadah.prepend(s);
 }
 
-function kartuUji(judul, nilai, ci, ket, utama = false) {
-  return el("div", { class: `kartu-uji${utama ? " utama" : ""}` }, el("span", {}, judul), el("b", {}, nilai), ci ? el("small", { class: "ci" }, `90%: ${ci}`) : null, el("small", {}, ket));
+function kartuUji(judul, nilai, teknis, ket, utama = false) {
+  return el("div", { class: `kartu-uji${utama ? " utama" : ""}` }, el("span", {}, judul), el("b", {}, nilai), el("small", {}, ket), teknis ? el("small", { class: "ci" }, teknis) : null);
+}
+/** Kata sehari-hari untuk kekuatan hubungan, dengan huruf awal kapital. */
+const kataKuat = (r, ci) => { const k = kekuatan(r, ci); return k.charAt(0).toUpperCase() + k.slice(1); };
+/** Berapa bulan dua deret bergerak searah (sama-sama naik atau sama-sama turun). */
+function searah(x, y) {
+  const dx = perubahanLog(x), dy = perubahanLog(y);
+  let sama = 0, n = 0;
+  for (let i = 0; i < dx.length; i++) if (dx[i] != null && dy[i] != null && dx[i] !== 0 && dy[i] !== 0) { n++; if (Math.sign(dx[i]) === Math.sign(dy[i])) sama++; }
+  return { sama, n };
 }
 
 async function gambarTren(periode) {
@@ -747,7 +756,7 @@ async function gambarTren(periode) {
     ["Porsi minat ke exchange luar negeri", kini == null ? "–" : persen(kini, 0), "12 bulan terakhir, batas atas"],
     ["Perubahan dalam setahun", kini == null || lalu == null ? "–" : `${kini >= lalu ? "+" : "−"}${Math.round(Math.abs(kini - lalu) * 100)} poin`, lalu == null ? "" : `dari ${persen(lalu, 0)} pada 12 bulan sebelumnya`],
     ["Exchange paling banyak dicari", teratas ? teratas.q : "–", teratas ? `${persen(teratas.pangsa, 0)} dari seluruh minat` : ""],
-    ["Kesesuaian dengan aktivitas", r == null ? "–" : `ρ = ${fmtR(r)}`, r == null ? "data belum cukup" : `perubahan bulanan, ${kekuatan(r, U.ci)}`],
+    ["Kesesuaian dengan kegiatan exchange", r == null ? "–" : kataKuat(r, U.ci), r == null ? "data belum cukup" : `ρ ${fmtR(r)} dari perubahan bulanan`],
   ];
   $("kpi-tren").replaceChildren(...kpi.map(([a, b, c]) => el("div", { class: "metrik-kartu" }, el("span", {}, a), el("b", {}, b), el("small", {}, c))));
   $("legenda-tren").replaceChildren(el("span", { class: "garis-leg" }, el("i", { class: "tipis" }), "Porsi exchange luar negeri per bulan"), el("span", { class: "garis-leg" }, el("i", { class: "tebal" }), "Rata-rata 3 bulan"), el("span", { class: "garis-leg" }, el("i", { class: "putus" }), "Rata-rata per masa aturan"), el("span", { class: "kanan" }, "Mulai 2020; sebelumnya volume pencarian terlalu kecil"));
@@ -783,24 +792,33 @@ async function gambarTren(periode) {
       el("span", { class: "garis-leg" }, el("i", { class: "putus abu" }), "Harga BTC"),
       O ? el("span", { class: "garis-leg" }, el("i", { class: "resmi" }), "Nilai transaksi OJK, diselaraskan ke garis on-chain") : null);
     const lagT = U.terbaik;
+    const sa = searah(minatU, aktU), sOjk = O ? searah(aktU, ojkU) : null;
+    const teks = (rr, ci) => `ρ ${fmtR(rr)}${ci ? ` · rentang 90% ${fmtCi(ci)}` : ""}`;
     $("hasil-uji").replaceChildren(
-      kartuUji("Bergerak bersama, bulan ke bulan", `ρ = ${fmtR(U.rho)}`, fmtCi(U.ci), `${kekuatan(U.rho, U.ci)}; ${U.n} bulan`, true),
-      kartuUji("Setelah harga BTC dikeluarkan", `ρ = ${fmtR(U.rhoParsial)}`, fmtCi(U.ciParsial), kekuatan(U.rhoParsial, U.ciParsial)),
-      kartuUji("Jeda terkuat", !lagT ? "–" : lagT.lag === 0 ? "Bulan yang sama" : lagT.lag > 0 ? `Minat ${lagT.lag} bulan lebih dulu` : `Transaksi ${-lagT.lag} bulan lebih dulu`, null, lagT ? `ρ = ${fmtR(lagT.r)}` : ""),
-      O?.minat.rho != null
-        ? kartuUji("Cek dengan angka resmi OJK", `ρ = ${fmtR(O.minat.rho)}`, fmtCi(O.minat.ci), `minat vs transaksi OJK, ${O.minat.n} perubahan bulanan${rTahun == null ? "" : `; tahunan ρ ${fmtR(rTahun)}`}`)
-        : kartuUji("Cek tahunan dengan data OJK", rTahun == null ? "–" : `ρ = ${fmtR(rTahun)}`, null, `${titik.length} tahun, tingkat (bukan perubahan)`));
-    $("ket-lag").textContent = `Batang di luar pita abu-abu berbeda dari nol pada tingkat kira-kira 90%. Pearson pada tingkat bulanan bernilai ${fmtR(U.pearsonTingkat)}; selisihnya dengan ρ perubahan menunjukkan seberapa besar tren bersama ikut menggelembungkan korelasi.`;
+      kartuUji("Seberapa searah tiap bulan", kataKuat(U.rho, U.ci), teks(U.rho, U.ci), `searah pada ${sa.sama} dari ${sa.n} bulan`, true),
+      kartuUji("Setelah pengaruh harga bitcoin disisihkan", kataKuat(U.rhoParsial, U.ciParsial), teks(U.rhoParsial, U.ciParsial), U.ciParsial?.[0] > 0 ? "masih searah" : "belum tentu searah"),
+      kartuUji("Mana yang lebih dulu", !lagT ? "–" : lagT.lag === 0 ? "Bersamaan" : lagT.lag > 0 ? `Minat, ${lagT.lag} bulan` : `Transaksi, ${-lagT.lag} bulan`, lagT ? `ρ ${fmtR(lagT.r)} pada jeda ${lagT.lag}` : null, !lagT ? "" : lagT.lag === 0 ? "naik-turun pada bulan yang sama" : "lebih dulu bergerak"),
+      O?.onchain.rho != null
+        ? kartuUji("Dicek dengan angka OJK", kataKuat(O.onchain.rho, O.onchain.ci), teks(O.onchain.rho, O.onchain.ci), `data kami searah dengan OJK pada ${sOjk.sama} dari ${sOjk.n} bulan`)
+        : kartuUji("Dicek dengan angka OJK tahunan", rTahun == null ? "–" : kataKuat(rTahun, null), rTahun == null ? null : `ρ ${fmtR(rTahun)}`, `${titik.length} tahun`));
+    const ambang = 1.645 / Math.sqrt(Math.max(4, U.n));
+    $("ket-lag").textContent = !lagT ? "" : `${lagT.lag === 0 ? "Batang tertinggi ada di angka 0: minat dan transfer naik-turun pada bulan yang sama, tidak ada yang mendahului." : lagT.lag > 0 ? `Batang tertinggi ada di +${lagT.lag}: minat pencarian cenderung naik ${lagT.lag} bulan sebelum transfer ikut naik.` : `Batang tertinggi ada di ${lagT.lag}: transfer cenderung naik ${-lagT.lag} bulan sebelum minat pencarian ikut naik.`} Batang yang tidak keluar dari pita abu-abu bisa jadi hanya kebetulan${Math.abs(lagT.r) > ambang ? "" : ", termasuk batang tertinggi ini"}.`;
+    const kalimat = [
+      `Pada bulan-bulan ketika orang makin sering mencari exchange lokal di Google, kripto yang keluar-masuk exchange lokal biasanya juga naik. Keduanya bergerak searah pada ${sa.sama} dari ${sa.n} bulan.`,
+      U.ciParsial?.[0] > 0 ? "Sebagian kecocokan itu karena keduanya sama-sama terdorong harga bitcoin, tetapi setelah pengaruh harga disisihkan, keduanya masih searah." : "Sebagian besar kecocokan itu ternyata karena keduanya sama-sama terdorong harga bitcoin.",
+      !lagT ? null : lagT.lag === 0 ? "Tidak ada yang mendahului: keduanya naik dan turun pada bulan yang sama." : lagT.lag > 0 ? `Minat pencarian cenderung bergerak ${lagT.lag} bulan lebih dulu.` : `Transfer cenderung bergerak ${-lagT.lag} bulan lebih dulu.`,
+      sOjk?.n ? `Angka resmi OJK juga searah dengan data kami pada ${sOjk.sama} dari ${sOjk.n} bulan.` : null,
+    ].filter(Boolean);
+    $("baca-mudah").replaceChildren(el("b", {}, "Singkatnya"), el("ul", {}, ...kalimat.map((x) => el("li", {}, x))),
+      el("p", {}, el("strong", {}, "Artinya: "), "grafik minat pencarian cukup baik untuk melihat arah, apakah kegiatan kripto sedang naik atau turun, tetapi tidak untuk menebak berapa rupiah nilainya."));
   }
   saatTerlihat($("grafik-tren"), gambar);
   addEventListener("resize", () => { clearTimeout(gambarTren.t); gambarTren.t = setTimeout(gambar, 180); });
   $("wawasan-validasi").replaceChildren(!U || U.rho == null ? "Data bulanan belum cukup untuk menguji kesesuaian." :
-    el("span", {}, el("strong", {}, `Bulan ketika minat pencarian exchange lokal naik cenderung juga bulan ketika transfer on-chain exchange lokal naik (ρ ${fmtR(U.rho)}). `),
-      U.ciParsial && U.ciParsial[0] > 0
-        ? `Hubungan itu tetap ada setelah pengaruh harga BTC dikeluarkan (ρ ${fmtR(U.rhoParsial)}), walaupun melemah. Artinya minat pencarian membawa sinyal aktivitas sendiri, bukan sekadar cerminan harga. `
-        : `Setelah pengaruh harga BTC dikeluarkan, hubungannya belum pasti (ρ ${fmtR(U.rhoParsial)}), jadi sebagian besar keserasian berasal dari harga. `,
-      O?.onchain.rho != null ? `Sebagai cek silang, transfer on-chain yang ditarik situs ini dibandingkan dengan angka transaksi bulanan OJK ${namaBulan(O.mulai)}–${namaBulan(O.akhir)}: ρ ${fmtR(O.onchain.rho)} (${kekuatan(O.onchain.rho, O.onchain.ci)}). ` : "",
-      "Grafik porsi di atas layak dibaca sebagai indikasi arah, tidak untuk menaksir nilai rupiah."));
+    el("span", {}, el("strong", {}, "Catatan untuk pembaca teknis. "),
+      `Korelasi Spearman perubahan bulanan antara minat dan transfer on-chain ρ ${fmtR(U.rho)} (rentang 90% ${fmtCi(U.ci)}, ${U.n} bulan); korelasi parsial setelah perubahan harga BTC ρ ${fmtR(U.rhoParsial)}. `,
+      O?.onchain.rho != null ? `Transfer on-chain terhadap nilai transaksi bulanan OJK ${namaBulan(O.mulai)}–${namaBulan(O.akhir)}: ρ ${fmtR(O.onchain.rho)}. ` : "",
+      `Pearson pada besaran bulanan ${fmtR(U.pearsonTingkat)}; selisihnya dengan ρ perubahan menunjukkan seberapa besar tren bersama ikut menggelembungkan korelasi.`));
   // daftar pangsa: yang berarti ditampilkan, sisanya dilipat
   const maksP = Math.max(0.0001, ...pangsa.map((x) => x.pangsa));
   const baris = (x) => el("li", {},

@@ -2195,7 +2195,7 @@ button.mx-baris[aria-pressed="true"] .mx-sel{color:var(--tinta)}
 .ap-kolom.hasil b{font-size:16px}.ap-kolom.hasil p{margin:0;font-size:13.5px;line-height:1.6;color:var(--tinta-2)}
 .ap-hitung{margin-top:6px;padding:10px 12px;border-radius:10px;background:var(--putih);border:1px solid var(--garis);display:flex;flex-direction:column;gap:2px;font-size:12.5px}
 .ap-hitung strong{font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.ap-geser{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;margin:14px 0 4px;font-size:13px;color:var(--tinta-2)}
+.ap-geser{display:grid;grid-template-columns:minmax(180px,230px) 1fr minmax(130px,auto);align-items:center;gap:12px;margin:14px 0 4px;font-size:13px;color:var(--tinta-2)}
 .ap-geser output{font-weight:700;color:var(--tinta);font-variant-numeric:tabular-nums;min-width:120px;text-align:right}
 .ap-geser input{accent-color:var(--tinta)}
 @media (max-width:760px){.lh-lajur{grid-template-columns:1fr}.lh-sumbu{display:none}.lh-tangga,.alur-pajak{grid-template-columns:1fr}.lh-tangga>div+div,.ap-kolom+.ap-kolom{border-left:0;border-top:1px solid var(--garis)}.ap-kolom+.ap-kolom::before{display:none}}
@@ -2239,3 +2239,76 @@ ul.katalog-teknik{list-style:none;margin:0;padding:0;display:grid;grid-template-
 .lencana-hukum,.lencana-terbuka{align-self:flex-start;margin-top:auto;font-size:11.5px;font-weight:650;padding:3px 9px;border-radius:999px}
 .lencana-hukum{background:#FFF1EC;color:#A5481A}.lencana-terbuka{background:#EEF5FF;color:#1F5BA8}
 @media (max-width:760px){.lw-kisi,ul.kisi-fakta{grid-template-columns:1fr}#katalog-deanonim .saklar{margin-left:0}}
+.baca-mudah{margin:14px 0 16px;padding:16px 20px 14px;border-radius:var(--r);background:linear-gradient(180deg,#FFFBF0,#FFF7E6);border:1px solid #F1DFB4;position:relative}
+.baca-mudah>b{display:flex;align-items:center;gap:8px;font-size:14.5px;color:var(--bintang-tua)}
+.baca-mudah>b::before{content:"";width:12px;height:12px;background:var(--bintang-tua);-webkit-mask:var(--bintang-svg) center/contain no-repeat;mask:var(--bintang-svg) center/contain no-repeat}
+.baca-mudah ul{margin:8px 0 6px;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.baca-mudah li{font-size:14.5px;line-height:1.6;color:var(--tinta)}
+.baca-mudah p{margin:6px 0 0;font-size:14px;line-height:1.6;color:var(--tinta-2)}
+.kartu-uji .ci{font-size:11.5px;color:var(--tinta-3);font-variant-numeric:tabular-nums}
+/* potensi yang masih terbuka */
+.lini-gali{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.baris-gali{display:grid;grid-template-columns:52px minmax(120px,1fr) minmax(200px,1.3fr) minmax(170px,1fr);gap:14px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--sorot);border:1px solid var(--garis-2)}
+.baris-gali .th{font-size:16px;font-variant-numeric:tabular-nums}
+.baris-gali .jendela{height:10px;border-radius:999px;background:#E6ECF3;position:relative;overflow:hidden}
+.baris-gali .jendela i{position:absolute;inset:0 auto 0 0;width:var(--isi);background:var(--w,var(--masuk));border-radius:999px}
+.baris-gali.terbuka{--w:var(--masuk)}.baris-gali.hampir{--w:var(--keluar);background:#FFF5EE;border-color:#F6D3BD}.baris-gali.pidana{--w:#C9D2DE}
+.baris-gali.pidana .jendela i{width:100%}
+.baris-gali .ket{display:flex;flex-direction:column;gap:1px}
+.baris-gali .status{font-size:13.5px;font-weight:700;color:var(--w)}
+.baris-gali.pidana .status{color:var(--tinta-3)}
+.baris-gali small{font-size:12px;color:var(--tinta-3);line-height:1.4}
+.baris-gali .nilai{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.baris-gali .nilai b{font-size:15px;font-variant-numeric:tabular-nums}
+.ajakan-djp{margin-top:18px;padding:20px 22px;border-radius:var(--r-besar);background:linear-gradient(135deg,#0B1B2E,#13304F);color:#DCE6F2}
+.ajakan-djp h3{margin:0 0 10px;color:#fff;font-size:17px;display:flex;align-items:center;gap:10px}
+.ajakan-djp h3::before{content:"";width:14px;height:14px;background:var(--bintang);-webkit-mask:var(--bintang-svg) center/contain no-repeat;mask:var(--bintang-svg) center/contain no-repeat}
+.ajakan-djp .alur li{color:#C9D6E6}.ajakan-djp .alur b{color:#fff}
+.ajakan-djp .bantu{color:#9FB1C8}
+@media (max-width:760px){.baris-gali{grid-template-columns:52px 1fr}.baris-gali .ket,.baris-gali .nilai{grid-column:1/-1}.baris-gali .nilai{align-items:flex-start;text-align:left}}
+/* grafik contoh nyata NFT */
+.cn-grafik{margin:12px 0 14px;padding:14px 16px;border-radius:12px;background:var(--putih);border:1px solid var(--garis)}
+.cn-grafik figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin-bottom:10px}
+.cn-grafik figcaption b{font-size:14px}.cn-grafik figcaption span{font-size:12px;color:var(--tinta-3)}
+.cn-batang{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cn-batang li{display:grid;grid-template-columns:140px 1fr 110px;grid-template-rows:auto auto;column-gap:12px;align-items:center}
+.cn-batang .t{font-size:12.5px;color:var(--tinta-2);grid-row:1/3}
+.cn-batang .b{height:14px;border-radius:999px;background:repeating-linear-gradient(90deg,#EEF2F7 0 calc(33.33% - 1px),#DCE3EC calc(33.33% - 1px) 33.33%);position:relative;overflow:hidden;grid-row:1/3}
+.cn-batang .b i{position:absolute;left:0;top:0;bottom:0;width:calc(4% + var(--p) * 96%);border-radius:999px;background:linear-gradient(90deg,var(--banding),var(--keluar));transform-origin:left;animation:cn-tumbuh 1s var(--lentur) both}
+.cn-batang b{font-size:14px;font-variant-numeric:tabular-nums}
+.cn-batang small{grid-column:3;font-size:11.5px;color:var(--tinta-3);line-height:1.3}
+@keyframes cn-tumbuh{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.cn-batang .b i{animation:none}}
+.cn-angka{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.cn-angka div{padding:8px 12px;border-radius:10px;background:var(--sorot);display:flex;flex-direction:column}
+.cn-angka b{font-size:17px}.cn-angka span{font-size:12px;color:var(--tinta-2);line-height:1.45}
+@media (max-width:600px){.cn-batang li{grid-template-columns:1fr auto}.cn-batang .t{grid-row:auto;grid-column:1/-1}.cn-batang .b{grid-row:auto;grid-column:1/-1}.cn-batang small{grid-column:1/-1}.cn-angka{grid-template-columns:1fr}}
+.ap-geser-wadah{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.ap-geser>span{display:flex;flex-direction:column}.ap-geser>span small{font-size:11.5px;color:var(--tinta-3)}
+.ap-batang{display:flex;height:12px;border-radius:999px;overflow:hidden;background:#E6ECF3;margin:6px 0 4px;gap:1px}
+.ap-batang em{font-size:11px;color:var(--tinta-3);font-style:normal;padding-left:8px;line-height:12px}
+.ap-hitung dl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:6px 0 2px;font-size:12.5px}
+.ap-hitung dt{color:var(--tinta-2)}.ap-hitung dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;color:var(--tinta)}
+@media (max-width:600px){.ap-geser{grid-template-columns:1fr auto}.ap-geser input{grid-column:1/-1;grid-row:2}}
+/* peta teknik deanonimisasi */
+.peta-teknik{display:grid;grid-template-columns:72px 1fr 1fr;gap:6px;margin:8px 0 16px;padding:14px;border-radius:var(--r-besar);background:var(--putih);border:1px solid var(--garis)}
+.pt-kepala{display:flex;flex-direction:column;padding:2px 8px 6px}.pt-kepala b{font-size:13.5px}.pt-kepala small{font-size:11.5px;color:var(--tinta-3)}
+.pt-baris{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;writing-mode:vertical-rl;transform:rotate(180deg);border-radius:10px;padding:6px 0}
+.pt-baris.tinggi{background:#E3F4EF;color:#0B6B5F}.pt-baris.sedang{background:#FFF3DC;color:#8A6410}.pt-baris.rendah{background:#F1F3F6;color:#5B6B80}
+.pt-sel{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;padding:10px;border-radius:10px;background:var(--sorot);min-height:64px}
+.pt-keping{--w:var(--masuk);border:1px solid color-mix(in srgb,var(--w) 35%,transparent);background:color-mix(in srgb,var(--w) 9%,var(--putih));color:var(--tinta);font:inherit;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform var(--cepat),box-shadow var(--cepat)}
+.pt-keping::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--w)}
+.pt-keping:hover{transform:translateY(-1px);box-shadow:0 4px 12px -6px var(--w)}
+.pt-keping:focus-visible{outline:2px solid var(--w);outline-offset:2px}
+.pt-keping[data-k="onchain"],.pt-legenda [data-k="onchain"]{--w:var(--masuk)}.pt-keping[data-k="silang"],.pt-legenda [data-k="silang"]{--w:var(--lokal)}.pt-keping[data-k="data"],.pt-legenda [data-k="data"]{--w:var(--bintang-tua)}.pt-keping[data-k="perangkat"],.pt-legenda [data-k="perangkat"]{--w:var(--keluar)}.pt-keping[data-k="privasi"],.pt-legenda [data-k="privasi"]{--w:var(--banding)}
+.pt-legenda{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;padding:6px 4px 0;font-size:12px;color:var(--tinta-2)}
+.pt-legenda span{display:inline-flex;align-items:center;gap:6px}.pt-legenda i{width:8px;height:8px;border-radius:50%;background:var(--w)}
+.katalog-teknik li.disorot{box-shadow:0 0 0 3px var(--bintang),0 10px 24px -14px rgba(11,27,46,.5)}
+.peraga-pilih.kasus b{font-family:var(--ui)}
+@media (max-width:640px){.peta-teknik{grid-template-columns:40px 1fr}.pt-kepala{display:none}.pt-sel:nth-of-type(odd)::before{content:"publik";font-size:10px}}
+.pilih-skenario button:nth-child(n+5){border-style:dashed}
+
+/* Rujukan teknis di bawah peraga Panduan */
+.bacaan-teknis{margin:8px 0 22px!important;font-size:13px;color:var(--tinta-3)}
+.bacaan-teknis a{color:inherit;text-decoration-color:var(--garis)}
+.bacaan-teknis a:hover{color:var(--tinta)}

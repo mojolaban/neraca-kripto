@@ -5,29 +5,44 @@ import { el } from "./umum.js";
 import { WARNA, panggung, bingkai, pemutar, kartuLangkah } from "./peraga-mesin.js";
 import { gambarSketsa, posisi } from "./sketsa.js";
 
-/** Peraga langkah demi langkah: setiap langkah satu adegan sketsa beserta kartu penjelasan. */
-function peragaLangkah(figura, { judul, aria, langkah, durasi = 7.5 }) {
+/**
+ * Peraga langkah demi langkah: setiap langkah satu adegan sketsa beserta kartu penjelasan.
+ * Bila `kasus` diberikan, di atasnya ada pilihan skenario; setiap skenario punya langkahnya sendiri.
+ */
+function peragaLangkah(figura, { judul, aria, langkah, kasus = null, durasi = 7.5 }) {
   const isi = bingkai(figura, { judul });
   const kanvas = el("canvas", { class: "peraga-kanvas", role: "img", "aria-label": aria });
   const kartu = el("div", { class: "peraga-kartu-wadah", "aria-live": "polite" });
-  const S = { i: 0, t: 0 };
+  const S = { i: 0, t: 0, L: kasus ? kasus[0].langkah : langkah };
   const tulisK = () => {
-    const x = langkah[S.i];
+    const x = S.L[S.i];
     kartu.replaceChildren(kartuLangkah({ judul: `${S.i + 1}. ${x.j}`, teks: x.t, jejak: x.jejak, pajak: x.pajak, tambahan: x.tambahan }));
   };
-  const pm = pemutar({ jumlah: langkah.length, ubah: (i) => { S.i = i; S.t = 0; tulisK(); } });
+  const pm = pemutar({ jumlah: S.L.length, ubah: (i) => { S.i = i; S.t = 0; tulisK(); } });
+  if (kasus) {
+    const pilih = el("div", { class: "peraga-pilih kasus", role: "tablist", "aria-label": "Skenario" });
+    const ringkas = el("p", { class: "peraga-ringkas" });
+    const set = (k) => {
+      pilih.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.id === k.id)));
+      ringkas.textContent = k.ringkas;
+      S.L = k.langkah; S.i = 0; S.t = 0; pm.setJumlah(k.langkah.length); tulisK();
+    };
+    kasus.forEach((k, i) => pilih.append(el("button", { type: "button", role: "tab", "data-id": k.id, onclick: () => set(k) }, el("b", {}, String.fromCharCode(65 + i)), k.n)));
+    isi.append(pilih, ringkas);
+    queueMicrotask(() => set(kasus[0]));
+  }
   isi.append(el("div", { class: "peraga-badan" }, el("div", { class: "peraga-layar" }, kanvas), el("div", { class: "peraga-samping satu nft-samping" }, pm.akar, kartu)));
   pm.pasangKunci(figura);
   tulisK();
   panggung(kanvas, (s, dt) => {
     const { ctx, W, H, k } = s;
     S.t += dt;
-    const a = langkah[S.i].adegan;
+    const a = S.L[S.i].adegan;
     const d = a.durasi || durasi;
     if (pm.S.jalan && S.t > d / pm.S.cepat) pm.maju();
     ctx.clearRect(0, 0, W, H);
     gambarSketsa(ctx, W, H, k, a, Math.min(0.999, posisi(S.t, d)), S.t);
-  }, { rasio: (w, p) => (p ? 0.5 : w < 700 ? 0.8 : 0.62), tinggiMaya: 520, figura, lebarMin: 600 });
+  }, { rasio: (w, p) => (p ? 0.5 : w < 700 ? 0.78 : 0.5), tinggiMaya: 520, figura, lebarMin: 600 });
 }
 
 // ---------------------------------------------------------------------------
@@ -35,7 +50,7 @@ function peragaLangkah(figura, { judul, aria, langkah, durasi = 7.5 }) {
 
 const LAPISAN = [
   { id: "permukaan", n: "Web permukaan (surface web)", porsi: "Diindeks mesin pencari", t: "Situs yang bisa ditemukan lewat Google: berita, toko daring, situs exchange berizin.", contoh: "Situs exchange, media, marketplace" },
-  { id: "dalam", n: "Web dalam (deep web)", porsi: "Butuh login atau tidak diindeks", t: "Bagian terbesar internet. Isinya sah dan sehari-hari, hanya tertutup bagi mesin pencari: surel, internet banking, dasbor akun exchange, sistem DJP.", contoh: "Akun exchange, Coretax, surel" },
+  { id: "dalam", n: "Web dalam (deep web)", porsi: "Butuh login atau tidak diindeks", t: "Bagian terbesar internet. Isinya sah dan sehari-hari, hanya tertutup bagi mesin pencari: surel, internet banking, dasbor akun exchange, dan halaman yang hanya bisa dibuka setelah masuk akun.", contoh: "Akun exchange, internet banking, surel" },
   { id: "gelap", n: "Web gelap (dark web)", porsi: "Butuh perangkat lunak khusus", t: "Jaringan yang sengaja dirancang menyembunyikan lokasi server dan pengunjungnya, misalnya situs .onion di jaringan Tor. Teknologinya sah dan dipakai jurnalis serta pembela HAM, tetapi juga menjadi rumah pasar gelap daring.", contoh: "Situs .onion, forum tertutup, pasar gelap daring" },
 ];
 
@@ -106,8 +121,52 @@ const LANGKAH_DW = [
       fase: [[0, "Server pasar disita"], [0.3, "Alamat di basis data dicocokkan dengan blockchain"], [0.7, "Ujung penelusuran: data KYC di exchange"]] } },
 ];
 
+const LANGKAH_RANSOM = [
+  { j: "Serangan dan catatan tebusan", t: "Pelaku masuk ke jaringan korban, mematikan perlindungan, lalu mengenkripsi data. Yang tertinggal adalah catatan tebusan: alamat .onion untuk bernegosiasi dan permintaan pembayaran dalam kripto. Pada serangan terhadap Pusat Data Nasional Sementara 2 di Surabaya, Juni 2024, pelaku meminta US$8 juta dalam Monero.",
+    jejak: "Belum ada jejak on-chain; buktinya ada di sistem korban (catatan tebusan, log, sampel malware).", pajak: "Belum ada transaksi.",
+    adegan: { durasi: 7, zona: [zonaGelap], simpul: { korban: { x: 0.14, y: 0.6, jenis: "db", label: "Sistem korban", sub: "data terenkripsi", w: 0.2, warna: WARNA.merah, sorot: [0.2, 0.6] }, pel: { x: 0.62, y: 0.28, jenis: "orang", label: "Kelompok ransomware", warna: WARNA.merah }, cat: { x: 0.36, y: 0.25, jenis: "dokumen", label: "Catatan tebusan", sub: "alamat .onion, Monero", w: 0.22, warna: WARNA.kuning, muncul: 0.45 } },
+      gerak: [{ dari: "pel", ke: "korban", t: [0.05, 0.4], bentuk: "paket", warna: WARNA.merah, label: "malware" }],
+      fase: [[0, "Data korban dikunci"], [0.45, "Catatan tebusan menunjuk ke negosiasi di web gelap"]] } },
+  { j: "Situs bocoran di web gelap", t: "Banyak kelompok menjalankan pemerasan ganda: selain mengunci, mereka mengambil salinan data dan mengancam menerbitkannya di situs bocoran (leak site) di web gelap bila tebusan tidak dibayar. Situs ini juga dipakai untuk pamer dan merekrut afiliasi.",
+    jejak: "Tidak ada transaksi. Unggahan di situs bocoran menjadi bukti bagi korban dan penegak hukum.", pajak: "Data wajib pajak atau data keuangan yang bocor dapat disalahgunakan untuk penipuan; korban organisasi wajib menangani kebocoran menurut UU 27/2022.",
+    adegan: { durasi: 7, zona: [zonaGelap], simpul: { korban: { x: 0.14, y: 0.6, jenis: "db", label: "Sistem korban", sub: "salinan diambil", w: 0.2, warna: WARNA.merah }, situs: { x: 0.72, y: 0.28, jenis: "dokumen", label: "Situs bocoran", sub: "hitung mundur publikasi", w: 0.24, warna: WARNA.merah, sorot: [0.4, 0.9], nilai: [[0, "7 hari lagi"], [0.5, "3 hari lagi"], [0.8, "1 hari lagi"]] } },
+      gerak: [{ dari: "korban", ke: "situs", t: [0.05, 0.4], bentuk: "paket", warna: WARNA.kuning, label: "data dicuri", n: 3 }],
+      fase: [[0, "Salinan data dikirim ke pelaku"], [0.4, "Ancaman publikasi di web gelap menekan korban"]] } },
+  { j: "Tebusan dibayar dan dicuci", t: "Bila korban membayar, kripto dikirim ke alamat pelaku, lalu dibagi dengan afiliasi dan dipindahkan cepat: dipecah ke banyak alamat, ditukar lintas chain lewat bridge, atau dilewatkan mixer. Di kasus PDNS, pelaku akhirnya membagikan kunci dekripsi tanpa bayaran.",
+    jejak: "Alamat tebusan, pembagian ke afiliasi, dan perpindahan lintas chain tercatat dan biasanya cepat diberi label oleh analis.", pajak: "Pembayaran tebusan bukan biaya yang dapat dikurangkan; hasilnya bagi pelaku adalah hasil kejahatan.",
+    adegan: { durasi: 8, zona: [zonaGelap], simpul: { k: { x: 0.12, y: 0.75, jenis: "wallet", label: "Korban membayar", warna: WARNA.kuning }, t: { x: 0.6, y: 0.28, jenis: "wallet", label: "Alamat tebusan", warna: WARNA.merah, sorot: [0.2, 0.5] }, af: { x: 0.88, y: 0.18, jenis: "wallet", label: "Afiliasi", warna: WARNA.merah, muncul: 0.4 }, br: { x: 0.5, y: 0.8, jenis: "awan", label: "Bridge dan mixer", w: 0.2, warna: WARNA.ungu, muncul: 0.5 }, x: { x: 0.85, y: 0.8, jenis: "wallet", label: "Chain lain", warna: WARNA.ungu, muncul: 0.7 } },
+      gerak: [{ dari: "k", ke: "t", t: [0.03, 0.25], teks: "₿", warna: WARNA.kuning }, { dari: "t", ke: "af", t: [0.4, 0.55], teks: "₿", warna: WARNA.merah, label: "bagi hasil" }, { dari: "t", ke: "br", t: [0.5, 0.7], teks: "₿", warna: WARNA.ungu, n: 2 }, { dari: "br", ke: "x", t: [0.72, 0.9], teks: "$", warna: WARNA.fiat }],
+      fase: [[0, "Tebusan masuk ke alamat pelaku"], [0.4, "Dibagi ke afiliasi, lalu dipindah lintas chain"]] } },
+  { j: "Cash-out dan penindakan", t: "Pada akhirnya pelaku butuh uang resmi atau stablecoin yang mudah dipakai. Di sini peluang penindakan terbuka: penerbit stablecoin dapat membekukan alamat, exchange dapat menahan setoran yang terkait alamat berlabel ransomware, dan penegak hukum lintas negara dapat menyita server serta dompet pelaku.",
+    jejak: "Setoran ke exchange atau pedagang OTC, dan peristiwa pembekuan di kontrak stablecoin.", pajak: "Aset hasil kejahatan yang disita diproses melalui jalur pidana; penelusurannya memakai teknik yang sama dengan penelusuran untuk pajak.",
+    adegan: { durasi: 7, zona: [zonaGelap], simpul: { x: { x: 0.12, y: 0.5, jenis: "wallet", label: "Dana pelaku", warna: WARNA.merah }, otc: { x: 0.45, y: 0.75, jenis: "server", label: "OTC atau exchange", sub: "alamat berlabel ransomware", w: 0.24, warna: WARNA.fiat, sorot: [0.4, 0.8] }, iss: { x: 0.8, y: 0.75, jenis: "server", label: "Penerbit stablecoin", sub: "pembekuan", w: 0.2, warna: WARNA.kuning, muncul: 0.5 }, aph: { x: 0.8, y: 0.28, jenis: "orang", label: "Penegak hukum", warna: WARNA.fiat, muncul: 0.3 } },
+      gerak: [{ dari: "x", ke: "otc", t: [0.05, 0.35], teks: "$", warna: WARNA.fiat, label: "mencoba mencairkan" }, { dari: "aph", ke: "iss", t: [0.55, 0.8], bentuk: "paket", warna: WARNA.kuning, label: "permintaan pembekuan" }],
+      fase: [[0, "Pencairan menyentuh pihak yang dapat bertindak"], [0.55, "Pembekuan dan penyitaan lintas negara"]] } },
+];
+
+const LANGKAH_DATA = [
+  { j: "Data diambil dan ditawarkan", t: "Basis data yang bocor, misalnya data pelanggan, data pinjaman, atau data kependudukan, diunggah ke forum tertutup atau pasar di web gelap. Penjual memberi sampel gratis untuk meyakinkan pembeli, lalu menjual salinan lengkapnya.",
+    jejak: "Belum ada jejak on-chain. Unggahan dan sampel di forum dipantau tim intelijen ancaman siber.", pajak: "Pemilik data yang bocor menghadapi kewajiban menurut UU Pelindungan Data Pribadi.",
+    adegan: { durasi: 7, zona: [zonaGelap], simpul: { db: { x: 0.14, y: 0.6, jenis: "db", label: "Basis data bocor", w: 0.2, warna: WARNA.merah }, forum: { x: 0.7, y: 0.28, jenis: "dokumen", label: "Forum web gelap", sub: "sampel gratis, salinan berbayar", w: 0.28, warna: WARNA.merah, sorot: [0.4, 0.9] } },
+      gerak: [{ dari: "db", ke: "forum", t: [0.05, 0.4], bentuk: "paket", warna: WARNA.kuning, label: "diunggah", n: 2 }], fase: [[0, "Data diunggah ke forum tertutup"], [0.4, "Sampel dipajang untuk menarik pembeli"]] } },
+  { j: "Pembayaran lewat escrow forum", t: "Pembeli membayar dengan bitcoin atau Monero ke escrow forum. Setelah salinan diterima dan dicek, escrow melepas dana ke penjual, dikurangi komisi forum.",
+    jejak: "Pembayaran ke alamat escrow forum dan pelepasan ke penjual, bila memakai bitcoin.", pajak: "Hasil penjualan data curian adalah hasil kejahatan; tetap objek pajak di samping proses pidananya.",
+    adegan: { durasi: 7, zona: [zonaGelap], simpul: { beli: { x: 0.12, y: 0.75, jenis: "orang", label: "Pembeli data", warna: WARNA.kuning }, esc: { x: 0.55, y: 0.28, jenis: "gembok", label: "Escrow forum", w: 0.16, warna: WARNA.merah, nilai: [[0, "0"], [0.4, "ditahan"], [0.7, "dilepas"]] }, jual: { x: 0.88, y: 0.28, jenis: "orang", label: "Penjual data", warna: WARNA.keluar } },
+      gerak: [{ dari: "beli", ke: "esc", t: [0.05, 0.38], teks: "ɱ", warna: WARNA.ungu }, { dari: "esc", ke: "jual", t: [0.7, 0.92], teks: "ɱ", warna: WARNA.ungu }],
+      fase: [[0, "Pembayaran masuk escrow"], [0.7, "Dilepas setelah salinan diterima"]] } },
+  { j: "Data dipakai untuk penipuan", t: "Data yang dibeli dipakai untuk penipuan berlapis: pesan palsu yang meyakinkan karena memuat data asli korban, pengambilalihan akun, atau pengajuan pinjaman atas nama orang lain. Uang hasil penipuan sering diubah ke USDT agar cepat keluar negeri.",
+    jejak: "Transfer dari rekening korban ke rekening penampung, lalu pembelian USDT lewat P2P atau exchange.", pajak: "Penipuan yang memakai nama dan data orang lain dapat memunculkan transaksi atau rekening yang tidak dikenal pemilik identitasnya; ini perlu dibedakan dari ketidakpatuhan pajak.",
+    adegan: { durasi: 7, simpul: { pen: { x: 0.14, y: 0.3, jenis: "orang", label: "Penipu", warna: WARNA.merah }, korban: { x: 0.45, y: 0.3, jenis: "orang", label: "Korban", warna: WARNA.kuning }, rek: { x: 0.45, y: 0.75, jenis: "server", label: "Rekening penampung", w: 0.22, warna: WARNA.kuning, muncul: 0.35 }, usdt: { x: 0.85, y: 0.75, jenis: "wallet", label: "USDT di TRON", warna: WARNA.fiat, muncul: 0.6 } },
+      gerak: [{ dari: "pen", ke: "korban", t: [0.03, 0.3], bentuk: "paket", warna: WARNA.merah, label: "pesan dengan data asli" }, { dari: "korban", ke: "rek", t: [0.38, 0.58], teks: "Rp", warna: WARNA.fiat }, { dari: "rek", ke: "usdt", t: [0.62, 0.85], teks: "$", warna: WARNA.fiat, label: "dibelikan USDT" }],
+      fase: [[0, "Data asli membuat penipuan meyakinkan"], [0.38, "Uang korban masuk rekening penampung lalu diubah ke USDT"]] } },
+];
+
 export function peragaDarkweb(figura) {
-  peragaLangkah(figura, { judul: "Kripto di pasar gelap daring", aria: "Animasi alur kripto di pasar gelap daring: akses lewat Tor, pembelian di exchange, pengaburan, escrow, cash-out, dan penindakan", langkah: LANGKAH_DW });
+  peragaLangkah(figura, { judul: "Kripto di pasar gelap daring", aria: "Animasi tiga skenario kripto di web gelap: pasar gelap daring, ransomware, dan penjualan data bocor", kasus: [
+    { id: "pasar", n: "Pasar gelap daring", ringkas: "Satu pembayaran di pasar gelap, dari pembelian kripto sampai penindakan. Perhatikan bahwa identitas tercatat di awal dan di akhir.", langkah: LANGKAH_DW },
+    { id: "ransom", n: "Ransomware", ringkas: "Pemerasan dengan mengunci data. Web gelap dipakai untuk negosiasi dan ancaman publikasi; kripto untuk tebusan.", langkah: LANGKAH_RANSOM },
+    { id: "data", n: "Penjualan data bocor", ringkas: "Data pribadi diperjualbelikan di forum tertutup, lalu dipakai untuk penipuan yang hasilnya diubah ke stablecoin.", langkah: LANGKAH_DATA },
+  ] });
 }
 
 // ---------------------------------------------------------------------------
@@ -140,8 +199,76 @@ const LANGKAH_DE = [
       fase: [[0, "Dua sumber dibandingkan per tanggal yang sama"], [0.6, "Selisih menjadi indikasi, bukan kesimpulan"]] } },
 ];
 
+const LANGKAH_CARF = [
+  { j: "Exchange luar negeri melapor", t: "Dalam CARF, platform aset kripto di negara peserta mengumpulkan data residensi pajak penggunanya, lalu melaporkan saldo dan nilai transaksi tahunan ke otoritas pajak setempat. Otoritas itu mengirimkan data penduduk Indonesia ke DJP lewat pertukaran otomatis.",
+    jejak: "Bukan data on-chain: berisi identitas, residensi pajak, dan ringkasan transaksi per aset.", pajak: "Dasar hukumnya PMK 108/2025; data mulai mengalir sesuai jadwal pertukaran yang disepakati.", tambahan: [["Keyakinan", "Tinggi untuk identitas; nilai bergantung kualitas laporan platform"]],
+    adegan: { durasi: 7, simpul: { ex: { x: 0.14, y: 0.35, jenis: "server", label: "Exchange luar negeri", sub: "data pengguna dan transaksi", w: 0.24, warna: WARNA.kripto }, otl: { x: 0.5, y: 0.35, jenis: "server", label: "Otoritas pajak negara mitra", w: 0.24, warna: WARNA.teks2 }, djp: { x: 0.86, y: 0.35, jenis: "db", label: "DJP", sub: "data CARF masuk", w: 0.16, warna: WARNA.fiat, sorot: [0.6, 0.95] } },
+      gerak: [{ dari: "ex", ke: "otl", t: [0.05, 0.35], bentuk: "paket", warna: WARNA.kripto, label: "laporan tahunan" }, { dari: "otl", ke: "djp", t: [0.45, 0.75], bentuk: "paket", warna: WARNA.fiat, label: "pertukaran otomatis" }], fase: [[0, "Platform melapor ke otoritas setempat"], [0.45, "Data penduduk Indonesia dikirim ke DJP"]] } },
+  { j: "Dipadankan dengan NIK dan NPWP", t: "Identitas di laporan CARF (nama, tanggal lahir, nomor identitas pajak) dipadankan dengan basis data wajib pajak. Hasilnya daftar wajib pajak beserta nilai transaksi di platform luar negeri per tahun.",
+    jejak: "Pemadanan identitas; tidak menyentuh blockchain.", pajak: "Nilai transaksi menjadi dasar menguji PPh 22 final 1% yang semestinya disetor sendiri bila platform tidak memungut.", tambahan: [["Keyakinan", "Tinggi bila nomor identitas cocok; sedang bila hanya nama dan tanggal lahir"]],
+    adegan: { durasi: 6, simpul: { carf: { x: 0.18, y: 0.4, jenis: "dokumen", label: "Data CARF", sub: "nama, TIN, nilai", w: 0.22, warna: WARNA.kripto }, wp: { x: 0.82, y: 0.4, jenis: "db", label: "Basis data wajib pajak", sub: "NIK sebagai NPWP", w: 0.24, warna: WARNA.fiat }, cocok: { x: 0.5, y: 0.4, jenis: "kontrak", label: "Pemadanan", w: 0.14, warna: WARNA.ungu, sorot: [0.3, 0.7] }, hasil: { x: 0.5, y: 0.82, jenis: "label", label: "Wajib Pajak B: transaksi luar negeri Rp2,4 miliar", w: 0.56, warna: WARNA.kuning, muncul: 0.65 } },
+      gerak: [{ dari: "carf", ke: "cocok", t: [0.05, 0.3], bentuk: "paket", warna: WARNA.kripto }, { dari: "wp", ke: "cocok", t: [0.05, 0.3], bentuk: "paket", warna: WARNA.fiat }], fase: [[0, "Identitas dicocokkan"], [0.65, "Hasilnya nilai transaksi per wajib pajak (angka ilustrasi)"]] } },
+  { j: "Dicek dengan SPT dan setoran", t: "Nilai transaksi luar negeri dibandingkan dengan setoran PPh final yang tercatat dan harta kripto di SPT. Bila tidak ada setoran dan hartanya tidak dilaporkan, wajib pajak menjadi prioritas imbauan.",
+    jejak: "Penarikan dari exchange luar negeri ke alamat yang disebut dalam laporan dapat diikuti on-chain untuk melihat ke mana aset pergi.", pajak: "Ilustrasi: Rp2,4 miliar × 1% = Rp24 juta PPh final yang belum disetor, belum termasuk sanksi.", tambahan: [["Keyakinan", "Tinggi untuk selisih setoran; harta perlu konfirmasi"]],
+    adegan: { durasi: 6, simpul: { nilai: { x: 0.2, y: 0.35, jenis: "label", label: "Transaksi luar negeri", sub: "Rp2,4 miliar", w: 0.28, warna: WARNA.kripto }, setor: { x: 0.2, y: 0.7, jenis: "label", label: "Setoran PPh final", sub: "Rp0", w: 0.28, warna: WARNA.merah }, spt: { x: 0.8, y: 0.52, jenis: "dokumen", label: "SPT Tahunan", sub: "harta kripto: kosong", w: 0.24, warna: WARNA.fiat, sorot: [0.4, 0.8] } },
+      garis: [["nilai", "spt", { putus: true }], ["setor", "spt", { putus: true }]], fase: [[0, "Nilai transaksi dibandingkan dengan setoran dan SPT"], [0.5, "Selisih menjadi indikasi untuk imbauan"]] } },
+];
+
+const LANGKAH_TAMBANG = [
+  { j: "Imbalan blok ke alamat penambang", t: "Penambang solo menerima imbalan langsung dalam transaksi coinbase di setiap blok yang ia temukan. Penambang di kolam (pool) menerima pembayaran berkala dari alamat pembayaran pool. Keduanya meninggalkan pola yang khas: jumlah kecil, rutin, dan dari sumber yang sama.",
+    jejak: "Transaksi coinbase atau pembayaran pool yang berulang ke alamat yang sama.", pajak: "Imbalan menambang adalah penghasilan; sejak 2026 dikenai tarif umum, dan penambang PKP memungut PPN besaran tertentu 2,2%.", tambahan: [["Keyakinan", "Tinggi bahwa alamat itu penambang; pemiliknya belum diketahui"]],
+    adegan: { durasi: 7, simpul: { pool: { x: 0.15, y: 0.35, jenis: "server", label: "Pool penambangan", sub: "alamat pembayaran", w: 0.22, warna: WARNA.kuning }, a: { x: 0.6, y: 0.35, jenis: "wallet", label: "Alamat penambang", warna: WARNA.kuning, nilai: [[0, "0,00 BTC"], [0.3, "0,02 BTC"], [0.55, "0,04 BTC"], [0.8, "0,06 BTC"]] } },
+      gerak: [{ dari: "pool", ke: "a", t: [0.05, 0.3], teks: "₿", warna: WARNA.kuning, label: "harian" }, { dari: "pool", ke: "a", t: [0.3, 0.55], teks: "₿", warna: WARNA.kuning }, { dari: "pool", ke: "a", t: [0.55, 0.8], teks: "₿", warna: WARNA.kuning }], fase: [[0, "Pembayaran kecil dan rutin dari pool yang sama"]] } },
+  { j: "Dikumpulkan lalu dijual", t: "Penambang mengumpulkan imbalan, lalu menyetor ke exchange untuk dijual ke rupiah, biasanya setiap kali saldo mencapai jumlah tertentu atau untuk membayar listrik.",
+    jejak: "Setoran berkala dari alamat penambang ke deposit address exchange.", pajak: "Penjualan di exchange dipungut PPh final, terpisah dari PPh atas imbalan menambangnya.", tambahan: [["Keyakinan", "Tinggi bila deposit address menyapu ke hot wallet berlabel"]],
+    adegan: { durasi: 7, simpul: { a: { x: 0.15, y: 0.4, jenis: "wallet", label: "Alamat penambang", warna: WARNA.kuning }, dep: { x: 0.5, y: 0.4, jenis: "wallet", label: "Deposit address", warna: WARNA.fiat }, ex: { x: 0.85, y: 0.4, jenis: "server", label: "Exchange lokal", w: 0.2, warna: WARNA.fiat } },
+      gerak: [{ dari: "a", ke: "dep", t: [0.05, 0.35], teks: "₿", warna: WARNA.kuning, label: "setor 0,06 BTC" }, { dari: "dep", ke: "ex", t: [0.45, 0.7], teks: "₿", warna: WARNA.fiat, label: "sapuan" }], fase: [[0, "Hasil tambang disetor ke exchange"]] } },
+  { j: "Identitas dan pembandingnya", t: "Data akun exchange membuka identitas. Untuk menaksir skala usaha, analis dapat membandingkan total imbalan dengan konsumsi listrik: pelanggan listrik bertegangan besar di lokasi yang tidak lazim, atau lonjakan tagihan, menjadi petunjuk pendukung.",
+    jejak: "Total imbalan on-chain per tahun dan data pihak ketiga seperti tagihan listrik.", pajak: "Penghasilan neto dihitung dari imbalan dikurangi biaya; PPN jasa verifikasi dihitung dari nilai kripto yang diterima.", tambahan: [["Keyakinan", "Sedang untuk taksiran skala; perlu bukti biaya dari wajib pajak"]],
+    adegan: { durasi: 6, simpul: { ex: { x: 0.15, y: 0.4, jenis: "db", label: "Data akun exchange", sub: "identitas", w: 0.22, warna: WARNA.fiat }, pln: { x: 0.5, y: 0.75, jenis: "server", label: "Data listrik", sub: "petunjuk skala", w: 0.2, warna: WARNA.kuning }, wp: { x: 0.82, y: 0.4, jenis: "orang", label: "Penambang", sub: "belum melapor", warna: WARNA.keluar, sorot: [0.5, 0.9] } },
+      gerak: [{ dari: "ex", ke: "wp", t: [0.05, 0.4], bentuk: "paket", warna: WARNA.fiat, label: "siapa" }, { dari: "pln", ke: "wp", t: [0.35, 0.7], bentuk: "paket", warna: WARNA.kuning, label: "seberapa besar" }], fase: [[0, "Exchange menjawab siapa"], [0.35, "Data lain membantu menaksir seberapa besar"]] } },
+];
+
+const LANGKAH_NFT = [
+  { j: "Koleksi dan pembeli pertama", t: "Kreator mencetak koleksi NFT dan menjualnya. Setiap penjualan pertama adalah penghasilan kreator, dan setiap penjualan kembali dapat memberi royalti.",
+    jejak: "Mint dari alamat nol ke kreator, lalu pembayaran ETH dan perpindahan token di kontrak marketplace.", pajak: "Penghasilan kreator dari penjualan pertama dan royalti.", tambahan: [["Keyakinan", "Tinggi untuk alamat kreator (alamat pembuat kontrak)"]],
+    adegan: { durasi: 6, simpul: { kre: { x: 0.15, y: 0.4, jenis: "orang", label: "Kreator", warna: WARNA.ungu }, k: { x: 0.5, y: 0.4, jenis: "kontrak", label: "Kontrak NFT", w: 0.18, warna: WARNA.ungu }, b1: { x: 0.85, y: 0.25, jenis: "wallet", label: "Pembeli 1", warna: WARNA.kripto }, b2: { x: 0.85, y: 0.6, jenis: "wallet", label: "Pembeli 2", warna: WARNA.kripto } },
+      gerak: [{ dari: "k", ke: "b1", t: [0.1, 0.4], bentuk: "paket", warna: WARNA.ungu, label: "#1" }, { dari: "k", ke: "b2", t: [0.3, 0.6], bentuk: "paket", warna: WARNA.ungu, label: "#2" }, { dari: "b1", ke: "kre", t: [0.5, 0.8], teks: "Ξ", warna: WARNA.kuning, lengkung: 40 }], fase: [[0, "Penjualan pertama tercatat lengkap"]] } },
+  { j: "Harga digelembungkan sendiri", t: "Untuk membuat koleksi tampak laku, satu orang bisa menjual NFT bolak-balik antara alamat-alamat miliknya sendiri dengan harga makin tinggi (wash trading). Polanya: alamat-alamat itu didanai dari sumber yang sama dan ETH-nya kembali ke tempat asal.",
+    jejak: "Siklus perpindahan token dan ETH di antara alamat yang pendanaan gasnya berasal dari satu alamat.", pajak: "Penjualan semu tidak menimbulkan keuntungan nyata, tetapi dapat dipakai untuk memindahkan dana atau membuat harga palsu yang menyesatkan penilaian harta.", tambahan: [["Keyakinan", "Sedang; perlu pola berulang, bukan satu kali"]],
+    adegan: { durasi: 8, simpul: { src: { x: 0.5, y: 0.15, jenis: "wallet", label: "Sumber dana", warna: WARNA.merah, sorot: [0.6, 1] }, w1: { x: 0.2, y: 0.65, jenis: "wallet", label: "Alamat A", warna: WARNA.kripto }, w2: { x: 0.5, y: 0.8, jenis: "wallet", label: "Alamat B", warna: WARNA.kripto }, w3: { x: 0.8, y: 0.65, jenis: "wallet", label: "Alamat C", warna: WARNA.kripto } },
+      garis: [["src", "w1", { putus: true, warna: WARNA.merah, muncul: 0.6 }], ["src", "w2", { putus: true, warna: WARNA.merah, muncul: 0.6 }], ["src", "w3", { putus: true, warna: WARNA.merah, muncul: 0.6 }]],
+      gerak: [{ dari: "w1", ke: "w2", t: [0.03, 0.2], bentuk: "paket", warna: WARNA.ungu, label: "1 ETH" }, { dari: "w2", ke: "w3", t: [0.2, 0.37], bentuk: "paket", warna: WARNA.ungu, label: "3 ETH" }, { dari: "w3", ke: "w1", t: [0.37, 0.55], bentuk: "paket", warna: WARNA.ungu, label: "8 ETH" }],
+      fase: [[0, "Harga naik di antara tiga alamat"], [0.6, "Ketiganya didanai dari satu sumber: indikasi wash trading"]] } },
+  { j: "Royalti dan penjualan nyata", t: "Yang relevan untuk pajak adalah arus yang keluar ke pihak lain: royalti yang diterima kreator dari pembeli sungguhan dan hasil penjualan ke alamat yang tidak terhubung. Arus ini dijumlah per tahun lalu dipadankan dengan identitas kreator dari exchange tempat ETH dicairkan.",
+    jejak: "Pembayaran royalti dari kontrak marketplace ke alamat kreator; setoran ke exchange.", pajak: "Royalti dan hasil penjualan pertama adalah penghasilan kreator.", tambahan: [["Keyakinan", "Tinggi untuk nilai royalti; identitas dari exchange"]],
+    adegan: { durasi: 6, simpul: { mk: { x: 0.15, y: 0.4, jenis: "kontrak", label: "Marketplace", w: 0.18, warna: WARNA.ungu }, kre: { x: 0.5, y: 0.4, jenis: "wallet", label: "Alamat kreator", warna: WARNA.ungu, nilai: [[0, "0"], [0.4, "royalti terkumpul"]] }, ex: { x: 0.85, y: 0.4, jenis: "server", label: "Exchange", sub: "identitas", w: 0.18, warna: WARNA.fiat } },
+      gerak: [{ dari: "mk", ke: "kre", t: [0.05, 0.4], teks: "Ξ", warna: WARNA.kuning, n: 3, label: "royalti" }, { dari: "kre", ke: "ex", t: [0.55, 0.85], teks: "Ξ", warna: WARNA.fiat }], fase: [[0, "Royalti dari pembeli sungguhan"], [0.55, "Dicairkan lewat exchange yang mengenal identitas"]] } },
+];
+
+const LANGKAH_P2P = [
+  { j: "Satu alamat, banyak lawan", t: "Pedagang P2P menjual USDT kepada banyak pembeli yang membayar dengan transfer bank. Di blockchain, alamatnya mengirim USDT ke puluhan sampai ratusan alamat berbeda setiap hari, dan mengisi ulang dari exchange.",
+    jejak: "Pola satu ke banyak, berulang, dengan nominal bulat.", pajak: "Selisih harga jual dan beli adalah penghasilan usaha; omzet besar tanpa usaha yang dilaporkan menjadi indikasi.", tambahan: [["Keyakinan", "Sedang untuk peran pedagang P2P"]],
+    adegan: { durasi: 7, simpul: { ex: { x: 0.12, y: 0.4, jenis: "server", label: "Exchange", w: 0.16, warna: WARNA.fiat }, p: { x: 0.42, y: 0.4, jenis: "wallet", label: "Pedagang P2P", warna: WARNA.fiat, sorot: [0.2, 0.9] }, a: { x: 0.82, y: 0.15, jenis: "wallet", label: "Pembeli", warna: WARNA.teks2 }, b: { x: 0.85, y: 0.42, jenis: "wallet", label: "Pembeli", warna: WARNA.teks2 }, c: { x: 0.82, y: 0.7, jenis: "wallet", label: "Pembeli", warna: WARNA.teks2 } },
+      gerak: [{ dari: "ex", ke: "p", t: [0.02, 0.2], teks: "$", warna: WARNA.fiat, label: "isi ulang" }, { dari: "p", ke: "a", t: [0.25, 0.45], teks: "$", warna: WARNA.fiat }, { dari: "p", ke: "b", t: [0.4, 0.6], teks: "$", warna: WARNA.fiat }, { dari: "p", ke: "c", t: [0.55, 0.75], teks: "$", warna: WARNA.fiat }], fase: [[0, "USDT dibeli di exchange, lalu dijual ke banyak orang"]] } },
+  { j: "Rekening bank yang ramai", t: "Di sisi lain, rekening pedagang menerima banyak transfer dari orang berbeda dengan nominal yang cocok dengan kiriman USDT. Pola ini terlihat bank dan dapat dilaporkan ke PPATK sebagai transaksi yang tidak sesuai profil.",
+    jejak: "Bukan on-chain: mutasi rekening dan laporan transaksi keuangan.", pajak: "Data perbankan diakses DJP dengan dasar UU 9/2017 atau melalui permintaan resmi.", tambahan: [["Keyakinan", "Tinggi bila nominal dan waktu cocok dengan kiriman USDT"]],
+    adegan: { durasi: 7, simpul: { r: { x: 0.5, y: 0.4, jenis: "db", label: "Rekening pedagang", w: 0.22, warna: WARNA.kuning, nilai: [[0, "Rp0"], [0.3, "Rp15 juta"], [0.6, "Rp48 juta"], [0.85, "Rp120 juta"]], sorot: [0.6, 1] }, a: { x: 0.12, y: 0.2, jenis: "orang", label: "Pembeli" }, b: { x: 0.12, y: 0.55, jenis: "orang", label: "Pembeli" }, c: { x: 0.12, y: 0.88, jenis: "orang", label: "Pembeli" }, ppatk: { x: 0.86, y: 0.4, jenis: "server", label: "PPATK", w: 0.14, warna: WARNA.fiat, muncul: 0.7 } },
+      gerak: [{ dari: "a", ke: "r", t: [0.05, 0.3], teks: "Rp", warna: WARNA.fiat }, { dari: "b", ke: "r", t: [0.3, 0.55], teks: "Rp", warna: WARNA.fiat }, { dari: "c", ke: "r", t: [0.55, 0.8], teks: "Rp", warna: WARNA.fiat }, { dari: "r", ke: "ppatk", t: [0.75, 0.95], bentuk: "paket", warna: WARNA.kuning, label: "laporan" }], fase: [[0, "Banyak transfer kecil dari orang berbeda"], [0.75, "Pola tidak sesuai profil dilaporkan"]] } },
+  { j: "Dua sisi dicocokkan", t: "Mencocokkan waktu dan nominal kiriman USDT dengan transfer bank menautkan alamat pedagang ke rekeningnya, dan sekaligus memperlihatkan omzet usahanya. Pedagang yang melayani pencairan dari pasar gelap atau penipuan juga sering terungkap lewat cara ini.",
+    jejak: "Pasangan transfer on-chain dan mutasi bank dengan selisih waktu beberapa menit.", pajak: "Omzet dan margin pedagang P2P dapat ditaksir untuk menguji SPT usahanya.", tambahan: [["Keyakinan", "Tinggi bila banyak pasangan cocok; rendah bila hanya satu-dua"]],
+    adegan: { durasi: 6, simpul: { on: { x: 0.2, y: 0.4, jenis: "dokumen", label: "Kiriman USDT", sub: "waktu dan nominal", w: 0.24, warna: WARNA.fiat }, bank: { x: 0.8, y: 0.4, jenis: "dokumen", label: "Mutasi bank", sub: "waktu dan nominal", w: 0.24, warna: WARNA.kuning }, c: { x: 0.5, y: 0.78, jenis: "label", label: "137 pasangan cocok: alamat dan rekening satu pemilik", w: 0.6, warna: WARNA.kuning, muncul: 0.55 } },
+      garis: [["on", "bank", { label: "dicocokkan", warna: WARNA.kuning }]], fase: [[0, "Waktu dan nominal kedua sisi dibandingkan"], [0.55, "Banyak pasangan cocok menautkan alamat ke rekening (angka ilustrasi)"]] } },
+];
+
 export function peragaDeanonim(figura) {
-  peragaLangkah(figura, { judul: "Studi kasus: dari alamat ke wajib pajak", aria: "Animasi deanonimisasi: alamat awal, clustering, penelusuran ke exchange, permintaan data resmi, dan pemadanan dengan SPT", langkah: LANGKAH_DE });
+  peragaLangkah(figura, { judul: "Studi kasus: dari alamat ke wajib pajak", aria: "Animasi lima studi kasus deanonimisasi untuk keperluan pajak", kasus: [
+    { id: "alamat", n: "Dari satu alamat ke SPT", ringkas: "Mulai dari satu alamat, alamat lain milik orang yang sama dikumpulkan, arusnya diikuti sampai exchange, lalu identitasnya diminta secara resmi.", langkah: LANGKAH_DE },
+    { id: "carf", n: "Data CARF dari luar negeri", ringkas: "Arah sebaliknya: identitas sudah ada dari laporan platform luar negeri, tinggal dipadankan dan diuji dengan setoran serta SPT.", langkah: LANGKAH_CARF },
+    { id: "tambang", n: "Penambang yang belum melapor", ringkas: "Imbalan menambang meninggalkan pola pembayaran yang khas; exchange tempat hasilnya dijual membuka identitas.", langkah: LANGKAH_TAMBANG },
+    { id: "nft", n: "NFT dan wash trading", ringkas: "Membedakan penjualan semu antaralamat sendiri dari penghasilan nyata kreator.", langkah: LANGKAH_NFT },
+    { id: "p2p", n: "Pedagang P2P", ringkas: "Pintu tunai antara rupiah dan kripto. Dua sisinya, on-chain dan bank, dicocokkan.", langkah: LANGKAH_P2P },
+  ] });
 }
 
 // ---------------------------------------------------------------------------
@@ -171,8 +298,21 @@ const TEKNIK = [
   { k: "privasi", n: "Monero dan Zcash", t: "Isi transaksi tersembunyi, sehingga analisis beralih ke titik masuk dan keluar: exchange tempat koin dibeli dan dijual, waktu, dan jumlah. Pada Zcash, banyak dana masuk dan keluar kolam terlindung dalam jumlah yang dapat dicocokkan.", kuat: "rendah", batas: "Tanpa data exchange, hampir buntu.", hukum: false },
 ];
 
+/** Peta teknik: baris = kekuatan, kolom = sumber data publik atau butuh dasar hukum. */
+function petaTeknik(pilih) {
+  const baris = [["tinggi", "Kuat"], ["sedang", "Sedang"], ["rendah", "Lemah"]];
+  const kolom = [[false, "Dari data publik", "dapat dikerjakan siapa pun"], [true, "Butuh dasar hukum", "lewat permintaan resmi"]];
+  return el("div", { class: "peta-teknik", role: "group", "aria-label": "Peta teknik menurut kekuatan dan sumber data" },
+    el("span", { class: "pt-sudut" }),
+    ...kolom.map(([, n, k]) => el("span", { class: "pt-kepala" }, el("b", {}, n), el("small", {}, k))),
+    ...baris.flatMap(([kuat, nb]) => [el("span", { class: `pt-baris ${kuat}` }, nb),
+      ...kolom.map(([hk]) => el("div", { class: "pt-sel" }, ...TEKNIK.map((t, i) => [t, i]).filter(([t]) => t.kuat === kuat && t.hukum === hk).map(([t, i]) =>
+        el("button", { type: "button", class: "pt-keping", "data-k": t.k, title: t.t, onclick: () => pilih(i) }, t.n.replace(/ \(.*\)$/, "")))))]),
+    el("div", { class: "pt-legenda" }, ...Object.entries(KELOMPOK_TEKNIK).map(([k, n]) => el("span", { "data-k": k }, el("i"), n))));
+}
+
 export function katalogDeanonim(wadah) {
-  const S = { k: "semua", hukum: false };
+  const S = { k: "semua", hukum: false, sorot: null };
   const saring = el("div", { class: "keping-pilih" });
   const daftar = el("ul", { class: "katalog-teknik" });
   const ringkas = el("p", { class: "bantu", "aria-live": "polite" });
@@ -180,13 +320,18 @@ export function katalogDeanonim(wadah) {
     saring.replaceChildren(...[["semua", "Semua"], ...Object.entries(KELOMPOK_TEKNIK)].map(([v, n]) => el("button", { type: "button", "aria-pressed": String(S.k === v), onclick: () => { S.k = v; gambar(); } }, n, el("small", {}, String(v === "semua" ? TEKNIK.length : TEKNIK.filter((t) => t.k === v).length)))),
       el("button", { type: "button", class: "saklar", "aria-pressed": String(S.hukum), onclick: () => { S.hukum = !S.hukum; gambar(); } }, "Hanya yang butuh dasar hukum"));
     const x = TEKNIK.filter((t) => (S.k === "semua" || t.k === S.k) && (!S.hukum || t.hukum));
-    daftar.replaceChildren(...x.map((t, i) => el("li", { style: `--i:${i}`, "data-k": t.k },
+    daftar.replaceChildren(...x.map((t, i) => el("li", { style: `--i:${i}`, "data-k": t.k, class: S.sorot === t ? "disorot" : null, id: `teknik-${TEKNIK.indexOf(t)}` },
       el("header", {}, el("small", {}, KELOMPOK_TEKNIK[t.k]), el("h4", {}, t.n)),
       el("p", {}, t.t),
       el("dl", {}, el("dt", {}, "Kekuatan"), el("dd", {}, el("span", { class: `tingkat ${t.kuat}` }, t.kuat)), el("dt", {}, "Batasan"), el("dd", {}, t.batas)),
       t.hukum ? el("span", { class: "lencana-hukum" }, "Butuh dasar hukum dan prosedur resmi") : el("span", { class: "lencana-terbuka" }, "Data publik"))));
     ringkas.textContent = `${x.length} teknik ditampilkan. Teknik on-chain bekerja pada data publik; menautkan alamat ke orang tertentu hampir selalu butuh data pihak ketiga yang diminta lewat jalur resmi.`;
   };
+  const pilihTeknik = (i) => {
+    S.k = "semua"; S.hukum = false; S.sorot = TEKNIK[i]; gambar();
+    const li = document.getElementById(`teknik-${i}`);
+    li?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  };
   gambar();
-  wadah.replaceChildren(saring, daftar, ringkas);
+  wadah.replaceChildren(el("p", { class: "bantu" }, "Peta di bawah menempatkan setiap teknik menurut seberapa kuat hasilnya dan dari mana datanya. Klik sebuah teknik untuk membaca rinciannya."), petaTeknik(pilihTeknik), saring, daftar, ringkas);
 }

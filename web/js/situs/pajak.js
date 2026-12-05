@@ -283,6 +283,45 @@ function gambarSimulasi() {
       el("td", {}, x.keyakinan)))),
     el("tfoot", {}, el("tr", {}, el("td", { class: "nama" }, "Jumlah"), el("td", { class: "ka" }, rupiah(dana)), el("td"), el("td"), el("td"), el("td", { class: "ka" }, rupiah(total)), el("td"), el("td", { class: "ka" }, rupiah(riil)), el("td", { class: "ka" }, riil ? persenRasio(total / riil) : "–"), el("td"))));
   gambarKumulasi(H);
+  gambarGali(H);
+}
+
+/** Potensi yang masih terbuka: jendela penetapan (5 tahun) dan pidana (10 tahun) per tahun pajak. */
+function gambarGali(H) {
+  const D = K.daluwarsa;
+  if (!D || !$("lini-gali")) return;
+  const kini = new Date(), thKini = kini.getFullYear();
+  const hari = (a, b) => Math.ceil((b - a) / 864e5);
+  const potensi = new Map(H.map((x) => [x.tahun, x]));
+  const nilaiOjk = new Map((OJK?.nilai || []).filter((v) => v.nilai).map((v) => [v.periode, v.nilai]));
+  const baris = [];
+  for (let th = Math.max(D.tahun_awal, thKini - D.pidana_tahun); th <= thKini; th++) {
+    const tetap = new Date(th + D.penetapan_tahun, 11, 31, 23, 59), pidana = new Date(th + D.pidana_tahun, 11, 31, 23, 59);
+    const sisa = hari(kini, tetap);
+    const status = sisa < 0 ? "pidana" : sisa <= D.hampir_tutup_hari ? "hampir" : "terbuka";
+    const p = potensi.get(String(th));
+    baris.push({ th, tetap, pidana, sisa, status, p, ojk: nilaiOjk.get(String(th)) });
+  }
+  const fmtT = (d) => d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  $("hari-ini-gali").textContent = `Dihitung per ${fmtT(kini)}`;
+  $("lini-gali").replaceChildren(...baris.map((b) => {
+    const total = D.penetapan_tahun * 365, lewat = Math.min(1, Math.max(0, 1 - b.sisa / total));
+    return el("div", { class: `baris-gali ${b.status}` },
+      el("b", { class: "th" }, String(b.th)),
+      el("div", { class: "jendela" }, el("i", { style: `--isi:${(lewat * 100).toFixed(1)}%` })),
+      el("div", { class: "ket" },
+        el("span", { class: "status" }, b.status === "pidana" ? "Hanya jalur pidana" : b.status === "hampir" ? `Sisa ${bilangan(b.sisa)} hari` : `Sisa ${bilangan(Math.floor(b.sisa / 365))} tahun lebih`),
+        el("small", {}, b.status === "pidana" ? `penetapan sudah lewat; penuntutan pidana sampai ${fmtT(b.pidana)}` : `penetapan sampai ${fmtT(b.tetap)}`)),
+      el("div", { class: "nilai" },
+        b.p?.pajak > 0 ? [el("b", {}, rupiah(b.p.pajak)), el("small", {}, "indikasi potensi platform luar negeri")]
+          : b.ojk ? [el("b", {}, rupiah(b.ojk)), el("small", {}, "nilai transaksi exchange berizin; keuntungan kena tarif umum")]
+          : [el("b", {}, "–"), el("small", {}, "belum ada data")]));
+  }));
+  const terbuka = baris.filter((b) => b.status !== "pidana" && b.p?.pajak > 0);
+  const jumlah = terbuka.reduce((a, b) => a + b.p.pajak, 0);
+  const genting = baris.filter((b) => b.status === "hampir");
+  $("ket-gali").textContent = `Indikasi potensi pada tahun pajak yang masih dapat ditetapkan: ${rupiah(jumlah)}, mengikuti pilihan simulasi di atas. Batas waktu dihitung dari akhir tahun pajak; untuk PPh final yang dipungut per masa, batasnya dihitung dari akhir setiap bulan sehingga sedikit lebih awal.`;
+  $("prioritas-gali").textContent = genting.length ? `Tahun pajak ${genting.map((b) => b.th).join(" dan ")} tinggal ${genting.map((b) => `${bilangan(b.sisa)} hari`).join(" dan ")} lagi sebelum surat ketetapan tidak bisa diterbitkan.` : "Saat ini tidak ada tahun pajak yang jendela penetapannya tinggal kurang dari setahun.";
 }
 
 /** Batang ganda kumulatif per tahun: realisasi (ungu) dan indikasi potensi (jingga) dengan kumis rentang skenario. */

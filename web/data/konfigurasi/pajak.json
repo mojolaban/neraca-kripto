@@ -158,5 +158,61 @@
       "dicabut": "2025-03-21",
       "url": "https://ofac.treasury.gov/recent-actions/20250321"
     }
+  },
+  "daluwarsa": {
+    "catatan": "Jangka waktu yang dipakai panel 'Potensi yang masih terbuka'. Penetapan: Direktur Jenderal Pajak dapat menerbitkan SKPKB dalam 5 tahun setelah terutangnya pajak atau berakhirnya masa, bagian tahun, atau tahun pajak (Pasal 13 ayat (1) UU KUP). Pidana: tindak pidana di bidang perpajakan tidak dapat dituntut setelah lewat 10 tahun sejak terutangnya pajak atau berakhirnya masa, bagian tahun, atau tahun pajak (Pasal 40 UU KUP sebagaimana ditegaskan UU HPP).",
+    "penetapan_tahun": 5,
+    "pidana_tahun": 10,
+    "hampir_tutup_hari": 365,
+    "sumber": [
+      {
+        "nama": "DDTCNews: daluwarsa penetapan Pasal 13 UU KUP",
+        "url": "https://news.ddtc.co.id/berita/nasional/38700/pilih-pembetulan-ketimbang-pps-wp-perlu-cermati-daluwarsa-penetapan"
+      },
+      {
+        "nama": "DDTCNews: daluwarsa penuntutan pidana Pasal 40 UU KUP",
+        "url": "https://news.ddtc.co.id/berita/nasional/33900/ada-penegasan-ketentuan-daluwarsa-penuntutan-tindak-pidana-perpajakan"
+      }
+    ],
+    "tahun_awal": 2017
+  },
+  "ilustrasi": {
+    "catatan": "Angka untuk kalkulator 'Dari peristiwa ke pajaknya' di Panduan. PPh 22 final dan PPN jasa verifikasi penambang menurut PMK 50/2025 (berlaku 1 Agustus 2025). Tarif Pasal 17 UU PPh sebagaimana diubah UU HPP untuk wajib pajak orang pribadi; PTKP wajib pajak tidak kawin tanpa tanggungan. Ilustrasi mengasumsikan orang pribadi, bukan badan.",
+    "final_dn": 0.0021,
+    "final_ln": 0.01,
+    "ppn_penambang": 0.022,
+    "ptkp": 54000000,
+    "pasal17": [
+      {
+        "sampai": 60000000,
+        "tarif": 0.05
+      },
+      {
+        "sampai": 250000000,
+        "tarif": 0.15
+      },
+      {
+        "sampai": 500000000,
+        "tarif": 0.25
+      },
+      {
+        "sampai": 5000000000,
+        "tarif": 0.3
+      },
+      {
+        "sampai": null,
+        "tarif": 0.35
+      }
+    ],
+    "sumber": [
+      {
+        "nama": "PMK 50/2025",
+        "url": "https://peraturan.bpk.go.id/Details/326291/pmk-no-50-tahun-2025"
+      },
+      {
+        "nama": "DJP: PMK 50/2025, babak baru pemajakan aset kripto",
+        "url": "https://www.pajak.go.id/id/artikel/pmk-502025-babak-baru-pemajakan-aset-kripto"
+      }
+    ]
   }
 }

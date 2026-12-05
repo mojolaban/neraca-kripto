@@ -1,6 +1,6 @@
 {
-  "catatan": "Peta skenario pemajakan aset kripto menurut proses bisnis DJP, dari yang paling sederhana sampai yang paling rumit. Setiap skenario mencantumkan pasal yang relevan. Rujukan sudah dicocokkan dengan peraturan yang berlaku per 3 Desember 2026, termasuk PMK 54/2025 yang mencabut ketentuan aset kripto dalam PMK 81/2024 dan PMK 111/2025 tentang pengawasan kepatuhan. Tetap periksa teks resminya sebelum dikutip dalam dokumen dinas. Skenario bersifat ilustratif dan tidak merujuk pada wajib pajak tertentu.",
-  "diperbarui": "2026-12-03",
+  "catatan": "Peta skenario pemajakan aset kripto menurut proses bisnis DJP, dari yang paling sederhana sampai yang paling rumit. Setiap skenario mencantumkan pasal yang relevan. Rujukan sudah dicocokkan dengan peraturan yang berlaku per 5 Desember 2026, termasuk PMK 54/2025 yang mencabut ketentuan aset kripto dalam PMK 81/2024 dan PMK 111/2025 tentang pengawasan kepatuhan. Tetap periksa teks resminya sebelum dikutip dalam dokumen dinas. Skenario bersifat ilustratif dan tidak merujuk pada wajib pajak tertentu.",
+  "diperbarui": "2026-12-05",
   "kerumitan": [
     {
       "id": 1,
@@ -666,12 +666,12 @@
       "tahap": "penegakan",
       "kerumitan": 3,
       "judul": "Penghasilan dari kegiatan ilegal yang disimpan dalam kripto",
-      "situasi": "Dana dari judi daring atau kegiatan ilegal lain dialihkan ke aset kripto. Penghasilan dari mana pun asalnya tetap merupakan objek pajak.",
+      "situasi": "Dana dari judi daring atau kegiatan ilegal lain dialihkan ke aset kripto. PPATK mencatat sekitar Rp28 triliun dana judi daring 2024 dibawa ke luar negeri dalam bentuk kripto, dan setoran judi daring kini banyak masuk lewat QRIS merchant fiktif. Penghasilan dari mana pun asalnya tetap objek pajak.",
       "dasar": [
         "UU PPh Pasal 4 ayat (1): penghasilan dari mana pun asalnya",
         "UU 8/2010 tentang Pencegahan dan Pemberantasan Tindak Pidana Pencucian Uang"
       ],
-      "data": "Laporan PPATK dan alamat penampung yang terungkap dalam perkara.",
+      "data": "Laporan PPATK, rekening dan merchant penampung, serta alamat kripto yang terungkap dalam perkara.",
       "langkah": "Koordinasi dengan aparat penegak hukum untuk penetapan pajak atas aset yang dirampas atau dipulihkan.",
       "situs": null
     },
@@ -955,6 +955,58 @@
       "data": "Data KYC exchange, data perlintasan, dan laporan CARF dari yurisdiksi lain.",
       "langkah": "Penentuan status residensi dan pertukaran informasi bila perlu.",
       "situs": null
+    },
+    {
+      "id": "W9",
+      "tahap": "pengawasan",
+      "kerumitan": 2,
+      "judul": "Tahun pajak yang mendekati daluwarsa penetapan",
+      "situasi": "Transaksi kripto lama, misalnya pada puncak pasar 2021, belum pernah diuji. Hak menerbitkan surat ketetapan untuk tahun pajak itu berakhir lima tahun setelah tahun pajaknya selesai.",
+      "dasar": [
+        "UU KUP Pasal 13 ayat (1): ketetapan pajak dalam jangka waktu 5 tahun",
+        "UU KUP Pasal 40: penuntutan tindak pidana perpajakan lewat 10 tahun"
+      ],
+      "data": "Indikasi potensi per tahun di situs ini, riwayat penarikan exchange lokal, dan alamat yang pernah diungkap wajib pajak.",
+      "langkah": "Urutkan tahun pajak menurut sisa waktu daluwarsa dan besar indikasinya, lalu dahulukan SP2DK untuk tahun yang paling dekat batasnya.",
+      "situs": {
+        "teks": "Panel potensi yang masih terbuka menunjukkan tahun yang hampir tutup.",
+        "tautan": "pajak.html#gali"
+      }
+    },
+    {
+      "id": "W10",
+      "tahap": "pengawasan",
+      "kerumitan": 3,
+      "judul": "Penjual P2P berfrekuensi tinggi",
+      "situasi": "Rekening perorangan menerima ratusan transfer bernilai acak dari banyak pengirim, lalu orang yang sama mengirim USDT ke banyak alamat. Polanya menyerupai usaha jual beli, bukan investasi pribadi.",
+      "dasar": [
+        "UU PPh Pasal 4 ayat (1)",
+        "UU KUP Pasal 35A: data pihak ketiga"
+      ],
+      "data": "Mutasi rekening dari bank, data P2P platform luar negeri bila tersedia, dan transfer USDT ke alamat yang sama berulang kali.",
+      "langkah": "Uji apakah kegiatan itu usaha (peredaran dan laba) atau sekadar penjualan aset pribadi, lalu bandingkan dengan SPT.",
+      "situs": {
+        "teks": "Skenario Beli lewat P2P di Panduan menunjukkan jejak kedua sisinya.",
+        "tautan": "panduan.html#alur-sro"
+      }
+    },
+    {
+      "id": "E5",
+      "tahap": "pemeriksaan",
+      "kerumitan": 3,
+      "judul": "Mengaitkan alamat dengan wajib pajak",
+      "situasi": "Pemeriksa memegang alamat wallet dari bukti transfer, tangkapan layar, atau penelusuran, tetapi belum tahu siapa pemiliknya.",
+      "dasar": [
+        "UU KUP Pasal 35A dan Pasal 29",
+        "UU 9/2017 tentang Akses Informasi Keuangan untuk Kepentingan Perpajakan",
+        "PMK 15/2025 tentang Pemeriksaan Pajak"
+      ],
+      "data": "Hash penarikan dari exchange lokal, KYC exchange, data travel rule, dan heuristik pengelompokan alamat.",
+      "langkah": "Telusuri alamat sampai ke titik yang menyimpan KYC, minta datanya, lalu catat setiap kaitan dengan tingkat keyakinannya.",
+      "situs": {
+        "teks": "Bagian Deanonimisasi memuat katalog teknik dan studi kasusnya.",
+        "tautan": "pajak.html#deanonimisasi"
+      }
     }
   ]
 }

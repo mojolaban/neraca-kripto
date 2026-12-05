@@ -1,6 +1,7 @@
 // Peraga pelajaran: sejarah, cara kerja blockchain, kategori token, teknologi inti (Panduan);
 // alur model, sampling, dan zona waktu (Metodologi); alur proses bisnis (Pajak).
-import { el, bilangan, dolar, persen } from "./umum.js";
+import { el, bilangan, dolar, persen, ambilJson } from "./umum.js";
+import { tambahanPph } from "../inti/hitung-pajak.js";
 import { sha256, bitaKeHex } from "../inti/kode.js";
 import { WARNA, kurangi, panggung, bingkai, pemutar, bezier, lembut, bulatan, partikel, tulis, kotak } from "./peraga-mesin.js";
 import { gambarSketsa, posisi } from "./sketsa.js";
@@ -238,7 +239,8 @@ function linimasaHukum() {
   return el("figure", { class: "vis-lensa" }, el("figcaption", {}, el("b", {}, "Siapa mengatur apa, dari tahun ke tahun"), el("span", {}, "Klik titik untuk membaca peristiwanya")), jalur, detail, tangga);
 }
 
-// Alur pajak: peristiwa, tempat, lalu pajaknya; dengan kalkulator nilai transaksi.
+// Alur pajak: peristiwa, tempat, lalu pajaknya; dengan kalkulator untuk pajak final,
+// tarif umum (progresif), dan gabungan keduanya. Tarif dibaca dari konfigurasi pajak.json.
 const PERISTIWA_PAJAK = [
   { id: "jual", n: "Menjual atau menukar", tempat: true },
   { id: "tambang", n: "Menambang" },
@@ -246,33 +248,85 @@ const PERISTIWA_PAJAK = [
   { id: "simpan", n: "Menyimpan sampai akhir tahun" },
 ];
 function alurPajak() {
-  const S = { ev: "jual", tempat: "dn", nilai: 100_000_000 };
+  const wadah = el("figure", { class: "vis-lensa" }, el("figcaption", {}, el("b", {}, "Dari peristiwa ke pajaknya"), el("span", {}, "Pilih peristiwa dan tempatnya, lalu geser nilainya")), el("p", { class: "bantu" }, "Memuat tarif…"));
+  ambilJson("data/konfigurasi/pajak.json").then((K) => isiAlurPajak(wadah, K.ilustrasi)).catch(() => wadah.lastChild.replaceWith(el("p", { class: "bantu" }, "Tarif tidak dapat dimuat.")));
+  return wadah;
+}
+function isiAlurPajak(wadah, T) {
+  const S = { ev: "jual", tempat: "dn", nilai: 100e6, biaya: 40, lain: 120e6 };
   const kol1 = el("div", { class: "ap-kolom" }), kol2 = el("div", { class: "ap-kolom" }), kol3 = el("div", { class: "ap-kolom hasil" });
-  const masukan = el("input", { type: "range", min: "1", max: "1000", step: "1", value: "100", "aria-label": "Nilai transaksi dalam juta rupiah" });
-  const tampilNilai = el("output");
+  const geser = el("div", { class: "ap-geser-wadah" });
   const rp = (v) => "Rp" + Math.round(v).toLocaleString("id-ID");
-  const gambar = () => {
-    kol1.replaceChildren(el("small", {}, "1. Peristiwa"), ...PERISTIWA_PAJAK.map((p) => el("button", { type: "button", "aria-pressed": String(p.id === S.ev), onclick: () => { S.ev = p.id; gambar(); } }, p.n)));
-    const pakaiTempat = PERISTIWA_PAJAK.find((p) => p.id === S.ev).tempat;
-    kol2.replaceChildren(el("small", {}, "2. Lewat mana"), ...(pakaiTempat ? [["dn", "Exchange berizin dalam negeri"], ["ln", "Platform luar negeri"], ["p2p", "Langsung antarorang atau DEX"]].map(([v, n]) => el("button", { type: "button", "aria-pressed": String(v === S.tempat), onclick: () => { S.tempat = v; gambar(); } }, n)) : [el("p", { class: "redup" }, "Tidak bergantung tempat")]));
-    let judul, isi, pajak = null;
-    if (S.ev === "jual") {
-      if (S.tempat !== "p2p") pajak = S.nilai * (S.tempat === "dn" ? 0.0021 : 0.01);
-      judul = S.tempat === "dn" ? "PPh 22 final 0,21%" : S.tempat === "ln" ? "PPh 22 final 1%" : "Ketentuan umum UU PPh";
-      isi = S.tempat === "dn" ? "Dipungut otomatis oleh exchange dari nilai transaksi. Penjual tidak menghitung untung atau rugi." : S.tempat === "ln" ? "Dipungut platform luar negeri yang ditunjuk; bila tidak memungut, wajib pajak menyetor sendiri." : "Tidak lewat pedagang yang memungut, sehingga keuntungannya dihitung dan dilaporkan sendiri menurut ketentuan umum. Tidak ada pihak ketiga yang memungut atau melapor; inilah bagian yang paling sulit diawasi.";
-    } else if (S.ev === "tambang") { judul = "PPh tarif umum dan PPN jasa verifikasi"; isi = "Mulai tahun pajak 2026 penghasilan penambang dihitung dari penghasilan neto dengan tarif Pasal 17. Jasa verifikasi oleh penambang yang menjadi PKP dikenai PPN dengan besaran tertentu."; }
-    else if (S.ev === "imbal") { judul = "Penghasilan menurut UU PPh"; isi = "Belum diatur khusus dalam PMK 50/2025. Nilai wajar saat token diterima lazim dipakai sebagai penghasilan dan sekaligus harga perolehan untuk penjualan berikutnya."; }
-    else { judul = "Dilaporkan sebagai harta"; isi = "Saldo pada akhir tahun dilaporkan di SPT Tahunan, termasuk yang disimpan di wallet pribadi dan exchange luar negeri. Kepemilikan saja tidak menimbulkan pajak."; }
-    kol3.replaceChildren(el("small", {}, "3. Pajaknya"), el("b", {}, judul), el("p", {}, isi),
-      pajak != null ? el("div", { class: "ap-hitung" }, el("span", {}, `Untuk transaksi ${rp(S.nilai)}`), el("strong", {}, rp(pajak)), el("span", { class: "redup" }, S.tempat === "dn" ? "dipungut exchange" : "dipungut platform atau disetor sendiri")) : null);
-    tampilNilai.textContent = rp(S.nilai);
+  const pct = (v) => `${(v * 100).toLocaleString("id-ID", { maximumFractionDigits: 2 })}%`;
+  const slider = (label, kunci, { min, max, langkah, skala = 1e6, fmt = rp, bantu }) => {
+    const out = el("output", {}, fmt(S[kunci]));
+    const inp = el("input", { type: "range", min: String(min), max: String(max), step: String(langkah), value: String(S[kunci] / skala), "aria-label": label });
+    const isiP = () => inp.style.setProperty("--p", `${((inp.value - min) / (max - min)) * 100}%`);
+    isiP();
+    inp.addEventListener("input", () => { S[kunci] = Number(inp.value) * skala; out.textContent = fmt(S[kunci]); isiP(); hitung(); });
+    return el("label", { class: "ap-geser" }, el("span", {}, label, bantu ? el("small", {}, bantu) : null), inp, out);
   };
-  masukan.addEventListener("input", () => { S.nilai = Number(masukan.value) * 1e6; gambar(); });
-  gambar();
-  return el("figure", { class: "vis-lensa" }, el("figcaption", {}, el("b", {}, "Dari peristiwa ke pajaknya"), el("span", {}, "Pilih peristiwa dan tempatnya")),
-    el("div", { class: "alur-pajak" }, kol1, kol2, kol3),
-    el("label", { class: "ap-geser" }, el("span", {}, "Nilai transaksi"), masukan, tampilNilai),
-    el("p", { class: "bantu" }, "Tarif menurut PMK 50/2025 yang berlaku sejak 1 Agustus 2025. Ilustrasi ini bukan nasihat pajak."));
+  const batang = (bagian) => {
+    const total = bagian.reduce((a, b) => a + b.v, 0);
+    return el("div", { class: "ap-batang" }, ...bagian.filter((b) => b.v > 0).map((b) => el("i", { style: `flex:${b.v};background:${b.w}`, title: `${b.n}: ${rp(b.v)}` })), total ? null : el("em", {}, "tidak ada pajak"));
+  };
+  const gambarKendali = () => {
+    kol1.replaceChildren(el("small", {}, "1. Peristiwa"), ...PERISTIWA_PAJAK.map((p) => el("button", { type: "button", "aria-pressed": String(p.id === S.ev), onclick: () => { S.ev = p.id; gambarKendali(); } }, p.n)));
+    const pakaiTempat = PERISTIWA_PAJAK.find((p) => p.id === S.ev).tempat;
+    kol2.replaceChildren(el("small", {}, "2. Lewat mana"), ...(pakaiTempat ? [["dn", "Exchange berizin dalam negeri"], ["ln", "Platform luar negeri"], ["p2p", "Langsung antarorang atau DEX"]].map(([v, n]) => el("button", { type: "button", "aria-pressed": String(v === S.tempat), onclick: () => { S.tempat = v; gambarKendali(); } }, n)) : [el("p", { class: "redup" }, "Tidak bergantung tempat")]));
+    const final = S.ev === "jual" && S.tempat !== "p2p";
+    const kendali = [];
+    if (S.ev === "simpan") kendali.push(slider("Nilai aset kripto pada 31 Desember", "nilai", { min: 1, max: 2000, langkah: 1 }));
+    else if (final) kendali.push(slider("Nilai transaksi", "nilai", { min: 1, max: 2000, langkah: 1 }));
+    else {
+      kendali.push(slider(S.ev === "tambang" ? "Imbalan menambang setahun" : S.ev === "imbal" ? "Nilai token saat diterima" : "Keuntungan setahun", "nilai", { min: 1, max: 2000, langkah: 1, bantu: S.ev === "jual" ? "harga jual dikurangi harga perolehan" : "nilai rupiah saat diterima" }));
+      if (S.ev === "tambang") kendali.push(slider("Biaya listrik, alat, dan operasional", "biaya", { min: 0, max: 95, langkah: 1, skala: 1, fmt: (v) => `${v}% dari imbalan` }));
+      kendali.push(slider("Penghasilan lain setahun", "lain", { min: 0, max: 2000, langkah: 5, bantu: "gaji atau usaha lain; menentukan lapisan tarif" }));
+    }
+    geser.replaceChildren(...kendali);
+    hitung();
+  };
+  const hitung = () => {
+    const L = T.pasal17;
+    let judul, isi, rinci = [], bagian = [];
+    if (S.ev === "jual" && S.tempat !== "p2p") {
+      const tarif = S.tempat === "dn" ? T.final_dn : T.final_ln;
+      const pajak = S.nilai * tarif;
+      judul = `PPh 22 final ${pct(tarif)}`;
+      isi = S.tempat === "dn" ? "Dipungut otomatis oleh exchange dari nilai transaksi. Penjual tidak menghitung untung atau rugi." : "Dipungut platform luar negeri yang ditunjuk; bila tidak memungut, wajib pajak menyetor sendiri.";
+      rinci = [[`PPh final ${pct(tarif)} × ${rp(S.nilai)}`, pajak]];
+      bagian = [{ n: "PPh final", v: pajak, w: "var(--masuk)" }];
+    } else if (S.ev === "simpan") {
+      judul = "Dilaporkan sebagai harta"; isi = "Saldo pada akhir tahun dilaporkan di SPT Tahunan, termasuk yang disimpan di wallet pribadi dan exchange luar negeri. Kepemilikan saja tidak menimbulkan pajak.";
+      rinci = [["Pajak atas kepemilikan", 0]];
+    } else {
+      const neto = S.ev === "tambang" ? S.nilai * (1 - S.biaya / 100) : S.nilai;
+      const t = tambahanPph({ penghasilan: neto, lain: S.lain, ptkp: T.ptkp, lapisan: L });
+      const lapisanBaru = t.sesudah.rinci.map((r) => { const lama = t.sebelum.rinci.find((x) => x.tarif === r.tarif)?.dasar || 0; return { ...r, tambah: r.dasar - lama }; }).filter((r) => r.tambah > 0);
+      if (S.ev === "tambang") {
+        const ppn = S.nilai * T.ppn_penambang;
+        judul = "Gabungan: PPN besaran tertentu dan PPh tarif umum";
+        isi = `Penambang yang menjadi PKP memungut PPN ${pct(T.ppn_penambang)} dari nilai kripto yang diterima, termasuk block reward. Penghasilan netonya (imbalan dikurangi biaya) dikenai tarif Pasal 17 bersama penghasilan lain. Bila hasil tambang kemudian dijual di exchange, penjualannya juga dipungut PPh final.`;
+        rinci = [[`PPN ${pct(T.ppn_penambang)} × imbalan`, ppn], [`Penghasilan neto ${rp(neto)}`, null], ...lapisanBaru.map((r) => [`PPh ${pct(r.tarif)} × ${rp(r.tambah)}`, r.tambah * r.tarif])];
+        bagian = [{ n: "PPN", v: ppn, w: "var(--banding)" }, ...lapisanBaru.map((r, k) => ({ n: `PPh ${pct(r.tarif)}`, v: r.tambah * r.tarif, w: ["#8FC2FF", "#4C9BFF", "#1F6FD1", "#164F98", "#0E3466"][Math.min(4, L.findIndex((x) => x.tarif === r.tarif))] }))];
+      } else {
+        judul = S.ev === "imbal" ? "Penghasilan dengan tarif umum" : "Ketentuan umum UU PPh";
+        isi = S.ev === "imbal" ? "Belum diatur khusus dalam PMK 50/2025. Nilai wajar saat token diterima lazim dipakai sebagai penghasilan dan sekaligus harga perolehan untuk penjualan berikutnya." : "Tidak lewat pedagang yang memungut, sehingga keuntungannya dihitung dan dilaporkan sendiri dengan tarif umum. Tidak ada pihak ketiga yang memungut atau melapor; inilah bagian yang paling sulit diawasi.";
+        rinci = lapisanBaru.map((r) => [`PPh ${pct(r.tarif)} × ${rp(r.tambah)}`, r.tambah * r.tarif]);
+        bagian = lapisanBaru.map((r) => ({ n: `PPh ${pct(r.tarif)}`, v: r.tambah * r.tarif, w: ["#8FC2FF", "#4C9BFF", "#1F6FD1", "#164F98", "#0E3466"][Math.min(4, L.findIndex((x) => x.tarif === r.tarif))] }));
+        if (!rinci.length) rinci = [["Masih tertutup PTKP", 0]];
+      }
+    }
+    const total = rinci.reduce((a, [, v]) => a + (v || 0), 0);
+    const dasar = S.ev === "tambang" || S.ev === "simpan" || (S.ev === "jual" && S.tempat !== "p2p") ? S.nilai : S.nilai;
+    kol3.replaceChildren(el("small", {}, "3. Pajaknya"), el("b", {}, judul), el("p", {}, isi),
+      el("div", { class: "ap-hitung" }, el("span", {}, "Perkiraan pajak"), el("strong", {}, rp(total)), batang(bagian),
+        el("dl", {}, ...rinci.flatMap(([a, v]) => [el("dt", {}, a), el("dd", {}, v == null ? "" : rp(v))])),
+        total > 0 && dasar ? el("span", { class: "redup" }, `setara ${pct(total / dasar)} dari nilai yang digeser`) : null));
+  };
+  wadah.lastChild.replaceWith(el("div", { class: "alur-pajak" }, kol1, kol2, kol3));
+  wadah.append(geser, el("p", { class: "bantu" }, "Ilustrasi untuk wajib pajak orang pribadi tidak kawin tanpa tanggungan, memakai tarif PMK 50/2025 dan Pasal 17 UU PPh. Penghasilan lain menentukan lapisan tarif yang terkena. Ini bukan nasihat pajak."));
+  gambarKendali();
 }
 const VISUAL_LENSA = { lembaga: matriksLembaga, hukum: linimasaHukum, pajak: alurPajak };
 

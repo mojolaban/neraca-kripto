@@ -32,7 +32,8 @@
         <li><a href="#penerimaan">Realisasi penerimaan</a></li>
         <li><a href="#simulasi">Simulasi potensi pajak</a></li>
         <li><a href="#kumulasi">Kumulasi sejak awal pemajakan</a></li>
-        <li><a href="#selisih">Mengapa potensi tampak kecil</a></li>
+        <li><a href="#gali">Potensi yang masih terbuka</a></li>
+        <li><a href="#selisih">Membaca potensi terhadap realisasi</a></li>
         <li><a href="#celah">Sumber potensi lainnya</a></li>
         <li><a href="#deanonimisasi">Deanonimisasi</a></li>
         <li><a href="#pemadanan">Pemadanan data</a></li>
@@ -169,6 +170,27 @@ Potensi_pangsa(t) = nilai transaksi OJK(t) × p(t) / (1 − p(t)) × tarif(t),  
         </div>
       </section>
 
+      <section id="gali">
+        <h2>Potensi yang masih terbuka untuk digali</h2>
+        <p>Indikasi potensi di atas bukan sekadar angka. Sebagian besar transaksi penduduk di platform luar negeri belum pernah dipungut pajaknya, dan undang-undang masih memberi waktu untuk mengujinya. DJP dapat menerbitkan surat ketetapan pajak dalam lima tahun setelah tahun pajak berakhir (Pasal 13 ayat (1) UU KUP), sedangkan penuntutan tindak pidana perpajakan daluwarsa setelah sepuluh tahun (Pasal 40 UU KUP). Artinya, tahun berjalan dan beberapa tahun lampau masih bisa ditindaklanjuti, dan sebagian di antaranya hampir habis waktunya.</p>
+        <div class="panel isi">
+          <div class="legenda"><span><i style="background:var(--masuk)"></i>Masih dapat ditetapkan</span><span><i style="background:var(--keluar)"></i>Kurang dari setahun lagi</span><span><i style="background:#C9D2DE"></i>Hanya jalur pidana (sampai 10 tahun)</span><span class="kanan" id="hari-ini-gali"></span></div>
+          <div id="lini-gali" class="lini-gali"></div>
+          <p class="bantu" id="ket-gali"></p>
+        </div>
+        <div class="ajakan-djp">
+          <h3>Langkah yang dapat ditempuh DJP</h3>
+          <ol class="alur">
+            <li><b>Dahulukan tahun pajak yang waktunya hampir habis.</b> <span id="prioritas-gali"></span> Untuk tahun-tahun sebelum Mei 2022, keuntungan kripto belum dipungut final sehingga mengikuti tarif umum, dan nilai transaksinya justru paling besar pada 2021.</li>
+            <li><b>Minta data pihak ketiga dari exchange dalam negeri.</b> Dengan Pasal 35A UU KUP, mintalah daftar nasabah yang sering menyetor ke atau menerima dari exchange luar negeri. Arus bolak-balik inilah dasar simulasi di atas; daftar nasabahnya mengubah indikasi menjadi daftar wajib pajak yang dapat diuji.</li>
+            <li><b>Padankan dengan SPT.</b> Bandingkan saldo dan transaksi yang terlihat dengan harta dan penghasilan yang dilaporkan, lalu kirim imbauan atau permintaan penjelasan sebelum pemeriksaan. Wajib pajak masih bisa membetulkan SPT-nya sendiri selama belum diperiksa.</li>
+            <li><b>Gunakan pertukaran informasi.</b> Untuk tahun lampau, ajukan permintaan informasi atas permintaan kepada negara tempat exchange luar negeri berdomisili. Untuk tahun-tahun ke depan, siapkan penerimaan data CARF sesuai PMK 108/2025.</li>
+            <li><b>Tutup kebocoran ke depan.</b> Tunjuk platform luar negeri yang melayani pengguna Indonesia sebagai pemungut PPh Pasal 22 sesuai PMK 50/2025, supaya potensi tahun-tahun berikutnya tidak bergantung pada penelusuran.</li>
+          </ol>
+          <p class="bantu">Angka di panel ini adalah indikasi untuk menentukan prioritas, bukan dasar ketetapan. Setiap tindak lanjut tetap memerlukan bukti per wajib pajak dan kesempatan bagi wajib pajak untuk memberi penjelasan.</p>
+        </div>
+      </section>
+
       <section id="selisih">
         <h2>Membaca potensi terhadap realisasi</h2>
         <p>Realisasi DJP hanya berasal dari transaksi di exchange berizin dalam negeri. Indikasi potensi di atas adalah pajak atas transaksi penduduk di platform luar negeri, yang hampir seluruhnya belum terpungut karena belum ada platform luar negeri yang ditunjuk sebagai pemungut. Keduanya bukan dua ukuran untuk hal yang sama, melainkan dua bagian dari satu basis pajak: yang sudah dipungut dan yang belum. Rasio potensi terhadap realisasi karena itu bisa mendekati atau melampaui 100% tanpa ada yang keliru.</p>
@@ -261,9 +283,12 @@ Potensi_pangsa(t) = nilai transaksi OJK(t) × p(t) / (1 − p(t)) × tarif(t),  
             <tr><td class="nama">Exchange lokal berizin</td><td>Nasabah menyetor rupiah melalui transfer bank atau virtual account, lalu membeli aset kripto.</td><td>KYC lengkap, mutasi bank, serta riwayat deposit dan penarikan</td><td>Dipungut secara final oleh exchange</td></tr>
             <tr><td class="nama">Exchange luar negeri</td><td>Pengguna memindahkan aset kripto dari exchange lokal, atau membeli melalui kartu dan layanan pembayaran pihak ketiga.</td><td>KYC tersimpan di luar negeri dan dapat diperoleh melalui CARF</td><td>Bergantung pada penunjukan pemungut atau penyetoran sendiri</td></tr>
             <tr><td class="nama">P2P dan OTC</td><td>Penjual dan pembeli bertemu langsung. Pembayaran dilakukan melalui transfer bank atau dompet digital, sedangkan aset kripto dikirim antar-wallet.</td><td>Mutasi bank di satu sisi dan transfer on-chain di sisi lain</td><td>Tidak ada pemungutan di tempat transaksi</td></tr>
+            <tr><td class="nama">Upah dalam stablecoin</td><td>Klien di luar negeri membayar jasa dengan USDT langsung ke wallet pekerja, yang lalu menjualnya kepada pembeli lokal.</td><td>Transfer on-chain dari exchange luar negeri dan mutasi bank dari pembeli</td><td>Tidak ada pemotong; imbalan jasa dikenai tarif Pasal 17 dan dilaporkan sendiri</td></tr>
+            <tr><td class="nama">Rekening penampung dan broker OTC</td><td>Uang dikumpulkan lewat QRIS merchant fiktif atau rekening pinjaman, lalu ditukar ke USDT oleh broker di luar exchange.</td><td>Data merchant, mutasi rekening penampung, dan wallet broker yang melayani banyak klien</td><td>Tidak ada pemungut; sering terkait tindak pidana asal</td></tr>
             <tr><td class="nama">Stablecoin</td><td>Dana disimpan atau dipindahkan dalam bentuk token yang nilainya dipatok ke dolar AS atau rupiah, tanpa perlu ditukar ke fiat.</td><td>Transfer on-chain, terutama di TRON dan Ethereum</td><td>Pajak baru timbul ketika terjadi penjualan atau penukaran</td></tr>
           </tbody>
         </table></div>
+        <p>Peta di atas memuat empat belas rute, dari jual beli biasa di exchange lokal sampai dana judi daring yang dibawa ke luar negeri. PPATK, misalnya, menyebut sekitar Rp28 triliun dana judi daring tahun 2024 keluar dalam bentuk kripto, dan pada triwulan I 2026 sebanyak 88,6% frekuensi setorannya memakai QRIS. Pilih rute untuk melihat jejak data dan perlakuan pajak di setiap langkahnya.</p>
         <p>Salah satu pola yang mungkin: dana masuk lewat exchange lokal, dipindahkan ke exchange luar negeri atau wallet pribadi, diperdagangkan di sana, lalu kembali lewat P2P atau exchange lokal. Dengan memetakan arus dari dan ke exchange lokal, situs ini membantu menaksir berapa banyak dana yang mengambil jalan memutar seperti itu.</p>
       </section>
 
@@ -272,11 +297,14 @@ Potensi_pangsa(t) = nilai transaksi OJK(t) × p(t) / (1 − p(t)) × tarif(t),  
         <p>Sebagian pengguna berusaha memutus jejak antara asal dan tujuan dana. Pengaburan seperti ini tidak selalu berarti pelanggaran, karena ada yang memakainya demi privasi. Namun bagi pengawas, ini tanda bahwa penelusuran perlu lebih hati-hati.</p>
         <figure class="peraga" id="peraga-kabur" aria-label="Peragaan teknik pengaburan jejak"></figure>
         <ul class="kisi-ikon dua teknik">
-          <li><span class="lencana-ikon merah" data-ikon="acak"></span><div><strong>Mixer</strong> Layanan yang mengumpulkan dana dari banyak pengguna lalu mengeluarkannya kembali ke alamat baru, sehingga hubungan antara pengirim dan penerima sulit dilacak. Contoh yang paling dikenal adalah Tornado Cash di Ethereum. OFAC memasukkan Tornado Cash ke dalam daftar sanksi pada 8 Agustus 2022, kemudian mencabutnya pada 21 Maret 2025 setelah pengadilan banding AS memutuskan bahwa smart contract yang tidak dapat diubah tidak dapat dikenai sanksi sebagai properti.</div></li>
+          <li><span class="lencana-ikon merah" data-ikon="acak"></span><div><strong>Mixer</strong> Layanan yang mengumpulkan dana dari banyak pengguna lalu mengeluarkannya kembali ke alamat baru, sehingga hubungan antara pengirim dan penerima sulit dilacak. Contoh yang paling dikenal adalah Tornado Cash di Ethereum. OFAC memasukkan Tornado Cash ke dalam daftar sanksi pada 8 Agustus 2022, kemudian mencabutnya pada 21 Maret 2025 setelah pengadilan banding AS memutuskan bahwa smart contract yang tidak dapat diubah tidak dapat dikenai sanksi sebagai properti. Proses pidananya tetap berjalan: pada Agustus 2025 juri di New York menyatakan pendirinya, Roman Storm, bersalah atas persekongkolan menjalankan usaha pengiriman uang tanpa izin, sementara dakwaan pencucian uang tidak mencapai putusan bulat.</div></li>
           <li><span class="lencana-ikon oranye" data-ikon="tukar"></span><div><strong>CoinJoin</strong> Teknik di Bitcoin yang menggabungkan input dari banyak pengguna ke dalam satu transaksi dengan output bernilai sama, sehingga pemilik setiap output sulit ditentukan.</div></li>
           <li><span class="lencana-ikon ungu" data-ikon="topeng"></span><div><strong>Privacy coin</strong> Aset kripto seperti Monero yang menyembunyikan pengirim, penerima, dan nilai transaksi secara bawaan. Transaksinya tidak dapat ditelusuri dengan cara yang sama seperti Bitcoin atau Ethereum.</div></li>
           <li><span class="lencana-ikon biru" data-ikon="jembatan"></span><div><strong>Chain-hopping</strong> Memindahkan dana dari satu chain ke chain lain melalui bridge, misalnya dari Ethereum ke TRON, sehingga penelusuran harus berpindah ke blockchain yang berbeda.</div></li>
           <li><span class="lencana-ikon hijau" data-ikon="tukar"></span><div><strong>Swap di DEX</strong> Menukar satu token dengan token lain di bursa terdesentralisasi tanpa KYC. Jejaknya tetap tercatat di blockchain, tetapi jenis aset yang ditelusuri berubah.</div></li>
+          <li><span class="lencana-ikon hijau" data-ikon="lapis"></span><div><strong>Merchant fiktif dan rekening penampung</strong> Uang dikumpulkan lewat QRIS usaha fiktif atau rekening hasil jual beli, dipindah ke rekening penampung, lalu ditukar ke kripto. Pengaburan terjadi di sisi bank sebelum dana menyentuh blockchain.</div></li>
+          <li><span class="lencana-ikon oranye" data-ikon="tukar"></span><div><strong>Broker OTC dan jasa penjamin</strong> Broker menerima rupiah di satu tempat dan mengirim USDT di tempat lain, sehingga tidak ada satu transaksi pun yang menghubungkan kedua sisi. Chainalysis memperkirakan pencucian on-chain mencapai sedikitnya US$82 miliar pada 2025, dan jaringan berbahasa Tionghoa yang memakai broker dan platform penjamin seperti ini memproses sekitar seperlimanya.</div></li>
+          <li><span class="lencana-ikon merah" data-ikon="acak"></span><div><strong>Exchange penerus dan token pengganti</strong> Exchange yang disanksi digantikan exchange baru, dan saldo nasabah dipindah lewat token lain. Contohnya Garantex yang dilanjutkan Grinex dengan stablecoin rubel A7A5; keduanya kemudian ikut disanksi AS, Inggris, dan Uni Eropa.</div></li>
           <li><span class="lencana-ikon oranye" data-ikon="lapis"></span><div><strong>Peel chain dan wallet berlapis</strong> Memecah dana ke banyak alamat secara berantai dalam jumlah kecil. Pola ini memperpanjang penelusuran, tetapi bentuknya yang khas justru mudah dikenali.</div></li>
         </ul>
         <p>Situs ini membantu mengenali pola tersebut dalam tiga cara. Transfer yang melibatkan bridge, protokol DeFi, dan mixer dipisahkan ke dalam kategori protokol dan tidak dihitung sebagai arus lintas negara. Alamat yang terdapat dalam daftar sanksi OFAC dan darklist phishing dilaporkan tersendiri di bagian paparan risiko pada halaman <a href="analisis.html#risiko">Analisis</a>. Halaman <a href="jelajah.html">Cek Wallet</a> menampilkan counterparty sebuah alamat beserta labelnya, sehingga interaksi dengan mixer atau bridge dapat langsung terlihat.</p>

@@ -31,8 +31,8 @@
         <li><a href="#tercatat">Cara transaksi tercatat</a></li>
         <li><a href="#konsep">Konsep kunci</a></li>
         <li><a href="#dalam">Mengenal aset kripto</a></li>
-        <li><a href="#web-gelap">Kripto dan web gelap</a></li>
         <li><a href="#ekosistem">Ekosistem di Indonesia</a></li>
+        <li><a href="#web-gelap">Kripto dan web gelap</a></li>
         <li><a href="#bidang">Kaitan dengan bidang lain</a></li>
         <li><a href="#guna">Cara memanfaatkan situs ini</a></li>
       </ol>
@@ -123,10 +123,12 @@
         <h3 id="pencatatan">3. Cara saldo dicatat</h3>
         <p>Saldo kripto tidak dicatat dengan satu cara. Di lapisan dasar, Bitcoin memakai kepingan koin (UTXO), sedangkan Ethereum dan TRON memakai saldo per akun. Di atasnya, token dan NFT dicatat di dalam smart contract, dan kolam DeFi mencatat porsi, bukan koin. Di samping chain utama ada Layer 2, saluran pembayaran seperti Lightning, token jembatan, dan kolam privasi. Di luar chain sama sekali ada database exchange. Cara pencatatan menentukan apa yang bisa dilihat di blockchain dan apa yang hanya bisa diminta dari pihak tertentu.</p>
         <figure class="peraga" id="peraga-pencatatan" aria-label="Animasi sepuluh cara saldo dicatat"></figure>
+        <p class="bacaan-teknis">Dokumen asli: <a href="https://bitcoin.org/bitcoin.pdf" rel="noopener">makalah Bitcoin</a> (UTXO), <a href="https://ethereum.org/en/developers/docs/accounts/" rel="noopener">akun Ethereum</a>, <a href="https://eips.ethereum.org/EIPS/eip-20" rel="noopener">standar token ERC-20</a>, <a href="https://ethereum.org/en/layer-2/" rel="noopener">Layer 2</a>, dan <a href="https://lightning.network/lightning-network-paper.pdf" rel="noopener">makalah Lightning</a>.</p>
 
         <h3 id="teknologi">4. Teknologi inti</h3>
         <p>Empat belas gagasan berikut mencakup hampir semua istilah teknis di situs ini. Urutannya dari yang paling dasar (kunci dan tanda tangan) sampai yang dipakai aplikasi modern (oracle, bridge, dan zero-knowledge proof).</p>
         <figure class="peraga" id="peraga-teknologi" aria-label="Animasi teknologi inti kripto"></figure>
+        <p class="bacaan-teknis">Dokumen asli: <a href="https://ethereum.org/en/developers/docs/oracles/" rel="noopener">oracle</a>, <a href="https://ethereum.org/en/bridges/" rel="noopener">bridge</a>, dan <a href="https://ethereum.org/en/zero-knowledge-proofs/" rel="noopener">zero-knowledge proof</a> di dokumentasi Ethereum.</p>
 
         <h3 id="nilai">5. Dari kode menjadi rupiah</h3>
         <p>Token hanyalah angka di buku besar. Ia bernilai rupiah karena ada orang yang mau menukarnya dengan rupiah, dan kesediaan itu bersumber dari kelangkaan, kegunaan, jaminan, atau sekadar kepercayaan. Peraga berikut memperlihatkan bagaimana harga terbentuk di exchange dan mengapa stablecoin bisa bertahan di dekat patokannya.</p>
@@ -135,13 +137,27 @@
         <h3 id="siklus">6. Siklus hidup token</h3>
         <p>Selain dibeli dan dijual, token bisa dicetak, dijual perdana, dikunci bertahap, dibagikan, dipinjamkan, dibungkus, dimigrasikan, dibekukan, dibelah, dibakar, bahkan hilang selamanya. Setiap peristiwa meninggalkan jejak yang berbeda di blockchain dan menimbulkan pertanyaan pajak yang berbeda pula.</p>
         <figure class="peraga" id="peraga-siklus" aria-label="Animasi siklus hidup token"></figure>
+        <p class="bacaan-teknis">Dokumen asli: <a href="https://eips.ethereum.org/EIPS/eip-20" rel="noopener">ERC-20</a> untuk mint, burn, dan transfer token, serta <a href="https://eips.ethereum.org/EIPS/eip-721" rel="noopener">ERC-721</a> untuk NFT. Pembekuan hanya mungkin pada token yang kontraknya memberi wewenang itu kepada penerbit, seperti USDT dan USDC.</p>
 
         <h3 id="nft">7. NFT</h3>
         <p>NFT (non-fungible token) adalah token yang masing-masing unik, sehingga satu NFT tidak bisa ditukar setara dengan NFT lain seperti satu rupiah ditukar dengan satu rupiah. Peraga berikut menelusuri satu NFT dari dibuat sampai dijual kembali.</p>
         <figure class="peraga" id="peraga-nft" aria-label="Animasi alur NFT"></figure>
         <aside class="contoh-nyata" aria-label="Contoh nyata NFT">
           <div class="cn-kepala"><span class="cn-label">Contoh nyata</span><b>Ghozali Everyday, Semarang, 2022</b></div>
-          <p>Seorang mahasiswa asal Semarang memotret dirinya setiap hari selama lima tahun, lalu menjual 933 swafoto itu sebagai NFT di marketplace OpenSea dengan harga awal sekitar 0,001 ETH per foto. Pada Januari 2022 koleksinya viral dan harga di pasar sekunder melonjak hingga belasan juta rupiah per foto./p>
+          <p>Seorang mahasiswa asal Semarang memotret dirinya setiap hari selama lima tahun, lalu menjual 933 swafoto itu sebagai NFT di marketplace OpenSea dengan harga awal sekitar 0,001 ETH per foto. Pada Januari 2022 koleksinya viral dan harga di pasar sekunder melonjak hingga belasan juta rupiah per foto.</p>
+          <figure class="cn-grafik" aria-label="Harga termurah satu NFT Ghozali Everyday menurut pemberitaan, skala logaritma">
+            <figcaption><b>Harga termurah satu foto di OpenSea</b><span>dalam ETH, skala logaritma; satu langkah garis = 10 kali</span></figcaption>
+            <ol class="cn-batang">
+              <li style="--p:0"><span class="t">Penjualan pertama</span><span class="b"><i></i></span><b>0,001 ETH</b><small>sekitar US$3; habis dalam beberapa hari</small></li>
+              <li style="--p:.99"><span class="t">12 Jan 2022, puncak</span><span class="b"><i></i></span><b>hampir 1 ETH</b><small>sekitar 1.000 kali harga awal</small></li>
+              <li style="--p:.82"><span class="t">13 Jan 2022</span><span class="b"><i></i></span><b>0,28 ETH</b><small>sekitar Rp13,5 juta per foto</small></li>
+            </ol>
+            <div class="cn-angka">
+              <div><b>±0,93 ETH</b><span>pendapatan penjualan pertama 933 foto (sekitar US$3.000)</span></div>
+              <div><b>±280 ETH</b><span>volume perdagangan di pasar sekunder sampai 13 Januari 2022</span></div>
+            </div>
+            <p class="cn-sumber">Sumber: The Block (12 Januari 2022), detikINET dan Katadata (13 Januari 2022). Harga di pasar NFT berubah cepat; angka di atas adalah potret pada tanggal pemberitaan.</p>
+          </figure>
           <dl class="cn-rincian">
             <div><dt>Yang dibeli kolektor</dt><dd>Token ID di sebuah smart contract yang menunjuk ke berkas foto. Fotonya sendiri tetap bisa dilihat siapa pun.</dd></div>
             <div><dt>Yang tercatat on-chain</dt><dd>Setiap penjualan: perpindahan token ID dan pembayaran dalam ETH, lengkap dengan alamat dan waktunya.</dd></div>
@@ -179,25 +195,6 @@
         <div id="kategori-token"></div>
       </section>
 
-      <section id="web-gelap">
-        <h2>Kripto dan web gelap</h2>
-        <p><strong>Web gelap</strong>, yang dalam bahasa teknis disebut <em>dark web</em>, adalah bagian internet yang sengaja dirancang menyembunyikan lokasi server dan identitas pengunjungnya. Untuk membukanya dibutuhkan perangkat lunak khusus, yang paling umum Tor Browser untuk situs berakhiran .onion. Teknologinya sendiri sah dan dipakai jurnalis, pembela hak asasi, dan warga di negara yang menyensor internet. Masalahnya, sifat yang sama juga dimanfaatkan pasar gelap daring, dan pasar-pasar itu hampir seluruhnya dibayar dengan kripto.</p>
-        <div id="lapisan-web" class="lapisan-web"></div>
-        <h3 id="pasar-gelap">Bagaimana kripto dipakai di pasar gelap daring</h3>
-        <p>Dark web menyembunyikan jalur komunikasi, bukan aliran uang. Pembayarannya tetap tercatat di blockchain, dan uangnya pada akhirnya harus masuk dan keluar lewat pihak yang mengenal identitas: bank, exchange, atau penjual P2P. Peraga berikut mengikuti satu pembayaran dari awal sampai penindakan.</p>
-        <figure class="peraga" id="peraga-darkweb" aria-label="Animasi kripto di pasar gelap daring"></figure>
-        <h3 id="skala-gelap">Skala dan arahnya</h3>
-        <ul class="kisi-fakta">
-          <li><b>US$2,6 miliar</b><span>Perkiraan arus kripto ke pasar gelap daring dan penjual narkotika di dark web sepanjang 2025, naik tipis dari tahun sebelumnya meski beberapa pasar besar ditutup.</span><a href="https://www.crowdfundinsider.com/2026/02/262988-darknet-markets-remain-resilient-as-crypto-volumes-hold-steady-analysis/" rel="noopener">Crowdfund Insider, mengutip Chainalysis</a></li>
-          <li><b>US$154 miliar</b><span>Nilai yang diterima alamat kripto yang terkait kejahatan pada 2025, rekor tertinggi menurut Chainalysis. Sebanyak 84% di antaranya berupa stablecoin, bukan bitcoin atau koin privasi.</span><a href="https://gizmodo.com/illicit-crypto-flows-climbed-to-154-billion-in-2025-as-nation-states-evade-sanctions-report-finds-2000708055" rel="noopener">Gizmodo, mengutip Chainalysis</a></li>
-          <li><b>US$8 juta</b><span>Tebusan dalam Monero yang diminta kelompok ransomware Brain Cipher setelah melumpuhkan Pusat Data Nasional Sementara 2 di Surabaya pada Juni 2024. Pelaku kemudian membagikan kunci dekripsinya tanpa bayaran.</span><a href="https://www.cnbcindonesia.com/tech/20240703132430-37-551430/profil-brain-cipher-hacker-yang-serang-pusat-data-nasional-ri" rel="noopener">CNBC Indonesia</a></li>
-          <li><b>Rp28,48 triliun</b><span>Dana judi daring yang menurut PPATK dialihkan ke aset kripto sepanjang 2024. Banyak situs judi dan pembayarannya beroperasi di luar jangkauan pengawasan dalam negeri.</span><a href="https://investortrust.id/national/55938/ppatk-ungkap-rp-28-48-triliun-hasil-judi-online-dialihkan-jadi-aset-kripto" rel="noopener">Investortrust, mengutip PPATK</a></li>
-        </ul>
-        <div class="dua-catatan">
-          <div><span class="lencana-ikon" data-ikon="timbang"></span><p><strong>Yang berubah.</strong> Pasar gelap makin banyak meminta Monero dan memecah diri menjadi toko-toko kecil, sementara kejahatan berskala besar beralih ke stablecoin karena likuid dan nilainya stabil. Stablecoin terpusat dapat dibekukan penerbitnya, sehingga menjadi salah satu sarana penindakan.</p></div>
-          <div><span class="lencana-ikon" data-ikon="pajak"></span><p><strong>Kaitan dengan pajak.</strong> Penghasilan dari kegiatan ilegal tetap objek pajak penghasilan, terpisah dari proses pidananya. Teknik penelusuran yang dipakai untuk menindak pasar gelap juga dapat dipakai untuk menguji kelengkapan harta dan penghasilan; lihat <a href="pajak.html#deanonimisasi">deanonimisasi untuk hukum dan pajak</a>.</p></div>
-        </div>
-      </section>
 
       <section id="ekosistem">
         <h2>Ekosistem di Indonesia</h2>
@@ -218,12 +215,34 @@
         </div>
 
         <h3 id="alur-sro">Perjalanan rupiah dan aset kripto</h3>
-        <p>Pilih satu dari empat skenario: membeli, menjual, menarik aset ke luar, atau menyetor aset dari exchange luar negeri. Kanvas dibagi tiga jalur menurut jenis arusnya: <strong>order dan laporan</strong>, <strong>rupiah</strong>, dan <strong>aset kripto</strong>. Kolomnya adalah pelaku. Perhatikan bahwa jual-beli hanya menggerakkan order dan rupiah di pembukuan internal; blockchain baru tersentuh ketika aset keluar atau masuk dari luar sistem pedagang.</p>
-        <figure class="peraga" id="peraga-alur-sro" aria-label="Animasi empat skenario: beli, jual, tarik ke luar, dan setor dari luar negeri"></figure>
+        <p>Pilih satu dari tujuh skenario. Empat yang pertama adalah alur resmi di pedagang berizin: membeli, menjual, menarik aset ke luar, dan menyetor dari exchange luar negeri. Tiga berikutnya memperlihatkan jalur di luar sistem itu: mengirim stablecoin ke luar negeri, membeli langsung di platform asing lewat P2P, dan membayar di pasar gelap daring. Kanvas dibagi tiga jalur menurut jenis arusnya: <strong>order dan laporan</strong>, <strong>rupiah</strong>, dan <strong>aset kripto</strong>; kolomnya adalah pelaku. Perhatikan bahwa jual-beli hanya menggerakkan order dan rupiah di pembukuan; blockchain baru tersentuh ketika aset keluar dari atau masuk ke sistem pedagang. Skenario terakhir berlanjut di bagian <a href="#web-gelap">Kripto dan web gelap</a>.</p>
+        <figure class="peraga" id="peraga-alur-sro" aria-label="Animasi tujuh skenario perjalanan rupiah dan aset kripto"></figure>
         <p class="catatan-sumber">Sumber: OJK, POJK 27/2024; pengumuman izin OJK untuk ICEX (KEP-2/D.07/2026), Pranata Karya Solusi (KEP-12/D.07/2026), Arganis Konsultindo Utama (KEP-11/D.07/2026), dan pencabutan izin Tennet Depository (KEP-13/D.07/2026); pemberitaan Bisnis.com, Kontan, dan Antara tentang jumlah konsumen dan pedagang. Daftar pedagang berubah dari waktu ke waktu; rujuk daftar resmi OJK.</p>
         <div class="dua-catatan">
           <div><span class="lencana-ikon biru" data-ikon="bank"></span><p><strong>Bank Indonesia</strong> menegaskan bahwa rupiah adalah satu-satunya alat pembayaran yang sah di Indonesia. Karena itu, aset kripto tidak dapat digunakan untuk membayar barang atau jasa, dan penyelenggara jasa sistem pembayaran dilarang memproses transaksi pembayaran dengan aset kripto. Dengan kata lain, aset kripto di Indonesia diperlakukan sebagai aset untuk diperdagangkan, bukan sebagai uang.</p></div>
           <div><span class="lencana-ikon hijau" data-ikon="pajak"></span><p>Dari sisi perpajakan, transaksi di exchange lokal dikenai PPh final yang dipotong langsung oleh exchange. Ketentuan, realisasi penerimaan, dan potensi pajaknya dibahas tersendiri di halaman <a href="pajak.html">Potensi pajak</a>. Nilai transaksi di exchange berizin mencapai Rp650,61 triliun pada 2024 dan Rp482,23 triliun pada 2025 menurut OJK, sedangkan jumlah yang benar-benar berpindah di blockchain jauh lebih kecil karena sebagian besar jual-beli terjadi di order book internal.</p></div>
+        </div>
+      </section>
+
+      <section id="web-gelap">
+        <h2>Kripto dan web gelap</h2>
+        <p><strong>Web gelap</strong>, yang dalam bahasa teknis disebut <em>dark web</em>, adalah bagian internet yang sengaja dirancang menyembunyikan lokasi server dan identitas pengunjungnya. Untuk membukanya dibutuhkan perangkat lunak khusus, yang paling umum Tor Browser untuk situs berakhiran .onion. Teknologinya sendiri sah dan dipakai jurnalis, pembela hak asasi, dan warga di negara yang menyensor internet. Masalahnya, sifat yang sama juga dimanfaatkan pasar gelap daring, dan pasar-pasar itu hampir seluruhnya dibayar dengan kripto.</p>
+        <div id="lapisan-web" class="lapisan-web"></div>
+        <h3 id="pasar-gelap">Bagaimana kripto dipakai di pasar gelap daring</h3>
+        <p>Dark web menyembunyikan jalur komunikasi, bukan aliran uang. Pembayarannya tetap tercatat di blockchain, dan uangnya pada akhirnya harus masuk dan keluar lewat pihak yang mengenal identitas: bank, exchange, atau penjual P2P. Peraga berikut mengikuti satu pembayaran dari awal sampai penindakan.</p>
+        <figure class="peraga" id="peraga-darkweb" aria-label="Animasi kripto di pasar gelap daring"></figure>
+        <h3 id="skala-gelap">Skala dan arahnya</h3>
+        <ul class="kisi-fakta">
+          <li><b>US$2,6 miliar</b><span>Perkiraan arus kripto ke pasar gelap daring dan penjual narkotika di dark web sepanjang 2025, naik tipis dari tahun sebelumnya meski beberapa pasar besar ditutup.</span><a href="https://www.crowdfundinsider.com/2026/02/262988-darknet-markets-remain-resilient-as-crypto-volumes-hold-steady-analysis/" rel="noopener">Crowdfund Insider, mengutip Chainalysis</a></li>
+          <li><b>US$154 miliar</b><span>Nilai yang diterima alamat kripto yang terkait kejahatan pada 2025, rekor tertinggi menurut Chainalysis. Sebanyak 84% di antaranya berupa stablecoin, bukan bitcoin atau koin privasi.</span><a href="https://gizmodo.com/illicit-crypto-flows-climbed-to-154-billion-in-2025-as-nation-states-evade-sanctions-report-finds-2000708055" rel="noopener">Gizmodo, mengutip Chainalysis</a></li>
+          <li><b>US$8 juta</b><span>Tebusan dalam Monero yang diminta kelompok ransomware Brain Cipher setelah melumpuhkan Pusat Data Nasional Sementara 2 di Surabaya pada Juni 2024. Pelaku kemudian membagikan kunci dekripsinya tanpa bayaran.</span><a href="https://www.cnbcindonesia.com/tech/20240703132430-37-551430/profil-brain-cipher-hacker-yang-serang-pusat-data-nasional-ri" rel="noopener">CNBC Indonesia</a></li>
+          <li><b>Rp28,48 triliun</b><span>Dana judi daring yang menurut PPATK dialihkan ke aset kripto sepanjang 2024. Banyak situs judi dan pembayarannya beroperasi di luar jangkauan pengawasan dalam negeri.</span><a href="https://investortrust.id/national/55938/ppatk-ungkap-rp-28-48-triliun-hasil-judi-online-dialihkan-jadi-aset-kripto" rel="noopener">Investortrust, mengutip PPATK</a></li>
+          <li><b>US$16,1 miliar</b><span>Dana ilegal yang diproses jaringan pencucian berbahasa Tionghoa pada 2025 lewat broker OTC dan platform penjamin di Telegram, sekitar seperlima dari pencucian on-chain yang teridentifikasi.</span><a href="https://www.gmanetwork.com/news/topstories/world/974395/crypto-money-laundering-hit-82-billion-in-2025-researchers-say/story/" rel="noopener">Reuters via GMA, mengutip Chainalysis</a></li>
+          <li><b>US$26 juta</b><span>USDT di exchange Garantex yang dibekukan ketika domainnya disita aparat AS, Jerman, dan Finlandia pada Maret 2025. Operatornya lalu membuka Grinex dan memindahkan saldo nasabah lewat stablecoin rubel A7A5.</span><a href="https://www.dlnews.com/articles/regulation/uk-sanctions-kyrgyz-businesses-tied-to-ruble-stablecoin-a7a5" rel="noopener">DL News</a></li>
+        </ul>
+        <div class="dua-catatan">
+          <div><span class="lencana-ikon" data-ikon="timbang"></span><p><strong>Yang berubah.</strong> Pasar gelap makin banyak meminta Monero dan memecah diri menjadi toko-toko kecil, sementara kejahatan berskala besar beralih ke stablecoin karena likuid dan nilainya stabil. Stablecoin terpusat dapat dibekukan penerbitnya, sehingga menjadi salah satu sarana penindakan.</p></div>
+          <div><span class="lencana-ikon" data-ikon="pajak"></span><p><strong>Kaitan dengan pajak.</strong> Penghasilan dari kegiatan ilegal tetap objek pajak penghasilan, terpisah dari proses pidananya. Teknik penelusuran yang dipakai untuk menindak pasar gelap juga dapat dipakai untuk menguji kelengkapan harta dan penghasilan; lihat <a href="pajak.html#deanonimisasi">deanonimisasi untuk hukum dan pajak</a>.</p></div>
         </div>
       </section>
 
