@@ -329,9 +329,19 @@ export function peragaPengaburan(figura) {
     const { ctx, W, H, k } = s; const gerak = !kurangi();
     ctx.clearRect(0, 0, W, H);
     S.jam += dt;
-    const lbl = (t, x, y, o = {}) => tulis(ctx, t, x, y, { ukuran: Math.max(10, 12 * k), ...o });
+    const lbl = (t, x, y, o = {}) => {
+      let ukuran = Math.max(10, 12 * k);
+      ctx.font = `600 ${ukuran}px Jakarta, system-ui`;
+      let w = ctx.measureText(t).width;
+      if (w > W - 12) { ukuran = Math.max(8, (ukuran * (W - 12)) / w); w = W - 12; }
+      const rata = o.rata || "center", kananMaks = y < 54 ? W - 60 : W - 6;
+      let kiri = rata === "center" ? x - w / 2 : rata === "right" ? x - w : x;
+      if (kiri + w > kananMaks) kiri = kananMaks - w;
+      if (kiri < 6) kiri = 6;
+      tulis(ctx, t, rata === "center" ? kiri + w / 2 : rata === "right" ? kiri + w : kiri, y, { ...o, ukuran });
+    };
     const f = (siklus, statis = 0.55) => (gerak ? (S.jam % siklus) / siklus : statis);
-    const id = S.tek.id;
+    const id = S.tek.id, sempit = W < 560;
 
     if (id === "banyak") {
       const a = { x: 110 * k, y: H / 2 }, z = { x: 890 * k, y: H / 2 }, n = 9;
@@ -352,7 +362,7 @@ export function peragaPengaburan(figura) {
       for (let j = 1; j < n - 1; j++) { ctx.beginPath(); for (let u = 0; u <= 20; u++) { const q = bezier(titik[j], { x: titik[j].x, y: ex.y - 60 * k }, ex, u / 20); u ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); } ctx.stroke(); }
       ctx.restore();
       for (let i = 0; i < n - 1; i++) { ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(titik[i].x, titik[i].y); ctx.lineTo(titik[i + 1].x, titik[i + 1].y); ctx.stroke(); }
-      kotak(ctx, ex.x - 120 * k, ex.y - 20 * k, 240 * k, 40 * k, 10 * k, "rgba(228,106,46,.12)", "rgba(228,106,46,.6)");
+      const bw = Math.max(240 * k, 180); kotak(ctx, ex.x - bw / 2, ex.y - 20 * k - 4, bw, 40 * k + 8, 10, "rgba(228,106,46,.12)", "rgba(228,106,46,.6)");
       lbl("Deposit address exchange", ex.x, ex.y, { warna: WARNA.teks });
       const fr = f(7), pos = fr * (n - 1), i = Math.min(n - 2, Math.floor(pos)), t = pos - i;
       titik.forEach((p, j) => bulatan(ctx, p.x, p.y, 8 * k + 1, j <= i ? "#2A3B52" : "#18283A", "rgba(255,255,255,.35)"));
@@ -376,14 +386,15 @@ export function peragaPengaburan(figura) {
     } else if (id === "hop") {
       const jalur = [{ y: H * 0.3, nama: "Ethereum", w: WARNA.kripto }, { y: H * 0.72, nama: "TRON", w: WARNA.merah }];
       jalur.forEach((j) => { ctx.strokeStyle = "rgba(255,255,255,.14)"; ctx.lineWidth = 10 * k; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(90 * k, j.y); ctx.lineTo(910 * k, j.y); ctx.stroke(); lbl(j.nama, 90 * k, j.y - 22 * k, { rata: "left", warna: WARNA.teks }); });
-      kotak(ctx, 460 * k, jalur[0].y - 18 * k, 80 * k, jalur[1].y - jalur[0].y + 36 * k, 12 * k, "rgba(255,255,255,.06)", "rgba(255,255,255,.35)");
+      const bwh = Math.max(80 * k, 56); kotak(ctx, 500 * k - bwh / 2, jalur[0].y - 18 * k, bwh, jalur[1].y - jalur[0].y + 36 * k, 12, "rgba(255,255,255,.06)", "rgba(255,255,255,.35)");
       lbl("Bridge", 500 * k, (jalur[0].y + jalur[1].y) / 2, { warna: WARNA.teks });
       const t = f(5, 0.3); let q, w;
       if (t < 0.4) { q = { x: (90 + (t / 0.4) * 370) * k, y: jalur[0].y }; w = jalur[0].w; }
       else if (t < 0.6) { const u = (t - 0.4) / 0.2; q = { x: 500 * k, y: jalur[0].y + (jalur[1].y - jalur[0].y) * u }; w = u < 0.5 ? jalur[0].w : jalur[1].w; }
       else { q = { x: (540 + ((t - 0.6) / 0.4) * 370) * k, y: jalur[1].y }; w = jalur[1].w; }
       partikel(ctx, q, w, 1, 4);
-      lbl("Setoran 25.000 USDT pukul 10.02", 280 * k, jalur[0].y + 28 * k); lbl("Penarikan 24.980 USDT pukul 10.05", 720 * k, jalur[1].y + 28 * k);
+      if (sempit) { lbl("Setor 25.000 USDT, 10.02", 6, jalur[0].y + 26, { rata: "left" }); lbl("Tarik 24.980 USDT, 10.05", W - 6, jalur[1].y + 26, { rata: "right" }); }
+      else { lbl("Setoran 25.000 USDT pukul 10.02", 280 * k, jalur[0].y + 28 * k); lbl("Penarikan 24.980 USDT pukul 10.05", 720 * k, jalur[1].y + 28 * k); }
     } else if (id === "mixer") {
       const pusat = { x: 500 * k, y: H / 2 }, R = 62 * k;
       bulatan(ctx, pusat.x, pusat.y, R, "rgba(255,255,255,.04)", "rgba(255,255,255,.25)");
@@ -403,52 +414,55 @@ export function peragaPengaburan(figura) {
       }
       S.butir = S.butir.filter((b) => !b.habis);
     } else if (id === "coinjoin") {
-      const tx = { x: 500 * k, y: H / 2, w: 130 * k, h: H * 0.62 };
+      const tx = { x: W / 2, y: H / 2, w: Math.max(130 * k, 64), h: H * 0.62 }, xa = sempit ? W * 0.2 : 110 * k, xb = sempit ? W * 0.78 : 890 * k;
       kotak(ctx, tx.x - tx.w / 2, tx.y - tx.h / 2, tx.w, tx.h, 12 * k, "rgba(255,255,255,.04)", "rgba(255,255,255,.3)");
       lbl("Satu transaksi", tx.x, tx.y - tx.h / 2 - 14 * k, { warna: WARNA.teks });
       const masuk = [0.9, 1.6, 0.7, 1.2, 1.0], t = f(5, 0.5);
       masuk.forEach((v, i) => {
-        const y = tx.y - tx.h / 2 + ((i + 0.5) / 5) * tx.h, a = { x: 110 * k, y };
+        const y = tx.y - tx.h / 2 + ((i + 0.5) / 5) * tx.h, a = { x: xa, y };
         bulatan(ctx, a.x, a.y, (6 + v * 5) * k, WARNA_ASAL[i]);
-        lbl(`${v.toFixed(1).replace(".", ",")} BTC`, a.x - 22 * k, a.y, { rata: "right" });
+        lbl(`${v.toFixed(1).replace(".", ",")} BTC`, a.x - (6 + v * 5) * k - 6, a.y, { rata: "right" });
         if (t < 0.5) partikel(ctx, bezier(a, { x: 300 * k, y }, { x: tx.x - tx.w / 2, y }, Math.min(1, t / 0.45)), WARNA_ASAL[i], 1, 3);
-        const b = { x: 890 * k, y };
+        const b = { x: xb, y };
         bulatan(ctx, b.x, b.y, 11 * k, "#2A3B52", "rgba(255,255,255,.4)");
-        lbl("0,7 BTC", b.x + 22 * k, b.y, { rata: "left" });
+        lbl("0,7 BTC", b.x + 11 * k + 6, b.y, { rata: "left" });
         if (t > 0.5) partikel(ctx, bezier({ x: tx.x + tx.w / 2, y }, { x: 700 * k, y: tx.y + (y - tx.y) * 0.4 }, b, Math.min(1, (t - 0.5) / 0.45)), "#9FB0C4", 1, 3);
       });
-      lbl("Input berbeda", 110 * k, 18); lbl("Output sama besar", 890 * k, 18);
-      lbl("Sisa input kembali sebagai output kembalian (change)", 500 * k, H - 14);
+      lbl("Input berbeda", xa, 18); lbl(sempit ? "Output sama" : "Output sama besar", xb, 18);
+      lbl(sempit ? "Sisa input kembali sebagai change" : "Sisa input kembali sebagai output kembalian (change)", W / 2, H - 14);
     } else if (id === "privasi") {
       const awan = { x: 500 * k, y: H / 2 };
       for (let i = 0; i < 26; i++) { const a = i * 2.4 + S.jam * 0.3, r = (30 + (i % 5) * 14) * k; bulatan(ctx, awan.x + Math.cos(a) * r * 1.9, awan.y + Math.sin(a) * r * 0.8, (22 + (i % 4) * 6) * k, "rgba(255,90,110,.045)"); }
-      lbl("Blockchain Monero", awan.x, awan.y - 8, { warna: WARNA.teks }); lbl("pengirim, penerima, nilai: tersembunyi", awan.x, awan.y + 12);
-      const ex1 = { x: 110 * k, y: H / 2 }, ex2 = { x: 890 * k, y: H / 2 };
-      kotak(ctx, ex1.x - 72 * k, ex1.y - 28 * k, 144 * k, 56 * k, 10 * k, "rgba(76,155,255,.12)", "rgba(76,155,255,.6)");
-      kotak(ctx, ex2.x - 72 * k, ex2.y - 28 * k, 144 * k, 56 * k, 10 * k, "rgba(228,106,46,.12)", "rgba(228,106,46,.6)");
+      lbl("Blockchain Monero", awan.x, awan.y - 8, { warna: WARNA.teks }); lbl(sempit ? "isi transaksi tersembunyi" : "pengirim, penerima, nilai: tersembunyi", awan.x, awan.y + 12);
+      const ex1 = sempit ? { x: W * 0.24, y: H * 0.16 } : { x: 110 * k, y: H / 2 }, ex2 = sempit ? { x: W * 0.76, y: H * 0.76 } : { x: 890 * k, y: H / 2 }, ew = Math.max(144 * k, 112);
+      kotak(ctx, ex1.x - ew / 2, ex1.y - 28 * k - 6, ew, 56 * k + 12, 10, "rgba(76,155,255,.12)", "rgba(76,155,255,.6)");
+      kotak(ctx, ex2.x - ew / 2, ex2.y - 28 * k - 6, ew, 56 * k + 12, 10, "rgba(228,106,46,.12)", "rgba(228,106,46,.6)");
       lbl("Exchange A", ex1.x, ex1.y - 8, { warna: WARNA.teks }); lbl("BTC → XMR, KYC", ex1.x, ex1.y + 11);
       lbl("Exchange B", ex2.x, ex2.y - 8, { warna: WARNA.teks }); lbl("XMR → USDT, KYC", ex2.x, ex2.y + 11);
       const t = f(4.5, 0.2);
-      if (t < 0.3) partikel(ctx, { x: ex1.x + 72 * k + (awan.x - 200 * k - ex1.x - 72 * k) * (t / 0.3), y: awan.y }, WARNA.kuning, 1, 4);
+      if (sempit) {
+        if (t < 0.3) partikel(ctx, { x: ex1.x + (awan.x - 40 - ex1.x) * (t / 0.3), y: ex1.y + 28 * k + 6 + (awan.y - 24 - ex1.y - 28 * k - 6) * (t / 0.3) }, WARNA.kuning, 1, 4);
+        else if (t > 0.7) partikel(ctx, { x: awan.x + 40 + (ex2.x - awan.x - 40) * ((t - 0.7) / 0.3), y: awan.y + 24 + (ex2.y - 28 * k - 6 - awan.y - 24) * ((t - 0.7) / 0.3) }, WARNA.fiat, 1, 4);
+      } else if (t < 0.3) partikel(ctx, { x: ex1.x + 72 * k + (awan.x - 200 * k - ex1.x - 72 * k) * (t / 0.3), y: awan.y }, WARNA.kuning, 1, 4);
       else if (t > 0.7) partikel(ctx, { x: awan.x + 200 * k + (ex2.x - 72 * k - awan.x - 200 * k) * ((t - 0.7) / 0.3), y: awan.y }, WARNA.fiat, 1, 4);
-      lbl("Titik yang bisa diminta datanya: exchange di kedua ujung", 500 * k, H - 14);
+      lbl(sempit ? "Data bisa diminta di kedua exchange" : "Titik yang bisa diminta datanya: exchange di kedua ujung", sempit ? W * 0.3 : W / 2, H - 14);
     } else if (id === "nominee") {
-      const orang = ["A", "B", "C", "D"].map((n, i) => ({ n, x: 120 * k, y: H * (0.16 + i * 0.2) }));
-      const akun = orang.map((o) => ({ x: 380 * k, y: o.y }));
-      const w = { x: 700 * k, y: H * 0.46 }, ln = { x: 900 * k, y: H * 0.46 };
+      const orang = ["A", "B", "C", "D"].map((n, i) => ({ n, x: sempit ? W * 0.19 : 120 * k, y: H * (0.14 + i * 0.19) }));
+      const akun = orang.map((o) => ({ x: sempit ? W * 0.43 : 380 * k, y: o.y })), aw = Math.max(110 * k, 64);
+      const w = { x: sempit ? W * 0.72 : 700 * k, y: H * 0.46 }, ln = { x: sempit ? W * 0.92 : 900 * k, y: H * 0.46 };
       orang.forEach((o, i) => {
         bulatan(ctx, o.x, o.y, 12 * k + 2, "#22344B", WARNA.garis); lbl(`KTP ${o.n}`, o.x - 26 * k, o.y, { rata: "right" });
-        kotak(ctx, akun[i].x - 55 * k, akun[i].y - 14 * k, 110 * k, 28 * k, 8 * k, "rgba(76,155,255,.1)", "rgba(76,155,255,.4)"); lbl(`Akun ${o.n}`, akun[i].x, akun[i].y, { warna: WARNA.teks });
-        ctx.strokeStyle = WARNA.redup; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(akun[i].x + 55 * k, akun[i].y); ctx.lineTo(w.x, w.y); ctx.stroke();
+        kotak(ctx, akun[i].x - aw / 2, akun[i].y - 14 * k - 4, aw, 28 * k + 8, 8, "rgba(76,155,255,.1)", "rgba(76,155,255,.4)"); lbl(`Akun ${o.n}`, akun[i].x, akun[i].y, { warna: WARNA.teks });
+        ctx.strokeStyle = WARNA.redup; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(akun[i].x + aw / 2, akun[i].y); ctx.lineTo(w.x, w.y); ctx.stroke();
       });
       ctx.strokeStyle = WARNA.redup; ctx.beginPath(); ctx.moveTo(w.x, w.y); ctx.lineTo(ln.x, ln.y); ctx.stroke();
-      bulatan(ctx, w.x, w.y, 14 * k + 2, WARNA.keluar); lbl("Satu wallet penarikan", w.x, w.y + 30 * k + 6, { warna: WARNA.teks });
-      bulatan(ctx, ln.x, ln.y, 10 * k + 2, "#3A2518", "rgba(255,255,255,.5)"); lbl("Pemilik sebenarnya", ln.x, ln.y - 26 * k - 6);
+      bulatan(ctx, w.x, w.y, 14 * k + 2, WARNA.keluar); lbl(sempit ? "Wallet penarikan" : "Satu wallet penarikan", w.x, w.y + 30 * k + 12, { warna: WARNA.teks });
+      bulatan(ctx, ln.x, ln.y, 10 * k + 2, "#3A2518", "rgba(255,255,255,.5)"); lbl(sempit ? "Pemilik" : "Pemilik sebenarnya", ln.x, ln.y - 26 * k - 10);
       const t = f(3.5);
-      akun.forEach((a, i) => { const u = Math.min(1, Math.max(0, t * 1.4 - i * 0.08)); partikel(ctx, { x: a.x + 55 * k + (w.x - a.x - 55 * k) * u, y: a.y + (w.y - a.y) * u }, WARNA.kripto, 1, 2.6); });
-      lbl("Pemersatu: alamat penarikan, perangkat, dan rekening bank yang sama", 500 * k, H - 14);
+      akun.forEach((a, i) => { const u = Math.min(1, Math.max(0, t * 1.4 - i * 0.08)); partikel(ctx, { x: a.x + aw / 2 + (w.x - a.x - aw / 2) * u, y: a.y + (w.y - a.y) * u }, WARNA.kripto, 1, 2.6); });
+      lbl(sempit ? "Pemersatu: alamat, perangkat, rekening sama" : "Pemersatu: alamat penarikan, perangkat, dan rekening bank yang sama", W / 2, H - 14);
     } else if (id === "qris") {
-      const sempit = W < 560, X = (d, m) => (sempit ? m * W : d * k);
+      const X = (d, m) => (sempit ? m * W : d * k);
       const pemain = Array.from({ length: 6 }, (_, i) => ({ x: X(90, 0.06), y: H * (0.14 + i * 0.13) }));
       const qw = X(120, 0.2), tw = X(156, 0.27), ew = X(140, 0.25);
       const qr = [0.22, 0.47, 0.72].map((v) => ({ x: X(330, 0.27), y: H * v }));
@@ -466,7 +480,7 @@ export function peragaPengaburan(figura) {
       if (t > 0.76) partikel(ctx, { x: tampung.x + tw / 2 + (ex.x - ew / 2 - tampung.x - tw / 2) * lembut((t - 0.76) / 0.24), y: tampung.y }, WARNA.kripto, 1, 4.2);
       lbl(sempit ? "Jejaknya di data merchant dan mutasi bank" : "Jejaknya ada di data merchant dan mutasi bank, sebelum menyentuh blockchain", W / 2, H - 14);
     } else if (id === "otc") {
-      const sempit = W < 560, X = (d, m) => (sempit ? m * W : d * k);
+      const X = (d, m) => (sempit ? m * W : d * k);
       const kiri = Array.from({ length: 4 }, (_, i) => ({ x: X(100, 0.06), y: H * (0.2 + i * 0.18) }));
       const kanan = Array.from({ length: 4 }, (_, i) => ({ x: X(900, 0.94), y: H * (0.2 + i * 0.18) }));
       const rek = { x: X(330, 0.3), y: H * 0.47 }, brk = { x: X(640, 0.66), y: H * 0.47 }, rw = X(150, 0.3);
@@ -485,7 +499,7 @@ export function peragaPengaburan(figura) {
       kanan.forEach((p, i) => { const u = Math.min(1, Math.max(0, (t - 0.5) * 2.2 - i * 0.08)); if (u > 0 && u < 1) partikel(ctx, { x: brk.x + (p.x - brk.x) * u, y: brk.y + (p.y - brk.y) * u }, WARNA.kripto, 1, 2.6); });
       lbl(sempit ? "Dipadankan lewat waktu dan nominal" : "Tidak ada satu transaksi pun yang menghubungkan kedua sisi. Pemadannya lewat waktu dan nominal.", W / 2, H - 14);
     } else if (id === "penerus") {
-      const sempit = W < 560, X = (d, m) => (sempit ? m * W : d * k), bw = X(180, 0.3);
+      const X = (d, m) => (sempit ? m * W : d * k), bw = X(180, 0.3);
       const lama = { x: X(170, 0.16), y: H * 0.45 }, token = { x: X(500, 0.5), y: H * 0.45 }, baru = { x: X(830, 0.84), y: H * 0.45 };
       kotak(ctx, lama.x - bw / 2, lama.y - 32 * k - 8, bw, 64 * k + 16, 10, "rgba(255,90,110,.08)", "rgba(255,90,110,.55)");
       ctx.strokeStyle = "rgba(255,90,110,.45)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(lama.x - bw / 2 + 8, lama.y + 32 * k + 2); ctx.lineTo(lama.x + bw / 2 - 8, lama.y - 32 * k - 2); ctx.stroke();
@@ -503,11 +517,19 @@ export function peragaPengaburan(figura) {
       lbl(sempit ? "Perpindahannya tercatat on-chain" : "Perpindahan wallet lama ke wallet baru tercatat on-chain", W / 2, H - 14);
     } else {
       const tahap = ["Pecah", "Swap", "Bridge", "Mixer", "Exchange LN"], wTahap = [WARNA.kripto, WARNA.ungu, WARNA.fiat, "#9FB0C4", WARNA.keluar];
-      const x = (i) => (100 + i * 200) * k, y = H * 0.42;
-      tahap.forEach((n, i) => { kotak(ctx, x(i) - 70 * k, y - 34 * k, 140 * k, 68 * k, 12 * k, "rgba(255,255,255,.04)", "rgba(255,255,255,.28)"); lbl(n, x(i), y - 8, { warna: WARNA.teks }); lbl(`lapisan ${i + 1}`, x(i), y + 12); if (i) panah(ctx, { x: x(i) - 92 * k, y }, { x: x(i) - 72 * k, y }, "rgba(255,255,255,.4)"); });
       const t = f(8, 0.5), pos = t * (tahap.length - 1), i = Math.min(tahap.length - 2, Math.floor(pos)), u = pos - i;
-      for (let j = 0; j < (i === 0 ? 4 : 1); j++) partikel(ctx, { x: x(i) + (x(i + 1) - x(i)) * lembut(u), y: y + 56 * k + (i === 0 ? (j - 1.5) * 10 * k : 0) }, wTahap[i], 1, 3.4);
-      lbl("Setiap lapisan meninggalkan jejak. Telusuri per lapisan, lalu sambungkan dengan data off-chain.", 500 * k, H - 14);
+      if (sempit) {
+        const bx = W * 0.42, bw2 = W * 0.56, bh = Math.min(34, (H - 70) / 5 - 8), yy = (n) => 16 + n * (bh + 8) + bh / 2;
+        tahap.forEach((n, j) => { kotak(ctx, bx - bw2 / 2, yy(j) - bh / 2, bw2, bh, 8, j === i || j === i + 1 ? "rgba(255,255,255,.08)" : "rgba(255,255,255,.03)", "rgba(255,255,255,.28)"); lbl(n, bx - bw2 / 2 + 10, yy(j), { rata: "left", warna: WARNA.teks }); lbl(`lapisan ${j + 1}`, bx + bw2 / 2 - 10, yy(j), { rata: "right" }); });
+        const px = bx + bw2 / 2 + 22;
+        for (let j = 0; j < (i === 0 ? 4 : 1); j++) partikel(ctx, { x: px + (i === 0 ? (j - 1.5) * 8 : 0), y: yy(i) + (yy(i + 1) - yy(i)) * lembut(u) }, wTahap[i], 1, 3.4);
+        lbl("Telusuri per lapisan, sambungkan dengan data off-chain", W / 2, H - 14);
+      } else {
+        const x = (n) => (100 + n * 200) * k, y = H * 0.42;
+        tahap.forEach((n, j) => { kotak(ctx, x(j) - 70 * k, y - 34 * k, 140 * k, 68 * k, 12 * k, "rgba(255,255,255,.04)", "rgba(255,255,255,.28)"); lbl(n, x(j), y - 8, { warna: WARNA.teks }); lbl(`lapisan ${j + 1}`, x(j), y + 12); if (j) panah(ctx, { x: x(j) - 92 * k, y }, { x: x(j) - 72 * k, y }, "rgba(255,255,255,.4)"); });
+        for (let j = 0; j < (i === 0 ? 4 : 1); j++) partikel(ctx, { x: x(i) + (x(i + 1) - x(i)) * lembut(u), y: y + 56 * k + (i === 0 ? (j - 1.5) * 10 * k : 0) }, wTahap[i], 1, 3.4);
+        lbl("Setiap lapisan meninggalkan jejak. Telusuri per lapisan, lalu sambungkan dengan data off-chain.", 500 * k, H - 14);
+      }
     }
   }, { rasio: (w, p) => (p ? 0.5 : w < 560 ? 0.8 : 0.42), tinggiMaya: 420, figura });
   pilihTingkat(1);

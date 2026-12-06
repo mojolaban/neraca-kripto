@@ -53,7 +53,8 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   };
   for (const r of Object.keys(aset.rantai).filter((x) => aset.rantai[x].blockscout)) pb[`blockscout_${r}`] = buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(A.blockscout ?? 400), nama: `blockscout_${r}` });
   const esAsli = env.ETHERSCAN_API_KEY ? etherscan({ kunci: env.ETHERSCAN_API_KEY, ambil, pembatas: pb.etherscan }) : null;
-  const es = klienEvm({ es: esAsli, bs: klienBlockscout({ aset, ambil, pembatas: (n) => pb[`blockscout_${n}`] }), aset });
+  pb.routescan = buatPembatas({ qps: 1.5, kuota: kh.jatah("routescan", Number(parameter.anggaran.perluas.routescan ?? 0)), nama: "routescan" });
+  const es = klienEvm({ es: esAsli, bs: klienBlockscout({ aset, ambil, pembatas: (n) => pb[`blockscout_${n}`], kunci: env.BLOCKSCOUT_API_KEY || null, pembatasRoutescan: pb.routescan }), aset });
   const tg = trongrid({ kunci: env.TRONGRID_API_KEY, ambil, pembatas: pb.trongrid });
   const bsEnt = env.BLOCKSTREAM_CLIENT_ID && env.BLOCKSTREAM_CLIENT_SECRET
     ? [{ dasar: DASAR_BLOCKSTREAM_ENT, nama: "kunci", pembatas: buatPembatas({ qps: 2, kuota: 300, nama: "blockstream_kunci" }), header: tokenBlockstream({ ambil, id: env.BLOCKSTREAM_CLIENT_ID, rahasia: env.BLOCKSTREAM_CLIENT_SECRET }) }]

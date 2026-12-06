@@ -163,7 +163,8 @@
           "simbol": "DAI",
           "kategori": "usd"
         }
-      }
+      },
+      "routescan": true
     },
     "optimism": {
       "jenis": "evm",
@@ -194,7 +195,8 @@
           "simbol": "DAI",
           "kategori": "usd"
         }
-      }
+      },
+      "routescan": true
     },
     "tron": {
       "jenis": "tron",

@@ -410,6 +410,7 @@ function gambarBandingLain() {
         ketEst = `Arus masuk lintas negara situs ini pada periode yang kira-kira sama (separuh 2023 ditambah separuh 2024): ${uang(keadaan.mata === "idr" ? est * kurs : est)}, atau ${persenKecil(est / v.nilai)} dari angka Chainalysis.`;
       }
     } else if (sr.id === "ppatk-judol") kurs = kursRata(v.periode);
+    else if (sr.id === "por-lokal") kurs = v.kurs || kursRata((v.periode.match(/20\d\d/) || [])[0]);
     const asli = sr.satuan === "USD" ? dolar(v.nilai) : sr.satuan === "IDR" ? rupiah(v.nilai) : null;
     const nilaiTampil = v.nilai == null ? (v.nilai_teks || "–")
       : sr.satuan === "orang" ? `${bilangan(v.nilai / 1e6)} juta ${/akun/.test(v.periode) ? "akun" : "orang"}`
@@ -417,11 +418,11 @@ function gambarBandingLain() {
       : (keadaan.mata === "idr" ? asli : kurs ? dolar(v.nilai / kurs) : asli);
     const dikonversi = v.nilai != null && kurs && ((sr.satuan === "USD" && keadaan.mata === "idr") || (sr.satuan === "IDR" && keadaan.mata === "usd"));
     kartu.push(el("li", {},
-      el("div", { class: "kb-kepala" }, el("span", { class: "kb-periode" }, v.periode), el("a", { href: v.url, rel: "noopener" }, sr.sumber)),
+      el("div", { class: "kb-kepala" }, el("span", { class: "kb-periode" }, v.periode), el("a", { href: v.url, rel: "noopener" }, v.sumber || sr.sumber)),
       el("b", { class: "kb-nilai" }, nilaiTampil),
-      dikonversi ? el("small", { class: "kb-asli" }, `nilai asli ${asli}, kurs rata-rata Rp${bilangan(Math.round(kurs))} per dolar`) : null,
+      dikonversi ? el("small", { class: "kb-asli" }, v.kurs ? `nilai asli ${asli}, ${v.catatan_kurs || `kurs Rp${bilangan(Math.round(kurs))} per dolar`}` : `nilai asli ${asli}, kurs rata-rata Rp${bilangan(Math.round(kurs))} per dolar`) : null,
       el("p", {}, sr.nama),
-      ketEst ? el("p", { class: "kb-banding" }, ketEst) : sr.id === "ppatk-judol" ? el("p", { class: "kb-banding" }, "Tidak bisa dibandingkan langsung dengan estimasi situs ini karena juga mencakup kripto yang dibeli di dalam negeri.") : sr.id === "ojk-konsumen" ? el("p", { class: "kb-banding" }, "Dipakai sebagai salah satu dasar asumsi residensi wallet tanpa label.") : null));
+      ketEst ? el("p", { class: "kb-banding" }, ketEst) : sr.id === "ppatk-judol" ? el("p", { class: "kb-banding" }, "Tidak bisa dibandingkan langsung dengan estimasi situs ini karena juga mencakup kripto yang dibeli di dalam negeri.") : sr.id === "ojk-konsumen" ? el("p", { class: "kb-banding" }, "Dipakai sebagai salah satu dasar asumsi residensi wallet tanpa label.") : sr.catatan ? el("p", { class: "kb-banding" }, sr.catatan) : null));
   }
   $("tabel-banding-lain").replaceChildren(...kartu);
 }

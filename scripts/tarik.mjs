@@ -70,7 +70,8 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const kunciEs = env.ETHERSCAN_API_KEY;
   const kunciTg = env.TRONGRID_API_KEY;
   const es = kunciEs ? etherscan({ kunci: kunciEs, ambil, pembatas: pb.etherscan }) : null;
-  const evm = klienEvm({ es, bs: klienBlockscout({ aset, ambil, pembatas: (n) => pb[`blockscout_${n}`] }), aset });
+  pb.routescan = buatPembatas({ qps: 1.5, kuota: kh.jatah("routescan", Number(parameter.anggaran.tarik.routescan ?? 0)), nama: "routescan" });
+  const evm = klienEvm({ es, bs: klienBlockscout({ aset, ambil, pembatas: (n) => pb[`blockscout_${n}`], kunci: env.BLOCKSCOUT_API_KEY || null, pembatasRoutescan: pb.routescan }), aset });
   const tg = trongrid({ kunci: kunciTg, ambil, pembatas: pb.trongrid });
   // Blockstream Explorer API berkunci (opsional, gratis 500.000 panggilan/bulan) ikut digilir bersama penyedia publik.
   const bsEnt = env.BLOCKSTREAM_CLIENT_ID && env.BLOCKSTREAM_CLIENT_SECRET

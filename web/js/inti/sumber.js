@@ -185,13 +185,25 @@ export function hasilEtherscan(j) {
 // paket gratis (Base, OP Mainnet) dan sebagai cadangan saat kuota Etherscan habis.
 // Perbedaan kecil: internal transaction memakai transactionHash, bukan hash.
 
-export function blockscout({ dasar, ambil = fetch, pembatas, kunci = null }) {
+//
+// Sejak 2026 host publik per chain berada di balik proteksi bot sehingga panggilan dari
+// runner GitHub sering dijawab 403. Bila BLOCKSCOUT_API_KEY tersedia, panggilan memakai
+// PRO API terpadu (https://api.blockscout.com/v2/api?chain_id=...; paket gratis 5 RPS dan
+// 100 ribu kredit per hari, kunci wajib; docs.blockscout.com/rate-limits, dibaca 6 Desember
+// 2026). Tanpa kunci, host publik tetap dicoba.
+
+export const DASAR_BLOCKSCOUT_PRO = "https://api.blockscout.com/v2/api";
+
+export function blockscout({ dasar, ambil = fetch, pembatas, kunci = null, chainid = null }) {
+  const pro = Boolean(kunci && chainid);
   const minta = async (aksi, alamat, startblock) => {
     const q = new URLSearchParams({ module: "account", action: aksi, address: alamat, startblock: String(startblock), endblock: "999999999", page: "1", offset: "10000", sort: "asc" });
+    if (pro) q.set("chain_id", String(chainid));
     if (kunci) q.set("apikey", kunci);
+    const url = pro ? `${DASAR_BLOCKSCOUT_PRO}?${q}` : `${dasar.replace(/\/$/, "")}/api?${q}`;
     let tunda = 1500;
     for (let i = 0; ; i++) {
-      const j = await panggil(ambil, `${dasar.replace(/\/$/, "")}/api?${q}`, { pembatas });
+      const j = await panggil(ambil, url, { pembatas });
       try { return hasilEtherscan(j).map((b) => (b.hash || !b.transactionHash ? b : { ...b, hash: b.transactionHash })); }
       catch (e) {
         if (!(e instanceof GalatSumber) || e.status !== "laju" || i >= 4) throw new GalatSumber(e.message.replace(/^Etherscan/, "Blockscout"), { status: e.status, dapatDiulang: e.dapatDiulang });
@@ -203,13 +215,66 @@ export function blockscout({ dasar, ambil = fetch, pembatas, kunci = null }) {
     txlist: (alamat, startblock = 0) => minta("txlist", alamat, startblock),
     internal: (alamat, startblock = 0) => minta("txlistinternal", alamat, startblock),
     tokentx: (alamat, startblock = 0) => minta("tokentx", alamat, startblock),
+    pro,
   };
 }
 
-/** Klien Blockscout untuk setiap chain EVM yang punya instans Blockscout di aset.json. */
-export function klienBlockscout({ aset, ambil = fetch, pembatas, kunci = null }) {
+// ---------------------------------------------------------------------------
+// Routescan (API kompatibel Etherscan, tanpa kunci)
+//
+// Paket gratis tanpa kunci: 2 panggilan per detik dan 10 ribu panggilan per hari
+// (routescan.io/documentation, dibaca 6 Desember 2026). Dipakai sebagai cadangan terakhir
+// untuk chain bertanda "routescan" di aset.json ketika Blockscout menolak.
+
+export function routescan({ chainid, ambil = fetch, pembatas }) {
+  const dasar = `https://api.routescan.io/v2/network/mainnet/evm/${chainid}/etherscan/api`;
+  const minta = async (aksi, alamat, startblock) => {
+    const q = new URLSearchParams({ module: "account", action: aksi, address: alamat, startblock: String(startblock), endblock: "999999999", page: "1", offset: "10000", sort: "asc" });
+    let tunda = 1500;
+    for (let i = 0; ; i++) {
+      const j = await panggil(ambil, `${dasar}?${q}`, { pembatas });
+      try { return hasilEtherscan(j).map((b) => (b.hash || !b.transactionHash ? b : { ...b, hash: b.transactionHash })); }
+      catch (e) {
+        if (!(e instanceof GalatSumber) || e.status !== "laju" || i >= 3) throw new GalatSumber(e.message.replace(/^Etherscan/, "Routescan"), { status: e.status, dapatDiulang: e.dapatDiulang });
+        await tidur(tunda); tunda *= 2;
+      }
+    }
+  };
+  return {
+    txlist: (alamat, startblock = 0) => minta("txlist", alamat, startblock),
+    internal: (alamat, startblock = 0) => minta("txlistinternal", alamat, startblock),
+    tokentx: (alamat, startblock = 0) => minta("tokentx", alamat, startblock),
+  };
+}
+
+/** Gabungkan dua klien: bila yang pertama menolak (403/429/kuota), pakai yang kedua untuk sisa jalan. */
+function denganCadangan(utama, cadangan) {
+  let alih = false;
+  const jalan = (aksi) => async (alamat, startblock = 0) => {
+    if (!alih) {
+      try { return await utama[aksi](alamat, startblock); }
+      catch (e) {
+        if (!(e instanceof GalatSumber) || ![403, 429, 401, "laju", "kuota"].includes(e.status)) throw e;
+        alih = true;
+      }
+    }
+    return cadangan[aksi](alamat, startblock);
+  };
+  return { txlist: jalan("txlist"), internal: jalan("internal"), tokentx: jalan("tokentx"), pro: utama.pro };
+}
+
+/**
+ * Klien Blockscout untuk setiap chain EVM yang punya instans Blockscout di aset.json.
+ * Dengan kunci, PRO API dipakai; chain bertanda routescan mendapat Routescan sebagai cadangan.
+ */
+export function klienBlockscout({ aset, ambil = fetch, pembatas, kunci = null, pembatasRoutescan = null }) {
   return Object.fromEntries(Object.entries(aset.rantai).filter(([, r]) => r.jenis === "evm" && r.blockscout)
-    .map(([nama, r]) => [nama, blockscout({ dasar: r.blockscout, ambil, pembatas: typeof pembatas === "function" ? pembatas(nama) : pembatas, kunci })]));
+    .map(([nama, r]) => {
+      const bs = blockscout({ dasar: r.blockscout, ambil, pembatas: typeof pembatas === "function" ? pembatas(nama) : pembatas, kunci, chainid: r.chainid });
+      if (!r.routescan) return [nama, bs];
+      const rs = routescan({ chainid: r.chainid, ambil, pembatas: typeof pembatasRoutescan === "function" ? pembatasRoutescan(nama) : pembatasRoutescan });
+      return [nama, denganCadangan(bs, rs)];
+    }));
 }
 
 /**

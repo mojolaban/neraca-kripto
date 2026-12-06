@@ -88,7 +88,7 @@
     "min_transfer_terusan": 2
   },
   "anggaran": {
-    "dasar": "Batas panggilan per jalan harian, di bawah kuota paket gratis (Etherscan 100.000/hari, TronGrid sekitar 100.000/hari). Tahap A menarik dompet entitas; tahap B menafsirkan sampel pihak lawan. Pada tahap A, wallet Bitcoin ditarik lebih dulu dengan jatah menit_bitcoin agar tidak kehabisan waktu setelah EVM dan TRON. Untuk Bitcoin, panggilan dibagi bergiliran antara mempool.space dan blockstream.info (API Esplora yang sama, kuota masing-masing). Bila keduanya habis atau tak terjangkau, penarikan beralih ke blockchain.info (paket gratis 300 panggilan/hari, dibagi tahap A 180 dan tahap B 100), lalu ke BlockCypher (paket gratis tanpa token 100 panggilan/jam). Ketiganya membaca node Bitcoin penuh, dan txid yang sudah tercatat dilewati sehingga perpindahan penyedia tidak menggandakan transfer.",
+    "dasar": "Batas panggilan per jalan harian, di bawah kuota paket gratis (Etherscan 100.000/hari, TronGrid sekitar 100.000/hari). Tahap A menarik dompet entitas; tahap B menafsirkan sampel pihak lawan. Pada tahap A, wallet Bitcoin ditarik lebih dulu dengan jatah menit_bitcoin agar tidak kehabisan waktu setelah EVM dan TRON. Untuk Bitcoin, panggilan dibagi bergiliran antara mempool.space dan blockstream.info (API Esplora yang sama, kuota masing-masing). Bila keduanya habis atau tak terjangkau, penarikan beralih ke blockchain.info (paket gratis 300 panggilan/hari, dibagi tahap A 180 dan tahap B 100), lalu ke BlockCypher (paket gratis tanpa token 100 panggilan/jam). Ketiganya membaca node Bitcoin penuh, dan txid yang sudah tercatat dilewati sehingga perpindahan penyedia tidak menggandakan transfer. Base dan OP Mainnet lewat Blockscout: PRO API bila BLOCKSCOUT_API_KEY tersedia (gratis, 5 RPS, 100 ribu kredit/hari), host publik bila tidak; bila keduanya menolak, Routescan tanpa kunci menjadi cadangan.",
     "tarik": {
       "etherscan": 40000,
       "trongrid": 40000,
@@ -99,7 +99,8 @@
       "blockcypher": 90,
       "menit": 210,
       "menit_bitcoin": 35,
-      "blockscout": 3000
+      "blockscout": 3000,
+      "routescan": 5000
     },
     "sampel": {
       "etherscan": 12000,
@@ -109,7 +110,8 @@
       "blockstream_kunci": 3000,
       "blockchain_info": 100,
       "blockcypher": 90,
-      "menit": 90
+      "menit": 90,
+      "routescan": 2500
     },
     "perluas": {
       "etherscan": 2500,
@@ -118,13 +120,15 @@
       "blockstream": 300,
       "menit": 30,
       "tronscan": 300,
-      "nansen": 120
+      "nansen": 120,
+      "routescan": 500
     },
     "batas_harian": {
-      "dasar": "Plafon pemakaian per hari UTC untuk semua tahap dan semua jalan pada hari itu, dicatat di .cache/kuota-harian.json. Diletakkan di bawah kuota paket gratis agar jalan manual pada hari yang sama tidak menghabiskan kuota: Etherscan 100.000/hari; TronGrid tidak lagi menerbitkan angka (konsol akun menunjukkan sekitar 100.000/hari); blockchain.info sekitar 300/hari.",
+      "dasar": "Plafon pemakaian per hari UTC untuk semua tahap dan semua jalan pada hari itu, dicatat di .cache/kuota-harian.json. Diletakkan di bawah kuota paket gratis agar jalan manual pada hari yang sama tidak menghabiskan kuota: Etherscan 100.000/hari; TronGrid tidak lagi menerbitkan angka (konsol akun menunjukkan sekitar 100.000/hari); blockchain.info sekitar 300/hari. Routescan tanpa kunci sekitar 10.000/hari (routescan.io/documentation, dibaca 6 Desember 2026), dipakai sebagai cadangan Base dan OP Mainnet bila Blockscout menolak.",
       "etherscan": 90000,
       "trongrid": 85000,
-      "blockchain_info": 280
+      "blockchain_info": 280,
+      "routescan": 9000
     }
   },
   "batas_pihak_per_rantai": 2000000,

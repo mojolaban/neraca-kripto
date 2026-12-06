@@ -565,6 +565,29 @@ test("EVM: Base lewat Blockscout, Etherscan dialihkan ke Blockscout saat kuota h
   assert.equal(evm.penyedia("ethereum"), "blockscout:ethereum");
 });
 
+test("EVM: Blockscout PRO API dengan kunci, Routescan sebagai cadangan saat host publik menolak", async () => {
+  const { klienBlockscout, buatPembatas } = await import("../web/js/inti/sumber.js");
+  const aset = { rantai: { optimism: { jenis: "evm", chainid: 10, sumber: "blockscout", blockscout: "https://optimism.blockscout.test", routescan: true } } };
+  const url = [];
+  const ok = (baris) => ({ ok: true, status: 200, text: async () => JSON.stringify({ status: "1", message: "OK", result: baris }) });
+  // dengan kunci: PRO API terpadu, chain_id dan apikey ikut dikirim
+  const pro = klienBlockscout({ aset, kunci: "proapi_uji", ambil: async (u) => { url.push(u); return ok([{ hash: "0xp", blockNumber: "1", from: "0x1", to: "0x2", value: "1" }]); }, pembatas: () => buatPembatas({ qps: 1000, nama: "bs" }), pembatasRoutescan: buatPembatas({ qps: 1000, nama: "rs" }) });
+  assert.equal((await pro.optimism.txlist("0x1"))[0].hash, "0xp");
+  const u0 = new URL(url[0]);
+  assert.equal(u0.hostname, "api.blockscout.com");
+  assert.equal(u0.searchParams.get("chain_id"), "10");
+  assert.equal(u0.searchParams.get("apikey"), "proapi_uji");
+  // tanpa kunci: host publik menjawab 403 terus, lalu Routescan dipakai untuk sisa jalan
+  url.length = 0;
+  const ambil = async (u) => { url.push(u); return new URL(u).hostname.endsWith("blockscout.test") ? { ok: false, status: 403, text: async () => "" } : ok([{ hash: "0xr", blockNumber: "2", from: "0x1", to: "0x2", value: "1" }]); };
+  const bs = klienBlockscout({ aset, ambil, pembatas: () => buatPembatas({ qps: 1000, nama: "bs", batasDitolak: 1 }), pembatasRoutescan: buatPembatas({ qps: 1000, nama: "rs" }) });
+  assert.equal((await bs.optimism.tokentx("0x1"))[0].hash, "0xr");
+  assert.ok(url.some((u) => u.startsWith("https://api.routescan.io/v2/network/mainnet/evm/10/etherscan/api?")));
+  const n = url.length;
+  await bs.optimism.txlist("0x1");
+  assert.equal(url.length, n + 1, "setelah beralih, host publik tidak dicoba lagi");
+});
+
 test("korelasi: Spearman tahan nilai ekstrem, perubahan menghapus tren bersama, parsial mengeluarkan pengendali", async () => {
   const { spearman, pearson, perubahanLog, parsial, korelasiSilang, ujiKesesuaian, peringkat } = await import("../web/js/inti/korelasi.js");
   assert.deepEqual(peringkat([10, 20, 20, 5]), [2, 3.5, 3.5, 1]);

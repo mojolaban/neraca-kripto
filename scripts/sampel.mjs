@@ -105,7 +105,8 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const EVM = Object.keys(aset.rantai).filter((r) => aset.rantai[r].jenis === "evm");
   for (const r of EVM.filter((x) => aset.rantai[x].blockscout)) pb[`blockscout_${r}`] = buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(ang.blockscout ?? 1500), nama: `blockscout_${r}` });
   const es = env.ETHERSCAN_API_KEY ? etherscan({ kunci: env.ETHERSCAN_API_KEY, ambil, pembatas: pb.etherscan }) : null;
-  const evm = klienEvm({ es, bs: klienBlockscout({ aset, ambil, pembatas: (n) => pb[`blockscout_${n}`] }), aset });
+  pb.routescan = buatPembatas({ qps: 1.5, kuota: kh.jatah("routescan", Number(parameter.anggaran.sampel.routescan ?? 0)), nama: "routescan" });
+  const evm = klienEvm({ es, bs: klienBlockscout({ aset, ambil, pembatas: (n) => pb[`blockscout_${n}`], kunci: env.BLOCKSCOUT_API_KEY || null, pembatasRoutescan: pb.routescan }), aset });
   const klien = {
     es: evm,
     tg: trongrid({ kunci: env.TRONGRID_API_KEY, ambil, pembatas: pb.trongrid }),

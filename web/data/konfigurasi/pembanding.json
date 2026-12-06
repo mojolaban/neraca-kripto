@@ -216,8 +216,36 @@
         {
           "periode": "Sep 2026 (akun)",
           "nilai": 23510000,
-          "catatan": "Sejak pertengahan 2026 OJK melaporkan jumlah akun konsumen, bukan jumlah orang; satu orang bisa punya akun di beberapa pedagang.",
-          "url": "https://www.bareksa.com/berita/kripto/2026-11-09/transaksi-kripto-naik-32-ojk-ungkap-2-bursa-dan-tokenisasi/amp"
+          "catatan": "Sejak pertengahan 2026 OJK melaporkan jumlah akun konsumen, bukan jumlah orang. Konferensi pers RDK 5 November 2026 menyebut 23,48 juta akun; keterangan OJK 11 November 2026 menyebut 23,51 juta untuk bulan yang sama.",
+          "url": "https://www.bareksa.com/berita/kripto/2026-11-09/transaksi-kripto-naik-32-ojk-ungkap-2-bursa-dan-tokenisasi/amp",
+          "url_lain": "https://investortrust.id/market/121681/jumlah-konsumen-kripto-tembus-23-48-juta-nilai-transaksi-naik-31-95-per-september-2026"
+        }
+      ]
+    },
+    {
+      "id": "por-lokal",
+      "nama": "Proof of Reserves exchange lokal yang diumumkan (aset nasabah di wallet publik)",
+      "satuan": "USD",
+      "sumber": "Pengumuman Indodax (data PoR CoinMarketCap) dan Tokocrypto",
+      "catatan": "Swalapor exchange, nilai ikut harga pasar. Dipakai untuk membandingkan saldo wallet berlabel yang terlihat on-chain dengan cadangan yang diumumkan, bukan sebagai dasar estimasi.",
+      "nilai": [
+        {
+          "periode": "Indodax, 6 Jan 2026",
+          "nilai": 1000000000.0,
+          "url": "https://investasi.kontan.co.id/news/proof-of-reserves-por-indodax-tembus-rp-18-triliun-sinyal-bull-market",
+          "url_lain": "https://market.bisnis.com/read/20260106/94/1942615/dana-cadangan-por-indodax-capai-rp18-triliun-bukti-exchange-kripto-transparan",
+          "sumber": "Indodax via Kontan",
+          "kurs": 18000,
+          "catatan_kurs": "setara Rp18 triliun menurut pengumuman"
+        },
+        {
+          "periode": "Tokocrypto, 1 Jan 2026",
+          "nilai": 345379785.0,
+          "url": "https://www.investortrust.id/market/91037/tokocrypto-perkuat-kepercayaan-pengguna-lewat-proof-of-reserves-por-aset-terverifikasi-tembus-rp-5-81-triliun",
+          "url_lain": "https://voi.id/en/teknologi/550534",
+          "sumber": "Tokocrypto via Investortrust",
+          "kurs": 16810,
+          "catatan_kurs": "setara Rp5,806 triliun menurut pengumuman"
         }
       ]
     }
