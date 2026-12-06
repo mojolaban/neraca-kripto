@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { uraiIsu, validasi, barisCsv, kenaliRantai } from "../web/js/inti/usulan.js";
 import { periksa } from "../scripts/usulan.mjs";
-import { kumpulkanTautan, tautanBerkata, jalankan as pantau } from "../scripts/pantau.mjs";
+import { kumpulkanTautan, tautanBerkata, cekSatu, jalankan as pantau } from "../scripts/pantau.mjs";
 
 const ISI = `### Chain
 
@@ -95,4 +95,15 @@ test("pantau: tautan dikumpulkan, rilis baru dan tautan rusak dilaporkan", async
   const b = await pantau({ ambil, konf, terbit, akar, kini: new Date("2026-12-14") });
   assert.equal(b.temuan[0].baru[0].url, "https://djp.id/sp/2");
   assert.match(readFileSync(join(akar, "laporan-pantau.md"), "utf8"), /Siaran pers pajak kripto kedua/);
+});
+
+test("pantau: 404 pada HEAD dikonfirmasi dengan GET sebelum dianggap rusak", async () => {
+  const panggil = [];
+  const ambil = (kodeHead, kodeGet) => async (url, o) => { panggil.push(o.method); if (o.method === "HEAD") { if (kodeHead === "putus") throw new TypeError("fetch failed"); return { status: kodeHead }; } return { status: kodeGet }; };
+  assert.deepEqual(await cekSatu(ambil(404, 200), "https://x.id/a"), { status: 200 });
+  assert.deepEqual(await cekSatu(ambil("putus", 200), "https://x.id/a"), { status: 200 });
+  assert.deepEqual(await cekSatu(ambil(404, 404), "https://x.id/a"), { status: 404 });
+  panggil.length = 0;
+  assert.deepEqual(await cekSatu(ambil(200, 500), "https://x.id/a"), { status: 200 });
+  assert.deepEqual(panggil, ["HEAD"]);
 });

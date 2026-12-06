@@ -72,7 +72,7 @@ Setiap jalan *Perbarui data* diakhiri `scripts/audit.mjs`, yang merangkum lapora
 |---|---|---|
 | `data.yml` | harian | Registri label (eth-labels, Etherscan, DefiLlama, Binance PoR, OFAC, darklist), harga dan kurs, riwayat wallet, sampling, neraca |
 | `tren.yml` | bulanan | Google Trends melalui SerpApi |
-| `pantau.yml` | mingguan | Pemeriksaan semua tautan rujukan dan rilis baru di siaran pers DJP dan OJK, whitelist OJK, JDIH Kemenkeu, Chainalysis, dan OECD. Temuan dilaporkan dalam satu issue berlabel `pantau`; angka model tetap diperbarui lewat pull request yang ditinjau. |
+| `pantau.yml` | mingguan | Pemeriksaan semua tautan rujukan dan rilis baru di siaran pers DJP dan OJK, whitelist OJK, JDIH Kemenkeu, Chainalysis, dan OECD. Tautan baru dinyatakan rusak bila permintaan GET juga menjawab 404 atau 410, karena sebagian situs menolak permintaan HEAD. Temuan dilaporkan dalam satu issue berlabel `pantau`; angka model tetap diperbarui lewat pull request yang ditinjau. |
 | `usulan-label.yml` | saat issue usulan dibuat atau disunting | Memeriksa usulan label wallet dari formulir situs dan membuka pull request ke `alamat-manual.csv`. Tidak pernah menggabungkan sendiri ke `main`. |
 
 Agar `usulan-label.yml` dapat membuka pull request, aktifkan *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*. Label `usulan-label`, `perlu-perbaikan`, dan `pantau` dibuat otomatis oleh `pantau.yml`; jalankan workflow itu sekali secara manual sebelum formulir dipakai.

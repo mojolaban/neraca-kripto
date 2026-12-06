@@ -39,13 +39,18 @@ export function tautanBerkata(html, dasar, kata) {
 
 const sidikTeks = (html) => bitaKeHex(sha256(new TextEncoder().encode(String(html).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim())));
 
-async function cekSatu(ambil, url) {
+// Sebagian situs (mis. crypto.com) menjawab HEAD dengan 404, 403, atau memutus koneksi, padahal GET berhasil.
+// Karena itu setiap jawaban HEAD selain 2xx/3xx dikonfirmasi dengan GET sebelum tautan dinyatakan rusak.
+export async function cekSatu(ambil, url) {
   const coba = async (metode) => {
     const k = new AbortController(); const t = setTimeout(() => k.abort(), 20000);
     try { const r = await ambil(url, { method: metode, redirect: "follow", signal: k.signal, headers: { "User-Agent": "Mozilla/5.0 (pemantau tautan neraca-kripto)" } }); return r.status; }
     finally { clearTimeout(t); }
   };
-  try { let s = await coba("HEAD"); if (s === 405 || s === 403 || s >= 500) s = await coba("GET"); return { status: s }; }
+  let s = 0;
+  try { s = await coba("HEAD"); } catch { s = 0; }
+  if (s >= 200 && s < 400) return { status: s };
+  try { return { status: await coba("GET") }; }
   catch (e) { return { status: 0, galat: e.name === "AbortError" ? "waktu habis" : e.message }; }
 }
 
