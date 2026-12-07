@@ -1,54 +1,135 @@
 {
- "dibuat": "2026-12-03T05:10:05.150Z",
+ "dibuat": "2026-12-07T09:56:33.394Z",
  "heuristik": "Pemeriksaan status HTTP tautan dan pencocokan judul tautan di halaman sumber",
  "keyakinan": "sedang",
  "tautan": {
-  "total": 38,
+  "total": 101,
   "rusak": [
    {
-    "url": "https://crypto.com/company-news/global-cryptocurrency-ownership-reaches-741-million-in-2025",
+    "url": "https://pajak.go.id/id/peraturan/pengawasan-kepatuhan-wajib-pajak",
     "status": 404,
     "asal": [
-     "data/konfigurasi/parameter.json",
      "metodologi.html"
+    ]
+   },
+   {
+    "url": "https://www.pajak.go.id/id/artikel/pmk-502025-babak-baru-pemajakan-aset-kripto",
+    "status": 404,
+    "asal": [
+     "data/konfigurasi/pajak.json"
     ]
    }
   ],
-  "tak_terverifikasi": 10
+  "tak_terverifikasi": 34
  },
  "sumber": {
   "djp-siaran-pers": {
    "status": 200,
-   "dicek": "2026-12-03T05:10:05.150Z",
+   "dicek": "2026-12-07T09:56:33.394Z",
    "sidik": "f745465c6da13273bac1527380e475767dfbc6cab7b837d26eda9bc3ce0cf999"
   },
   "ojk-siaran-pers": {
    "status": 200,
-   "dicek": "2026-12-03T05:10:05.150Z",
-   "sidik": "f002214b8d0dee0b1390990c7417ba527aa0fceeaf2b58bc9cd70b35285f9409"
+   "dicek": "2026-12-07T09:56:33.394Z",
+   "sidik": "da58d4894d9b6d36a9774e344df3125cb21d978849d272963942df9abd608543"
   },
   "ojk-whitelist": {
    "status": 200,
-   "dicek": "2026-12-03T05:10:05.150Z",
-   "sidik": "e6a1f1df5fe1ed16b4773185902bf3beb855b565fd6049e79432c0431ad185a9"
+   "dicek": "2026-12-07T09:56:33.394Z",
+   "sidik": "3216dee97cbf557ab718d44300e583d4de850342870da9944971524baee4113a"
   },
   "jdih-kemenkeu": {
    "status": 200,
-   "dicek": "2026-12-03T05:10:05.150Z",
-   "sidik": "afb958e9f04897c2595f9533fc6050fdba1dd462bcc1fc11ed2159a51076cd13"
+   "dicek": "2026-12-07T09:56:33.394Z",
+   "sidik": "cfbd34a5d4fb6dad28dafdec6797de5bec830538cffdd008bac40ed88727b7a6"
   },
   "chainalysis-blog": {
    "status": 200,
-   "dicek": "2026-12-03T05:10:05.150Z",
+   "dicek": "2026-12-07T09:56:33.394Z",
    "dikenal": [
     "https://www.chainalysis.com/reports/the-2026-geography-of-cryptocurrency-report/",
     "https://www.chainalysis.com/blog/eastern-asia-crypto-adoption-2026/",
-    "https://www.chainalysis.com/blog/central-southeast-asia-oceania-crypto-adoption-2026/"
+    "https://www.chainalysis.com/blog/central-southeast-asia-oceania-crypto-adoption-2026/",
+    "https://www.chainalysis.com/blog/2026-geography-of-crypto-report-part-1-ep-177/"
    ]
   },
   "oecd-carf": {
    "status": 403,
-   "dicek": "2026-12-03T05:10:05.150Z"
+   "dicek": "2026-12-07T09:56:33.394Z"
   }
- }
+ },
+ "kesegaran": [
+  {
+   "id": "neraca",
+   "nama": "Estimasi arus on-chain",
+   "cara": "otomatis",
+   "status": "segar",
+   "tanggal": "2026-12-07T06:30:40.454Z",
+   "umur_hari": 0
+  },
+  {
+   "id": "label",
+   "nama": "Registri label wallet",
+   "cara": "otomatis",
+   "status": "segar",
+   "tanggal": "2026-12-07T01:17:08.687Z",
+   "umur_hari": 0
+  },
+  {
+   "id": "kurs",
+   "nama": "Harga aset dan kurs rupiah",
+   "cara": "otomatis",
+   "status": "segar",
+   "tanggal": "2026-12-07T01:17:15.323Z",
+   "umur_hari": 0
+  },
+  {
+   "id": "pantau",
+   "nama": "Pemantauan sumber dan tautan",
+   "cara": "otomatis",
+   "status": "segar",
+   "tanggal": "2026-12-03T05:10:05.150Z",
+   "umur_hari": 4
+  },
+  {
+   "id": "tren",
+   "nama": "Minat pencarian Google Trends",
+   "cara": "otomatis",
+   "status": "segar",
+   "tanggal": "2026-12-05T11:07:52.718Z",
+   "umur_hari": 2
+  },
+  {
+   "id": "ojk",
+   "nama": "Nilai transaksi kripto menurut OJK",
+   "cara": "manual",
+   "status": "segar",
+   "tanggal": "2026-09-30T12:00:00.000Z",
+   "umur_hari": 68
+  },
+  {
+   "id": "penerimaan",
+   "nama": "Realisasi penerimaan pajak kripto",
+   "cara": "manual",
+   "status": "segar",
+   "tanggal": "2026-10-31T00:00:00.000Z",
+   "umur_hari": 37
+  },
+  {
+   "id": "regulasi",
+   "nama": "Dasar hukum proses bisnis",
+   "cara": "manual",
+   "status": "segar",
+   "tanggal": "2026-12-05T00:00:00.000Z",
+   "umur_hari": 2
+  },
+  {
+   "id": "entitas",
+   "nama": "Daftar exchange berizin OJK",
+   "cara": "manual",
+   "status": "segar",
+   "tanggal": "2026-12-03T00:00:00.000Z",
+   "umur_hari": 4
+  }
+ ]
 }
