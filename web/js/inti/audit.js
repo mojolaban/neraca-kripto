@@ -23,6 +23,13 @@ export const PENYEDIA = {
   blockstream_kunci: { nama: "Blockstream Esplora (berkunci)", rantai: ["Bitcoin"] },
   blockchain_info: { nama: "Blockchain.com", rantai: ["Bitcoin"] },
   blockcypher: { nama: "BlockCypher", rantai: ["Bitcoin"] },
+  blockscout_ethereum: { nama: "Blockscout (Ethereum)", rantai: ["Ethereum"] },
+  blockscout_polygon: { nama: "Blockscout (Polygon)", rantai: ["Polygon"] },
+  blockscout_arbitrum: { nama: "Blockscout (Arbitrum)", rantai: ["Arbitrum"] },
+  blockscout_base: { nama: "Blockscout (Base)", rantai: ["Base"] },
+  blockscout_optimism: { nama: "Blockscout (OP Mainnet)", rantai: ["OP Mainnet"] },
+  routescan: { nama: "Routescan (cadangan Base dan OP)", rantai: ["Base", "OP Mainnet"] },
+  nansen: { nama: "Nansen (petunjuk label, tidak diterbitkan)", rantai: [] },
   defillama: { nama: "DefiLlama (harga)", rantai: [] },
   frankfurter: { nama: "Frankfurter, ECB (kurs)", rantai: [] },
 };

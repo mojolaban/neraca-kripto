@@ -108,6 +108,13 @@
       "nama": "PMK 50/2025 mulai berlaku",
       "jenis": "pajak",
       "sumber": "https://www.pajak.go.id/id/siaran-pers/pemerintah-perkuat-pengaturan-pajak-aset-kripto"
+    },
+    {
+      "tanggal": "2026-10-29",
+      "nama": "Peretasan Binance US$6,3 miliar",
+      "jenis": "pasar",
+      "sumber": "https://aljazeera.com/economy/2026/10/30/binance-says-2-54bn-in-crypto-funds-frozen-amid-potential-security-issue",
+      "catatan": "Layanan Binance sempat berhenti, jadi arus dengan Binance akhir Oktober–awal November 2026 ikut terganggu."
     }
   ],
   "kategori_aset": {

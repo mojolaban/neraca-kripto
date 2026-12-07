@@ -210,5 +210,9 @@
       "base",
       "optimism"
     ]
+  },
+  "laju": {
+    "trongrid_qps": 4,
+    "dasar_trongrid": "Pada jalan 6 Desember 2026, 678 dari 2.971 panggilan TronGrid (23%) dijawab 429 pada 5 panggilan per detik. Dokumentasi TronGrid tidak menyebut angka QPS pasti (developers.tron.network/reference/rate-limits, dibaca 7 Desember 2026), jadi laju diturunkan ke 4 per detik untuk mengurangi panggilan yang terbuang."
   }
 }

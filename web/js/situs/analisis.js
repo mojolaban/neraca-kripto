@@ -410,7 +410,8 @@ function gambarPeriode() {
   $("daftar-peristiwa").replaceChildren(...peristiwa.map((p, i) => el("li", { class: p.jenis },
     el("b", {}, String(i + 1)),
     el("span", {}, new Date(`${p.tanggal}T00:00:00Z`).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })),
-    p.sumber ? el("a", { href: p.sumber, rel: "noopener" }, p.nama) : el("span", {}, p.nama))));
+    el("div", {}, p.sumber ? el("a", { href: p.sumber, rel: "noopener" }, p.nama) : el("span", {}, p.nama),
+      p.catatan ? el("small", { class: "catatan-peristiwa" }, p.catatan) : null))));
 
   // kartu perbandingan periode (memakai deret estimasi yang sama dengan grafik)
   const P = D.periode.periode.map((q) => {

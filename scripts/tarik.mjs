@@ -60,7 +60,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const kh = kuotaHarian(cache, parameter.anggaran.batas_harian);
   const pb = {
     etherscan: buatPembatas({ qps: Number(arg.qps || 2), kuota: kh.jatah("etherscan", Number(arg.kuota_etherscan || parameter.anggaran.tarik.etherscan)), nama: "etherscan" }),
-    trongrid: buatPembatas({ qps: Number(arg.qps || 5), kuota: kh.jatah("trongrid", Number(arg.kuota_trongrid || parameter.anggaran.tarik.trongrid)), nama: "trongrid" }),
+    trongrid: buatPembatas({ qps: Number(arg.qps || parameter.laju?.trongrid_qps || 5), kuota: kh.jatah("trongrid", Number(arg.kuota_trongrid || parameter.anggaran.tarik.trongrid)), nama: "trongrid" }),
     mempool: buatPembatas({ qps: Number(arg.qps || 0.5), kuota: Number(arg.kuota_mempool || parameter.anggaran.tarik.mempool), nama: "mempool" }),
     blockstream: buatPembatas({ qps: Number(arg.qps || 0.5), kuota: Number(arg.kuota_blockstream || parameter.anggaran.tarik.blockstream || 0), nama: "blockstream" }),
     blockcypher: buatPembatas({ qps: Number(arg.qps || 0.4), kuota: Number(arg.kuota_bcy || parameter.anggaran.tarik.blockcypher || 0), nama: "blockcypher" }),
