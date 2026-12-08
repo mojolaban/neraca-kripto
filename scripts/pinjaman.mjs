@@ -83,6 +83,12 @@ async function kasus() {
   for (const t of mentah) for (const a of [t.from, t.to]) if (entitasAlamat.get(a?.toLowerCase())?.entitas === C.peminjam.entitas) lawan.add(a.toLowerCase());
   // Pencairan dapat berangkat dari alamat Bitget lain; telusuri dari sisi alamat Bybit yang terlibat.
   for (const a of [...lawan].slice(0, 3)) mentah.push(...await ambil(a));
+  // Diagnosa di log workflow: transfer terbesar dan label lawannya.
+  for (const t of [...mentah].sort((x, y) => (BigInt(y.value) > BigInt(x.value) ? 1 : -1)).slice(0, 12)) {
+    const nm = (a) => entitasAlamat.get(a?.toLowerCase())?.nama || "tanpa-label";
+    console.log(`::notice::${new Date(Number(t.timeStamp) * 1000).toISOString()} ${Number(BigInt(t.value) / 10n ** 15n) / 1000} ETH ${t.from} (${nm(t.from)}) -> ${t.to} (${nm(t.to)}) ${t.hash || t.transactionHash}`);
+  }
+  console.log(`::notice::transfer besar ${mentah.length}; label bybit/bitget ${entitasAlamat.size}`);
   const terlihat = new Set(), transfer = [], atribusi = new Map();
   for (const t of mentah) {
     const d = entitasAlamat.get(t.from?.toLowerCase()), k = entitasAlamat.get(t.to?.toLowerCase());
