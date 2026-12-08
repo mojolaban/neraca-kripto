@@ -1,15 +1,15 @@
 kunci,nama,jenis,yurisdiksi,masuk_usd,keluar_usd
-"asing:binance","Binance","asing","GLOBAL",1223996029.90,33453777.52
-"id:reku","Reku (Rekeningku)","id","ID",0.00,5496849.90
-"protokol:jembatan","jembatan","protokol","—",0.00,1312427.24
-"protokol:phishing","phishing","protokol","—",0.00,1203645.73
-"asing:bitget","Bitget","asing","SC",0.00,817282.59
+"asing:binance","Binance","asing","GLOBAL",1242095678.92,33453778.81
+"id:reku","Reku (Rekeningku)","id","ID",0.00,5945669.48
+"protokol:phishing","phishing","protokol","—",0.00,2099548.93
+"asing:bitget","Bitget","asing","SC",0.00,1778927.59
+"protokol:jembatan","jembatan","protokol","—",0.00,1352040.55
+"asing:gate","Gate","asing","GLOBAL",830400.83,0.00
 "id:tokocrypto","Tokocrypto","id","ID",0.00,652238.80
-"asing:okx","OKX","asing","SC",322163.20,0.00
+"asing:okx","OKX","asing","SC",328010.72,0.00
 "asing:zipmex","Zipmex (grup)","asing","TH",139997.00,0.00
 "id:triv","Triv","id","ID",0.00,83732.46
 "asing:htx","HTX (Huobi)","asing","SC",42897.83,0.00
-"asing:bitfinex","Bitfinex","asing","VG",33101.11,0.00
-"asing:gate","Gate","asing","GLOBAL",30410.49,0.00
+"asing:bitfinex","Bitfinex","asing","VG",33101.11,40.54
+"asing:kucoin","KuCoin","asing","SC",261.32,0.00
 "protokol:sanksi","sanksi","protokol","—",0.00,190.03
-"asing:kucoin","KuCoin","asing","SC",156.92,0.00
