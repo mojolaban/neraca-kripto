@@ -84,12 +84,7 @@ async function kasus() {
   for (const t of mentah) for (const a of [t.from, t.to]) if (entitasAlamat.get(a?.toLowerCase())?.entitas === C.peminjam.entitas) lawan.add(a.toLowerCase());
   // Pencairan dapat berangkat dari alamat Bitget lain; telusuri dari sisi alamat Bybit yang terlibat.
   for (const a of [...lawan].slice(0, 3)) mentah.push(...await ambil(a));
-  // Diagnosa di log workflow: transfer terbesar dan label lawannya.
-  for (const t of [...mentah].sort((x, y) => (BigInt(y.value) > BigInt(x.value) ? 1 : -1)).slice(0, 12)) {
-    const nm = (a) => entitasAlamat.get(a?.toLowerCase())?.nama || "tanpa-label";
-    console.log(`::notice::${new Date(Number(t.timeStamp) * 1000).toISOString()} ${Number(BigInt(t.value) / 10n ** 15n) / 1000} ETH ${t.from} (${nm(t.from)}) -> ${t.to} (${nm(t.to)}) ${t.hash || t.transactionHash}`);
-  }
-  console.log(`::notice::transfer besar ${mentah.length}; label bybit/bitget ${entitasAlamat.size}`);
+  log(`kasus: ${mentah.length} transfer di atas ambang pada alamat yang ditelusuri`);
   const terlihat = new Set(), transfer = [], atribusi = new Map();
   for (const t of mentah) {
     const d = entitasAlamat.get(t.from?.toLowerCase()), k = entitasAlamat.get(t.to?.toLowerCase());
@@ -103,7 +98,8 @@ async function kasus() {
   transfer.sort((a, b) => a.waktu.localeCompare(b.waktu));
   log(`kasus ${C.id}: ${transfer.length} transfer antara alamat berlabel`);
   if (!transfer.length && baca(jalur, null)?.transfer?.length) { log("kasus: hasil kosong, berkas lama dipertahankan"); return; }
-  tulis(jalur, { versi: 1, dibuat: new Date().toISOString(), id: C.id, sumber: "Etherscan API V2 (txlist dan txlistinternal), disaring ke transfer antara alamat layanan berlabel", klaim: C.klaim, atribusi: [...atribusi.values()], transfer });
+  const diperiksa = { alamat_ditelusuri: 1 + (C.pemberi.alamat_lain || []).length + Math.min(3, lawan.size), transfer_di_atas_ambang: new Set(mentah.map((t) => t.hash || t.transactionHash)).size, label_dipakai: entitasAlamat.size };
+  tulis(jalur, { versi: 1, dibuat: new Date().toISOString(), id: C.id, sumber: "Etherscan API V2 (txlist dan txlistinternal), disaring ke transfer antara alamat layanan berlabel", klaim: C.klaim, diperiksa, atribusi: [...atribusi.values()], transfer });
 }
 
 for (const [nama, f] of [["bunga", bunga], ["kasus", kasus]]) {

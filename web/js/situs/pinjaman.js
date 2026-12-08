@@ -162,8 +162,17 @@ function gambarKasus() {
   butir("Pencairan", tglPanjang(k.tanggal_cair));
   butir("Jatuh tempo", tglPanjang(k.jatuh_tempo));
   const isi = $("isi-kasus");
-  if (!KASUS?.transfer?.length) {
-    isi.append(el("p", { class: "pj-kosong" }, "Transfer kasus ini belum tersedia. Datanya ditarik dari Ethereum oleh workflow situs dan akan tampil setelah penarikan berikutnya selesai."));
+  if (!KASUS) {
+    isi.append(el("p", { class: "pj-kosong" }, "Transfer kasus ini belum ditarik. Datanya diambil dari Ethereum oleh workflow situs."));
+    return;
+  }
+  if (!KASUS.transfer.length) {
+    const d = KASUS.diperiksa;
+    isi.append(el("p", { class: "pj-kosong" }, `Penarikan ${tglPanjang(KASUS.dibuat)} tidak menemukan transfer sebesar ${bilangan(C.nilai_minimum)} ${C.aset} atau lebih antara wallet berlabel Bitget dan wallet berlabel Bybit pada ${tglPanjang(C.jendela.mulai)} sampai ${tglPanjang(C.jendela.akhir)}${d ? ` (${bilangan(d.transfer_di_atas_ambang)} transfer besar pada ${d.alamat_ditelusuri} wallet Bitget yang ditelusuri, semuanya perpindahan antar-wallet Bitget sendiri)` : ""}. Registri label terbuka belum memuat wallet yang dipakai kedua exchange untuk pinjaman ini, sehingga mesin memberi indikasi di bawah.`));
+    const kosong = uji({ klaim: KASUS.klaim, atribusi: [], transfer: [], tanggal_uji: C.jendela.akhir }, K.parameter_uji);
+    const ol = el("ol", { class: "pj-indikasi" });
+    daftarIndikasi(ol, kosong.indikasi.filter((i) => i.heuristik === "pencocokan_pencairan"), "");
+    isi.append(el("h3", { class: "pj-sub" }, "Indikasi"), ol, el("p", { class: "bantu pj-kaki" }, "Hasil ini memperlihatkan batas atribusi. Pinjaman yang diumumkan terbuka pun tidak bisa diuji sebelum wallet kedua pihak dikenali. Dalam pemeriksaan, wallet itu diminta langsung kepada wajib pajak atau diperoleh dari OJK, lalu dicatat dalam register atribusi."));
     return;
   }
   const label = new Map(KASUS.atribusi.map((a) => [a.alamat, a.label || a.entitas]));
@@ -202,7 +211,7 @@ function gambarBunga() {
     el("thead", {}, el("tr", {}, ["Tahun", "Titik", "Kuartil 1", "Median", "Kuartil 3", "Terendah", "Tertinggi"].map((t, i) => el("th", { class: i ? "ka" : null }, t)))),
     el("tbody", {}, r.map((x) => el("tr", {}, el("td", { class: "nama" }, x.tahun), ...[x.n, pct(x.q1, 2), pct(x.median, 2), pct(x.q3, 2), pct(x.min, 2), pct(x.maks, 2)].map((v) => el("td", { class: "ka" }, String(v)))))));
   const kini = BUNGA.seri[utama].terkini;
-  $("kaki-bunga").replaceChildren(`Sumber: ${BUNGA.sumber}. Diperbarui ${tglPanjang(BUNGA.dibuat)}.`, kini ? ` Bunga terkini ${utama}: APR ${pct(kini.apr_pinjam, 2)}, setara APY ${pct(aprKeApy(kini.apr_pinjam), 2)} (blok ${bilangan(kini.blok)}).` : "");
+  $("kaki-bunga").replaceChildren(`Sumber: ${BUNGA.sumber}. Diperbarui ${tglPanjang(BUNGA.dibuat)}. Setiap titik adalah bunga sesaat pada awal bulan, sehingga lonjakan singkat bisa ikut terekam; median dan kuartil lebih tahan terhadap lonjakan itu.`, kini ? ` Bunga terkini ${utama}: APR ${pct(kini.apr_pinjam, 2)}, setara APY ${pct(aprKeApy(kini.apr_pinjam), 2)} (blok ${bilangan(kini.blok)}).` : "");
   const akhir = r[r.length - 1];
   return { median: akhir.median, q1: akhir.q1, q3: akhir.q3, tahun: akhir.tahun, kini: kini?.apr_pinjam ?? null, simbol: utama };
 }

@@ -2374,3 +2374,4 @@ table.pj-unsur td:first-child{min-width:0}
 .prosa .panel+h3{margin-top:34px}
 .pil-status .teks{overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media (max-width:1100px){.pj-kepala{grid-template-columns:minmax(0,1fr)}}
+.pj-kaki,.pj-indikasi p,.pj-kosong,.pj-dasar{overflow-wrap:anywhere}
