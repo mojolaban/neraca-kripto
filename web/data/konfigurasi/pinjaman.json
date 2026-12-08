@@ -85,7 +85,10 @@
   "pemberi": {
    "entitas": "bitget",
    "alamat": "0x1ab4973a48dc892cd9971ece8e01dcc7688f8f23",
-   "label": "Bitget 6"
+   "label": "Bitget 6",
+   "alamat_lain": [
+    "0x59708733fbbf64378d9293ec56b977c011a08fd2"
+   ]
   },
   "peminjam": {
    "entitas": "bybit"

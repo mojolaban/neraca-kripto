@@ -79,6 +79,7 @@ async function kasus() {
   const besar = (t) => Number(BigInt(t.value) / 10n ** 12n) / 1e6 >= C.nilai_minimum && t.isError !== "1";
   const ambil = async (alamat) => [...await semua("txlist", alamat, dari, sampai), ...await semua("internal", alamat, dari, sampai)].filter(besar);
   const mentah = await ambil(C.pemberi.alamat);
+  for (const x of C.pemberi.alamat_lain || []) mentah.push(...await ambil(x));
   const lawan = new Set();
   for (const t of mentah) for (const a of [t.from, t.to]) if (entitasAlamat.get(a?.toLowerCase())?.entitas === C.peminjam.entitas) lawan.add(a.toLowerCase());
   // Pencairan dapat berangkat dari alamat Bitget lain; telusuri dari sisi alamat Bybit yang terlibat.
