@@ -157,7 +157,29 @@ export function etherscan({ kunci, ambil = fetch, pembatas }) {
       }
     }
   };
+  // Modul selain account (block, logs). Parameter mengikuti dokumentasi Etherscan API V2
+  // (docs.etherscan.io, dibaca 8 Desember 2026): logs/getLogs mewajibkan fromBlock, toBlock,
+  // dan sedikitnya satu topic; rentang blok dijaga sempit agar jawaban tidak terpotong.
+  const umum = async (param) => {
+    const q = new URLSearchParams({ ...param, apikey: kunci });
+    let tunda = 1200;
+    for (let i = 0; ; i++) {
+      const j = await panggil(ambil, `${dasar}?${q}`, { pembatas });
+      if (j?.status === "1") return j.result;
+      if (Array.isArray(j?.result) && j.result.length === 0) return [];
+      try { hasilEtherscan(j); return j.result; }
+      catch (e) {
+        if (!(e instanceof GalatSumber) || e.status !== "laju" || i >= 5) throw e;
+        await tidur(tunda); tunda *= 2;
+      }
+    }
+  };
   return {
+    blokPadaWaktu: async (chainid, detik) => Number(await umum({ chainid: String(chainid), module: "block", action: "getblocknobytime", timestamp: String(detik), closest: "before" })),
+    logs: (chainid, { alamat, dari, sampai, topic0, topic1, batas = 5 }) => umum({
+      chainid: String(chainid), module: "logs", action: "getLogs", address: alamat, fromBlock: String(dari), toBlock: String(sampai),
+      topic0, ...(topic1 ? { topic1, topic0_1_opr: "and" } : {}), page: "1", offset: String(batas),
+    }),
     txlist: (chainid, alamat, startblock = 0) => minta(chainid, "txlist", alamat, startblock),
     internal: (chainid, alamat, startblock = 0) => minta(chainid, "txlistinternal", alamat, startblock),
     tokentx: (chainid, alamat, startblock = 0) => minta(chainid, "tokentx", alamat, startblock),

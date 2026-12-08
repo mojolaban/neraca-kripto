@@ -1,0 +1,352 @@
+{
+ "catatan": "Asumsi, ambang, tarif, dan rujukan untuk halaman Uji pinjaman afiliasi. Semua keluaran halaman itu adalah indikasi yang perlu diuji dengan dokumen wajib pajak, bukan temuan pasti. Hanya memuat data on-chain publik dan sumber terbit.",
+ "diperbarui": "2026-12-08",
+ "parameter_uji": {
+  "toleransi_hari": 5,
+  "toleransi_jumlah": 0.01,
+  "jendela_putar_balik_hari": 14,
+  "jendela_sumber_dana_hari": 3,
+  "ambang_putar_balik": 0.25,
+  "dasar": "Toleransi 5 hari dan 1% menampung selisih hari kerja dan biaya jaringan. Jendela putar balik 14 hari dipendekkan otomatis menjadi setengah tenor bila tenor pinjaman kurang dari 28 hari."
+ },
+ "parameter_agregat": {
+  "nilai_minimum_usd": 100000,
+  "nilai_minimum_bulan_usd": 25000,
+  "ambang_searah": 0.9,
+  "bulan_minimum": 6,
+  "ambang_putar_balik": 0.25,
+  "dasar": "Ambang nilai menyaring bulan yang hanya berisi transfer kecil. Arus disebut searah bila 90% atau lebih nilainya mengalir ke satu arah."
+ },
+ "pasangan": [
+  {
+   "id": "tokocrypto-binance",
+   "entitas": "tokocrypto",
+   "lawan": "asing:binance",
+   "nama_entitas": "Tokocrypto",
+   "nama_lawan": "Binance",
+   "afiliasi": true,
+   "mulai_afiliasi": "2020-05-12",
+   "dasar_afiliasi": "Binance menjadi pemegang saham pengendali Tokocrypto sejak investasi Mei 2020, lalu menaikkan kepemilikan hingga hampir 100% pada Desember 2022. Kepemilikan di atas 25% memenuhi hubungan istimewa menurut Pasal 18 ayat (4) UU PPh.",
+   "sumber": [
+    [
+     "The Block, 12 Mei 2020",
+     "https://www.theblock.co/post/64889/binance-acquires-controlling-stake-in-little-known-indonesian-crypto-exchange-tokocrypto"
+    ],
+    [
+     "CNBC Indonesia, 19 Desember 2022",
+     "https://www.cnbcindonesia.com/tech/20221219165022-37-398232/binance-caplok-tokocrypto-tunjuk-ceo-baru"
+    ]
+   ]
+  },
+  {
+   "id": "indodax-binance",
+   "entitas": "indodax",
+   "lawan": "asing:binance",
+   "nama_entitas": "Indodax",
+   "nama_lawan": "Binance",
+   "afiliasi": false,
+   "dasar_afiliasi": "Tidak ada hubungan kepemilikan yang terbit. Pasangan ini dipakai sebagai pembanding independen: arusnya mencerminkan nasabah yang memindahkan dana antar-exchange."
+  },
+  {
+   "id": "reku-binance",
+   "entitas": "reku",
+   "lawan": "asing:binance",
+   "nama_entitas": "Reku",
+   "nama_lawan": "Binance",
+   "afiliasi": false,
+   "dasar_afiliasi": "Tidak ada hubungan kepemilikan yang terbit. Pembanding independen kedua."
+  }
+ ],
+ "peristiwa_tekanan": [
+  {
+   "tanggal": "2022-05-09",
+   "nama": "runtuhnya Terra/LUNA"
+  },
+  {
+   "tanggal": "2022-11-11",
+   "nama": "kepailitan FTX"
+  },
+  {
+   "tanggal": "2025-02-21",
+   "nama": "peretasan Bybit"
+  },
+  {
+   "tanggal": "2026-10-29",
+   "nama": "peretasan Binance"
+  }
+ ],
+ "kasus": {
+  "id": "bybit-bitget-2025",
+  "judul": "Pinjaman 40.000 ETH dari Bitget kepada Bybit, Februari 2025",
+  "ringkas": "Sehari setelah diretas pada 21 Februari 2025, Bybit menerima pinjaman 40.000 ETH dari Bitget untuk melayani penarikan nasabah. Bitget menyatakan pinjaman itu tanpa bunga dan tanpa agunan, dan Bybit mengembalikannya tiga hari kemudian. Kedua pihak tidak terafiliasi.",
+  "rantai": "ethereum",
+  "chainid": 1,
+  "aset": "ETH",
+  "pemberi": {
+   "entitas": "bitget",
+   "alamat": "0x1ab4973a48dc892cd9971ece8e01dcc7688f8f23",
+   "label": "Bitget 6"
+  },
+  "peminjam": {
+   "entitas": "bybit"
+  },
+  "jendela": {
+   "mulai": "2025-02-21",
+   "akhir": "2025-02-27"
+  },
+  "nilai_minimum": 1000,
+  "klaim": {
+   "aset": "ETH",
+   "pokok": 40000,
+   "bunga_per_tahun": 0,
+   "pembayaran_per_tahun": 0,
+   "tanggal_cair": "2025-02-22",
+   "jatuh_tempo": "2025-02-25"
+  },
+  "catatan_klaim": "Tenor tidak pernah diumumkan. Tanggal pelunasan yang diumumkan kedua pihak dipakai sebagai jatuh tempo.",
+  "sumber": [
+   [
+    "Cointelegraph, 25 Februari 2025",
+    "https://cointelegraph.com/news/bybit-repays-bitget-loan-after-hack"
+   ],
+   [
+    "CryptoSlate, 25 Februari 2025",
+    "https://cryptoslate.com/bybit-swiftly-repays-40000-ethereum-loan-as-hacker-launders-250-million/"
+   ],
+   [
+    "crypto.news, 25 Februari 2025",
+    "https://crypto.news/bybit-returns-40k-eth-post-hack-loan-from-bitget/"
+   ]
+  ]
+ },
+ "bunga": {
+  "protokol": "Aave v3, pasar Ethereum Core",
+  "chainid": 1,
+  "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+  "topic_reserve_data_updated": "0x804c9b842b2748a22bb64b345453a3de7ca54a6ca45ce00d415894979e22897a",
+  "mulai": "2023-03",
+  "rentang_blok": 400,
+  "aset": [
+   {
+    "simbol": "USDT",
+    "alamat": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+   },
+   {
+    "simbol": "USDC",
+    "alamat": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+   }
+  ],
+  "catatan": "Bunga pinjaman variabel di Aave adalah harga pasar terbuka untuk pinjaman stablecoin beragunan lebih. Angka ini titik awal analisis kesebandingan, belum disesuaikan untuk agunan, tenor, dan risiko kredit peminjam.",
+  "acuan_terbit": [
+   {
+    "nama": "Aave v3 Ethereum, bunga pinjam USDT, rata-rata 30 hari",
+    "nilai": 0.0494,
+    "per": "2026-12-08",
+    "sumber": [
+     "DefiLlama",
+     "https://defillama.com/yields/pool/f981a304-bb6c-45b8-b0c5-fd2f515ad23a"
+    ]
+   },
+   {
+    "nama": "Aave v3 Ethereum, bunga pinjam USDT saat utilisasi memuncak akhir Oktober 2026",
+    "nilai": 0.077,
+    "per": "2026-10-31",
+    "sumber": [
+     "Crypto Briefing",
+     "https://cryptobriefing.com/aave-raises-usdt-borrowing-costs-kink/"
+    ]
+   }
+  ]
+ },
+ "tarif": {
+  "pph_badan": {
+   "tarif": 0.22,
+   "dasar": "Pasal 17 ayat (1) huruf b UU PPh sebagaimana diubah UU HPP"
+  },
+  "pph26_bunga": {
+   "tarif": 0.2,
+   "dasar": "Pasal 26 ayat (1) UU PPh; dapat lebih rendah menurut P3B"
+  },
+  "pph26_dividen": {
+   "tarif": 0.2,
+   "dasar": "Pasal 26 ayat (1) UU PPh; dapat lebih rendah menurut P3B"
+  },
+  "der_maksimum": {
+   "nilai": 4,
+   "dasar": "PMK 169/PMK.010/2015"
+  }
+ },
+ "ilustrasi": [
+  {
+   "id": "bunga",
+   "nama": "Bunga melebihi kewajaran",
+   "jenis": "pinjaman",
+   "pokok_usd": 20000000,
+   "bunga_dibebankan": 0.12,
+   "bunga_wajar": 0.07,
+   "porsi_kembali": 0,
+   "kurs": 16500,
+   "sorot": "selisih"
+  },
+  {
+   "id": "modal",
+   "nama": "Pinjaman didelineasi sebagai modal",
+   "jenis": "pinjaman",
+   "pokok_usd": 20000000,
+   "bunga_dibebankan": 0.12,
+   "bunga_wajar": 0.07,
+   "porsi_kembali": 0,
+   "kurs": 16500,
+   "sorot": "modal"
+  },
+  {
+   "id": "kembali",
+   "nama": "Sebagian pokok kembali ke grup",
+   "jenis": "pinjaman",
+   "pokok_usd": 20000000,
+   "bunga_dibebankan": 0.12,
+   "bunga_wajar": 0.07,
+   "porsi_kembali": 0.3,
+   "kurs": 16500,
+   "sorot": "efektif"
+  },
+  {
+   "id": "tanpa-bunga",
+   "nama": "Entitas Indonesia meminjamkan aset tanpa bunga",
+   "jenis": "tanpa_bunga",
+   "jumlah_aset": 300,
+   "harga_usd": 90000,
+   "imbal_wajar": 0.03,
+   "kurs": 16500
+  },
+  {
+   "id": "harga",
+   "nama": "Risiko harga pinjaman berdenominasi kripto",
+   "jenis": "risiko_harga",
+   "jumlah_aset": 500,
+   "harga_cair_usd": 60000,
+   "harga_lunas_usd": 90000,
+   "kurs": 16500
+  }
+ ],
+ "unsur": [
+  [
+   1,
+   "Sesuai substansi dan keadaan sebenarnya",
+   "sebagian",
+   "Aliran pokok dari wallet grup ke wallet entitas pada tanggal pencairan, dengan aset dan jumlah yang sama; aliran balik segera setelahnya",
+   "Perjanjian, Dokumen Lokal, laporan keuangan"
+  ],
+  [
+   2,
+   "Dibutuhkan oleh peminjam",
+   "sebagian",
+   "Saldo wallet entitas dan surplus proof of reserves sebelum pencairan",
+   "Neraca dan arus kas"
+  ],
+  [
+   3,
+   "Digunakan untuk mendapatkan, menagih, dan memelihara penghasilan",
+   "sebagian",
+   "Tujuan aliran setelah pencairan: wallet operasional, market maker, atau kembali ke grup",
+   "Rincian penggunaan dana"
+  ],
+  [
+   4,
+   "Memberi manfaat ekonomis bagi peminjam",
+   "tidak",
+   "Tidak ada",
+   "Laporan laba rugi per lini usaha"
+  ],
+  [
+   5,
+   "Diakui secara ekonomis dan legal oleh kreditur",
+   "tidak",
+   "Tidak ada",
+   "Laporan keuangan pemberi pinjaman, Dokumen Induk"
+  ],
+  [
+   6,
+   "Memiliki tanggal jatuh tempo",
+   "sebagian",
+   "Ada tidaknya pelunasan di sekitar tanggal jatuh tempo",
+   "Perjanjian pinjaman"
+  ],
+  [
+   7,
+   "Kewajiban membayar pokok",
+   "sebagian",
+   "Aliran pengembalian pokok ke wallet grup",
+   "Jadwal angsuran, rekening koran"
+  ],
+  [
+   8,
+   "Pembayaran pokok dan imbal hasil sesuai jadwal",
+   "penuh",
+   "Pola pembayaran berkala: ketepatan waktu, jumlah, dan sumber dananya",
+   "Jadwal angsuran, bukti potong PPh Pasal 26"
+  ],
+  [
+   9,
+   "Peminjam dapat meminjam dari kreditur independen",
+   "sebagian",
+   "Bunga pinjaman beragunan di pasar terbuka; perilaku grup ketika pasar tertekan",
+   "Laporan keuangan audit, Lampiran 11B SPT"
+  ],
+  [
+   10,
+   "Perjanjian dibuat sesuai ketentuan",
+   "tidak",
+   "Tidak ada",
+   "Akta perjanjian"
+  ],
+  [
+   11,
+   "Ada akibat hukum bila gagal bayar",
+   "sebagian",
+   "Ada tidaknya penyitaan agunan atau aliran penagihan setelah keterlambatan",
+   "Korespondensi, akta"
+  ],
+  [
+   12,
+   "Kreditur memiliki hak tagih seperti kreditur independen",
+   "sebagian",
+   "Sikap grup ketika peminjam gagal bayar: menagih, menunda, atau justru menambah dana",
+   "Notulen, korespondensi"
+  ]
+ ],
+ "tangga_bukti": [
+  [
+   "Petunjuk",
+   "Menentukan prioritas sasaran",
+   "Sumber dan waktu pengambilan dicatat"
+  ],
+  [
+   "Data penguji",
+   "Dasar permintaan penjelasan, permintaan Data Elektronik, dan pertanyaan dalam Pembahasan Temuan Sementara",
+   "Atribusi terkonfirmasi atau mungkin; hash transaksi dan nomor blok tercatat; hasil dapat diulang"
+  ],
+  [
+   "Alat bukti",
+   "Mendukung koreksi di Pengadilan Pajak",
+   "Memenuhi Pasal 6 UU ITE, dikuatkan dokumen atau keterangan pihak lain, dan dapat dijelaskan oleh ahli"
+  ]
+ ],
+ "tingkat_atribusi": [
+  [
+   "Terkonfirmasi",
+   "Alamat diakui wajib pajak, tercantum dalam dokumen resmi, atau diumumkan sendiri oleh entitas (misalnya dalam proof of reserves).",
+   "Dipakai dalam uji"
+  ],
+  [
+   "Mungkin",
+   "Alamat berlabel publik dari sedikitnya dua sumber independen, atau satu sumber ditambah pola transaksi yang konsisten.",
+   "Dipakai dalam uji, dengan catatan"
+  ],
+  [
+   "Dugaan",
+   "Alamat hasil heuristik pengelompokan atau satu sumber saja.",
+   "Tidak dipakai dalam uji; hanya petunjuk"
+  ]
+ ]
+}

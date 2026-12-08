@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uji pinjaman afiliasi · Rasi</title>
+<meta name="description" content="Menguji pinjaman afiliasi berbentuk aset kripto dengan data on-chain publik: arus nyata antar-exchange, kasus pinjaman yang terbit, bunga pasar terbuka, matriks keterujian Pasal 13 ayat (4) PMK 172/2023, dan hitungan indikasi potensi koreksi.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="author" content="Yayan Puji R.">
+<meta name="theme-color" content="#0B1B2E">
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<main id="isi">
+  <section class="pahlawan kecil" aria-labelledby="judul">
+    <div class="wadah">
+      <nav class="remah muncul" aria-label="Breadcrumb"><a href="./">Ringkasan</a><span aria-hidden="true">/</span><span>Uji pinjaman afiliasi</span></nav>
+      <h1 id="judul"><span class="baris"><span style="--i:0">Dokumen mencatat janji,</span></span> <span class="baris"><span style="--i:1">blockchain mencatat perilaku</span></span></h1>
+      <p class="lead muncul" style="--i:1">Pinjaman dari grup di luar negeri kepada exchange di Indonesia bisa berbentuk stablecoin atau kripto lain, dan jejaknya tercatat di blockchain publik. Halaman ini memakai jejak itu untuk menguji apakah sebuah pinjaman afiliasi berperilaku seperti utang, berapa bunga yang wajar, dan seberapa besar indikasi koreksi pajaknya.</p>
+      <div class="meta-hal muncul" style="--i:2"><span data-ikon="jaringan">Arus nyata antar-exchange</span><span data-ikon="cocok">Uji klaim pinjaman</span><span data-ikon="grafik">Bunga pasar terbuka</span><span data-ikon="timbang">Indikasi potensi koreksi</span></div>
+    </div>
+  </section>
+  <div class="wadah">
+  <div class="dua-kol">
+    <nav class="daftar-isi" aria-label="Isi halaman">
+      <p class="judul-di">Di halaman ini</p>
+      <ol>
+        <li><a href="#gagasan">Mengapa pinjaman afiliasi</a></li>
+        <li><a href="#aliran">Arus nyata antar-exchange</a></li>
+        <li><a href="#kasus">Uji pada pinjaman yang terbit</a></li>
+        <li><a href="#bunga">Bunga pasar terbuka</a></li>
+        <li><a href="#keterujian">Dua belas unsur yang diuji</a></li>
+        <li><a href="#hitung">Indikasi potensi koreksi</a></li>
+        <li><a href="#uji">Uji berkas sendiri</a></li>
+        <li><a href="#bukti">Dari petunjuk ke alat bukti</a></li>
+        <li><a href="#batas">Batas pemakaian</a></li>
+      </ol>
+      <div class="kemajuan-baca" aria-hidden="true"><i id="kemajuan-baca"></i></div>
+    </nav>
+
+    <div class="prosa lebar">
+      <section id="gagasan">
+        <h2>Mengapa pinjaman afiliasi</h2>
+        <p>Sebagian exchange berizin di Indonesia dimiliki grup di luar negeri. Ketika induk meminjamkan dana kepada anak usahanya, bunga yang dibayar mengurangi laba kena pajak di Indonesia. Pasal 13 ayat (4) PMK 172/2023 mensyaratkan pinjaman semacam itu benar-benar ada, dibutuhkan, dan berperilaku seperti pinjaman antara pihak yang independen. Pemeriksa biasanya menguji syarat ini dari perjanjian dan rekening koran.</p>
+        <p>Pinjaman berbentuk aset kripto tidak lewat rekening bank, sehingga rekening koran tidak mencatatnya. Sebagai gantinya, setiap perpindahan antar-wallet tercatat permanen di blockchain publik. Tanggal pencairan, jumlah, pembayaran bunga, dan pelunasan bisa dicocokkan satu per satu dengan isi perjanjian, tanpa meminta data kepada siapa pun.</p>
+        <div class="kisi-angka" id="angka-gagasan">
+          <div class="kartu-angka"><div class="nama">Arus terpantau exchange lokal dengan Binance</div><div class="nilai" data-k="arus">–</div><div class="sub" data-k="arus-sub"></div></div>
+          <div class="kartu-angka"><div class="nama">Bunga pinjam USDT di Aave v3</div><div class="nilai" data-k="bunga">–</div><div class="sub" data-k="bunga-sub"></div></div>
+          <div class="kartu-angka"><div class="nama">Unsur Pasal 13 ayat (4) yang punya jejak on-chain</div><div class="nilai" data-k="unsur">–</div><div class="sub" data-k="unsur-sub"></div></div>
+        </div>
+      </section>
+
+      <section id="aliran">
+        <h2>Arus nyata antar-exchange</h2>
+        <p>Grafik ini memakai data yang sama dengan halaman Analisis: transfer on-chain antara wallet berlabel milik exchange lokal dan wallet berlabel milik exchange luar negeri, dijumlahkan per bulan. Pasangan yang terafiliasi disandingkan dengan dua pasangan independen sebagai pembanding, karena pola arus nasabah biasa terlihat pada ketiganya.</p>
+        <div class="panel isi">
+          <div class="pj-kepala">
+            <div class="kolom-kendali">
+              <span class="label-kendali" id="lbl-pasangan">Pasangan</span>
+              <div class="segmen lensa" role="group" aria-labelledby="lbl-pasangan" id="seg-pasangan"></div>
+            </div>
+            <p class="pj-dasar" id="dasar-pasangan"></p>
+          </div>
+          <div class="pj-ringkas" id="ringkas-pasangan" aria-live="polite"></div>
+          <div class="legenda"><span><i style="background:var(--masuk)"></i>Diterima exchange lokal</span><span><i style="background:var(--keluar)"></i>Dikirim exchange lokal</span><span class="kanan" id="skala-aliran"></span></div>
+          <div class="grafik" id="grafik-aliran"></div>
+          <h3 class="pj-sub">Indikasi dari pola bulanan</h3>
+          <ol class="pj-indikasi" id="indikasi-aliran"></ol>
+        </div>
+        <div class="sorotan waspada"><p>Angka bulanan tidak bisa memisahkan dana nasabah dari dana perusahaan. Nasabah yang memindahkan kripto dari Binance ke exchange lokal ikut terhitung. Karena itu indikasi di bagian ini paling tinggi berkeyakinan sedang, dan gunanya memilih pasangan mana yang layak diuji lebih dalam dengan data per transaksi.</p></div>
+      </section>
+
+      <section id="kasus">
+        <h2>Uji pada pinjaman yang terbit</h2>
+        <p id="ringkas-kasus"></p>
+        <p>Karena kedua pihak mengumumkan pinjaman ini dan wallet keduanya berlabel publik, kasus ini bisa dipakai untuk memeriksa apakah mesin uji bekerja pada data nyata. Klaim yang diuji diambil dari pernyataan terbuka kedua exchange, sedangkan transfernya ditarik dari Ethereum.</p>
+        <div class="panel isi" id="panel-kasus">
+          <dl class="pj-klaim" id="klaim-kasus"></dl>
+          <div id="isi-kasus"></div>
+        </div>
+        <p>Ada pelajaran pajak dari kasus ini. Pinjaman tanpa bunga dan tanpa agunan ternyata terjadi antara pihak yang independen, tetapi dalam keadaan darurat, bertenor tiga hari, dan diumumkan terbuka. Wajib pajak yang memakai kasus seperti ini sebagai pembanding untuk pinjaman afiliasi tanpa bunga perlu menunjukkan bahwa keadaan dan tenornya sebanding.</p>
+      </section>
+
+      <section id="bunga">
+        <h2>Bunga pasar terbuka</h2>
+        <p>Untuk menilai wajar tidaknya bunga pinjaman afiliasi, pemeriksa memerlukan pembanding. Protokol pinjam-meminjam seperti Aave menerbitkan bunganya di blockchain setiap kali ada transaksi, sehingga tersedia deret harga pasar terbuka untuk pinjaman stablecoin. Grafik di bawah mengambil satu titik per awal bulan langsung dari log kontrak Aave v3 di Ethereum.</p>
+        <div class="panel isi">
+          <div class="legenda" id="legenda-bunga"></div>
+          <div class="grafik" id="grafik-bunga"></div>
+          <div class="gulir"><table class="data" id="tabel-bunga"></table></div>
+          <p class="bantu pj-kaki" id="kaki-bunga"></p>
+        </div>
+        <p id="catatan-bunga"></p>
+      </section>
+
+      <section id="keterujian">
+        <h2>Dua belas unsur yang diuji</h2>
+        <p>Pasal 13 ayat (4) PMK 172/2023 memuat empat syarat dan delapan karakteristik pinjaman. Tabel berikut menunjukkan unsur mana yang meninggalkan jejak di blockchain publik, dan dokumen apa yang menjadi pasangannya. Klasifikasi ini berlaku bila aset berpindah antar-wallet yang berbeda pengelola dan wallet kedua pihak sudah dikenali.</p>
+        <div class="gulir"><table class="data pj-unsur" id="tabel-unsur"></table></div>
+        <p id="simpul-unsur"></p>
+      </section>
+
+      <section id="hitung">
+        <h2>Indikasi potensi koreksi</h2>
+        <p>Kalkulator ini menghitung akibat pajak setahun dari satu pinjaman afiliasi menurut tiga cara pandang: bunga diturunkan ke tingkat wajar, pinjaman hanya diakui sebesar dana yang benar-benar tinggal di entitas, atau pinjaman didelineasi sebagai modal. Isian awal bisa diganti dengan salah satu ilustrasi.</p>
+        <div class="panel isi">
+          <div class="kolom-kendali">
+            <span class="label-kendali" id="lbl-ilustrasi">Ilustrasi</span>
+            <div class="segmen lensa kecil" role="group" aria-labelledby="lbl-ilustrasi" id="seg-ilustrasi"></div>
+          </div>
+          <form class="pj-form" id="form-hitung" novalidate></form>
+          <div class="pj-hasil" id="hasil-hitung" aria-live="polite"></div>
+          <p class="bantu pj-kaki" id="kaki-hitung"></p>
+        </div>
+        <div class="rumus" tabindex="0">Beban bunga      = pokok × bunga dibebankan × kurs
+Selisih bunga    = pokok × (bunga dibebankan − bunga wajar) × kurs
+Dana yang tinggal = pokok × (1 − porsi yang kembali ke grup)
+Koreksi efektif  = beban bunga − dana yang tinggal × bunga wajar × kurs
+Koreksi modal    = beban bunga
+PPh Badan        = koreksi × tarif PPh Badan</div>
+      </section>
+
+      <section id="uji">
+        <h2>Uji berkas sendiri</h2>
+        <p>Mesin yang sama bisa dijalankan pada berkas Anda. Berkas berisi klaim pinjaman, daftar wallet kedua pihak beserta tingkat atribusinya, dan daftar transfer. Semua hitungan berjalan di peramban ini; berkas tidak dikirim ke mana pun.</p>
+        <div class="panel isi">
+          <div class="pj-tombol">
+            <label class="tombol kedua kecil"><input type="file" id="berkas-uji" accept="application/json,.json" hidden>Pilih berkas JSON</label>
+            <button class="tombol kedua kecil" type="button" id="muat-sintetis">Muat contoh sintetis</button>
+            <a class="tombol-teks" href="data/konfigurasi/pinjaman-contoh.json" download>Unduh format berkas</a>
+          </div>
+          <p class="bantu" id="kabar-uji">Belum ada berkas. Contoh sintetis berisi alamat dan angka buatan untuk memperlihatkan semua jenis indikasi.</p>
+          <div id="hasil-uji"></div>
+        </div>
+        <h3>Tingkat atribusi wallet</h3>
+        <p>Mesin hanya memakai wallet yang atribusinya terkonfirmasi atau mungkin. Wallet berstatus dugaan diabaikan agar indikasi tidak bertumpu pada tebakan.</p>
+        <div class="gulir"><table class="data" id="tabel-atribusi"></table></div>
+      </section>
+
+      <section id="bukti">
+        <h2>Dari petunjuk ke alat bukti</h2>
+        <p>Data on-chain tidak punya satu kedudukan dalam pemeriksaan. Kekuatannya naik seiring syarat yang dipenuhi.</p>
+        <div class="gulir"><table class="data" id="tabel-bukti"></table></div>
+      </section>
+
+      <section id="batas">
+        <h2>Batas pemakaian</h2>
+        <ul>
+          <li>Halaman ini hanya melihat aset yang berpindah antar-wallet. Pinjaman yang dicatat di dalam satu kustodian, misalnya saldo di akun exchange induk, tidak meninggalkan jejak on-chain.</li>
+          <li>Label wallet berasal dari sumber terbuka dan bisa keliru atau tidak lengkap. Cakupan label untuk tiap exchange lokal tercantum di halaman <a href="audit.html">Audit data</a>.</li>
+          <li>Bunga Aave adalah bunga pinjaman beragunan lebih dengan tenor terbuka. Pinjaman afiliasi tanpa agunan dengan tenor tetap memerlukan penyesuaian kesebandingan.</li>
+          <li>Seluruh keluaran adalah indikasi untuk diuji dengan dokumen wajib pajak. Tidak ada data wajib pajak di situs ini.</li>
+        </ul>
+      </section>
+
+      <aside class="tautan-rujukan">
+        <p>Cara hitung, sumber data, dan rujukan bagian ini dijelaskan di Metodologi.</p>
+        <a class="tombol kedua kecil" href="metodologi.html#pinjaman">Lihat metodologi</a>
+      </aside>
+    </div>
+  </div>
+  </div>
+</main>
+<script type="module" src="js/situs/pinjaman.js"></script>
+</body>
+</html>

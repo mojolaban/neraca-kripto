@@ -20,6 +20,8 @@ Halaman **Analisis** (`web/analisis.html`) menghitung di browser dari `data/arus
 
 Halaman **Potensi pajak** (`web/pajak.html`) memuat ketentuan pajak kripto per periode, realisasi penerimaan DJP dan tarif efektifnya, simulasi potensi pajak atas transaksi di platform luar negeri (triangulasi jalur on-chain dua arah dan pangsa platform; tarif dan asumsi di `konfigurasi/pajak.json`), panel potensi yang masih terbuka menurut daluwarsa penetapan, pemadanan data on-chain dan off-chain (CARF, travel rule), peta jalur uang, teknik pengaburan jejak, skenario proses bisnis DJP (`konfigurasi/proses-bisnis.json`), dan katalog teknik deanonimisasi. Label Nansen hanya dipakai sebagai petunjuk pribadi di cache kerja dan tidak diterbitkan. Halaman **Panduan** (`web/panduan.html`) adalah pengantar konsep kripto bagi pembaca awam dan kaitannya dengan bidang lain.
 
+Halaman **Uji pinjaman afiliasi** (`web/pinjaman.html`) menguji pinjaman afiliasi berbentuk aset kripto terhadap unsur Pasal 13 ayat (4) PMK 172/2023: arus bulanan antara exchange lokal dan grupnya dari `data/arus.json`, mesin uji klaim pinjaman (`web/js/inti/pinjaman.js`) yang dijalankan pada pinjaman Bitget kepada Bybit Februari 2025 dan pada berkas pengguna, bunga pinjam Aave v3 dari log on-chain sebagai pembanding, serta kalkulator indikasi potensi koreksi. Asumsi di `konfigurasi/pinjaman.json`; data ditarik `scripts/pinjaman.mjs`.
+
 Chain: Ethereum, Polygon, Arbitrum (Etherscan API V2 paket gratis), Base dan OP Mainnet (Blockscout PRO API bila secret `BLOCKSCOUT_API_KEY` ada, instans publik bila tidak, lalu Routescan tanpa kunci sebagai cadangan; Blockscout juga cadangan saat kuota Etherscan habis), TRON (TronGrid), Bitcoin (mempool.space, cadangan blockstream.info). Harga: DefiLlama. Kurs: Frankfurter (ECB). Label dan OSINT: adapter DefiLlama, eth-labels, etherscan-labels, Binance PoR, daftar sanksi OFAC SDN (0xB10C), dan MyEtherWallet darklist.
 
 ## Menyiapkan
@@ -72,6 +74,7 @@ Setiap jalan *Perbarui data* diakhiri `scripts/audit.mjs`, yang merangkum lapora
 |---|---|---|
 | `data.yml` | harian | Registri label (eth-labels, Etherscan, DefiLlama, Binance PoR, OFAC, darklist), harga dan kurs, riwayat wallet, sampling, neraca |
 | `tren.yml` | bulanan | Google Trends melalui SerpApi |
+| `pinjaman.yml` | mingguan dan saat konfigurasinya berubah | Bunga pinjam Aave v3 per awal bulan dan transfer kasus pinjaman yang terbit, lewat Etherscan API V2 (`ETHERSCAN_API_KEY`) |
 | `pantau.yml` | mingguan | Pemeriksaan semua tautan rujukan dan rilis baru di siaran pers DJP dan OJK, whitelist OJK, JDIH Kemenkeu, Chainalysis, dan OECD. Tautan baru dinyatakan rusak bila permintaan GET juga menjawab 404 atau 410, karena sebagian situs menolak permintaan HEAD. Temuan dilaporkan dalam satu issue berlabel `pantau`; angka model tetap diperbarui lewat pull request yang ditinjau. |
 | `usulan-label.yml` | saat issue usulan dibuat atau disunting | Memeriksa usulan label wallet dari formulir situs dan membuka pull request ke `alamat-manual.csv`. Tidak pernah menggabungkan sendiri ke `main`. |
 

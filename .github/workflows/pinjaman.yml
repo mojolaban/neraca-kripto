@@ -1,0 +1,48 @@
+name: Perbarui data pinjaman
+
+on:
+  schedule:
+    - cron: "41 20 * * 0" # Senin 03.41 WIB
+  push:
+    branches: [main]
+    paths: ["scripts/pinjaman.mjs", "web/data/konfigurasi/pinjaman.json", ".github/workflows/pinjaman.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: perbarui-pinjaman
+  cancel-in-progress: false
+
+jobs:
+  pinjaman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tarik bunga acuan dan kasus publik
+        env:
+          ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
+        run: node scripts/pinjaman.mjs
+      - name: Terbitkan data
+        if: always() && !cancelled()
+        run: |
+          git config user.name "neraca-kripto-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/data/pinjaman || true
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan data."
+          else
+            git commit -m "Perbarui data pinjaman $(date -u +%Y-%m-%d)"
+            ok=
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin main && git push; then ok=1; break; fi
+              git rebase --abort 2>/dev/null || true
+              sleep 10
+            done
+            [ -n "$ok" ] || { echo "::error::Data gagal didorong setelah 3 percobaan."; exit 1; }
+          fi

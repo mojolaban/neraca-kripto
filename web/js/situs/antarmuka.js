@@ -1,5 +1,5 @@
 // Kerangka antarmuka bersama: kepala, laci seluler, kaki, efek, dan status jalan data.
-// Dipanggil sekali per halaman: pasang({ halaman: "ringkasan" | "analisis" | "pajak" | "panduan" | "metodologi" | "jelajah" }).
+// Dipanggil sekali per halaman: pasang({ halaman: "ringkasan" | "analisis" | "pajak" | "pinjaman" | "panduan" | "metodologi" | "jelajah" }).
 import { el } from "./umum.js";
 
 export const REPO = (() => {
@@ -90,6 +90,7 @@ const MENU = [
   ["ringkasan", "./", "Ringkasan"],
   ["analisis", "analisis.html", "Analisis"],
   ["pajak", "pajak.html", "Pajak"],
+  ["pinjaman", "pinjaman.html", "Afiliasi"],
   ["panduan", "panduan.html", "Panduan"],
   ["metodologi", "metodologi.html", "Metodologi"],
   ["jelajah", "jelajah.html", "Cek Wallet"],
@@ -136,7 +137,7 @@ function kaki() {
       el("div", { class: "kisi-kaki" },
         el("div", {}, el("a", { class: "merek", href: "./", "aria-label": "Rasi, beranda" }, lambang(), tandaKata()),
           el("p", {}, "Alat kajian open-source untuk mendukung analisis Direktorat Jenderal Pajak. Situs ini bukan publikasi resmi pemerintah. Semua datanya berasal dari blockchain publik dan sumber terbuka, tanpa data wajib pajak.")),
-        kol("Situs", [["Ringkasan", "./"], ["Analisis", "analisis.html"], ["Potensi pajak", "pajak.html"], ["Panduan dasar", "panduan.html"], ["Metodologi", "metodologi.html"], ["Cek Wallet", "jelajah.html"]]),
+        kol("Situs", [["Ringkasan", "./"], ["Analisis", "analisis.html"], ["Potensi pajak", "pajak.html"], ["Uji pinjaman afiliasi", "pinjaman.html"], ["Panduan dasar", "panduan.html"], ["Metodologi", "metodologi.html"], ["Cek Wallet", "jelajah.html"]]),
         kol("Data", [["Katalog data terbuka", "data.html"], ["Audit pembaruan data", "audit.html"], ["Semua unduhan", "./#data"], ["neraca.json", "data/neraca.json"], ["Estimasi tahunan (CSV)", "data/unduh/neraca-tahunan.csv"], ["Arus bulanan (arus.json)", "data/arus.json"], ["Registri label", "data/label/alamat.json"]]),
         kol("Proyek", [["Source code", GITHUB], ["Jadwal pembaruan", "metodologi.html#pembaruan"], ["Status workflow", `${GITHUB}/actions`], ["Usulkan label wallet", "./#usul-label"], ["Lisensi MIT", `${GITHUB}/blob/main/LICENSE`]])),
       el("div", { class: "bawah-kaki" },

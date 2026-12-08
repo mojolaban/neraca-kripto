@@ -1,0 +1,96 @@
+{
+ "catatan": "Berkas sintetis untuk tes. Alamat, hash, dan angka dibuat, bukan data nyata.",
+ "klaim": {
+  "aset": "USDT",
+  "pokok": 20000000,
+  "bunga_per_tahun": 0.12,
+  "pembayaran_per_tahun": 4,
+  "tanggal_cair": "2024-01-10",
+  "jatuh_tempo": "2025-01-10"
+ },
+ "atribusi": [
+  {
+   "alamat": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+   "peran": "peminjam",
+   "tingkat": "terkonfirmasi"
+  },
+  {
+   "alamat": "0xB2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2",
+   "peran": "pemberi",
+   "tingkat": "mungkin"
+  },
+  {
+   "alamat": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+   "peran": "pemberi",
+   "tingkat": "dugaan"
+  }
+ ],
+ "peristiwa_pasar": [],
+ "tanggal_uji": "2025-03-01",
+ "transfer": [
+  {
+   "tx": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "waktu": "2024-01-10 03:00",
+   "dari": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+   "ke": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+   "aset": "USDT",
+   "jumlah": 20000000
+  },
+  {
+   "tx": "0x0000000000000000000000000000000000000000000000000000000000000002",
+   "waktu": "2024-01-14 05:00",
+   "dari": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+   "ke": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+   "aset": "USDT",
+   "jumlah": 6000000
+  },
+  {
+   "tx": "0x0000000000000000000000000000000000000000000000000000000000000003",
+   "waktu": "2024-04-11 02:00",
+   "dari": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+   "ke": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+   "aset": "USDT",
+   "jumlah": 600000
+  },
+  {
+   "tx": "0x0000000000000000000000000000000000000000000000000000000000000004",
+   "waktu": "2024-07-10 02:00",
+   "dari": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+   "ke": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+   "aset": "USDT",
+   "jumlah": 600000
+  },
+  {
+   "tx": "0x0000000000000000000000000000000000000000000000000000000000000005",
+   "waktu": "2024-10-28 02:00",
+   "dari": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+   "ke": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+   "aset": "USDT",
+   "jumlah": 650000
+  },
+  {
+   "tx": "0x0000000000000000000000000000000000000000000000000000000000000006",
+   "waktu": "2024-10-30 02:00",
+   "dari": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+   "ke": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+   "aset": "USDT",
+   "jumlah": 600000
+  },
+  {
+   "tx": "0x0000000000000000000000000000000000000000000000000000000000000007",
+   "waktu": "2025-02-20 02:00",
+   "dari": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+   "ke": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+   "aset": "USDT",
+   "jumlah": 3000000
+  },
+  {
+   "tx": "0x0000000000000000000000000000000000000000000000000000000000000008",
+   "waktu": "2024-03-01 02:00",
+   "dari": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+   "ke": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+   "aset": "USDT",
+   "jumlah": 999
+  }
+ ]
+}

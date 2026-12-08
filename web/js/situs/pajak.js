@@ -64,6 +64,8 @@ function batang(wadah, data, { warna, aria, judulTip, namaNilai }) {
 function gambarKonteks() {
   const P = K.penerimaan.kumulatif;
   document.querySelector('[data-k="kumulatif"]').textContent = rupiahRinci(P.total);
+  const nm = document.querySelector('[data-k="kumulatif-nama"]');
+  if (nm && P.sampai) nm.textContent = `Penerimaan pajak kripto sampai ${new Date(P.sampai).toLocaleDateString("id-ID", { month: "long", year: "numeric" })}`;
   document.querySelector('[data-k="kumulatif-sub"]').textContent = `terdiri atas PPh Pasal 22 ${rupiahRinci(P.pph22)} dan PPN ${rupiahRinci(P.ppn_dn)}`;
 }
 
