@@ -6,10 +6,30 @@ import { el, dolar, bilangan, ambilJson, yakin, tanggal as tglPanjang } from "./
 import { aturData, $, pct, rp, pendek, grafikAliran, gambarKasus, gambarBunga, gambarTabelTetap, pasangHitung, pasangUji, hitungPasangan, NAMA_H } from "./alat-uji.js";
 import { aliranPasangan, rentangBunga } from "../inti/pinjaman.js";
 import { ringkasEntitas, ketergantungan, paparan, cakupanKustodi, kisaranPph22, imbalTitipan, buatIndikasi, usd } from "../inti/tindak.js";
+import { potensiKoreksi, hashBukti } from "../inti/pinjaman.js";
+import { angka, daftarAngka, rpS, pctS, ujiPph22, ujiPpnKomisi, ujiOmzet, ujiPeretasan, ujiJasaAfiliasi, ujiDer, ujiTnmm, ujiBiayaPlus, ujiBagiLaba, ujiBursaAfiliasi, ujiNasional } from "../inti/uji-pajak.js";
 
 const tenang = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const NAMA_HEURISTIK = { ...NAMA_H, aset_di_kustodi_grup: "Aset di kustodi grup", sumber_likuiditas_luar_negeri: "Sumber likuiditas luar negeri", paparan_alamat_berisiko: "Paparan alamat berisiko", ekualisasi_pph22: "Ekualisasi PPh Pasal 22", kerugian_luar_biasa: "Kerugian luar biasa" };
+const NAMA_HEURISTIK = { ...NAMA_H, biaya_bursa_terafiliasi: "Biaya bursa kepada bursa terafiliasi", ekualisasi_ppn_komisi: "Ekualisasi PPN atas komisi", ekualisasi_omzet: "Ekualisasi peredaran usaha", imbalan_afiliasi_luar_negeri: "Imbalan kepada afiliasi luar negeri", perbandingan_utang_modal: "Perbandingan utang dan modal", laba_bersih_transaksional: "Laba bersih transaksional", biaya_plus: "Biaya-plus", pembagian_laba: "Pembagian laba", ekualisasi_nasional: "Ekualisasi nasional", perbandingan_harga: "Perbandingan harga", aset_di_kustodi_grup: "Aset di kustodi grup", sumber_likuiditas_luar_negeri: "Sumber likuiditas luar negeri", paparan_alamat_berisiko: "Paparan alamat berisiko", ekualisasi_pph22: "Ekualisasi PPh Pasal 22", kerugian_luar_biasa: "Kerugian luar biasa" };
 let T, P, ARUS, BUNGA, KURS, olahan = new Map(), aktif = null;
+// Isian data internal hanya hidup di tab ini (sessionStorage) dan tidak dikirim ke mana pun.
+const KUNCI_ISIAN = "rasi-tl-isian";
+let ISIAN = (() => { try { return JSON.parse(sessionStorage.getItem(KUNCI_ISIAN)) || {}; } catch { return {}; } })();
+const simpanIsian = () => { try { sessionStorage.setItem(KUNCI_ISIAN, JSON.stringify(ISIAN)); } catch { /* abaikan */ } };
+const butirIsian = (k) => T.isian.filter((g) => !g.kasus || g.kasus.includes(k.id)).map((g) => ({ ...g, butir: g.butir.filter((b) => !b.kasus || b.kasus.includes(k.id)) }));
+const SATUAN = { rp: "Rp miliar", usd: "US$ juta", persen: "%", daftar: "%", teks: "" };
+/** Isian mentah (teks) menjadi angka dalam satuan dasar: rupiah, dolar, pecahan. */
+function nilaiIsian(k) {
+  const mentah = ISIAN[k.id] || {}, o = {};
+  for (const g of butirIsian(k)) for (const b of g.butir) {
+    const t = mentah[b.k];
+    if (t == null || String(t).trim() === "") continue;
+    if (b.jenis === "teks") o[b.k] = String(t).trim();
+    else if (b.jenis === "daftar") { const d = daftarAngka(t).map((x) => x / 100); if (d.length) o[b.k] = d; }
+    else { const n = angka(t); if (n != null) o[b.k] = b.jenis === "rp" ? n * 1e9 : b.jenis === "usd" ? n * 1e6 : n / 100; }
+  }
+  return o;
+}
 
 const isi = (teks, v) => String(teks).replace(/\{\{(\w+)\}\}/g, (_, k) => (v[k] ?? "–"));
 const sumberEl = (s) => (s ? el("a", { class: "tl-sumber", href: s[1], rel: "noopener" }, s[0]) : null);
@@ -69,7 +89,12 @@ function olah(k) {
     Object.assign(v, { phishing: usd(ph.keluar), n_phishing: bilangan(ph.n), rugi_pph: rp(rugi * prm.tarif_pph_badan) });
     ind.peretasan = buatIndikasi("B1", "kerugian_luar_biasa", "sedang", `Kerugian peretasan yang diumumkan setara ${rp(rugi)}; ${v.phishing} di antaranya terlihat on-chain menuju alamat berlabel phishing. Perlakuan fiskalnya perlu diuji.`, [k.id, retas, Math.round(ph.keluar), ph.n]);
   }
-  const hasil = { r, x, seri, v, ind, kt };
+  if (k.bursa && volume) {
+    const hb = ujiBursaAfiliasi({ volume, tarif_bursa: k.bursa.tarif, tarif_sebelum: k.bursa.sebelum, p: prm });
+    v.bursa_setahun = rpS(hb.nilai);
+    ind.bursa = buatIndikasi("T8", "biaya_bursa_terafiliasi", "rendah", hb.uraian, [k.id, volume, k.bursa.tarif]);
+  }
+  const hasil = { r, x, seri, v, ind, kt, volume, retas, aprSimpan, bungaMedian: akhirR?.median ?? null, kurs };
   olahan.set(k.id, hasil);
   return hasil;
 }
@@ -100,7 +125,7 @@ function indikasiEl(i) {
 
 function bagian(id, no, judul, anak) {
   return el("section", { class: `tl-langkah tl-l-${id} ungkap`, id: `l-${id}`, "aria-labelledby": `jl-${id}` },
-    el("header", {}, el("span", { class: "tl-no", "aria-hidden": "true" }, String(no)), el("div", {}, el("h3", { id: `jl-${id}` }, judul[0]), el("p", {}, judul[1]))), ...anak.filter(Boolean));
+    el("header", {}, el("span", { class: "tl-no", "aria-hidden": "true" }, String(no)), el("div", {}, el("h3", { id: `jl-${id}` }, judul[0]), el("p", {}, judul[1]))), el("div", { class: "tl-isi-langkah" }, ...anak.filter(Boolean)));
 }
 
 function profil(k, o) {
@@ -160,17 +185,102 @@ function pembanding(k) {
   return [
     el("div", { class: "tl-dua" }, baris(`Porsi arus masuk yang berasal dari Binance`, (s) => s.o.kt.porsi, (x) => pct(x, 1)), baris("Seluruh arus masuk wallet berlabel", (s) => s.o.r.total.masuk, usd)),
     tbl(["Exchange", "Jenis", "Transfer berlabel", "Masuk dari Binance", "Keluar ke Binance", "Aset nasabah diumumkan"], semua.map((s) => [s.c.nama, s.c.jenis, bilangan(s.o.r.total.n), usd(s.o.x.masuk), usd(s.o.x.keluar), por(s.c)])),
-    el("p", { class: "bantu pj-kaki" }, "Perbandingan ini memakai ukuran yang sama untuk ketiga exchange. Porsi yang tinggi pada exchange menengah dan rendah pada exchange besar menunjukkan model usaha yang berbeda, dan arus yang nyaris nihil pada anak usaha grup asing menunjukkan batas kustodi."),
+    el("p", { class: "bantu pj-kaki" }, "Perbandingan ini memakai ukuran yang sama untuk semua exchange. Porsi yang tinggi pada exchange menengah dan rendah pada exchange besar menunjukkan model usaha yang berbeda, dan arus yang nyaris nihil pada anak usaha grup asing menunjukkan batas kustodi."),
   ];
 }
 
-const barisPotensi = (k, o) => k.potensi.map((p) => [p.jenis, p.pokok, isi(p.terbuka, o.v), "Data internal", isi(p.nilai, o.v), p.keyakinan, p.catatan]);
-function potensi(k, o) {
+// ---------------------------------------------------------------------------
+// Uji potensi: angka terbit digabung dengan isian data internal
+
+function hitungUji(k, o) {
+  const d = nilaiIsian(k), prm = T.parameter, volume = d.volume ?? o.volume ?? null, kurs = o.kurs;
+  const satu = (id) => {
+    switch (id) {
+      case "pph22": return ujiPph22({ volume, volume_lama: d.volume_lama, volume_baru: d.volume_baru, disetor: d.pph22_disetor, p: prm });
+      case "ppn": return ujiPpnKomisi({ volume, tarif: k.tarif_komisi, komisi: d.komisi, ppn_disetor: d.ppn_disetor, p: prm });
+      case "omzet": return ujiOmzet({ volume, tarif: k.tarif_komisi, peredaran: d.peredaran_usaha, p: prm });
+      case "peretasan": return ujiPeretasan({ rugi: o.retas ? o.retas * (k.kurs_peretasan || kurs) : null, dibebankan: d.rugi_dibebankan, penggantian: d.penggantian, p: prm });
+      case "jasa": return ujiJasaAfiliasi({ jasa: d.biaya_jasa_afiliasi, royalti: d.royalti_afiliasi, tarif_p3b: d.tarif_p3b, dipotong: d.pph26_dipotong, p: prm });
+      case "der": return ujiDer({ utang: d.utang_berbunga, modal: d.modal, biaya_pinjaman: d.biaya_pinjaman, p: prm });
+      case "tnmm": return ujiTnmm({ penjualan: d.peredaran_usaha, laba_usaha: d.laba_usaha, pembanding: d.margin_pembanding, p: prm });
+      case "cpm": return ujiBiayaPlus({ biaya: d.biaya_jasa_diberikan, imbalan: d.imbalan_jasa_diterima, markup_pembanding: d.markup_pembanding, p: prm });
+      case "psm": return ujiBagiLaba({ laba_gabungan: d.laba_gabungan, laba_entitas: d.laba_entitas, porsi: d.porsi_kontribusi, p: prm });
+      case "bursa": return ujiBursaAfiliasi({ volume, tarif_bursa: k.bursa?.tarif, tarif_sebelum: k.bursa?.sebelum, kepemilikan: d.kepemilikan_bursa, p: prm });
+      case "titipan": {
+        if (o.aprSimpan == null) return null;
+        const t = imbalTitipan({ saldo_usd: 75.52e6, apr_simpan: o.aprSimpan, kurs, tarif_badan: prm.tarif_pph_badan });
+        return { kode: "T5", heuristik: "perbandingan_harga", status: "indikasi", keyakinan: "rendah", terbuka: `Saldo 75,52 juta USDT × bunga simpan ${pctS(o.aprSimpan)}`, nilai: t.rp, spt: null, selisih: null, pajak: t.pph_badan_rp, kurang: [], uraian: `Bila saldo USDT nasabah ditempatkan pada bunga simpan pasar terbuka, imbal hasilnya ${rpS(t.rp)} setahun, dengan pengaruh PPh Badan ${rpS(t.pph_badan_rp)} bila imbal itu tidak dialokasikan ke Indonesia. Batas atas ilustratif.`, bukti: [hashBukti([k.id, "titipan", Math.round(t.rp)])] };
+      }
+      case "pinjaman": {
+        const wajar = d.bunga_wajar ?? o.bungaMedian;
+        if (d.pinjaman_pokok == null || d.bunga_dibebankan == null || wajar == null) return { kode: "T4", heuristik: "perbandingan_harga", status: "kurang_data", keyakinan: "rendah", terbuka: wajar != null ? `Bunga pasar terbuka ${pctS(wajar)}` : null, nilai: null, spt: null, selisih: null, pajak: null, kurang: ["pinjaman_pokok", "bunga_dibebankan"], uraian: "Isi pokok pinjaman afiliasi dan bunga yang dibebankan. Bunga wajar memakai median bunga pinjam USDT di Aave v3 bila tidak diisi.", bukti: [hashBukti([k.id, "pinjaman", null])] };
+        const h = potensiKoreksi({ pokok_usd: d.pinjaman_pokok, bunga_dibebankan: d.bunga_dibebankan, bunga_wajar: wajar, kurs, tarif_badan: prm.tarif_pph_badan, tarif_pph26_bunga: d.tarif_p3b ?? prm.tarif_pph26, tarif_pph26_dividen: prm.tarif_pph26 });
+        const [sel, , modal] = h.skenario;
+        return { kode: "T4", heuristik: "perbandingan_harga", status: sel.koreksi_rp > 0 ? "indikasi" : "selaras", keyakinan: "sedang", terbuka: `Bunga pasar terbuka ${pctS(wajar)}`, nilai: h.beban_bunga_rp, spt: h.beban_bunga_rp, selisih: sel.koreksi_rp, pajak: sel.pph_badan_rp, kurang: [], rinci: h,
+          uraian: sel.koreksi_rp > 0 ? `Beban bunga ${rpS(h.beban_bunga_rp)} setahun pada ${pctS(d.bunga_dibebankan)}. Pada bunga wajar ${pctS(wajar)}, koreksinya ${rpS(sel.koreksi_rp)} dengan PPh Badan ${rpS(sel.pph_badan_rp)}; bila pinjaman didelineasi sebagai modal, koreksinya ${rpS(modal.koreksi_rp)} dengan PPh Badan ${rpS(modal.pph_badan_rp)}.` : `Bunga yang dibebankan ${pctS(d.bunga_dibebankan)} tidak melebihi bunga wajar ${pctS(wajar)}.`, bukti: [hashBukti([k.id, "pinjaman", Math.round(h.beban_bunga_rp), wajar])] };
+      }
+      default: return null;
+    }
+  };
+  return (k.uji || []).map((id) => ({ id, def: T.uji[id], h: satu(id) })).filter((x) => x.h && x.def);
+}
+const teksNilai = (h) => (h.nilai == null ? "Menunggu isian" : typeof h.nilai === "object" ? (h.nilai.bawah === h.nilai.atas ? rpS(h.nilai.bawah) : `${rpS(h.nilai.bawah)} sampai ${rpS(h.nilai.atas)}`) : Math.abs(h.nilai) < 10 ? pctS(h.nilai) : rpS(h.nilai));
+const teksSpt = (h) => (h.spt == null ? null : Math.abs(h.spt) < 10 ? pctS(h.spt) : rpS(h.spt));
+const LABEL_STATUS = { kurang_data: "menunggu isian", indikasi: "perlu diuji", selaras: "selaras" };
+const statusEl = (h) => el("span", { class: `tl-status s-${h.status}` }, LABEL_STATUS[h.status]);
+
+function isian(k) {
+  const mentah = (ISIAN[k.id] ||= {});
+  const kabar = el("span", { class: "bantu", "aria-live": "polite" });
+  let t;
+  const ubah = () => { clearTimeout(t); t = setTimeout(() => { simpanIsian(); segarkan(); hitungTerisi(); }, 220); };
+  const terisi = el("b", {});
+  const hitungTerisi = () => { const n = Object.values(mentah).filter((x) => String(x).trim() !== "").length; terisi.textContent = `${n} isian terisi`; };
+  const grup = butirIsian(k).map((g) => el("fieldset", { class: "tl-grup-isian" }, el("legend", {}, g.grup, el("small", {}, g.sumber)),
+    el("div", { class: "tl-kisi-isian" }, g.butir.map((b) => { const id = `is-${k.id}-${b.k}`; return el("label", { class: `tl-isian j-${b.jenis}`, for: id },
+      el("span", {}, b.label, SATUAN[b.jenis] ? el("i", {}, SATUAN[b.jenis]) : null),
+      el("input", { id, type: "text", inputmode: b.jenis === "teks" || b.jenis === "daftar" ? "text" : "decimal", autocomplete: "off", spellcheck: "false", placeholder: " ", value: mentah[b.k] ?? "", "data-k": b.k, oninput: (e) => { mentah[b.k] = e.target.value; e.target.classList.toggle("salah", b.jenis !== "teks" && b.jenis !== "daftar" && e.target.value.trim() !== "" && angka(e.target.value) == null); ubah(); } }),
+      b.bantu ? el("small", {}, b.bantu) : null); }))));
+  const berkas = el("input", { type: "file", accept: "application/json,.json", hidden: "", onchange: async (e) => { try { const j = JSON.parse(await e.target.files[0].text()); if (j.kasus !== k.id) throw new Error(`Berkas ini untuk ${j.kasus || "kasus lain"}.`); ISIAN[k.id] = j.isian || {}; simpanIsian(); tampil(k.id); } catch (er) { kabar.textContent = `Berkas tidak dapat dibaca. ${er.message || ""}`; } e.target.value = ""; } });
+  hitungTerisi();
   return [
+    el("div", { class: "sorotan" }, el("p", {}, "Isi yang diketahui saja. Setiap angka langsung dipakai pada langkah Metode uji, Potensi, dan KKA. Isian hanya tersimpan di tab ini dan hilang ketika tab ditutup; tidak ada yang dikirim ke server. Untuk data wajib pajak yang sesungguhnya, jalankan halaman ini dari jaringan internal.")),
+    el("form", { class: "tl-form-isian", onsubmit: (e) => e.preventDefault() }, ...grup),
+    el("div", { class: "tl-aksi" }, terisi,
+      el("button", { class: "tombol kedua kecil", type: "button", onclick: () => { const a = el("a", { download: `isian-${k.id}.json`, href: URL.createObjectURL(new Blob([JSON.stringify({ kasus: k.id, dibuat: new Date().toISOString(), isian: mentah }, null, 2)], { type: "application/json" })) }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); } }, "Unduh isian"),
+      el("button", { class: "tombol kedua kecil", type: "button", onclick: () => berkas.click() }, "Muat isian"), berkas,
+      el("button", { class: "tombol kedua kecil", type: "button", onclick: () => { ISIAN[k.id] = {}; simpanIsian(); tampil(k.id); } }, "Kosongkan"), kabar),
+  ];
+}
+
+function metode(k, o) {
+  const rows = hitungUji(k, o), per = Object.fromEntries(rows.map((r) => [r.id, r]));
+  const kartu = (r) => el("article", { class: `tl-uji s-${r.h.status}` },
+    el("header", {}, el("b", {}, r.def.pokok), statusEl(r.h)),
+    el("p", {}, r.h.uraian),
+    r.h.rentang ? el("p", { class: "tl-rentang" }, `Pembanding: kuartil pertama ${pctS(r.h.rentang.q1)}, median ${pctS(r.h.rentang.median)}, kuartil ketiga ${pctS(r.h.rentang.q3)} dari ${r.h.rentang.n} data.`) : null,
+    r.h.status !== "kurang_data" ? el("p", { class: "pj-bukti" }, "Hash bukti ", el("code", { class: "pj-hash", title: r.h.bukti[0] }, pendek(r.h.bukti[0])), ` · heuristik ${r.h.heuristik} · keyakinan ${r.h.keyakinan}`) : null);
+  const tabelMetode = (def, kepala) => tbl(kepala, def.butir.map(([kode, nama, untuk, uji]) => { const ada = (uji || []).map((u) => per[u]).filter(Boolean); const st = ada.some((r) => r.h.status === "indikasi") ? "perlu diuji" : ada.some((r) => r.h.status === "selaras") ? "selaras" : ada.length ? "menunggu isian" : "tidak dihitung di sini"; return [kode, nama, untuk, ada.length ? ada.map((r) => r.def.pokok).join("; ") : "–", st]; }), "data tl-metode");
+  return [
+    el("h4", { class: "tl-sub" }, "Metode transfer pricing"), el("p", { class: "bantu" }, `Menurut ${T.metode.dasar}. Kolom terakhir berubah mengikuti isian data internal.`),
+    tabelMetode(T.metode, ["Metode", "Nama", "Dipakai untuk", "Uji pada berkas ini", "Keadaan"]),
+    el("h4", { class: "tl-sub" }, "Teknik pemeriksaan"), el("p", { class: "bantu" }, `Menurut ${T.teknik.dasar}.`),
+    tbl(["Teknik", "Penerapan pada exchange", "Uji pada berkas ini"], T.teknik.butir.map(([nama, ket, uji]) => [nama, ket, (uji || []).map((u) => per[u]?.def.pokok).filter(Boolean).join("; ") || "–"]), "data tl-metode"),
+    el("h4", { class: "tl-sub" }, "Hasil uji"),
+    el("div", { class: "tl-uji-kisi" }, rows.map(kartu)),
+    k.tarif_komisi_ket ? el("p", { class: "bantu pj-kaki" }, `Tarif komisi yang dipakai: ${pctS(k.tarif_komisi[0])} sampai ${pctS(k.tarif_komisi[1])}. ${k.tarif_komisi_ket}`) : null,
+  ];
+}
+
+const barisPotensi = (k, o) => hitungUji(k, o).map((r) => [r.def.jenis, r.def.pokok, r.h.terbuka || "Tidak terlihat dari data terbuka", teksSpt(r.h) ?? "Data internal", teksNilai(r.h), r.h.selisih == null ? "–" : rpS(r.h.selisih), r.h.keyakinan, r]);
+function potensi(k, o) {
+  const b = barisPotensi(k, o), jml = b.reduce((a, x) => a + (x[7].h.status === "indikasi" && x[7].h.pajak ? x[7].h.pajak : 0), 0), nInd = b.filter((x) => x[7].h.status === "indikasi" && x[7].h.selisih != null).length, tunggu = b.filter((x) => x[7].h.status === "kurang_data").length;
+  return [
+    el("div", { class: "pj-ringkas tl-ringkas" }, el("div", {}, el("span", {}, "Uji yang dijalankan"), el("b", {}, String(b.length)), el("small", {}, `${tunggu} menunggu isian`)), el("div", {}, el("span", {}, "Uji dengan selisih"), el("b", {}, String(nInd)), el("small", {}, "setelah data internal diisi")), el("div", {}, el("span", {}, "Pengaruh pajak dari uji yang perlu diuji"), el("b", {}, jml ? rpS(jml) : "–"), el("small", {}, "indikasi, bukan kekurangan pajak"))),
     el("div", { class: "gulir" }, el("table", { class: "data tl-rekap" },
-      el("thead", {}, el("tr", {}, ["Jenis pajak", "Pokok uji", "Menurut data terbuka", "Menurut SPT", "Indikasi nilai", "Keyakinan"].map((t) => el("th", {}, t)))),
-      el("tbody", {}, barisPotensi(k, o).map((b) => el("tr", {}, el("td", { class: "nama" }, b[0]), el("td", {}, b[1], el("small", {}, b[6])), el("td", {}, b[2]), el("td", {}, INTERNAL()), el("td", { class: "nilai" }, b[4]), el("td", {}, yakin(b[5]))))))),
-    el("div", { class: "sorotan" }, el("p", {}, "Kolom Menurut SPT sengaja kosong. Angka di kolom Indikasi nilai adalah nilai yang perlu dicocokkan, bukan kekurangan pajak. Selisih baru bisa disimpulkan setelah data internal dimasukkan.")),
+      el("thead", {}, el("tr", {}, ["Jenis pajak", "Pokok uji", "Menurut data terbuka", "Menurut SPT", "Nilai uji", "Selisih", "Keadaan"].map((t) => el("th", {}, t)))),
+      el("tbody", {}, b.map((x) => el("tr", { class: `s-${x[7].h.status}` }, el("td", { class: "nama" }, x[0]), el("td", {}, x[1], el("small", {}, x[7].def.metode)), el("td", {}, x[2]), el("td", {}, selInternal(x[3])), el("td", { class: "nilai" }, x[4]), el("td", { class: "nilai" }, x[5]), el("td", {}, statusEl(x[7].h), yakin(x[6]))))))),
+    el("div", { class: "sorotan" }, el("p", {}, "Nilai uji adalah nilai yang perlu dicocokkan, bukan kekurangan pajak. Kolom Menurut SPT dan Selisih terisi dari langkah Data internal; sebelum itu barisnya menunggu isian.")),
   ];
 }
 
@@ -178,12 +288,13 @@ function kka(k, o) {
   const kv = (baris) => el("table", { class: "kka-kv" }, el("tbody", {}, baris.map(([a, b]) => el("tr", {}, el("th", {}, a), el("td", {}, ":"), el("td", {}, selInternal(b))))));
   const h = (t) => el("h4", {}, t), hh = (t) => el("h5", {}, t), p = (t) => el("p", {}, t);
   const sumberData = `Sumber: Rasi, data on-chain publik per ${tglPanjang(ARUS.dibuat)}.`;
+  const di = nilaiIsian(k), bp = barisPotensi(k, o);
   const kertas = el("article", { class: "kka-kertas", id: "kka-kertas" },
     el("div", { class: "kka-pita" }, "Konsep · disusun dari data terbuka · bukan dokumen dinas"),
     el("p", { class: "kka-kop" }, "(Kop surat sesuai unit kerja)"),
     el("h3", {}, "KERTAS KERJA ANALISIS WAJIB PAJAK"),
     h("I. PROFIL WAJIB PAJAK"), hh("A. Identitas Wajib Pajak"),
-    kv([["Nama Wajib Pajak", k.badan_hukum], ["NPWP", "Data internal"], ["Alamat", "Data internal"], ["KLU", "Data internal"], ["Jenis Wajib Pajak", "Badan"], ["Grup Usaha", k.kka.grup], ["Sektor", k.kka.sektor]]),
+    kv([["Nama Wajib Pajak", k.badan_hukum], ["NPWP", di.npwp || "Data internal"], ["Alamat", di.alamat || "Data internal"], ["KLU", di.klu || "Data internal"], ["Jenis Wajib Pajak", "Badan"], ["Grup Usaha", di.grup_usaha || k.kka.grup], ["Sektor", k.kka.sektor]]),
     hh("B. Detail Usulan Pemeriksaan"),
     kv([["Tujuan Pemeriksaan", k.kka.tujuan], ["Kriteria Pemeriksaan", k.kka.kriteria], ["Jenis Pajak", k.kka.jenis_pajak], ["Masa/Tahun Pajak", k.kka.tahun]]),
     hh("C. Identitas Penanggung Pajak"), p("Daftar pengurus dan pemegang saham diisi dari Lampiran V SPT Tahunan PPh Badan dan data Ditjen AHU."),
@@ -203,12 +314,14 @@ function kka(k, o) {
     p("2. Penjelasan dan analisis per skenario:"),
     ...k.skenario.flatMap((s) => { const i = s.hitung ? o.ind[s.hitung] : null; return [el("p", { class: "kka-sk" }, el("b", {}, `${s.kode}. ${s.judul}. `), isi(s.temuan, o.v), i ? ` Keyakinan ${i.keyakinan}; heuristik ${i.heuristik}; hash bukti ${i.bukti[0].slice(0, 16)}.` : " Belum ada indikasi dari data terbuka."), el("p", { class: "kka-butuh" }, el("i", {}, "Data yang perlu dilengkapi: "), s.butuh)]; }),
     p("3. Rekapitulasi variabel usulan pemeriksaan:"),
-    tbl(["Jenis pajak", "Pokok uji", "cfm. data terbuka", "cfm. SPT", "Indikasi nilai", "Keyakinan"], barisPotensi(k, o).map((b) => b.slice(0, 6)), "data kka-t"),
+    tbl(["Jenis pajak", "Pokok uji", "cfm. data terbuka", "cfm. SPT", "Nilai uji", "Selisih", "Keyakinan"], bp.map((b) => b.slice(0, 7)), "data kka-t"),
+    p("4. Metode dan teknik yang dipakai:"),
+    tbl(["Pokok uji", "Metode atau teknik", "Hasil"], bp.map((b) => [b[1], b[7].def.metode, b[7].h.uraian]), "data kka-t"),
     p("Seluruh nilai di atas belum dapat dianggap sebagai pajak yang kurang dibayar. Nilai tersebut perlu diuji dengan dokumen sumber dan keadaan sebenarnya."),
     hh("C. Atensi Pemeriksaan Lainnya"), p(k.kka.atensi),
     h("III. KETERTAGIHAN"), p(k.kka.ketertagihan),
     h("IV. KESIMPULAN DAN USULAN"), hh("A. Kesimpulan"), p(k.kka.kesimpulan), hh("B. Usulan"), p(k.kka.usulan),
-    kv([["NPWP", "Data internal"], ["Nama", k.badan_hukum], ["Tahun Pajak", k.kka.tahun], ["Pemeriksaan Grup", k.kka.pemeriksaan_grup], ["Terdapat Potensi Pengujian PKKU", k.kka.pkku], ["Unit Pengusul dan UP2 Tujuan", "Diisi unit pengusul"]]),
+    kv([["NPWP", di.npwp || "Data internal"], ["Nama", k.badan_hukum], ["Tahun Pajak", k.kka.tahun], ["Pemeriksaan Grup", k.kka.pemeriksaan_grup], ["Terdapat Potensi Pengujian PKKU", k.kka.pkku], ["Unit Pengusul dan UP2 Tujuan", "Diisi unit pengusul"]]),
     el("div", { class: "kka-ttd" }, ...["Dibuat oleh, Analis I", "Dibuat oleh, Analis II", "Menyetujui, Atasan Langsung", "Mengetahui, Pejabat Administrator"].map((t) => el("div", {}, el("span", {}, t), el("i", {})))),
     el("p", { class: "kka-kaki" }, `Disusun otomatis dari data terbuka pada ${tglPanjang(new Date().toISOString())}. Data on-chain per ${tglPanjang(ARUS.dibuat)}. Setiap indikasi menyimpan hash bukti, nama heuristik, dan tingkat keyakinan.`));
   const kabar = el("span", { class: "bantu", "aria-live": "polite" });
@@ -221,7 +334,24 @@ function kka(k, o) {
 // ---------------------------------------------------------------------------
 // Rangka halaman
 
-const PEMBUAT = { profil, jejak, skenario, pembanding, potensi, kka };
+const PEMBUAT = { profil, jejak, skenario, pembanding, isian, metode, potensi, kka };
+/** Hitung ulang langkah yang bergantung pada isian tanpa menggeser halaman. */
+function segarkan() {
+  const k = T.kasus.find((c) => c.id === aktif); if (!k) return;
+  const o = olah(k);
+  for (const id of ["metode", "potensi", "kka"]) { const w = document.querySelector(`#l-${id} .tl-isi-langkah`); if (w) w.replaceChildren(...PEMBUAT[id](k, o).filter(Boolean)); }
+}
+
+function nasional() {
+  const N = T.nasional, w = $("nasional"); if (!N || !w) return;
+  const h = ujiNasional({ volume_lama: N.volume_lama, volume_baru: N.volume_2025 - N.volume_lama, realisasi: N.realisasi_2025, p: T.parameter });
+  const batang = (nama, nilai, maks, kelas) => el("li", {}, el("span", {}, nama), el("span", { class: "bt" }, el("i", { class: kelas, style: `--p:${(nilai / maks) * 100}%` })), el("b", {}, rpS(nilai)));
+  w.append(el("div", { class: "tl-fakta tl-nas-fakta" }, N.butir.map(([a, b, c, s]) => el("article", {}, el("span", {}, a), el("b", {}, b), el("p", {}, c), sumberEl(s)))),
+    el("div", { class: "panel isi tl-nas-uji" }, el("h3", { class: "tl-sub" }, "Ekualisasi nasional 2025"),
+      el("ul", { class: "tl-nas-batang" }, batang("PPh Pasal 22 tersirat", h.rinci.pph22, h.nilai, "m"), batang("PPN tersirat (Januari sampai Juli)", h.rinci.ppn, h.nilai, "m"), batang("Realisasi pajak kripto", h.spt, h.nilai, "k"), batang("Selisih", h.selisih, h.nilai, "s")),
+      el("p", {}, h.uraian), el("p", { class: "pj-bukti" }, "Hash bukti ", el("code", { class: "pj-hash", title: h.bukti[0] }, pendek(h.bukti[0])), ` · heuristik ${h.heuristik} · keyakinan ${h.keyakinan} · `, sumberEl(N.sumber_volume_lama))),
+    el("p", { class: "bantu pj-kaki" }, N.ditimbang));
+}
 let pengamat;
 function tampil(id, gulir = false) {
   const k = T.kasus.find((c) => c.id === id) || T.kasus[0], o = olah(k), wadah = $("berkas");
@@ -277,7 +407,7 @@ async function mulai() {
   KURS = kurs?.seri ? Math.round(kurs.seri[Object.keys(kurs.seri).sort().pop()]) : null;
   aturData({ K: P, ARUS, BUNGA, KASUS: kasusPinjam });
   const coba = (f) => { try { return f(); } catch (e) { console.error(e); return null; } };
-  coba(kartuKasus); coba(jalur);
+  coba(nasional); coba(kartuKasus); coba(jalur);
   coba(() => tampil(location.hash.slice(1)));
   coba(gambarTabelTetap); coba(gambarKasus); coba(pasangUji);
   const usdt = BUNGA?.seri?.USDT, bl = usdt ? Object.keys(usdt).filter((b) => b !== "terkini").sort() : [];

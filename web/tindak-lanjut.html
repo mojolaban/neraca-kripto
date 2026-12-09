@@ -24,8 +24,13 @@
   </section>
 
   <div class="wadah tl">
+    <section id="nas" class="tl-nas" aria-labelledby="j-nas">
+      <div class="tl-kepala"><h2 id="j-nas">Gambaran nasional</h2><p>Angka terbit terbaru dan satu uji silang antara nilai transaksi dan realisasi pajak.</p></div>
+      <div id="nasional"></div>
+    </section>
+
     <section id="pilih" aria-labelledby="j-pilih">
-      <div class="tl-kepala"><h2 id="j-pilih">Berkas kasus</h2><p>Pilih satu exchange. Angka pada kartu dihitung dari data arus terbaru.</p></div>
+      <div class="tl-kepala"><h2 id="j-pilih">Berkas kasus</h2><p>Pilih satu exchange. Angka pada kartu dihitung dari data arus terbaru; data internal diisi pada langkah kelima.</p></div>
       <div class="tl-kasus" id="daftar-kasus" role="tablist" aria-label="Berkas kasus"></div>
     </section>
 
@@ -94,6 +99,10 @@ PPh Badan        = koreksi × tarif PPh Badan</div>
           <tr><td class="nama">sumber_likuiditas_luar_negeri</td><td>Arus masuk dari satu exchange luar negeri dibagi seluruh arus masuk wallet berlabel. Porsi 50% atau lebih disebut tinggi.</td><td>Paling tinggi sedang</td></tr>
           <tr><td class="nama">ekualisasi_pph22</td><td>Nilai transaksi setahun yang diumumkan dikalikan tarif lama dan tarif baru; hasilnya kisaran karena volume bulanan tidak terbit.</td><td>Sedang</td></tr>
           <tr><td class="nama">kerugian_luar_biasa</td><td>Kerugian yang diumumkan dikalikan kurs saat kejadian dan tarif PPh Badan; arus ke alamat berlabel phishing dipakai sebagai jejak pendukung.</td><td>Sedang</td></tr>
+          <tr><td class="nama">ekualisasi_ppn_komisi, ekualisasi_omzet</td><td>Komisi tersirat adalah nilai transaksi dikalikan tarif komisi terbit, dari satu sisi pada tarif terendah sampai dua sisi pada tarif tertinggi. PPN dihitung 11% dari komisi, dan peredaran usaha dibandingkan dengan komisi tersirat terendah.</td><td>Rendah; sedang bila komisi diisi dari data internal</td></tr>
+          <tr><td class="nama">ekualisasi_nasional</td><td>Nilai transaksi yang dicatat OJK per masa tarif dikalikan tarif PPh Pasal 22 dan PPN, lalu dibandingkan dengan realisasi pajak kripto yang diumumkan.</td><td>Rendah</td></tr>
+          <tr><td class="nama">biaya_bursa_terafiliasi</td><td>Nilai transaksi setahun dikalikan tarif biaya bursa untuk dua sisi; hubungan istimewa diuji pada penyertaan 25%.</td><td>Sedang bila kepemilikan diisi dan mencapai ambang</td></tr>
+          <tr><td class="nama">perbandingan_harga, laba_bersih_transaksional, biaya_plus, pembagian_laba, perbandingan_utang_modal, imbalan_afiliasi_luar_negeri</td><td>Metode Pasal 9 PMK 172/2023 dan batas PMK 169/PMK.010/2015, dihitung dari isian data internal. Rentang antarkuartil memakai interpolasi linear dan memerlukan sedikitnya tiga pembanding; penyesuaian dilakukan ke median bila hasil berada di bawah kuartil pertama.</td><td>Sedang setelah data internal diisi</td></tr>
           <tr><td class="nama">paparan_alamat_berisiko</td><td>Jumlah arus dengan alamat berlabel phishing, sanksi, mixer, atau jembatan.</td><td>Sedang bila ada phishing, sanksi, atau mixer</td></tr>
           <tr><td class="nama">arus_searah, putar_balik_bulanan, arus_saat_tekanan</td><td>Pola bulanan satu pasangan exchange; lihat konfigurasi pinjaman.</td><td>Paling tinggi sedang, hanya untuk pasangan terafiliasi</td></tr>
         </tbody></table></div>
@@ -101,7 +110,8 @@ PPh Badan        = koreksi × tarif PPh Badan</div>
         <li>Data on-chain hanya melihat aset yang berpindah antar-wallet. Mutasi di dalam pembukuan satu kustodian tidak terlihat.</li>
         <li>Label wallet berasal dari sumber terbuka dan bisa keliru atau tidak lengkap. Cakupan label tiap exchange tercantum di halaman <a href="audit.html">Audit data</a>.</li>
         <li>Angka perusahaan adalah swalapor dan definisinya bisa berbeda antarperusahaan.</li>
-        <li>Konsep KKA di halaman ini bukan dokumen dinas. Kolom identitas, CRM, dan SPT sengaja dikosongkan untuk diisi dari sistem DJP.</li>
+        <li>Isian data internal hanya disimpan di tab peramban dan hilang ketika tab ditutup. Halaman ini terbit untuk umum, sehingga data wajib pajak yang sesungguhnya sebaiknya hanya diisi pada salinan di jaringan internal.</li>
+        <li>Konsep KKA di halaman ini bukan dokumen dinas. Kolom identitas, CRM, dan SPT kosong sampai diisi pada langkah Data internal.</li>
       </ul>
     </section>
   </div>

@@ -9,7 +9,16 @@
     "tarif_pph22_ln": 0.01,
     "mulai_tarif_baru": "2025-08-01",
     "tarif_pph_badan": 0.22,
-    "dasar": "PPh Pasal 22 final 0,1% menurut PMK 68/PMK.03/2022 sampai 31 Juli 2025 dan 0,21% menurut PMK 50/2025 sejak 1 Agustus 2025 (1% bila lewat platform luar negeri). PPh Badan 22% menurut Pasal 17 ayat (1) huruf b UU PPh. Porsi 50% atau lebih disebut tinggi; arus di bawah US$1 juta tidak diberi indikasi."
+    "dasar": "PPh Pasal 22 final 0,1% menurut PMK 68/PMK.03/2022 sampai 31 Juli 2025 dan 0,21% menurut PMK 50/2025 sejak 1 Agustus 2025 (1% bila lewat platform luar negeri). PPh Badan 22% menurut Pasal 17 ayat (1) huruf b UU PPh. Porsi 50% atau lebih disebut tinggi; arus di bawah US$1 juta tidak diberi indikasi. PPN atas penyerahan aset kripto 0,11% sampai 31 Juli 2025 dan PPN atas komisi 11% dari komisi (12% × 11/12) menurut PMK 68/PMK.03/2022 dan PMK 50/2025. PPN jasa luar negeri 11% dan PPh Pasal 26 sebesar 20% sebelum tarif P3B. Perbandingan utang dan modal paling tinggi 4:1 menurut PMK 169/PMK.010/2015. Ambang hubungan istimewa 25% penyertaan menurut Pasal 2 ayat (4) PMK 172/2023. Komisi dihitung sampai dua sisi (pembeli dan penjual) karena definisi nilai transaksi tiap perusahaan belum tentu sama. Rentang antarkuartil dibentuk bila tersedia sedikitnya tiga pembanding.",
+    "tarif_ppn_lama": 0.0011,
+    "tarif_ppn_komisi": 0.11,
+    "tarif_ppn_jln": 0.11,
+    "tarif_pph26": 0.2,
+    "der_maks": 4,
+    "ambang_afiliasi": 0.25,
+    "sisi_komisi": 2,
+    "pembanding_minimum": 3,
+    "kurs_cadangan": 16500
   },
   "langkah": [
     [
@@ -33,9 +42,19 @@
       "Bagaimana exchange lain pada ukuran yang sama"
     ],
     [
+      "isian",
+      "Data internal",
+      "Isi yang diketahui; seluruh hitungan mengikuti"
+    ],
+    [
+      "metode",
+      "Metode uji",
+      "Metode transfer pricing dan teknik pemeriksaan yang dipakai"
+    ],
+    [
       "potensi",
       "Potensi",
-      "Berapa nilainya dan data apa yang masih kurang"
+      "Nilai yang perlu dicocokkan dan selisihnya"
     ],
     [
       "kka",
@@ -134,6 +153,15 @@
             "Kabar Bursa",
             "https://www.kabarbursa.com/market-hari-ini/industri-kripto-ri-masih-rugi-pedagang-aset-digital-curhat-begini"
           ]
+        },
+        {
+          "label": "Keanggotaan bursa",
+          "nilai": "ICEx sejak 18 Juni 2026",
+          "ket": "Biaya bursa yang diteruskan kepada nasabah 0,0222% di pasar rupiah.",
+          "sumber": [
+            "Coin Edition, 1 Desember 2026",
+            "https://coinedition.com/id/perbandingan-biaya-trading-indodax-tokocrypto/"
+          ]
         }
       ],
       "linimasa": [
@@ -171,6 +199,11 @@
           "2026-01",
           "US$345,4 juta",
           "Aset nasabah dalam proof of reserves per 1 Januari 2026."
+        ],
+        [
+          "2026-06",
+          "Pindah bursa",
+          "Bergabung dengan bursa ICEx."
         ]
       ],
       "skenario": [
@@ -226,38 +259,12 @@
           ]
         }
       ],
-      "potensi": [
-        {
-          "jenis": "PPh Badan",
-          "pokok": "Imbal hasil atas aset nasabah yang dititipkan pada afiliasi (T5)",
-          "terbuka": "Saldo 75,52 juta USDT × bunga simpan {{apr_simpan}} = {{imbal_rp}} setahun",
-          "nilai": "{{imbal_pph}}",
-          "catatan": "Batas atas ilustratif; hanya berlaku bila aset memang ditempatkan dan imbal hasilnya tidak dialokasikan ke Indonesia.",
-          "keyakinan": "rendah"
-        },
-        {
-          "jenis": "PPh Badan dan PPh Pasal 26",
-          "pokok": "Bunga pinjaman dari induk (T4)",
-          "terbuka": "Belum ada pinjaman yang terlihat on-chain",
-          "nilai": "Dihitung setelah data internal tersedia",
-          "catatan": "Gunakan kalkulator pada bagian alat bantu.",
-          "keyakinan": "rendah"
-        },
-        {
-          "jenis": "PPh Badan",
-          "pokok": "Pembagian komisi atas likuiditas bersama (T2)",
-          "terbuka": "Nilai transaksi 2025 di atas Rp160 triliun",
-          "nilai": "Dihitung setelah data internal tersedia",
-          "catatan": "Memerlukan tarif komisi efektif dan porsi yang dibayar ke afiliasi.",
-          "keyakinan": "rendah"
-        }
-      ],
       "kka": {
         "grup": "Grup Binance",
         "sektor": "Perdagangan aset keuangan digital",
         "tujuan": "Menguji kepatuhan pemenuhan kewajiban perpajakan",
         "kriteria": "Pemeriksaan khusus berdasarkan analisis risiko",
-        "jenis_pajak": "PPh Badan dan PPh Pasal 26",
+        "jenis_pajak": "PPh Badan, PPh Pasal 26, PPh Pasal 22, dan PPN",
         "tahun": "2023 sampai 2025",
         "pemeriksaan_grup": "Ya",
         "pkku": "Ya",
@@ -309,7 +316,24 @@
           "Disimpan di wallet induk",
           "yang terlihat on-chain hanya {{arus_lawan}}"
         ]
-      ]
+      ],
+      "uji": [
+        "pph22",
+        "ppn",
+        "omzet",
+        "titipan",
+        "pinjaman",
+        "der",
+        "jasa",
+        "tnmm",
+        "cpm",
+        "psm"
+      ],
+      "tarif_komisi": [
+        0.001,
+        0.002
+      ],
+      "tarif_komisi_ket": "Tarif terbit 0,1% untuk maker dan 0,2% untuk taker di pasar rupiah."
     },
     {
       "id": "indodax",
@@ -358,11 +382,11 @@
         },
         {
           "label": "Pengguna",
-          "nilai": "9,7 juta",
-          "ket": "Per Januari 2026.",
+          "nilai": "Lebih dari 10 juta",
+          "ket": "Menurut perusahaan pada November 2026; 9,7 juta per Januari 2026.",
           "sumber": [
-            "Investortrust, Februari 2026",
-            "https://investortrust.id/market/94435/indodax-kuasai-41-7-transaksi-kripto-nasional-volume-2025-capai-rp-201-triliun"
+            "Kontan, 26 November 2026",
+            "https://investasi.kontan.co.id/news/perkuat-persaingan-infrastruktur-bursa-kripto-domestik-indodax-pindah-ke-icex"
           ]
         },
         {
@@ -393,6 +417,15 @@
           "sumber": [
             "Bisnis Indonesia, 21 Januari 2026",
             "https://market.bisnis.com/read/20260121/94/1945994/nilai-transaksi-kripto-2025-susut-jadi-rp482-triliun-setoran-pajak-melonjak"
+          ]
+        },
+        {
+          "label": "Keanggotaan bursa",
+          "nilai": "Pindah dari CFX ke ICEx",
+          "ket": "Berlaku 25 November 2026. Indodax juga tercatat sebagai salah satu pemegang saham ICEx. Biaya bursa di pasar rupiah naik dari 0,00555% menjadi 0,0111%.",
+          "sumber": [
+            "Kontan, 26 November 2026",
+            "https://investasi.kontan.co.id/news/perkuat-persaingan-infrastruktur-bursa-kripto-domestik-indodax-pindah-ke-icex"
           ]
         }
       ],
@@ -426,6 +459,11 @@
           "2026-01",
           "US$1 miliar",
           "Aset nasabah dalam proof of reserves."
+        ],
+        [
+          "2026-11",
+          "Pindah bursa",
+          "Keanggotaan bursa pindah dari CFX ke ICEx, tempat Indodax ikut menjadi pemegang saham."
         ]
       ],
       "skenario": [
@@ -454,6 +492,19 @@
           ]
         },
         {
+          "kode": "T8",
+          "judul": "Biaya bursa kepada bursa yang ikut dimiliki",
+          "hitung": "bursa",
+          "uji": "Apakah tarif biaya bursa yang berlaku bagi Indodax sama dengan tarif bagi anggota lain, dan seberapa besar kepemilikan Indodax pada penyelenggara bursa.",
+          "temuan": "Sejak 25 November 2026 Indodax menjadi anggota ICEx, bursa yang sahamnya ikut ia miliki. Biaya bursa di pasar rupiah naik dari 0,00555% menjadi 0,0111% per sisi. Pada volume setahun seperti 2025, biaya yang mengalir ke penyelenggara bursa sekitar {{bursa_setahun}} setahun.",
+          "butuh": "Daftar pemegang saham ICEx dan porsi Indodax; perjanjian keanggotaan dan daftar tarif bagi anggota lain; pencatatan biaya bursa sebagai titipan nasabah atau beban.",
+          "dasar": [
+            "Pasal 18 ayat (4) UU PPh",
+            "Pasal 2 PMK 172/2023",
+            "Pasal 9 PMK 172/2023"
+          ]
+        },
+        {
           "kode": "P6",
           "judul": "Arus dari exchange luar negeri",
           "hitung": "ketergantungan",
@@ -478,54 +529,36 @@
           ]
         }
       ],
-      "potensi": [
-        {
-          "jenis": "PPh Pasal 22",
-          "pokok": "Kisaran pungutan atas nilai transaksi 2025 (P1)",
-          "terbuka": "Rp201,2 triliun × 0,1% sampai 0,21%",
-          "nilai": "{{pph22_bawah}} sampai {{pph22_atas}}",
-          "catatan": "Ini kisaran pungutan yang semestinya ada, bukan kekurangan. Selisih baru diketahui setelah dibandingkan dengan setoran.",
-          "keyakinan": "sedang"
-        },
-        {
-          "jenis": "PPh Badan",
-          "pokok": "Kerugian peretasan yang dibebankan (B1)",
-          "terbuka": "US$22 juta × Rp15.336 = Rp337,4 miliar",
-          "nilai": "{{rugi_pph}}",
-          "catatan": "Nilai pajak dari biaya yang perlu diuji, bukan koreksi. Kerugian dapat dibebankan bila memenuhi ketentuan.",
-          "keyakinan": "sedang"
-        },
-        {
-          "jenis": "PPh Pasal 22",
-          "pokok": "Transaksi nasabah di platform luar negeri (P6)",
-          "terbuka": "Arus masuk dari Binance {{arus_lawan}}",
-          "nilai": "Dihitung setelah data internal tersedia",
-          "catatan": "Arus masuk bukan nilai transaksi; hanya penanda adanya aktivitas di luar negeri.",
-          "keyakinan": "rendah"
-        }
-      ],
       "kka": {
         "grup": "Data internal",
         "sektor": "Perdagangan aset keuangan digital",
         "tujuan": "Menguji kepatuhan pemenuhan kewajiban perpajakan",
         "kriteria": "Pemeriksaan khusus berdasarkan analisis risiko",
-        "jenis_pajak": "PPh Pasal 22 dan PPh Badan",
+        "jenis_pajak": "PPh Pasal 22, PPN, dan PPh Badan",
         "tahun": "2024 dan 2025",
         "pemeriksaan_grup": "Tidak",
-        "pkku": "Tidak",
+        "pkku": "Ya, bila kepemilikan pada penyelenggara bursa mencapai 25% atau terdapat penguasaan",
         "afiliasi": [
           [
-            "Diisi dari Lampiran 3A SPT Tahunan",
-            "–",
-            "–",
-            "–"
+            "ICEx (penyelenggara bursa)",
+            "Dalam negeri",
+            "Bursa aset keuangan digital",
+            "Indodax salah satu pemegang saham; porsi diisi dari data internal"
           ]
         ],
-        "transaksi": [],
+        "transaksi": [
+          [
+            "ICEx",
+            "Biaya bursa",
+            "Data internal",
+            "Data internal"
+          ]
+        ],
         "kegiatan": "PT Indodax Nasional Indonesia menyelenggarakan perdagangan aset kripto di pasar rupiah dengan merek Indodax. Perusahaan mengumumkan nilai transaksi 2025 sebesar Rp201,2 triliun, 9,7 juta pengguna, dan aset nasabah US$1 miliar per 6 Januari 2026. Wallet operasionalnya dikelola sendiri dan sebagian besar berlabel publik.",
         "modus": [
           "Dasar pengenaan PPh Pasal 22 yang dilaporkan lebih rendah daripada nilai transaksi sebenarnya.",
-          "Kerugian luar biasa dibebankan seluruhnya tanpa memperhitungkan penggantian atau pemulihan."
+          "Kerugian luar biasa dibebankan seluruhnya tanpa memperhitungkan penggantian atau pemulihan.",
+          "Biaya kepada penyelenggara bursa yang ikut dimiliki ditetapkan berbeda dari tarif bagi anggota lain."
         ],
         "atensi": "Perubahan tarif pada 1 Agustus 2025 membuat ekualisasi perlu dilakukan per masa pajak. Arus masuk dari exchange luar negeri melonjak pada 2025 dan dapat dipakai untuk memilih nasabah yang perlu diawasi ketika data CARF tersedia.",
         "ketertagihan": "Perusahaan mengumumkan aset nasabah US$1 miliar dan setelah peretasan 2024 menyatakan mampu menjamin saldo nasabah dari dana sendiri. Aset nasabah bukan aset perusahaan; kemampuan bayar dinilai dari laporan keuangan.",
@@ -542,7 +575,27 @@
           "{{keluar_total}} keluar"
         ]
       ],
-      "kurs_peretasan": 15336
+      "kurs_peretasan": 15336,
+      "uji": [
+        "pph22",
+        "ppn",
+        "omzet",
+        "peretasan",
+        "bursa",
+        "der",
+        "tnmm"
+      ],
+      "tarif_komisi": [
+        0.001,
+        0.002
+      ],
+      "tarif_komisi_ket": "Tarif taker 0,2% menurut rincian biaya 1 Desember 2026; batas bawah 0,1% adalah asumsi untuk maker.",
+      "bursa": {
+        "nama": "ICEx",
+        "tarif": 0.000111,
+        "sebelum": 5.55e-05,
+        "sejak": "2026-11-25"
+      }
     },
     {
       "id": "reku",
@@ -656,30 +709,12 @@
           ]
         }
       ],
-      "potensi": [
-        {
-          "jenis": "PPh Pasal 22",
-          "pokok": "Dasar pengenaan atas transaksi yang dipenuhi dari luar negeri (P6)",
-          "terbuka": "Arus masuk dari Binance {{arus_lawan}} sepanjang {{awal_lawan}} sampai {{akhir_lawan}}",
-          "nilai": "Dihitung setelah data internal tersedia",
-          "catatan": "Arus masuk menunjukkan skala kegiatan, bukan dasar pengenaan pajak.",
-          "keyakinan": "sedang"
-        },
-        {
-          "jenis": "PPh Pasal 26",
-          "pokok": "Biaya kepada penyedia likuiditas luar negeri (T2)",
-          "terbuka": "Tidak ada angka terbit",
-          "nilai": "Dihitung setelah data internal tersedia",
-          "catatan": "Bergantung pada bentuk imbalan dan ketentuan P3B.",
-          "keyakinan": "rendah"
-        }
-      ],
       "kka": {
         "grup": "Data internal",
         "sektor": "Perdagangan aset keuangan digital",
         "tujuan": "Menguji kepatuhan pemenuhan kewajiban perpajakan",
         "kriteria": "Pemeriksaan khusus berdasarkan analisis risiko",
-        "jenis_pajak": "PPh Pasal 22 dan PPh Pasal 26",
+        "jenis_pajak": "PPh Pasal 22, PPN, PPh Badan, dan PPh Pasal 26",
         "tahun": "2023 sampai 2025",
         "pemeriksaan_grup": "Tidak",
         "pkku": "Bergantung pada hubungan dengan penyedia likuiditas",
@@ -711,7 +746,487 @@
           "Keluar {{keluar_total}}",
           "hampir seluruhnya ke alamat tak berlabel"
         ]
+      ],
+      "uji": [
+        "pph22",
+        "ppn",
+        "omzet",
+        "der",
+        "jasa",
+        "tnmm",
+        "psm"
+      ],
+      "tarif_komisi": [
+        0,
+        0.001
+      ],
+      "tarif_komisi_ket": "Mode Lightning tanpa biaya dan mode Pro 0,1%."
+    }
+  ],
+  "isian": [
+    {
+      "grup": "Identitas",
+      "sumber": "Master file wajib pajak",
+      "butir": [
+        {
+          "k": "npwp",
+          "label": "NPWP",
+          "jenis": "teks"
+        },
+        {
+          "k": "alamat",
+          "label": "Alamat",
+          "jenis": "teks"
+        },
+        {
+          "k": "klu",
+          "label": "KLU",
+          "jenis": "teks"
+        },
+        {
+          "k": "grup_usaha",
+          "label": "Grup usaha",
+          "jenis": "teks"
+        }
+      ]
+    },
+    {
+      "grup": "SPT dan setoran tahun 2025",
+      "sumber": "SPT Masa Unifikasi, SPT Masa PPN, SPT Tahunan",
+      "butir": [
+        {
+          "k": "volume",
+          "label": "Nilai transaksi setahun",
+          "jenis": "rp",
+          "bantu": "Kosongkan untuk memakai angka yang diumumkan perusahaan"
+        },
+        {
+          "k": "volume_lama",
+          "label": "Nilai transaksi Januari sampai Juli",
+          "jenis": "rp",
+          "bantu": "Masa tarif 0,1%"
+        },
+        {
+          "k": "volume_baru",
+          "label": "Nilai transaksi Agustus sampai Desember",
+          "jenis": "rp",
+          "bantu": "Masa tarif 0,21%"
+        },
+        {
+          "k": "pph22_disetor",
+          "label": "PPh Pasal 22 yang disetor",
+          "jenis": "rp"
+        },
+        {
+          "k": "komisi",
+          "label": "Pendapatan komisi",
+          "jenis": "rp"
+        },
+        {
+          "k": "ppn_disetor",
+          "label": "PPN keluaran atas komisi",
+          "jenis": "rp"
+        },
+        {
+          "k": "peredaran_usaha",
+          "label": "Peredaran usaha",
+          "jenis": "rp"
+        },
+        {
+          "k": "laba_usaha",
+          "label": "Laba usaha",
+          "jenis": "rp",
+          "bantu": "Boleh negatif"
+        }
+      ]
+    },
+    {
+      "grup": "Transaksi afiliasi",
+      "sumber": "Lampiran 3A dan 3B, Dokumen Lokal",
+      "butir": [
+        {
+          "k": "biaya_jasa_afiliasi",
+          "label": "Imbalan jasa kepada afiliasi luar negeri",
+          "jenis": "rp"
+        },
+        {
+          "k": "royalti_afiliasi",
+          "label": "Royalti kepada afiliasi luar negeri",
+          "jenis": "rp"
+        },
+        {
+          "k": "pph26_dipotong",
+          "label": "PPh Pasal 26 yang dipotong atas keduanya",
+          "jenis": "rp"
+        },
+        {
+          "k": "tarif_p3b",
+          "label": "Tarif P3B yang dipakai",
+          "jenis": "persen",
+          "bantu": "Kosongkan untuk 20%"
+        },
+        {
+          "k": "pinjaman_pokok",
+          "label": "Pokok pinjaman afiliasi",
+          "jenis": "usd"
+        },
+        {
+          "k": "bunga_dibebankan",
+          "label": "Bunga yang dibebankan",
+          "jenis": "persen"
+        },
+        {
+          "k": "bunga_wajar",
+          "label": "Bunga wajar",
+          "jenis": "persen",
+          "bantu": "Kosongkan untuk median bunga pinjam USDT di Aave v3"
+        },
+        {
+          "k": "biaya_jasa_diberikan",
+          "label": "Biaya jasa yang diberikan kepada afiliasi",
+          "jenis": "rp"
+        },
+        {
+          "k": "imbalan_jasa_diterima",
+          "label": "Imbalan yang diterima atas jasa itu",
+          "jenis": "rp"
+        },
+        {
+          "k": "laba_gabungan",
+          "label": "Laba gabungan atas likuiditas bersama",
+          "jenis": "rp"
+        },
+        {
+          "k": "laba_entitas",
+          "label": "Bagian yang diterima entitas Indonesia",
+          "jenis": "rp"
+        },
+        {
+          "k": "porsi_kontribusi",
+          "label": "Porsi kontribusi entitas Indonesia",
+          "jenis": "persen",
+          "bantu": "Misalnya porsi volume atau porsi biaya"
+        },
+        {
+          "k": "kepemilikan_bursa",
+          "label": "Kepemilikan pada penyelenggara bursa",
+          "jenis": "persen",
+          "kasus": [
+            "indodax"
+          ]
+        }
+      ]
+    },
+    {
+      "grup": "Struktur modal",
+      "sumber": "Lampiran 11B SPT Tahunan",
+      "butir": [
+        {
+          "k": "utang_berbunga",
+          "label": "Rata-rata utang berbunga",
+          "jenis": "rp"
+        },
+        {
+          "k": "modal",
+          "label": "Rata-rata modal",
+          "jenis": "rp",
+          "bantu": "Boleh negatif"
+        },
+        {
+          "k": "biaya_pinjaman",
+          "label": "Biaya pinjaman setahun",
+          "jenis": "rp"
+        }
+      ]
+    },
+    {
+      "grup": "Kerugian peretasan 2024",
+      "sumber": "SPT Tahunan 2024 dan laporan keuangan",
+      "kasus": [
+        "indodax"
+      ],
+      "butir": [
+        {
+          "k": "rugi_dibebankan",
+          "label": "Kerugian yang dibebankan",
+          "jenis": "rp"
+        },
+        {
+          "k": "penggantian",
+          "label": "Penggantian asuransi atau aset yang pulih",
+          "jenis": "rp"
+        }
+      ]
+    },
+    {
+      "grup": "Pembanding",
+      "sumber": "Basis data pembanding atau Dokumen Lokal",
+      "butir": [
+        {
+          "k": "margin_pembanding",
+          "label": "Margin laba usaha pembanding",
+          "jenis": "daftar",
+          "bantu": "Pisahkan dengan titik koma, misalnya 2,1; 4,5; 7,3"
+        },
+        {
+          "k": "markup_pembanding",
+          "label": "Mark-up biaya pembanding",
+          "jenis": "daftar",
+          "bantu": "Pisahkan dengan titik koma"
+        }
       ]
     }
-  ]
+  ],
+  "uji": {
+    "pph22": {
+      "jenis": "PPh Pasal 22",
+      "pokok": "Pungutan atas nilai transaksi",
+      "metode": "Ekualisasi; satuan dan volume"
+    },
+    "ppn": {
+      "jenis": "PPN",
+      "pokok": "PPN atas komisi",
+      "metode": "Ekualisasi; satuan dan volume"
+    },
+    "omzet": {
+      "jenis": "PPh Badan",
+      "pokok": "Peredaran usaha dan komisi tersirat",
+      "metode": "Ekualisasi; penghitungan rasio"
+    },
+    "peretasan": {
+      "jenis": "PPh Badan",
+      "pokok": "Kerugian peretasan yang dibebankan",
+      "metode": "Uji keterkaitan; penelusuran arus aset"
+    },
+    "titipan": {
+      "jenis": "PPh Badan",
+      "pokok": "Imbal hasil atas aset nasabah yang dititipkan pada afiliasi",
+      "metode": "Perbandingan harga (CUP)"
+    },
+    "pinjaman": {
+      "jenis": "PPh Badan dan PPh Pasal 26",
+      "pokok": "Bunga pinjaman afiliasi",
+      "metode": "Perbandingan harga (CUP); tahapan pendahuluan"
+    },
+    "der": {
+      "jenis": "PPh Badan",
+      "pokok": "Biaya pinjaman di atas batas utang terhadap modal",
+      "metode": "Penghitungan rasio"
+    },
+    "jasa": {
+      "jenis": "PPh Pasal 26, PPN, PPh Badan",
+      "pokok": "Imbalan jasa dan royalti kepada afiliasi luar negeri",
+      "metode": "Tahapan pendahuluan; CUT atau biaya-plus"
+    },
+    "tnmm": {
+      "jenis": "PPh Badan",
+      "pokok": "Margin laba usaha",
+      "metode": "Laba bersih transaksional (TNMM)"
+    },
+    "cpm": {
+      "jenis": "PPh Badan",
+      "pokok": "Imbalan atas jasa yang diberikan kepada afiliasi",
+      "metode": "Biaya-plus (CPM)"
+    },
+    "psm": {
+      "jenis": "PPh Badan",
+      "pokok": "Bagian laba atas likuiditas bersama",
+      "metode": "Pembagian laba (PSM)"
+    },
+    "bursa": {
+      "jenis": "PPh Badan",
+      "pokok": "Biaya bursa kepada penyelenggara bursa yang dimiliki",
+      "metode": "Perbandingan harga (CUP)"
+    }
+  },
+  "metode": {
+    "dasar": "Pasal 9 PMK 172/2023",
+    "butir": [
+      [
+        "CUP",
+        "Perbandingan harga antarpihak yang independen",
+        "Bunga pinjaman, biaya bursa, biaya kustodi, dan komisi, karena harga pasar terbukanya tersedia.",
+        [
+          "pinjaman",
+          "bursa",
+          "titipan"
+        ]
+      ],
+      [
+        "RPM",
+        "Harga penjualan kembali",
+        "Entitas yang meneruskan pesanan nasabah ke likuiditas afiliasi dan mengambil selisih harga.",
+        []
+      ],
+      [
+        "CPM",
+        "Biaya-plus",
+        "Jasa penunjang yang diberikan entitas Indonesia kepada afiliasinya.",
+        [
+          "cpm"
+        ]
+      ],
+      [
+        "TNMM",
+        "Laba bersih transaksional",
+        "Uji menyeluruh atas pedagang yang merugi bertahun-tahun padahal menjalankan fungsi rutin.",
+        [
+          "tnmm"
+        ]
+      ],
+      [
+        "PSM",
+        "Pembagian laba",
+        "Order book dan likuiditas yang benar-benar terpadu sehingga kontribusi kedua pihak tidak dapat dipisah.",
+        [
+          "psm"
+        ]
+      ],
+      [
+        "CUT",
+        "Perbandingan transaksi independen",
+        "Royalti merek dan lisensi teknologi kepada grup.",
+        [
+          "jasa"
+        ]
+      ],
+      [
+        "Tahapan pendahuluan",
+        "Uji eksistensi, manfaat, dan kebutuhan",
+        "Jasa, harta tak berwujud, pinjaman, dan transaksi lain yang disebut Pasal 13 PMK 172/2023; bila gagal, seluruh nilainya dikoreksi.",
+        [
+          "jasa",
+          "pinjaman"
+        ]
+      ],
+      [
+        "Penyesuaian sekunder",
+        "Selisih dianggap dividen",
+        "Selisih harga yang dinikmati afiliasi luar negeri dikenai PPh Pasal 26 menurut Pasal 37 PMK 172/2023.",
+        []
+      ]
+    ]
+  },
+  "teknik": {
+    "dasar": "SE-65/PJ/2013 tentang Pedoman Penggunaan Metode dan Teknik Pemeriksaan",
+    "butir": [
+      [
+        "Ekualisasi",
+        "Nilai transaksi yang diumumkan dicocokkan dengan dasar pengenaan PPh Pasal 22, PPN, dan peredaran usaha.",
+        [
+          "pph22",
+          "ppn",
+          "omzet"
+        ]
+      ],
+      [
+        "Satuan dan volume",
+        "Pungutan dan komisi dihitung dari volume dikalikan tarif terbit.",
+        [
+          "pph22",
+          "ppn",
+          "omzet",
+          "bursa"
+        ]
+      ],
+      [
+        "Penghitungan rasio",
+        "Margin laba usaha serta rasio utang terhadap modal dibandingkan dengan pembanding dan batas peraturan.",
+        [
+          "tnmm",
+          "der"
+        ]
+      ],
+      [
+        "Penelusuran arus aset",
+        "Jejak on-chain dipakai seperti mutasi rekening: dari mana aset datang dan ke mana pergi.",
+        [
+          "peretasan",
+          "pinjaman",
+          "titipan"
+        ]
+      ],
+      [
+        "Uji keterkaitan",
+        "Arus dengan satu lawan transaksi dicocokkan dengan perjanjian, tagihan, dan pencatatan.",
+        [
+          "jasa",
+          "bursa",
+          "psm"
+        ]
+      ],
+      [
+        "Konfirmasi dan permintaan keterangan",
+        "Data penyedia jasa aset kripto menurut SE-9/PJ/2026 dan data OJK menutup bagian yang tidak terlihat on-chain.",
+        []
+      ]
+    ]
+  },
+  "nasional": {
+    "judul": "Gambaran nasional",
+    "volume_2025": 482230000000000.0,
+    "volume_lama": 276450000000000.0,
+    "realisasi_2025": 719610000000.0,
+    "butir": [
+      [
+        "Nilai transaksi 2025",
+        "Rp482,23 triliun",
+        "Rp276,45 triliun di antaranya terjadi pada Januari sampai Juli.",
+        [
+          "Bisnis Indonesia, 21 Januari 2026",
+          "https://market.bisnis.com/read/20260121/94/1945994/nilai-transaksi-kripto-2025-susut-jadi-rp482-triliun-setoran-pajak-melonjak"
+        ]
+      ],
+      [
+        "Pajak kripto 2025",
+        "Rp719,61 miliar",
+        "PPh Pasal 22 dan PPN dari seluruh pemungut.",
+        [
+          "Bisnis Indonesia, 21 Januari 2026",
+          "https://market.bisnis.com/read/20260121/94/1945994/nilai-transaksi-kripto-2025-susut-jadi-rp482-triliun-setoran-pajak-melonjak"
+        ]
+      ],
+      [
+        "Nilai transaksi Oktober 2026",
+        "Rp26,43 triliun",
+        "Turun 13,52% dari September; derivatif Rp4,58 triliun.",
+        [
+          "CNBC Indonesia, 8 Desember 2026",
+          "https://www.cnbcindonesia.com/market/20261208134946-17-792025/transaksi-kripto-ri-per-oktober-turun-1352-ini-penjelasan-ojk"
+        ]
+      ],
+      [
+        "Akun konsumen",
+        "23,69 juta",
+        "Per Oktober 2026, naik 0,79% sebulan.",
+        [
+          "CNBC Indonesia, 8 Desember 2026",
+          "https://www.cnbcindonesia.com/market/20261208134946-17-792025/transaksi-kripto-ri-per-oktober-turun-1352-ini-penjelasan-ojk"
+        ]
+      ],
+      [
+        "Bursa aset kripto",
+        "Dua bursa",
+        "CFX, dan ICEx yang berizin OJK sejak 5 Januari 2026 dan diluncurkan 2 April 2026.",
+        [
+          "JawaPos, 3 April 2026",
+          "https://www.jawapos.com/kripto/2604020337/icex-resmi-meluncur-indonesia-bangun-bursa-kripto-berstandar-global"
+        ]
+      ],
+      [
+        "Induk Bursa CFX (COIN)",
+        "Pendapatan 2025 Rp284,75 miliar",
+        "EBITDA Rp131,05 miliar; semester I 2026 rugi usaha Rp46,43 miliar. Satu-satunya pelaku ekosistem yang laporan keuangannya terbit.",
+        [
+          "Bisnis Indonesia, 1 April 2026",
+          "https://market.bisnis.com/read/20260401/192/1963541/pasar-kripto-2026-fluktuatif-coin-incar-pertumbuhan-kinerja"
+        ]
+      ]
+    ],
+    "sumber_volume_lama": [
+      "Bisnis Indonesia, 4 September 2025",
+      "https://market.bisnis.com/read/20250904/94/1908516/transaksi-kripto-ri-tembus-rp276-triliun-jumlah-investor-melesat-jadi-165-juta"
+    ],
+    "ditimbang": "Exchange lain sudah ditimbang tetapi belum dijadikan berkas kasus. Wallet berlabel Triv dan Pluang hanya mencatat arus US$12,8 juta dan US$0,1 juta. Pintu hanya mengumumkan pertumbuhan dalam persen. Coinvest, Nobi, dan Upbit Indonesia memiliki pemilik atau mitra asing yang telah diumumkan, tetapi belum menerbitkan angka yang bisa dihitung."
+  }
 }
