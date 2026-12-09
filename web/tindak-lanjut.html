@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Tindak lanjut · Rasi</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="author" content="Yayan Puji R.">
+<meta name="theme-color" content="#0B1B2E">
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="gaya.css">
+<script>try{if(localStorage.getItem("rasi-tl")!=="1")location.replace("pajak.html")}catch(e){location.replace("pajak.html")}</script>
+</head>
+<body>
+<main id="isi">
+  <section class="pahlawan kecil" aria-labelledby="judul">
+    <div class="wadah">
+      <nav class="remah muncul" aria-label="Breadcrumb"><a href="./">Ringkasan</a><span aria-hidden="true">/</span><span>Tindak lanjut</span></nav>
+      <h1 id="judul"><span class="baris"><span style="--i:0">Dari jejak terbuka</span></span> <span class="baris"><span style="--i:1">ke kertas kerja</span></span></h1>
+      <p class="lead muncul" style="--i:1">Halaman ini mengolah data terbuka tentang exchange di Indonesia menjadi bahan yang siap dilengkapi dengan data internal. Setiap berkas kasus berjalan dari profil, jejak on-chain, skenario yang bisa diuji, sampai konsep Kertas Kerja Analisis.</p>
+      <div class="meta-hal muncul" style="--i:2"><span data-ikon="jaringan">Data on-chain publik</span><span data-ikon="buku">Sumber terbit</span><span data-ikon="cocok">Indikasi berbukti</span><span data-ikon="timbang">Belum memakai data internal</span></div>
+    </div>
+  </section>
+
+  <div class="wadah tl">
+    <section id="pilih" aria-labelledby="j-pilih">
+      <div class="tl-kepala"><h2 id="j-pilih">Berkas kasus</h2><p>Pilih satu exchange. Angka pada kartu dihitung dari data arus terbaru.</p></div>
+      <div class="tl-kasus" id="daftar-kasus" role="tablist" aria-label="Berkas kasus"></div>
+    </section>
+
+    <nav class="tl-jalur" id="jalur" aria-label="Langkah berkas kasus"></nav>
+    <div id="berkas" class="tl-berkas" aria-live="polite"></div>
+
+    <section id="alat" class="tl-alat" aria-labelledby="j-alat">
+      <div class="tl-kepala"><h2 id="j-alat">Alat bantu</h2><p>Dipakai lintas kasus. Buka yang diperlukan.</p></div>
+
+      <details class="tl-lipat" id="alat-bunga"><summary><b>Bunga pasar terbuka</b><span>Bunga pinjam USDT dan USDC di Aave v3, langsung dari log kontrak di Ethereum</span></summary>
+        <div class="tl-isi-lipat"><div class="panel isi">
+          <div class="legenda" id="legenda-bunga"></div>
+          <div class="grafik" id="grafik-bunga"></div>
+          <div class="gulir"><table class="data" id="tabel-bunga"></table></div>
+          <p class="bantu pj-kaki" id="kaki-bunga"></p>
+        </div>
+<p class="bantu" id="catatan-bunga"></p></div></details>
+
+      <details class="tl-lipat" id="alat-hitung"><summary><b>Kalkulator potensi koreksi pinjaman</b><span>Tiga cara pandang: selisih bunga, dana yang tinggal, dan delineasi sebagai modal</span></summary>
+        <div class="tl-isi-lipat"><div class="panel isi">
+          <div class="kolom-kendali">
+            <span class="label-kendali" id="lbl-ilustrasi">Ilustrasi</span>
+            <div class="segmen lensa kecil" role="group" aria-labelledby="lbl-ilustrasi" id="seg-ilustrasi"></div>
+          </div>
+          <form class="pj-form" id="form-hitung" novalidate></form>
+          <div class="pj-hasil" id="hasil-hitung" aria-live="polite"></div>
+          <p class="bantu pj-kaki" id="kaki-hitung"></p>
+        </div>
+<div class="rumus" tabindex="0">Beban bunga      = pokok × bunga dibebankan × kurs
+Selisih bunga    = pokok × (bunga dibebankan − bunga wajar) × kurs
+Dana yang tinggal = pokok × (1 − porsi yang kembali ke grup)
+Koreksi efektif  = beban bunga − dana yang tinggal × bunga wajar × kurs
+Koreksi modal    = beban bunga
+PPh Badan        = koreksi × tarif PPh Badan</div>
+</div></details>
+
+      <details class="tl-lipat" id="alat-uji"><summary><b>Uji berkas pinjaman sendiri</b><span>Cocokkan klaim pinjaman dengan daftar transfer; berjalan di peramban ini saja</span></summary>
+        <div class="tl-isi-lipat"><div class="panel isi">
+          <div class="pj-tombol">
+            <label class="tombol kedua kecil"><input type="file" id="berkas-uji" accept="application/json,.json" hidden>Pilih berkas JSON</label>
+            <button class="tombol kedua kecil" type="button" id="muat-sintetis">Muat contoh sintetis</button>
+            <a class="tombol-teks" href="data/konfigurasi/pinjaman-contoh.json" download>Unduh format berkas</a>
+          </div>
+          <p class="bantu" id="kabar-uji">Belum ada berkas. Contoh sintetis berisi alamat dan angka buatan untuk memperlihatkan semua jenis indikasi.</p>
+          <div id="hasil-uji"></div>
+        </div>
+</div></details>
+
+      <details class="tl-lipat" id="alat-unsur"><summary><b>Dua belas unsur Pasal 13 ayat (4) PMK 172/2023</b><span>Unsur mana yang meninggalkan jejak on-chain dan dokumen pasangannya</span></summary>
+        <div class="tl-isi-lipat"><div class="gulir"><table class="data pj-unsur" id="tabel-unsur"></table></div><p id="simpul-unsur"></p></div></details>
+
+      <details class="tl-lipat" id="alat-bukti"><summary><b>Tangga bukti dan tingkat atribusi</b><span>Kapan data on-chain menjadi petunjuk, data penguji, atau alat bukti</span></summary>
+        <div class="tl-isi-lipat"><div class="gulir"><table class="data" id="tabel-bukti"></table></div><div class="gulir"><table class="data" id="tabel-atribusi"></table></div></div></details>
+
+      <details class="tl-lipat" id="alat-kasus"><summary><b>Kasus pembanding: pinjaman Bitget kepada Bybit, Februari 2025</b><span>Pinjaman tanpa bunga antara pihak independen yang diumumkan terbuka</span></summary>
+        <div class="tl-isi-lipat"><p id="ringkas-kasus"></p><div class="panel isi" id="panel-kasus"><dl class="pj-klaim" id="klaim-kasus"></dl><div id="isi-kasus"></div></div></div></details>
+    </section>
+
+    <section id="cara" class="tl-cara prosa lebar" aria-labelledby="j-cara">
+      <h2 id="j-cara">Cara hitung dan batas pemakaian</h2>
+      <p>Seluruh angka on-chain berasal dari <a href="data/arus.json">arus.json</a>, yaitu transfer antara wallet berlabel exchange lokal dan counterparty-nya per bulan. Fakta perusahaan berasal dari sumber terbit yang ditautkan pada tiap kartu. Asumsi, ambang, dan teks berkas kasus tersimpan di <a href="data/konfigurasi/tindak-lanjut.json">tindak-lanjut.json</a> dan <a href="data/konfigurasi/pinjaman.json">pinjaman.json</a>.</p>
+      <div class="gulir"><table class="data">
+        <thead><tr><th>Heuristik</th><th>Cara hitung</th><th>Keyakinan</th></tr></thead>
+        <tbody>
+          <tr><td class="nama">aset_di_kustodi_grup</td><td>Arus yang terlihat antara wallet berlabel entitas dan wallet kustodian dibagi aset nasabah yang diumumkan dalam proof of reserves.</td><td>Tinggi bila penyimpanan diumumkan sendiri oleh perusahaan</td></tr>
+          <tr><td class="nama">sumber_likuiditas_luar_negeri</td><td>Arus masuk dari satu exchange luar negeri dibagi seluruh arus masuk wallet berlabel. Porsi 50% atau lebih disebut tinggi.</td><td>Paling tinggi sedang</td></tr>
+          <tr><td class="nama">ekualisasi_pph22</td><td>Nilai transaksi setahun yang diumumkan dikalikan tarif lama dan tarif baru; hasilnya kisaran karena volume bulanan tidak terbit.</td><td>Sedang</td></tr>
+          <tr><td class="nama">kerugian_luar_biasa</td><td>Kerugian yang diumumkan dikalikan kurs saat kejadian dan tarif PPh Badan; arus ke alamat berlabel phishing dipakai sebagai jejak pendukung.</td><td>Sedang</td></tr>
+          <tr><td class="nama">paparan_alamat_berisiko</td><td>Jumlah arus dengan alamat berlabel phishing, sanksi, mixer, atau jembatan.</td><td>Sedang bila ada phishing, sanksi, atau mixer</td></tr>
+          <tr><td class="nama">arus_searah, putar_balik_bulanan, arus_saat_tekanan</td><td>Pola bulanan satu pasangan exchange; lihat konfigurasi pinjaman.</td><td>Paling tinggi sedang, hanya untuk pasangan terafiliasi</td></tr>
+        </tbody></table></div>
+      <ul>
+        <li>Data on-chain hanya melihat aset yang berpindah antar-wallet. Mutasi di dalam pembukuan satu kustodian tidak terlihat.</li>
+        <li>Label wallet berasal dari sumber terbuka dan bisa keliru atau tidak lengkap. Cakupan label tiap exchange tercantum di halaman <a href="audit.html">Audit data</a>.</li>
+        <li>Angka perusahaan adalah swalapor dan definisinya bisa berbeda antarperusahaan.</li>
+        <li>Konsep KKA di halaman ini bukan dokumen dinas. Kolom identitas, CRM, dan SPT sengaja dikosongkan untuk diisi dari sistem DJP.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script type="module" src="js/situs/tindak-lanjut.js"></script>
+</body>
+</html>

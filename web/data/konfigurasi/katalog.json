@@ -176,34 +176,6 @@
       "judul": "Audit pembaruan data",
       "ket": "Hasil jalan pembaruan terakhir: status tiap tahap, panggilan berhasil dan gagal per penyedia, kesegaran berkas, dan implikasinya bagi estimasi. Tampilan lengkap ada di halaman Audit.",
       "tampilan": "umum"
-    },
-    {
-      "jalur": "konfigurasi/pinjaman.json",
-      "kelompok": "konfigurasi",
-      "judul": "Asumsi uji pinjaman afiliasi",
-      "ket": "Pasangan exchange dan dasar afiliasinya, ambang heuristik, tarif, ilustrasi, matriks dua belas unsur Pasal 13 ayat (4) PMK 172/2023, dan klaim kasus Bybit–Bitget.",
-      "tampilan": "umum"
-    },
-    {
-      "jalur": "konfigurasi/pinjaman-contoh.json",
-      "kelompok": "konfigurasi",
-      "judul": "Format berkas uji pinjaman (sintetis)",
-      "ket": "Contoh berkas untuk bagian Uji berkas sendiri. Alamat, hash, dan angkanya buatan.",
-      "tampilan": "umum"
-    },
-    {
-      "jalur": "pinjaman/bunga.json",
-      "kelompok": "osint",
-      "judul": "Bunga pinjam Aave v3",
-      "ket": "APR pinjam dan simpan USDT dan USDC di Aave v3 Ethereum, satu titik per awal bulan, dibaca dari log kontrak beserta hash transaksinya.",
-      "tampilan": "umum"
-    },
-    {
-      "jalur": "pinjaman/kasus.json",
-      "kelompok": "osint",
-      "judul": "Transfer pinjaman Bitget kepada Bybit",
-      "ket": "Transfer ETH antara wallet berlabel Bitget dan Bybit pada 21–27 Februari 2025, sebagai data uji klaim pinjaman yang terbit.",
-      "tampilan": "umum"
     }
   ]
 }

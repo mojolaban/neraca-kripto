@@ -1,5 +1,5 @@
 {
- "catatan": "Asumsi, ambang, tarif, dan rujukan untuk halaman Uji pinjaman afiliasi. Semua keluaran halaman itu adalah indikasi yang perlu diuji dengan dokumen wajib pajak, bukan temuan pasti. Hanya memuat data on-chain publik dan sumber terbit.",
+ "catatan": "Asumsi, ambang, tarif, dan rujukan untuk alat uji pinjaman afiliasi. Semua keluaran halaman itu adalah indikasi yang perlu diuji dengan dokumen wajib pajak, bukan temuan pasti. Hanya memuat data on-chain publik dan sumber terbit.",
  "diperbarui": "2026-12-08",
  "parameter_uji": {
   "toleransi_hari": 5,

@@ -1,5 +1,5 @@
 // Kerangka antarmuka bersama: kepala, laci seluler, kaki, efek, dan status jalan data.
-// Dipanggil sekali per halaman: pasang({ halaman: "ringkasan" | "analisis" | "pajak" | "pinjaman" | "panduan" | "metodologi" | "jelajah" }).
+// Dipanggil sekali per halaman: pasang({ halaman: "ringkasan" | "analisis" | "pajak" | "tindak" | "panduan" | "metodologi" | "jelajah" }).
 import { el } from "./umum.js";
 
 export const REPO = (() => {
@@ -90,15 +90,47 @@ const MENU = [
   ["ringkasan", "./", "Ringkasan"],
   ["analisis", "analisis.html", "Analisis"],
   ["pajak", "pajak.html", "Pajak"],
-  ["pinjaman", "pinjaman.html", "Afiliasi"],
   ["panduan", "panduan.html", "Panduan"],
   ["metodologi", "metodologi.html", "Metodologi"],
   ["jelajah", "jelajah.html", "Cek Wallet"],
 ];
 
+// Menu Tindak lanjut tidak tampil secara bawaan. Ia muncul di peramban yang sudah membukanya:
+// lima kali klik lambang Rasi di kaki halaman Pajak. Ini penyamaran antarmuka, bukan pengaman akses.
+const KUNCI_TL = "rasi-tl";
+const MENU_TL = ["tindak", "tindak-lanjut.html", "Tindak lanjut"];
+const tlTerbuka = () => { try { return localStorage.getItem(KUNCI_TL) === "1"; } catch { return false; } };
+const menu = () => (tlTerbuka() ? [...MENU.slice(0, 3), MENU_TL, ...MENU.slice(3)] : MENU);
+
+function pasangPintu(h, laci, kakiEl) {
+  const merek = kakiEl.querySelector(".merek");
+  if (!merek) return;
+  let hitung = 0, tunda;
+  merek.addEventListener("click", (e) => {
+    e.preventDefault();
+    hitung++;
+    clearTimeout(tunda);
+    if (hitung >= 5) {
+      hitung = 0;
+      const buka = !tlTerbuka();
+      try { buka ? localStorage.setItem(KUNCI_TL, "1") : localStorage.removeItem(KUNCI_TL); } catch { return; }
+      for (const w of [h.querySelector("nav.utama"), laci.querySelector(".panel-laci")]) {
+        w.querySelector('a[href="tindak-lanjut.html"]')?.remove();
+        if (buka) w.querySelector('a[href="pajak.html"]').after(el("a", { href: MENU_TL[1], class: "menu-baru" }, MENU_TL[2]));
+      }
+      document.querySelector(".kabar-pintu")?.remove();
+      const kabar = el("div", { class: "kabar-pintu", role: "status" }, buka ? "Menu Tindak lanjut dibuka di peramban ini." : "Menu Tindak lanjut disembunyikan lagi.");
+      document.body.append(kabar);
+      setTimeout(() => kabar.remove(), 4200);
+      return;
+    }
+    tunda = setTimeout(() => { const n = hitung; hitung = 0; if (n === 1) location.href = merek.getAttribute("href"); }, 650);
+  });
+}
+
 function kepala(halaman) {
   const nav = el("nav", { class: "utama", "aria-label": "Halaman" },
-    MENU.map(([id, href, teks]) => el("a", { href, "aria-current": id === halaman ? "page" : null }, teks)));
+    menu().map(([id, href, teks]) => el("a", { href, "aria-current": id === halaman ? "page" : null }, teks)));
   const status = el("a", { class: "pil-status", id: "pil-status", href: "audit.html", "data-s": "netral", title: "Audit pembaruan data: sumber, hasil, dan implikasinya" },
     el("span", { class: "titik" }), el("span", { class: "teks" }, "Memeriksa status data"));
   const tombolMenu = el("button", { class: "tombol-ikon tombol-menu", type: "button", "aria-label": "Buka menu", "aria-expanded": "false", "aria-controls": "laci" }, ikon("menu", 20));
@@ -113,7 +145,7 @@ function kepala(halaman) {
     el("div", { class: "tirai" }),
     el("div", { class: "panel-laci", role: "dialog", "aria-modal": "true", "aria-label": "Menu" },
       el("button", { class: "tombol-ikon tutup", type: "button", "aria-label": "Tutup menu" }, ikon("tutup", 20)),
-      MENU.map(([id, href, teks]) => el("a", { href, "aria-current": id === halaman ? "page" : null }, teks)),
+      menu().map(([id, href, teks]) => el("a", { href, "aria-current": id === halaman ? "page" : null }, teks)),
       el("a", { href: GITHUB, rel: "noopener" }, "Source code")));
   const buka = (ya) => {
     laci.classList.toggle("buka", ya);
@@ -137,7 +169,7 @@ function kaki() {
       el("div", { class: "kisi-kaki" },
         el("div", {}, el("a", { class: "merek", href: "./", "aria-label": "Rasi, beranda" }, lambang(), tandaKata()),
           el("p", {}, "Alat kajian open-source untuk mendukung analisis Direktorat Jenderal Pajak. Situs ini bukan publikasi resmi pemerintah. Semua datanya berasal dari blockchain publik dan sumber terbuka, tanpa data wajib pajak.")),
-        kol("Situs", [["Ringkasan", "./"], ["Analisis", "analisis.html"], ["Potensi pajak", "pajak.html"], ["Uji pinjaman afiliasi", "pinjaman.html"], ["Panduan dasar", "panduan.html"], ["Metodologi", "metodologi.html"], ["Cek Wallet", "jelajah.html"]]),
+        kol("Situs", [["Ringkasan", "./"], ["Analisis", "analisis.html"], ["Potensi pajak", "pajak.html"], ["Panduan dasar", "panduan.html"], ["Metodologi", "metodologi.html"], ["Cek Wallet", "jelajah.html"]]),
         kol("Data", [["Katalog data terbuka", "data.html"], ["Audit pembaruan data", "audit.html"], ["Semua unduhan", "./#data"], ["neraca.json", "data/neraca.json"], ["Estimasi tahunan (CSV)", "data/unduh/neraca-tahunan.csv"], ["Arus bulanan (arus.json)", "data/arus.json"], ["Registri label", "data/label/alamat.json"]]),
         kol("Proyek", [["Source code", GITHUB], ["Jadwal pembaruan", "metodologi.html#pembaruan"], ["Status workflow", `${GITHUB}/actions`], ["Usulkan label wallet", "./#usul-label"], ["Lisensi MIT", `${GITHUB}/blob/main/LICENSE`]])),
       el("div", { class: "bawah-kaki" },
@@ -306,7 +338,9 @@ export function pasang({ halaman }) {
   import("./singkatan.js").then((m) => { m.pasangSingkatan(); setTimeout(() => m.pasangSingkatan(), 2500); setTimeout(() => m.pasangSingkatan(), 7000); }).catch(() => {});
   const [h, laci] = kepala(halaman);
   document.body.prepend(h, laci);
-  document.body.append(kaki());
+  const kakiEl = kaki();
+  document.body.append(kakiEl);
+  if (halaman === "pajak") pasangPintu(h, laci, kakiEl);
   const keAtas = el("button", { id: "ke-atas", type: "button", "aria-label": "Kembali ke atas" }, ikon("atas", 20));
   keAtas.addEventListener("click", () => scrollTo({ top: 0, behavior: kurangiGerak ? "auto" : "smooth" }));
   document.body.append(keAtas);

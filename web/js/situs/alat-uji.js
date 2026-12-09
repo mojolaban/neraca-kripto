@@ -1,31 +1,31 @@
-// Halaman Uji pinjaman afiliasi. Semua ambang, tarif, dan rujukan dibaca dari pinjaman.json;
+// Alat uji bersama untuk halaman Tindak lanjut. Semua ambang, tarif, dan rujukan dibaca dari pinjaman.json;
 // arus dari arus.json; bunga dan kasus dari data/pinjaman/ (ditarik workflow dari Ethereum).
-import { pasang, ikon, pasangSegmen, pasangUngkap, muat } from "./antarmuka.js";
-import { pasangBacaan } from "./bacaan.js";
+import { pasangSegmen } from "./antarmuka.js";
 import { el, svg, rupiah, persen, dolar, bilangan, ambilJson, buatTip, barisTip, sumbu, yakin, tanggal as tglPanjang } from "./umum.js";
 import { grafikGaris, namaBulan } from "./tren.js";
 import { uji, aliranPasangan, indikasiAgregat, rentangBunga, aprKeApy, potensiKoreksi, bungaTakDipungut, risikoHarga } from "../inti/pinjaman.js";
 
-const $ = (id) => document.getElementById(id);
-const pct = (x, d = 1) => persen(x, d).replace(".", ",");
-const rp = (x) => {
+export const $ = (id) => document.getElementById(id);
+export const pct = (x, d = 1) => persen(x, d).replace(".", ",");
+export const rp = (x) => {
   const a = Math.abs(x), f = (v) => v.toLocaleString("id-ID", { maximumFractionDigits: 2 });
   return a >= 1e12 ? `Rp${f(x / 1e12)} triliun` : a >= 1e9 ? `Rp${f(x / 1e9)} miliar` : a >= 1e6 ? `Rp${f(x / 1e6)} juta` : `Rp${f(x)}`;
 };
-const pendek = (h) => (h.length > 22 ? `${h.slice(0, 10)}…${h.slice(-6)}` : h);
-const NAMA_H = {
+export const pendek = (h) => (h.length > 22 ? `${h.slice(0, 10)}…${h.slice(-6)}` : h);
+export const NAMA_H = {
   pencocokan_pencairan: "Pencocokan pencairan", putar_balik_pasca_pencairan: "Putar balik setelah pencairan", kepatuhan_jadwal: "Kepatuhan jadwal",
   sumber_dana_pembayaran: "Sumber dana pembayaran", pelunasan_pokok: "Pelunasan pokok", dana_tak_terdokumentasi: "Dana di luar klaim",
   arus_searah: "Arus searah", putar_balik_bulanan: "Putar balik bulanan", arus_saat_tekanan: "Arus saat pasar tertekan",
 };
 let K, ARUS, BUNGA, KASUS;
+export function aturData(o) { ({ K, ARUS, BUNGA, KASUS } = o); }
 
-function buktiEl(b) {
+export function buktiEl(b) {
   if (/^0x[0-9a-f]{64}$/i.test(b)) return el("a", { class: "pj-hash", href: `https://etherscan.io/tx/${b}`, rel: "noopener", title: b }, pendek(b));
   return el("code", { class: "pj-hash", title: `SHA-256 baris data yang diperiksa: ${b}` }, pendek(b.replace(/^sha256:/, "")));
 }
 
-function daftarIndikasi(wadah, daftar, kosong) {
+export function daftarIndikasi(wadah, daftar, kosong) {
   wadah.replaceChildren();
   if (!daftar.length) { wadah.append(el("li", { class: "pj-kosong" }, kosong)); return; }
   for (const i of daftar) {
@@ -40,9 +40,9 @@ function daftarIndikasi(wadah, daftar, kosong) {
 // Arus antar-exchange
 
 const sumbuUsd = (v) => (v === 0 ? "0" : v >= 1e9 ? `${(v / 1e9).toLocaleString("id-ID", { maximumFractionDigits: 1 })} mlr` : v >= 1e6 ? `${(v / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt` : `${(v / 1e3).toLocaleString("id-ID", { maximumFractionDigits: 0 })} rb`);
-function langkahBulat(x) { const p = 10 ** Math.floor(Math.log10(x)); const m = x / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+export function langkahBulat(x) { const p = 10 ** Math.floor(Math.log10(x)); const m = x / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
 
-function grafikAliran(wadah, seri, nama) {
+export function grafikAliran(wadah, seri, nama) {
   wadah.replaceChildren();
   if (!seri.length) { wadah.append(el("p", { class: "pj-kosong" }, "Belum ada transfer berlabel untuk pasangan ini.")); return; }
   // isi bulan kosong agar sumbu waktu jujur
@@ -92,13 +92,13 @@ function grafikAliran(wadah, seri, nama) {
   sasaran.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") { e.preventDefault(); tampil(aktif - 1); } if (e.key === "ArrowRight") { e.preventDefault(); tampil(aktif + 1); } });
 }
 
-function hitungPasangan(p) {
+export function hitungPasangan(p) {
   const seri = aliranPasangan(ARUS, p.entitas, p.lawan);
   const nama = { entitas: p.nama_entitas, lawan: p.nama_lawan };
   return { seri, nama, ...indikasiAgregat(seri, { afiliasi: p.afiliasi, mulaiAfiliasi: p.mulai_afiliasi || null, peristiwa: K.peristiwa_tekanan, parameter: K.parameter_agregat, nama }) };
 }
 
-function gambarPasangan(p) {
+export function gambarPasangan(p) {
   const h = hitungPasangan(p);
   const semua = h.seri.reduce((a, r) => ({ m: a.m + r.masuk_usd, k: a.k + r.keluar_usd, n: a.n + r.n }), { m: 0, k: 0, n: 0 });
   $("dasar-pasangan").replaceChildren(el("span", { class: "pj-lencana", "data-a": p.afiliasi ? "ya" : "tidak" }, p.afiliasi ? "Terafiliasi" : "Pembanding independen"), " ", p.dasar_afiliasi,
@@ -116,7 +116,7 @@ function gambarPasangan(p) {
   if (!p.afiliasi && h.indikasi.length) $("indikasi-aliran").prepend(el("li", { class: "pj-kosong" }, "Pasangan ini tidak terafiliasi, jadi pola di bawah bukan indikasi pinjaman. Pola yang sama ternyata muncul juga pada arus nasabah biasa; itulah sebabnya pola bulanan saja tidak cukup dan keyakinannya rendah."));
 }
 
-function pasangAliran() {
+export function pasangAliran() {
   const seg = $("seg-pasangan");
   K.pasangan.forEach((p, i) => seg.append(el("button", { type: "button", "data-id": p.id, "aria-pressed": String(i === 0) }, `${p.nama_entitas}–${p.nama_lawan}`)));
   pasangSegmen(seg, (b) => gambarPasangan(K.pasangan.find((p) => p.id === b.dataset.id)));
@@ -127,13 +127,13 @@ function pasangAliran() {
 // ---------------------------------------------------------------------------
 // Hasil uji klaim (dipakai kasus terbit dan berkas sendiri)
 
-function tabel(kepala, baris, kelas = "data") {
+export function tabel(kepala, baris, kelas = "data") {
   return el("div", { class: "gulir" }, el("table", { class: kelas },
     el("thead", {}, el("tr", {}, kepala.map((k) => el("th", { class: k.ka ? "ka" : null }, k.t)))),
     el("tbody", {}, baris.map((r) => el("tr", {}, r.map((c, i) => el("td", { class: kepala[i].ka ? "ka" : i === 0 ? "nama" : null }, c)))))));
 }
 
-function hasilUji(wadah, data, hasil, label = new Map()) {
+export function hasilUji(wadah, data, hasil, label = new Map()) {
   const k = data.klaim, n = (x) => x.toLocaleString("id-ID", { maximumFractionDigits: 4 });
   const siapa = (a) => label.get(a) || pendek(a);
   const semua = [...hasil.masuk.map((t) => ({ ...t, arah: "Pemberi pinjaman ke peminjam" })), ...hasil.keluar.map((t) => ({ ...t, arah: "Peminjam ke pemberi pinjaman" }))].sort((a, b) => a.waktu.localeCompare(b.waktu));
@@ -151,7 +151,7 @@ function hasilUji(wadah, data, hasil, label = new Map()) {
   wadah.append(ol);
 }
 
-function gambarKasus() {
+export function gambarKasus() {
   const C = K.kasus;
   $("ringkas-kasus").replaceChildren(C.ringkas, ...C.sumber.flatMap(([t, u], i) => [i ? ", " : " Sumber: ", el("a", { href: u, rel: "noopener" }, t)]), ".");
   const k = C.klaim, dl = $("klaim-kasus");
@@ -187,7 +187,7 @@ function gambarKasus() {
 
 const WARNA_ASET = { USDT: "var(--lokal)", USDC: "var(--masuk)" };
 
-function gambarBunga() {
+export function gambarBunga() {
   const B = K.bunga;
   $("catatan-bunga").textContent = B.catatan;
   const acuan = (judul) => el("ul", { class: "pj-acuan" }, B.acuan_terbit.map((a) => el("li", {}, el("b", {}, pct(a.nilai, 2)), " ", a.nama, " (", el("a", { href: a.sumber[1], rel: "noopener" }, a.sumber[0]), `, per ${tglPanjang(a.per)})`)));
@@ -220,7 +220,7 @@ function gambarBunga() {
 // Matriks, tangga bukti, atribusi
 
 const NAMA_UJI = { penuh: "Penuh", sebagian: "Sebagian", tidak: "Tidak" };
-function gambarTabelTetap() {
+export function gambarTabelTetap() {
   $("tabel-unsur").replaceChildren(
     el("thead", {}, el("tr", {}, ["No.", "Unsur", "Jejak on-chain", "Data penguji publik", "Dokumen pasangannya"].map((t) => el("th", {}, t)))),
     el("tbody", {}, K.unsur.map(([no, nama, u, data, dok]) => el("tr", {}, el("td", {}, String(no)), el("td", { class: "nama" }, nama), el("td", {}, el("span", { class: "pj-uji", "data-u": u }, NAMA_UJI[u])), el("td", {}, data), el("td", {}, dok)))));
@@ -240,7 +240,7 @@ const ISIAN = {
   risiko_harga: [["jumlah_aset", "Jumlah aset yang dipinjam", 1], ["harga_cair_usd", "Harga saat pencairan (US$)", 1], ["harga_lunas_usd", "Harga saat pelunasan (US$)", 1], ["kurs", "Kurs (Rp per US$)", 1]],
 };
 
-function pasangHitung(acuanBunga, kursKini) {
+export function pasangHitung(acuanBunga, kursKini) {
   const T = K.tarif, form = $("form-hitung"), seg = $("seg-ilustrasi");
   const pilihan = [...K.ilustrasi];
   if (acuanBunga) pilihan.unshift({ id: "pasar", nama: "Bunga wajar dari Aave", jenis: "pinjaman", pokok_usd: 20000000, bunga_dibebankan: 0.12, bunga_wajar: Math.round(acuanBunga.median * 1e4) / 1e4, porsi_kembali: 0, kurs: kursKini || K.ilustrasi[0].kurs, sorot: "selisih" });
@@ -280,7 +280,7 @@ function pasangHitung(acuanBunga, kursKini) {
 // ---------------------------------------------------------------------------
 // Uji berkas sendiri
 
-function pasangUji() {
+export function pasangUji() {
   const jalankan = (data, nama) => {
     try {
       const h = uji(data, K.parameter_uji);
@@ -299,39 +299,3 @@ function pasangUji() {
   $("muat-sintetis").addEventListener("click", async () => jalankan(await ambilJson("data/konfigurasi/pinjaman-contoh.json"), "Contoh sintetis"));
 }
 
-async function mulai() {
-  pasang({ halaman: "pinjaman" });
-  document.querySelectorAll("[data-ikon]").forEach((x) => x.prepend(ikon(x.dataset.ikon, 16)));
-  pasangBacaan();
-  muat.mulai();
-  let kurs;
-  [K, ARUS, BUNGA, KASUS, kurs] = await Promise.all([
-    ambilJson("data/konfigurasi/pinjaman.json"),
-    ambilJson("data/arus.json").catch(() => null),
-    ambilJson("data/pinjaman/bunga.json").catch(() => null),
-    ambilJson("data/pinjaman/kasus.json").catch(() => null),
-    ambilJson("data/harga/kurs.json").catch(() => null)]);
-  muat.selesai();
-  const lapor = (f) => { try { return f(); } catch (e) { console.error(e); return null; } };
-  lapor(gambarTabelTetap);
-  if (ARUS) lapor(pasangAliran); else $("grafik-aliran").append(el("p", { class: "pj-kosong" }, "Data arus belum tersedia."));
-  lapor(gambarKasus);
-  const acuan = lapor(gambarBunga);
-  const kursKini = kurs?.seri ? Math.round(kurs.seri[Object.keys(kurs.seri).sort().pop()]) : null;
-  lapor(() => pasangHitung(acuan, kursKini));
-  lapor(pasangUji);
-  // angka pembuka
-  const set = (k, v) => { const e = document.querySelector(`#angka-gagasan [data-k="${k}"]`); if (e) e.textContent = v; };
-  if (ARUS) {
-    const semua = K.pasangan.map((p) => aliranPasangan(ARUS, p.entitas, p.lawan)).flat();
-    set("arus", dolar(semua.reduce((s, r) => s + r.masuk_usd + r.keluar_usd, 0)));
-    set("arus-sub", `${K.pasangan.length} pasangan, dua arah, sejak ${semua.map((r) => r.bulan).sort()[0].slice(0, 4)}`);
-  }
-  if (acuan) { set("bunga", pct(acuan.kini ?? acuan.median, 1)); set("bunga-sub", acuan.kini != null ? `APR terkini; median ${acuan.tahun} ${pct(acuan.median, 1)}` : `median ${acuan.tahun}, dari log on-chain`); }
-  else { const a = K.bunga.acuan_terbit[0]; set("bunga", pct(a.nilai, 1)); set("bunga-sub", `rata-rata 30 hari menurut ${a.sumber[0]}`); }
-  const ada = K.unsur.filter((u) => u[2] !== "tidak").length;
-  set("unsur", `${ada} dari ${K.unsur.length}`); set("unsur-sub", "satu teruji penuh, sisanya sebagian");
-  pasangUngkap();
-}
-
-mulai();

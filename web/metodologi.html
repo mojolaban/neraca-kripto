@@ -35,7 +35,6 @@
         <li><a href="#sumber">Sumber data dan OSINT</a></li>
         <li><a href="#analisis">Analisis lanjutan</a></li>
         <li><a href="#metode-pajak">Simulasi pajak dan alat bantu</a></li>
-        <li><a href="#pinjaman">Uji pinjaman afiliasi</a></li>
         <li><a href="#rentang">Rentang dan keyakinan</a></li>
         <li><a href="#batas">Keterbatasan</a></li>
         <li><a href="#privasi">Privasi</a></li>
@@ -183,25 +182,6 @@ Pajak_t    = Nilai_t × porsi_jual × tarif PPh_t  (+ PPN atas pembelian pada re
         <p>Peta jalur uang, teknik pengaburan jejak, skenario proses bisnis DJP, studi kasus deanonimisasi, dan materi web gelap disusun dari sumber terbit: putusan dan siaran pers otoritas, laporan PPATK, serta laporan perusahaan analitik blockchain seperti Chainalysis, TRM Labs, dan Elliptic. Angka dari laporan perusahaan swasta adalah taksiran metodologi masing-masing dan dikutip apa adanya. Semua contoh bersifat ilustratif; tidak ada alamat pribadi tak berlabel atau data wajib pajak yang dipakai.</p>
       </section>
 
-      <section id="pinjaman">
-        <h2>Uji pinjaman afiliasi</h2>
-        <p>Halaman <a href="pinjaman.html">Uji pinjaman afiliasi</a> memakai tiga sumber data dan satu mesin uji. Semua ambang, tarif, pasangan exchange, dan rujukannya tersimpan di <a href="data/konfigurasi/pinjaman.json">pinjaman.json</a>.</p>
-        <div class="gulir">
-          <table class="data">
-            <thead><tr><th>Bagian</th><th>Data</th><th>Cara hitung</th></tr></thead>
-            <tbody>
-              <tr><td class="nama">Arus antar-exchange</td><td>arus.json, yaitu transfer antara wallet berlabel exchange lokal dan exchange luar negeri per bulan</td><td>Tiga heuristik pada deret bulanan: arus searah (90% nilai atau lebih mengalir satu arah), putar balik bulanan (25% dana yang diterima kembali pada bulan yang sama atau berikutnya), dan arus di sekitar peristiwa tekanan pasar. Untuk pasangan terafiliasi, hitungan dimulai dari tanggal afiliasi.</td></tr>
-              <tr><td class="nama">Pinjaman yang terbit</td><td>Transfer ETH antara wallet berlabel Bitget dan Bybit pada 21–27 Februari 2025, dari Etherscan API V2</td><td>Mesin uji klaim: pencocokan pencairan, putar balik setelah pencairan, kepatuhan jadwal, sumber dana pembayaran, pelunasan pokok, dan dana di luar klaim. Hanya transfer antara dua wallet yang sama-sama berlabel yang dipakai; bila registri label belum memuat wallet yang terlibat, halaman menampilkan hasil kosong apa adanya.</td></tr>
-              <tr><td class="nama">Bunga pasar terbuka</td><td>Log ReserveDataUpdated kontrak Pool Aave v3 di Ethereum, satu titik per awal bulan untuk USDT dan USDC</td><td>Suku bunga dalam satuan ray (10<sup>27</sup>) diubah menjadi APR. Rentang antarkuartil dihitung per tahun kalender. APY memakai pemajemukan per detik.</td></tr>
-              <tr><td class="nama">Potensi koreksi</td><td>Isian pengguna; tarif dari pinjaman.json</td><td>Tiga cara pandang: selisih bunga, pinjaman diakui sebesar dana yang tinggal, dan delineasi sebagai modal.</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>Mesin uji klaim mencocokkan klaim pinjaman (pokok, bunga, tanggal pencairan, jatuh tempo) dengan transfer antara wallet peminjam dan wallet pemberi pinjaman. Toleransinya 5 hari dan 1% dari jumlah. Aliran balik dalam 14 hari setelah pencairan dibaca sebagai putar balik; bila tenor pinjaman kurang dari 28 hari, jendela ini dipendekkan menjadi setengah tenor supaya pelunasan yang sah tidak terbaca sebagai putar balik. Pembayaran dialokasikan ke angsuran menurut urutan jatuh tempo. Hanya wallet dengan atribusi terkonfirmasi atau mungkin yang dipakai.</p>
-        <p>Setiap indikasi menyimpan nama heuristik, tingkat keyakinan, dan hash bukti. Bila indikasinya menunjuk transaksi tertentu, hash bukti adalah hash transaksi itu. Bila indikasinya tentang sesuatu yang tidak terjadi, misalnya pokok yang tidak dilunasi, atau bersandar pada angka bulanan, hash bukti adalah SHA-256 dari baris data yang diperiksa. Indikasi dari angka bulanan paling tinggi berkeyakinan sedang, dan hanya untuk pasangan terafiliasi, karena angka bulanan tidak memisahkan dana nasabah dari dana perusahaan.</p>
-        <p>Data bunga dan kasus ditarik workflow tersendiri setiap Senin dini hari dan setiap kali konfigurasinya berubah. Bunga Aave adalah bunga pinjaman beragunan lebih dengan tenor terbuka, sehingga perlu penyesuaian kesebandingan sebelum dipakai untuk pinjaman afiliasi tanpa agunan. Contoh sintetis di bagian uji berkas memakai alamat dan angka buatan, dan diberi tanda demikian.</p>
-      </section>
-
       <section id="rentang">
         <h2>Rentang dan keyakinan</h2>
         <p>Setiap tahun memiliki tiga skenario. Skenario rendah menghasilkan arus lintas negara yang paling kecil. Pada skenario ini, peluang domisili Indonesia dan porsi pengguna Indonesia di exchange luar negeri diatur pada nilai tertinggi, kemudian rasio sampel dikurangi 1,645 standard error. Skenario tinggi berlaku sebaliknya. Rentang ini sudah memperhitungkan galat sampling dan ketidakpastian asumsi, tetapi belum memperhitungkan kemungkinan label yang keliru.</p>
@@ -282,11 +262,6 @@ Pajak_t    = Nilai_t × porsi_jual × tarif PPh_t  (+ PPN atas pembelian pada re
             <li>Crypto.com (2026). <em>Global Cryptocurrency Ownership Reaches 741 Million in 2025</em>. <a href="https://crypto.com/company-news/global-cryptocurrency-ownership-reaches-741-million-in-2025">crypto.com</a></li>
             <li>Direktorat Jenderal Pajak (2026). Penerimaan pajak ekonomi digital hingga 31 Oktober 2026: pajak kripto kumulatif Rp2,23 triliun (PPh Pasal 22 Rp1,34 triliun, PPN dalam negeri Rp881,82 miliar), Rp341,61 miliar pada Januari–Oktober 2026. Diberitakan <a href="https://journalarta.com/news/2026/11/21/pajak-ekonomi-digital-rp60-1-triliun-oktober-2026/">Journal Arta</a> dan <a href="https://investortrust.id/market/123931/penerimaan-pajak-kripto-10-bulan-ini-hanya-rp-341-6-miliar-industri-usulkan-tarif-turun">Investortrust</a>.</li>
             <li>Indodax dan Tokocrypto (2026). Pengumuman Proof of Reserves: Indodax sekitar US$1 miliar (6 Januari 2026, data CoinMarketCap) dan Tokocrypto US$345,4 juta (1 Januari 2026). Dipakai sebagai pembanding saldo wallet berlabel, bukan dasar estimasi. <a href="https://investasi.kontan.co.id/news/proof-of-reserves-por-indodax-tembus-rp-18-triliun-sinyal-bull-market">Kontan</a>, <a href="https://www.investortrust.id/market/91037/tokocrypto-perkuat-kepercayaan-pengguna-lewat-proof-of-reserves-por-aset-terverifikasi-tembus-rp-5-81-triliun">Investortrust</a>.</li>
-            <li>Aave (2026). Aave v3 Pool, pasar Ethereum Core (alamat kontrak tercantum di pinjaman.json). <a href="https://aave.com/docs">aave.com/docs</a>; pembanding angka: <a href="https://defillama.com/yields/pool/f981a304-bb6c-45b8-b0c5-fd2f515ad23a">DefiLlama</a>, <a href="https://aavescan.com/ethereum-v3/usdt">Aavescan</a></li>
-            <li>Etherscan (2026). API V2: logs/getLogs dan block/getblocknobytime. <a href="https://docs.etherscan.io/api-reference/endpoint/getlogs-topics">docs.etherscan.io</a></li>
-            <li>Cointelegraph (25 Februari 2025). Bybit repays Bitget’s 40,000 ETH loan after $1.4B hack. <a href="https://cointelegraph.com/news/bybit-repays-bitget-loan-after-hack">cointelegraph.com</a></li>
-            <li>The Block (12 Mei 2020 dan 19 Desember 2022). Kepemilikan Binance di Tokocrypto. <a href="https://www.theblock.co/post/192796/binance-tokocrypto-acquisition">theblock.co</a></li>
-            <li>Peraturan Menteri Keuangan Nomor 172 Tahun 2023 tentang Penerapan Prinsip Kewajaran dan Kelaziman Usaha dalam Transaksi yang Dipengaruhi Hubungan Istimewa, Pasal 13 ayat (4). <a href="https://jdih.kemenkeu.go.id/dok/pmk-172-tahun-2023">jdih.kemenkeu.go.id</a></li>
             <li>Blockscout (2026). Rate limits dan PRO API. <a href="https://docs.blockscout.com/rate-limits">docs.blockscout.com</a>; Routescan. API keys and pricing. <a href="https://routescan.io/docs/plans-and-limits/api-keys-and-pricing">routescan.io</a></li>
             <li>PPATK (2025). Dana judi daring yang dialihkan ke aset kripto sepanjang 2024, sebagaimana diberitakan <a href="https://investortrust.id/national/55938/ppatk-ungkap-rp-28-48-triliun-hasil-judi-online-dialihkan-jadi-aset-kripto">Investortrust</a>.</li>
             <li>Google Trends, diakses melalui SerpApi. Data turunan tersimpan di <a href="data/osint/tren.json">tren.json</a>.</li>

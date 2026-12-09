@@ -1,0 +1,717 @@
+{
+  "catatan": "Berkas kasus untuk halaman Tindak lanjut. Seluruh fakta berasal dari sumber terbit dan data on-chain publik; tidak ada data wajib pajak. Setiap keluaran adalah indikasi yang harus diuji dengan data internal sebelum dipakai. Kolom yang hanya bisa diisi dari sistem DJP ditandai 'data internal'.",
+  "diperbarui": "2026-12-09",
+  "parameter": {
+    "porsi_tinggi": 0.5,
+    "nilai_minimum_usd": 1000000,
+    "tarif_pph22_lama": 0.001,
+    "tarif_pph22_baru": 0.0021,
+    "tarif_pph22_ln": 0.01,
+    "mulai_tarif_baru": "2025-08-01",
+    "tarif_pph_badan": 0.22,
+    "dasar": "PPh Pasal 22 final 0,1% menurut PMK 68/PMK.03/2022 sampai 31 Juli 2025 dan 0,21% menurut PMK 50/2025 sejak 1 Agustus 2025 (1% bila lewat platform luar negeri). PPh Badan 22% menurut Pasal 17 ayat (1) huruf b UU PPh. Porsi 50% atau lebih disebut tinggi; arus di bawah US$1 juta tidak diberi indikasi."
+  },
+  "langkah": [
+    [
+      "profil",
+      "Profil",
+      "Siapa entitasnya dan dengan siapa ia terhubung"
+    ],
+    [
+      "jejak",
+      "Jejak on-chain",
+      "Apa yang terlihat di blockchain publik"
+    ],
+    [
+      "skenario",
+      "Skenario",
+      "Apa yang bisa diuji dari jejak itu"
+    ],
+    [
+      "pembanding",
+      "Pembanding",
+      "Bagaimana exchange lain pada ukuran yang sama"
+    ],
+    [
+      "potensi",
+      "Potensi",
+      "Berapa nilainya dan data apa yang masih kurang"
+    ],
+    [
+      "kka",
+      "KKA",
+      "Kertas Kerja Analisis siap dilengkapi"
+    ]
+  ],
+  "kasus": [
+    {
+      "id": "tokocrypto",
+      "entitas": "tokocrypto",
+      "nama": "Tokocrypto",
+      "badan_hukum": "PT Aset Digital Berkat",
+      "izin": "Pedagang Aset Keuangan Digital, izin OJK S-14/D.07/2025 (1 Februari 2025)",
+      "jenis": "Anak usaha grup asing",
+      "warna": "var(--lokal)",
+      "lawan_utama": "asing:binance",
+      "nama_lawan": "Binance",
+      "pertanyaan": "Bila hampir seluruh aset nasabah disimpan di wallet induk, apa yang masih bisa dilihat dari luar?",
+      "ringkas": "Tokocrypto dimiliki hampir seluruhnya oleh Binance dan memakai layanan wallet Binance untuk menyimpan aset nasabah. Kasus ini memperlihatkan batas data on-chain: hubungan keuangan terbesar justru berada di dalam pembukuan induk, sehingga yang perlu dibangun adalah daftar pertanyaan dan permintaan data yang tepat.",
+      "grup": {
+        "induk": "Grup Binance",
+        "hubungan": "Pemegang saham pengendali sejak Mei 2020, hampir 100% sejak Desember 2022",
+        "dasar": "Pasal 18 ayat (4) UU PPh: penyertaan modal 25% atau lebih"
+      },
+      "simpul": [
+        [
+          "nasabah",
+          "Nasabah Indonesia",
+          "setor dan tarik"
+        ],
+        [
+          "lokal",
+          "PT Aset Digital Berkat",
+          "Tokocrypto"
+        ],
+        [
+          "induk",
+          "Grup Binance",
+          "wallet dan order book"
+        ]
+      ],
+      "fakta": [
+        {
+          "label": "Kepemilikan",
+          "nilai": "Hampir 100% oleh Binance",
+          "ket": "Saham pengendali dibeli Mei 2020; penambahan hingga hampir 100% diumumkan 19 Desember 2022.",
+          "sumber": [
+            "CNBC Indonesia, 19 Desember 2022",
+            "https://www.cnbcindonesia.com/tech/20221219165022-37-398232/binance-caplok-tokocrypto-tunjuk-ceo-baru"
+          ]
+        },
+        {
+          "label": "Aset nasabah (proof of reserves)",
+          "nilai": "US$345,4 juta",
+          "angka": 345379785,
+          "ket": "Per 1 Januari 2026, sekitar Rp5,81 triliun: 1.246,79 BTC, 10.005,61 ETH, 12.272,89 BNB, dan 75,52 juta USDT.",
+          "sumber": [
+            "Investortrust, 12 Januari 2026",
+            "https://www.investortrust.id/market/91037/tokocrypto-perkuat-kepercayaan-pengguna-lewat-proof-of-reserves-por-aset-terverifikasi-tembus-rp-5-81-triliun"
+          ]
+        },
+        {
+          "label": "Tempat penyimpanan",
+          "nilai": "Layanan wallet Binance",
+          "ket": "Pernyataan perusahaan saat meluncurkan proof of reserves, 12 Mei 2023. Aset milik perusahaan dicatat di akun terpisah.",
+          "sumber": [
+            "VOI, 12 Mei 2023",
+            "https://voi.id/en/amp/279511"
+          ]
+        },
+        {
+          "label": "Nilai transaksi 2025",
+          "nilai": "Lebih dari Rp160 triliun",
+          "angka": 160000000000000,
+          "ket": "Angka perusahaan, dengan klaim pangsa pasar di atas 40%.",
+          "sumber": [
+            "IQPlus melalui BCA Sekuritas, 2 Februari 2026",
+            "https://bcasekuritas.co.id/latest-news/news/toko-crypto-bukukan-nilai-transaksi-rp160-triliun-sepanjang-2025"
+          ]
+        },
+        {
+          "label": "Token terbitan",
+          "nilai": "TKO, pasokan 500 juta",
+          "ket": "Token BEP-20 di BNB Smart Chain. Sebanyak 75 juta TKO dijual di Binance Launchpad seharga US$0,10 (US$7,5 juta) dan 5 juta TKO lewat penjualan privat (US$0,5 juta) pada 2021.",
+          "sumber": [
+            "Binance Research",
+            "https://www.binance.com/research/projects/tokocrypto"
+          ]
+        },
+        {
+          "label": "Kinerja industri",
+          "nilai": "Sekitar 72% pedagang merugi pada 2025",
+          "ket": "Keterangan OJK atas 25 sampai 29 pedagang berizin dan terdaftar.",
+          "sumber": [
+            "Kabar Bursa",
+            "https://www.kabarbursa.com/market-hari-ini/industri-kripto-ri-masih-rugi-pedagang-aset-digital-curhat-begini"
+          ]
+        }
+      ],
+      "linimasa": [
+        [
+          "2018",
+          "Berdiri",
+          "Tokocrypto mulai beroperasi di Indonesia."
+        ],
+        [
+          "2020-05",
+          "Binance masuk",
+          "Binance membeli saham pengendali."
+        ],
+        [
+          "2021-04",
+          "Token TKO",
+          "Penjualan TKO di Binance Launchpad, US$7,5 juta."
+        ],
+        [
+          "2022-12",
+          "Hampir 100%",
+          "Binance menaikkan kepemilikan; pendiri mundur dan perusahaan dirampingkan."
+        ],
+        [
+          "2023-05",
+          "Proof of reserves",
+          "Aset nasabah diumumkan; perusahaan menyatakan memakai layanan wallet Binance."
+        ],
+        [
+          "2025-02",
+          "Izin OJK",
+          "Izin pedagang aset keuangan digital terbit."
+        ],
+        [
+          "2026-01",
+          "US$345,4 juta",
+          "Aset nasabah dalam proof of reserves per 1 Januari 2026."
+        ]
+      ],
+      "skenario": [
+        {
+          "kode": "T5",
+          "judul": "Aset nasabah disimpan di wallet afiliasi",
+          "hitung": "kustodi",
+          "uji": "Siapa yang menguasai aset nasabah, dan siapa yang menikmati imbal hasilnya bila aset itu dipinjamkan atau ditempatkan.",
+          "temuan": "Aset nasabah {{por}} disimpan lewat layanan wallet Binance. Dari seluruh wallet berlabel Tokocrypto, arus yang terlihat dengan Binance hanya {{arus_lawan}}. Saldo 75,52 juta USDT saja, bila ditempatkan pada bunga simpan pasar terbuka {{apr_simpan}}, menghasilkan sekitar {{imbal_rp}} setahun.",
+          "butuh": "Perjanjian layanan wallet atau kustodi dengan Binance; laporan posisi aset nasabah per kustodian (kewajiban POJK 27/2024); pembagian imbal hasil atas aset yang ditempatkan.",
+          "dasar": [
+            "POJK 27/2024 tentang penyimpanan aset konsumen",
+            "Pasal 18 ayat (3) UU PPh",
+            "PMK 172/2023 Pasal 4: analisis fungsi, aset, dan risiko"
+          ]
+        },
+        {
+          "kode": "T4",
+          "judul": "Pendanaan dari induk",
+          "hitung": "pinjaman",
+          "uji": "Apakah dana dari induk berbentuk pinjaman, berapa bunganya, dan apakah perilakunya seperti utang.",
+          "temuan": "Transfer yang terlihat dari wallet berlabel Binance ke wallet berlabel Tokocrypto hanya {{arus_lawan}} dalam {{n_lawan}} transfer, tanpa arus balik, dan berhenti pada {{akhir_lawan}}. Jejak ini terlalu tipis untuk menyimpulkan ada atau tidaknya pinjaman. Bila pinjaman ada, pembanding bunganya tersedia: median bunga pinjam USDT di Aave v3 tahun {{tahun_bunga}} adalah {{median_bunga}}.",
+          "butuh": "Lampiran 3A dan 11B SPT Tahunan; perjanjian pinjaman; alamat wallet para pihak dan hash transaksi pencairan; bukti potong PPh Pasal 26.",
+          "dasar": [
+            "PMK 172/2023 Pasal 13 ayat (4)",
+            "PMK 169/PMK.010/2015",
+            "Pasal 26 ayat (1) UU PPh"
+          ]
+        },
+        {
+          "kode": "T2",
+          "judul": "Order book dan likuiditas bersama",
+          "hitung": null,
+          "uji": "Bagaimana komisi dan spread dibagi bila pesanan nasabah Indonesia dipenuhi dari likuiditas induk.",
+          "temuan": "Dengan nilai transaksi 2025 di atas Rp160 triliun dan aset nasabah yang disimpan di wallet induk, penyelesaian transaksi kemungkinan besar tidak memerlukan transfer on-chain antara kedua pihak. Itu menjelaskan mengapa arus yang terlihat nyaris nihil.",
+          "butuh": "Perjanjian layanan teknologi dan likuiditas; rincian pendapatan komisi per sumber likuiditas; laporan segmen grup.",
+          "dasar": [
+            "PMK 172/2023 Pasal 4 dan Pasal 9",
+            "PMK 50/2025 Pasal 15"
+          ]
+        },
+        {
+          "kode": "T6",
+          "judul": "Token terbitan exchange",
+          "hitung": null,
+          "uji": "Siapa penerbit TKO, siapa yang menerima hasil penjualannya, dan bagaimana token yang belum beredar dicatat.",
+          "temuan": "Penjualan 80 juta TKO pada 2021 menghasilkan sekitar US$8 juta. Dari pasokan 500 juta, baru sekitar 170 sampai 181 juta yang tercatat beredar di CoinMarketCap dan Coinbase, sehingga kira-kira dua pertiga pasokan belum beredar dan pemegangnya tidak dapat dikenali dari sumber terbuka.",
+          "butuh": "Identitas penerbit dan pemegang wallet treasury TKO; pencatatan penghasilan penjualan token; perjanjian antara penerbit dan PT Aset Digital Berkat.",
+          "dasar": [
+            "Pasal 4 ayat (1) UU PPh",
+            "Pasal 18 ayat (3) UU PPh",
+            "PMK 172/2023"
+          ]
+        }
+      ],
+      "potensi": [
+        {
+          "jenis": "PPh Badan",
+          "pokok": "Imbal hasil atas aset nasabah yang dititipkan pada afiliasi (T5)",
+          "terbuka": "Saldo 75,52 juta USDT × bunga simpan {{apr_simpan}} = {{imbal_rp}} setahun",
+          "nilai": "{{imbal_pph}}",
+          "catatan": "Batas atas ilustratif; hanya berlaku bila aset memang ditempatkan dan imbal hasilnya tidak dialokasikan ke Indonesia.",
+          "keyakinan": "rendah"
+        },
+        {
+          "jenis": "PPh Badan dan PPh Pasal 26",
+          "pokok": "Bunga pinjaman dari induk (T4)",
+          "terbuka": "Belum ada pinjaman yang terlihat on-chain",
+          "nilai": "Dihitung setelah data internal tersedia",
+          "catatan": "Gunakan kalkulator pada bagian alat bantu.",
+          "keyakinan": "rendah"
+        },
+        {
+          "jenis": "PPh Badan",
+          "pokok": "Pembagian komisi atas likuiditas bersama (T2)",
+          "terbuka": "Nilai transaksi 2025 di atas Rp160 triliun",
+          "nilai": "Dihitung setelah data internal tersedia",
+          "catatan": "Memerlukan tarif komisi efektif dan porsi yang dibayar ke afiliasi.",
+          "keyakinan": "rendah"
+        }
+      ],
+      "kka": {
+        "grup": "Grup Binance",
+        "sektor": "Perdagangan aset keuangan digital",
+        "tujuan": "Menguji kepatuhan pemenuhan kewajiban perpajakan",
+        "kriteria": "Pemeriksaan khusus berdasarkan analisis risiko",
+        "jenis_pajak": "PPh Badan dan PPh Pasal 26",
+        "tahun": "2023 sampai 2025",
+        "pemeriksaan_grup": "Ya",
+        "pkku": "Ya",
+        "afiliasi": [
+          [
+            "Grup Binance (nama entitas pemegang saham diisi dari data AHU atau SPT)",
+            "Luar negeri",
+            "Penyelenggara exchange dan layanan wallet",
+            "Penyertaan modal hampir 100%"
+          ]
+        ],
+        "transaksi": [
+          [
+            "Grup Binance",
+            "Layanan wallet atas aset nasabah",
+            "Data internal",
+            "Data internal"
+          ],
+          [
+            "Grup Binance",
+            "Layanan teknologi dan likuiditas",
+            "Data internal",
+            "Data internal"
+          ],
+          [
+            "Grup Binance",
+            "Pinjaman atau pendanaan lain, bila ada",
+            "Data internal",
+            "Data internal"
+          ]
+        ],
+        "kegiatan": "PT Aset Digital Berkat menyelenggarakan perdagangan aset kripto bagi nasabah Indonesia dengan merek Tokocrypto. Perusahaan mengumumkan nilai transaksi 2025 di atas Rp160 triliun dan aset nasabah US$345,4 juta per 1 Januari 2026. Aset nasabah disimpan memakai layanan wallet Binance, pemegang saham pengendalinya.",
+        "modus": [
+          "Aset nasabah ditempatkan pada afiliasi luar negeri tanpa imbalan yang sebanding bagi entitas Indonesia.",
+          "Biaya layanan teknologi, merek, atau likuiditas kepada afiliasi mengurangi laba di Indonesia.",
+          "Pendanaan dari induk dicatat sebagai pinjaman tanpa perilaku utang."
+        ],
+        "atensi": "Penerbit dan pemegang treasury token TKO perlu diidentifikasi karena hasil penjualan 2021 sekitar US$8 juta dan sisa pasokan yang belum beredar tidak dapat ditelusuri ke entitas tertentu dari sumber terbuka. Tahun pajak 2021 mendekati daluwarsa penetapan.",
+        "ketertagihan": "Aset nasabah bukan aset perusahaan dan tidak dapat dijadikan ukuran kemampuan bayar. Perusahaan menyatakan aset miliknya dicatat di akun terpisah yang tidak masuk proof of reserves. Kemampuan bayar dinilai dari laporan keuangan dan dukungan induk.",
+        "kesimpulan": "Data terbuka menunjukkan hubungan yang erat dan bernilai besar antara wajib pajak dan grupnya, tetapi hampir seluruhnya berlangsung di luar jangkauan data on-chain. Risiko utama terletak pada pembagian fungsi dan imbalan atas penyimpanan aset nasabah, layanan likuiditas, dan pendanaan. Seluruh indikasi berkeyakinan rendah sampai sedang, kecuali fakta penyimpanan aset pada layanan wallet Binance yang diumumkan sendiri oleh perusahaan.",
+        "usulan": "Penelitian lanjutan dengan data internal: Lampiran 3A/3B dan 11B SPT Tahunan, Dokumen Lokal, serta permintaan data kepada OJK mengenai posisi aset nasabah per kustodian. Bila transaksi afiliasi material, diusulkan pemeriksaan dengan pengujian prinsip kewajaran dan kelaziman usaha."
+      },
+      "tepi": [
+        [
+          "Aset nasabah {{por}}",
+          "dititipkan lewat exchange"
+        ],
+        [
+          "Disimpan di wallet induk",
+          "yang terlihat on-chain hanya {{arus_lawan}}"
+        ]
+      ]
+    },
+    {
+      "id": "indodax",
+      "entitas": "indodax",
+      "nama": "Indodax",
+      "badan_hukum": "PT Indodax Nasional Indonesia",
+      "izin": "Pedagang Aset Keuangan Digital, izin OJK S-18/D.07/2025 (1 Februari 2025)",
+      "jenis": "Exchange lokal terbesar",
+      "warna": "var(--masuk)",
+      "lawan_utama": "asing:binance",
+      "nama_lawan": "Binance",
+      "pertanyaan": "Bila jejaknya terlihat jelas, seberapa jauh data terbuka bisa menguji pemungutan dan biaya?",
+      "ringkas": "Indodax mengelola wallet sendiri sehingga arusnya terlihat lengkap: lebih dari lima juta transfer berlabel sejak 2016. Kasus ini menunjukkan tiga hal yang bisa disiapkan sebelum data internal dibuka, yaitu kisaran PPh Pasal 22 dari volume yang diumumkan, jejak peretasan September 2024, dan arus besar dari exchange luar negeri.",
+      "grup": {
+        "induk": "Tidak ada grup asing yang terbit",
+        "hubungan": "Kepemilikan diisi dari data internal",
+        "dasar": "Dipakai juga sebagai pembanding independen bagi kasus terafiliasi"
+      },
+      "simpul": [
+        [
+          "luar",
+          "Exchange luar negeri",
+          "Binance dan lainnya"
+        ],
+        [
+          "lokal",
+          "PT Indodax Nasional Indonesia",
+          "Indodax"
+        ],
+        [
+          "nasabah",
+          "Nasabah dan wallet lain",
+          "tak berlabel"
+        ]
+      ],
+      "fakta": [
+        {
+          "label": "Nilai transaksi 2025",
+          "nilai": "Rp201,2 triliun",
+          "angka": 201200000000000,
+          "ket": "Pasar rupiah, naik 51,65% dari Rp132,6 triliun pada 2024; 41,7% dari nilai transaksi nasional Rp482,23 triliun.",
+          "sumber": [
+            "Kontan, 13 Februari 2026",
+            "https://investasi.kontan.co.id/news/transaksi-kripto-di-indodax-capai-rp-201-triliun-tahun-2025"
+          ]
+        },
+        {
+          "label": "Pengguna",
+          "nilai": "9,7 juta",
+          "ket": "Per Januari 2026.",
+          "sumber": [
+            "Investortrust, Februari 2026",
+            "https://investortrust.id/market/94435/indodax-kuasai-41-7-transaksi-kripto-nasional-volume-2025-capai-rp-201-triliun"
+          ]
+        },
+        {
+          "label": "Peretasan 11 September 2024",
+          "nilai": "Sekitar US$22 juta",
+          "angka": 22000000,
+          "ket": "Setara Rp337,4 miliar pada kurs Rp15.336. Manajemen menyebut kerugian sekitar US$20 juta atau Rp300 miliar dan menjamin saldo nasabah.",
+          "sumber": [
+            "Bisnis Indonesia, 17 September 2024",
+            "https://market.bisnis.com/read/20240917/94/1800051/kerugian-peretasan-capai-rp3374-miliar-indodax-punya-aset-kripto-rp1152-triliun"
+          ]
+        },
+        {
+          "label": "Aset nasabah (proof of reserves)",
+          "nilai": "US$1 miliar",
+          "angka": 1000000000,
+          "ket": "Sekitar Rp18 triliun per 6 Januari 2026.",
+          "sumber": [
+            "Kontan, 6 Januari 2026",
+            "https://investasi.kontan.co.id/news/proof-of-reserves-por-indodax-tembus-rp-18-triliun-sinyal-bull-market"
+          ]
+        },
+        {
+          "label": "Pajak kripto nasional 2025",
+          "nilai": "Rp719,61 miliar",
+          "angka": 719610000000,
+          "ket": "Seluruh pedagang, PPh Pasal 22 dan PPN.",
+          "sumber": [
+            "Bisnis Indonesia, 21 Januari 2026",
+            "https://market.bisnis.com/read/20260121/94/1945994/nilai-transaksi-kripto-2025-susut-jadi-rp482-triliun-setoran-pajak-melonjak"
+          ]
+        }
+      ],
+      "linimasa": [
+        [
+          "2014",
+          "Berdiri",
+          "Beroperasi sebagai Bitcoin Indonesia, kemudian Indodax."
+        ],
+        [
+          "2024-09",
+          "Peretasan",
+          "Sekitar US$22 juta keluar dari hot wallet pada 11 September 2024."
+        ],
+        [
+          "2025-02",
+          "Izin OJK",
+          "Izin pedagang aset keuangan digital terbit."
+        ],
+        [
+          "2025-08",
+          "Tarif baru",
+          "PPh Pasal 22 final naik dari 0,1% menjadi 0,21% (PMK 50/2025)."
+        ],
+        [
+          "2025-12",
+          "Rp201,2 triliun",
+          "Nilai transaksi setahun, 41,7% pasar nasional."
+        ],
+        [
+          "2026-01",
+          "US$1 miliar",
+          "Aset nasabah dalam proof of reserves."
+        ]
+      ],
+      "skenario": [
+        {
+          "kode": "P1",
+          "judul": "Ekualisasi PPh Pasal 22 dengan volume yang diumumkan",
+          "hitung": "pph22",
+          "uji": "Apakah PPh Pasal 22 yang dipungut dan disetor sebanding dengan nilai transaksi yang diumumkan perusahaan.",
+          "temuan": "Nilai transaksi 2025 sebesar Rp201,2 triliun menghasilkan kisaran PPh Pasal 22 antara {{pph22_bawah}} (seluruhnya pada tarif 0,1%) dan {{pph22_atas}} (seluruhnya pada tarif 0,21%). Bila volume tersebar rata sepanjang tahun, angkanya sekitar {{pph22_tengah}}. Sebagai pembanding, pajak kripto seluruh pedagang pada 2025 adalah Rp719,61 miliar.",
+          "butuh": "SPT Masa PPh Unifikasi dan bukti setor Januari sampai Desember 2025; rincian volume bulanan; definisi volume yang diumumkan (satu sisi atau dua sisi, termasuk derivatif atau tidak).",
+          "dasar": [
+            "PMK 68/PMK.03/2022",
+            "PMK 50/2025"
+          ]
+        },
+        {
+          "kode": "B1",
+          "judul": "Kerugian peretasan September 2024",
+          "hitung": "peretasan",
+          "uji": "Bagaimana kerugian dicatat dan dibebankan, serta apakah ada penggantian dari asuransi atau pemulihan aset.",
+          "temuan": "Kerugian yang diumumkan sekitar US$22 juta atau Rp337,4 miliar. Dari jumlah itu, {{phishing}} dalam {{n_phishing}} transfer pada September 2024 terlihat mengalir dari wallet berlabel Indodax ke alamat yang kemudian dilabeli phishing. Bila seluruh kerugian dibebankan, pengaruhnya terhadap PPh Badan sekitar {{rugi_pph}}.",
+          "butuh": "Perlakuan akuntansi dan fiskal atas kerugian; polis dan klaim asuransi; laporan kepada kepolisian dan OJK; daftar alamat yang terdampak dan aset yang berhasil dipulihkan.",
+          "dasar": [
+            "Pasal 6 ayat (1) UU PPh",
+            "Pasal 9 ayat (1) UU PPh"
+          ]
+        },
+        {
+          "kode": "P6",
+          "judul": "Arus dari exchange luar negeri",
+          "hitung": "ketergantungan",
+          "uji": "Apakah arus masuk dari exchange luar negeri berasal dari nasabah atau dari akun perusahaan sendiri, dan apakah transaksi di baliknya sudah dipungut pajaknya.",
+          "temuan": "Wallet berlabel Indodax menerima {{arus_lawan}} dari wallet berlabel Binance dan hanya mengirim {{keluar_lawan}}. Puncaknya terjadi pada 2025 sebesar {{arus_2025}}. Namun porsinya hanya {{porsi_lawan}} dari seluruh arus masuk, pola yang lazim bila nasabah memindahkan aset dari platform global untuk dicairkan ke rupiah.",
+          "butuh": "Data deposit per nasabah dengan alamat asal; data CARF mulai 2027 untuk saldo nasabah Indonesia di platform luar negeri.",
+          "dasar": [
+            "PMK 50/2025: tarif 1% untuk transaksi lewat platform luar negeri",
+            "PMK 108/2025 tentang pertukaran informasi aset kripto"
+          ]
+        },
+        {
+          "kode": "W1",
+          "judul": "Paparan alamat berisiko",
+          "hitung": "paparan",
+          "uji": "Apakah ada arus ke alamat berlabel sanksi, phishing, atau jembatan lintas chain yang perlu dijelaskan.",
+          "temuan": "{{paparan}}",
+          "butuh": "Catatan kepatuhan anti pencucian uang dan identitas nasabah pengirim; koordinasi dengan PPATK bila diperlukan.",
+          "dasar": [
+            "PMK 111/2025 tentang pengawasan kepatuhan",
+            "SE-9/PJ/2026 tentang permintaan informasi"
+          ]
+        }
+      ],
+      "potensi": [
+        {
+          "jenis": "PPh Pasal 22",
+          "pokok": "Kisaran pungutan atas nilai transaksi 2025 (P1)",
+          "terbuka": "Rp201,2 triliun × 0,1% sampai 0,21%",
+          "nilai": "{{pph22_bawah}} sampai {{pph22_atas}}",
+          "catatan": "Ini kisaran pungutan yang semestinya ada, bukan kekurangan. Selisih baru diketahui setelah dibandingkan dengan setoran.",
+          "keyakinan": "sedang"
+        },
+        {
+          "jenis": "PPh Badan",
+          "pokok": "Kerugian peretasan yang dibebankan (B1)",
+          "terbuka": "US$22 juta × Rp15.336 = Rp337,4 miliar",
+          "nilai": "{{rugi_pph}}",
+          "catatan": "Nilai pajak dari biaya yang perlu diuji, bukan koreksi. Kerugian dapat dibebankan bila memenuhi ketentuan.",
+          "keyakinan": "sedang"
+        },
+        {
+          "jenis": "PPh Pasal 22",
+          "pokok": "Transaksi nasabah di platform luar negeri (P6)",
+          "terbuka": "Arus masuk dari Binance {{arus_lawan}}",
+          "nilai": "Dihitung setelah data internal tersedia",
+          "catatan": "Arus masuk bukan nilai transaksi; hanya penanda adanya aktivitas di luar negeri.",
+          "keyakinan": "rendah"
+        }
+      ],
+      "kka": {
+        "grup": "Data internal",
+        "sektor": "Perdagangan aset keuangan digital",
+        "tujuan": "Menguji kepatuhan pemenuhan kewajiban perpajakan",
+        "kriteria": "Pemeriksaan khusus berdasarkan analisis risiko",
+        "jenis_pajak": "PPh Pasal 22 dan PPh Badan",
+        "tahun": "2024 dan 2025",
+        "pemeriksaan_grup": "Tidak",
+        "pkku": "Tidak",
+        "afiliasi": [
+          [
+            "Diisi dari Lampiran 3A SPT Tahunan",
+            "–",
+            "–",
+            "–"
+          ]
+        ],
+        "transaksi": [],
+        "kegiatan": "PT Indodax Nasional Indonesia menyelenggarakan perdagangan aset kripto di pasar rupiah dengan merek Indodax. Perusahaan mengumumkan nilai transaksi 2025 sebesar Rp201,2 triliun, 9,7 juta pengguna, dan aset nasabah US$1 miliar per 6 Januari 2026. Wallet operasionalnya dikelola sendiri dan sebagian besar berlabel publik.",
+        "modus": [
+          "Dasar pengenaan PPh Pasal 22 yang dilaporkan lebih rendah daripada nilai transaksi sebenarnya.",
+          "Kerugian luar biasa dibebankan seluruhnya tanpa memperhitungkan penggantian atau pemulihan."
+        ],
+        "atensi": "Perubahan tarif pada 1 Agustus 2025 membuat ekualisasi perlu dilakukan per masa pajak. Arus masuk dari exchange luar negeri melonjak pada 2025 dan dapat dipakai untuk memilih nasabah yang perlu diawasi ketika data CARF tersedia.",
+        "ketertagihan": "Perusahaan mengumumkan aset nasabah US$1 miliar dan setelah peretasan 2024 menyatakan mampu menjamin saldo nasabah dari dana sendiri. Aset nasabah bukan aset perusahaan; kemampuan bayar dinilai dari laporan keuangan.",
+        "kesimpulan": "Jejak on-chain wajib pajak ini lengkap sehingga data terbuka dapat dipakai menyiapkan ekualisasi dan daftar permintaan data sebelum pemeriksaan dimulai. Kisaran PPh Pasal 22 tahun 2025 dan nilai kerugian peretasan 2024 dapat dihitung dari angka yang diumumkan sendiri oleh perusahaan. Keduanya adalah nilai yang perlu dicocokkan dengan SPT, bukan kekurangan pajak.",
+        "usulan": "Penelitian lanjutan dengan data internal: ekualisasi SPT Masa PPh Unifikasi 2025 per masa pajak dan penelitian perlakuan kerugian 2024 pada SPT Tahunan. Usulan pemeriksaan ditentukan setelah selisihnya diketahui."
+      },
+      "tepi": [
+        [
+          "Masuk dari Binance {{arus_lawan}}",
+          "keluar ke Binance {{keluar_lawan}}"
+        ],
+        [
+          "Arus lain {{masuk_lain}} masuk",
+          "{{keluar_total}} keluar"
+        ]
+      ],
+      "kurs_peretasan": 15336
+    },
+    {
+      "id": "reku",
+      "banding": "indodax",
+      "entitas": "reku",
+      "nama": "Reku",
+      "badan_hukum": "PT Rekeningku Dotcom Indonesia",
+      "izin": "Pedagang Aset Keuangan Digital berizin OJK",
+      "jenis": "Exchange lokal menengah",
+      "warna": "var(--banding)",
+      "lawan_utama": "asing:binance",
+      "nama_lawan": "Binance",
+      "pertanyaan": "Bila sebagian besar arus masuk datang dari satu exchange luar negeri, di mana sebenarnya pesanan nasabah dipenuhi?",
+      "ringkas": "Sebagian besar aset yang masuk ke wallet berlabel Reku berasal dari wallet Binance, sedangkan arus keluarnya hampir seluruhnya menuju alamat tak berlabel. Pola ini bisa berarti pesanan nasabah dipenuhi dari akun di luar negeri, dan itu menentukan siapa yang semestinya memungut pajak dan dengan tarif berapa.",
+      "grup": {
+        "induk": "Tidak ada grup asing yang terbit",
+        "hubungan": "Kepemilikan diisi dari data internal",
+        "dasar": "Hubungan dengan Binance adalah hubungan usaha, bukan kepemilikan"
+      },
+      "simpul": [
+        [
+          "luar",
+          "Binance",
+          "sumber aset"
+        ],
+        [
+          "lokal",
+          "PT Rekeningku Dotcom Indonesia",
+          "Reku"
+        ],
+        [
+          "nasabah",
+          "Nasabah dan wallet lain",
+          "tak berlabel"
+        ]
+      ],
+      "fakta": [
+        {
+          "label": "Pengguna",
+          "nilai": "Sekitar 1 juta",
+          "ket": "Keterangan perusahaan menjelang 2025.",
+          "sumber": [
+            "Investortrust",
+            "https://investortrust.id/market/49739/reku-incar-kenaikan-jumlah-pengguna-20-di-2025"
+          ]
+        },
+        {
+          "label": "Status",
+          "nilai": "Pedagang berizin OJK",
+          "ket": "Tercantum dalam daftar pedagang aset keuangan digital berizin.",
+          "sumber": [
+            "Investortrust",
+            "https://investortrust.id/market/82756/ojk-tambah-daftar-pedagang-kripto-resmi-coinvest-jadi-anggota-ke-25-bursa-cfx"
+          ]
+        },
+        {
+          "label": "Produk",
+          "nilai": "Kripto dan saham Amerika Serikat",
+          "ket": "Dua mode transaksi kripto: Lightning tanpa biaya dan Pro dengan biaya 0,1%.",
+          "sumber": [
+            "CoinMarketCap",
+            "https://coinmarketcap.com/id/exchanges/rekeningku-com/"
+          ]
+        }
+      ],
+      "linimasa": [
+        [
+          "2018",
+          "Berdiri",
+          "Beroperasi sebagai Rekeningku.com."
+        ],
+        [
+          "2022-09",
+          "Arus pertama",
+          "Transfer pertama dari wallet Binance yang terlihat pada wallet berlabel Reku."
+        ],
+        [
+          "2024-09",
+          "Saham AS",
+          "Produk saham Amerika Serikat diluncurkan."
+        ],
+        [
+          "2025-08",
+          "Arus terakhir",
+          "Transfer terakhir dari wallet Binance yang terlihat; tarif PPh Pasal 22 baru berlaku pada bulan yang sama."
+        ]
+      ],
+      "skenario": [
+        {
+          "kode": "P6",
+          "judul": "Pesanan nasabah dipenuhi dari exchange luar negeri",
+          "hitung": "ketergantungan",
+          "uji": "Apakah exchange bertindak sebagai perantara yang membeli aset di platform luar negeri untuk nasabahnya, dan siapa yang memungut pajak atas transaksi itu.",
+          "temuan": "{{porsi_lawan}} arus masuk wallet berlabel Reku, yaitu {{arus_lawan}} dalam {{n_lawan}} transfer, berasal dari wallet berlabel Binance, dan tidak ada arus balik yang terlihat. Arus keluar {{keluar_total}} hampir seluruhnya menuju alamat tak berlabel. Sebagai pembanding, porsi yang sama pada Indodax hanya {{porsi_banding}}.",
+          "butuh": "Perjanjian dengan penyedia likuiditas; rekening koran dan mutasi akun perusahaan di exchange luar negeri; rincian dasar pengenaan PPh Pasal 22 per jenis transaksi.",
+          "dasar": [
+            "PMK 50/2025 Pasal 15: pedagang yang bertransaksi atas namanya sendiri melalui pedagang lain",
+            "PMK 68/PMK.03/2022 untuk masa sebelum Agustus 2025"
+          ]
+        },
+        {
+          "kode": "T2",
+          "judul": "Imbalan penyedia likuiditas",
+          "hitung": null,
+          "uji": "Berapa selisih harga atau biaya yang dibayar kepada penyedia likuiditas di luar negeri, dan apakah ada kewajiban pemotongan.",
+          "temuan": "Mode transaksi tanpa biaya menandakan pendapatan berasal dari selisih harga. Bila aset dibeli dari platform luar negeri, sebagian selisih itu menjadi penghasilan pihak di luar negeri.",
+          "butuh": "Struktur pendapatan per mode transaksi; tagihan atau potongan biaya dari penyedia likuiditas.",
+          "dasar": [
+            "Pasal 26 ayat (1) UU PPh",
+            "PMK 172/2023 bila penyedia likuiditas terafiliasi"
+          ]
+        }
+      ],
+      "potensi": [
+        {
+          "jenis": "PPh Pasal 22",
+          "pokok": "Dasar pengenaan atas transaksi yang dipenuhi dari luar negeri (P6)",
+          "terbuka": "Arus masuk dari Binance {{arus_lawan}} sepanjang {{awal_lawan}} sampai {{akhir_lawan}}",
+          "nilai": "Dihitung setelah data internal tersedia",
+          "catatan": "Arus masuk menunjukkan skala kegiatan, bukan dasar pengenaan pajak.",
+          "keyakinan": "sedang"
+        },
+        {
+          "jenis": "PPh Pasal 26",
+          "pokok": "Biaya kepada penyedia likuiditas luar negeri (T2)",
+          "terbuka": "Tidak ada angka terbit",
+          "nilai": "Dihitung setelah data internal tersedia",
+          "catatan": "Bergantung pada bentuk imbalan dan ketentuan P3B.",
+          "keyakinan": "rendah"
+        }
+      ],
+      "kka": {
+        "grup": "Data internal",
+        "sektor": "Perdagangan aset keuangan digital",
+        "tujuan": "Menguji kepatuhan pemenuhan kewajiban perpajakan",
+        "kriteria": "Pemeriksaan khusus berdasarkan analisis risiko",
+        "jenis_pajak": "PPh Pasal 22 dan PPh Pasal 26",
+        "tahun": "2023 sampai 2025",
+        "pemeriksaan_grup": "Tidak",
+        "pkku": "Bergantung pada hubungan dengan penyedia likuiditas",
+        "afiliasi": [
+          [
+            "Diisi dari Lampiran 3A SPT Tahunan",
+            "–",
+            "–",
+            "–"
+          ]
+        ],
+        "transaksi": [],
+        "kegiatan": "PT Rekeningku Dotcom Indonesia menyelenggarakan perdagangan aset kripto dan saham Amerika Serikat dengan merek Reku bagi sekitar satu juta pengguna. Transaksi kripto ditawarkan dalam mode tanpa biaya dan mode berbiaya 0,1%.",
+        "modus": [
+          "Transaksi nasabah dieksekusi di platform luar negeri sehingga dasar pengenaan PPh Pasal 22 di Indonesia lebih rendah.",
+          "Imbalan kepada penyedia likuiditas luar negeri tidak dipotong pajak."
+        ],
+        "atensi": "Arus dari wallet Binance berhenti pada Agustus 2025, bulan berlakunya PMK 50/2025. Perlu diteliti apakah model usahanya berubah atau jalurnya berpindah ke alamat lain.",
+        "ketertagihan": "Tidak ada proof of reserves yang terbit. Kemampuan bayar dinilai dari laporan keuangan.",
+        "kesimpulan": "Pola arus pada wallet berlabel menunjukkan ketergantungan yang tinggi pada satu exchange luar negeri sebagai sumber aset. Indikasinya berkeyakinan sedang karena pola yang sama dapat muncul bila nasabah menarik aset dari platform itu langsung ke alamat setor.",
+        "usulan": "Permintaan penjelasan mengenai model pemenuhan pesanan dan penelitian dasar pengenaan PPh Pasal 22 dengan data internal. Usulan pemeriksaan ditentukan setelah penjelasan diterima."
+      },
+      "tepi": [
+        [
+          "Masuk dari Binance {{arus_lawan}}",
+          "{{porsi_lawan}} dari seluruh arus masuk"
+        ],
+        [
+          "Keluar {{keluar_total}}",
+          "hampir seluruhnya ke alamat tak berlabel"
+        ]
+      ]
+    }
+  ]
+}
