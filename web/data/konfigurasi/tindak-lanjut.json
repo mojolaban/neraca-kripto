@@ -603,8 +603,8 @@
           "nilai": "Kripto dan saham Amerika Serikat",
           "ket": "Dua mode transaksi kripto: Lightning tanpa biaya dan Pro dengan biaya 0,1%.",
           "sumber": [
-            "CoinMarketCap",
-            "https://coinmarketcap.com/id/exchanges/rekeningku-com/"
+            "Reku, halaman biaya dan bantuan",
+            "https://reku.id/faq/fees-id"
           ]
         }
       ],
@@ -620,14 +620,14 @@
           "Transfer pertama dari wallet Binance yang terlihat pada wallet berlabel Reku."
         ],
         [
-          "2024-09",
-          "Saham AS",
-          "Produk saham Amerika Serikat diluncurkan."
+          "2023-03",
+          "Mode Lightning",
+          "Mode Lightning tanpa biaya dan mode Pro diperkenalkan."
         ],
         [
-          "2025-08",
-          "Arus terakhir",
-          "Transfer terakhir dari wallet Binance yang terlihat; tarif PPh Pasal 22 baru berlaku pada bulan yang sama."
+          "2024-06",
+          "Arus mengecil",
+          "Bulan terakhir dengan arus yang berarti dari wallet berlabel Binance; sesudahnya hanya transfer kecil sampai Agustus 2025."
         ]
       ],
       "skenario": [
@@ -648,7 +648,7 @@
           "judul": "Imbalan penyedia likuiditas",
           "hitung": null,
           "uji": "Berapa selisih harga atau biaya yang dibayar kepada penyedia likuiditas di luar negeri, dan apakah ada kewajiban pemotongan.",
-          "temuan": "Mode transaksi tanpa biaya menandakan pendapatan berasal dari selisih harga. Bila aset dibeli dari platform luar negeri, sebagian selisih itu menjadi penghasilan pihak di luar negeri.",
+          "temuan": "Reku menyatakan bahwa pada mode tanpa biaya pendapatannya berasal dari selisih harga beli dan jual. Bila aset dibeli dari platform luar negeri, sebagian selisih itu menjadi penghasilan pihak di luar negeri.",
           "butuh": "Struktur pendapatan per mode transaksi; tagihan atau potongan biaya dari penyedia likuiditas.",
           "dasar": [
             "Pasal 26 ayat (1) UU PPh",
@@ -697,7 +697,7 @@
           "Transaksi nasabah dieksekusi di platform luar negeri sehingga dasar pengenaan PPh Pasal 22 di Indonesia lebih rendah.",
           "Imbalan kepada penyedia likuiditas luar negeri tidak dipotong pajak."
         ],
-        "atensi": "Arus dari wallet Binance berhenti pada Agustus 2025, bulan berlakunya PMK 50/2025. Perlu diteliti apakah model usahanya berubah atau jalurnya berpindah ke alamat lain.",
+        "atensi": "Arus yang berarti dari wallet berlabel Binance berhenti setelah Juni 2024; sesudahnya hanya tercatat beberapa transfer kecil sampai Agustus 2025. Perlu diteliti apakah model usahanya berubah atau jalurnya berpindah ke alamat yang belum berlabel.",
         "ketertagihan": "Tidak ada proof of reserves yang terbit. Kemampuan bayar dinilai dari laporan keuangan.",
         "kesimpulan": "Pola arus pada wallet berlabel menunjukkan ketergantungan yang tinggi pada satu exchange luar negeri sebagai sumber aset. Indikasinya berkeyakinan sedang karena pola yang sama dapat muncul bila nasabah menarik aset dari platform itu langsung ke alamat setor.",
         "usulan": "Permintaan penjelasan mengenai model pemenuhan pesanan dan penelitian dasar pengenaan PPh Pasal 22 dengan data internal. Usulan pemeriksaan ditentukan setelah penjelasan diterima."
