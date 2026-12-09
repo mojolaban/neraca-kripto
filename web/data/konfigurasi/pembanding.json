@@ -157,6 +157,13 @@
           "periode": "2026-09",
           "nilai": 30560000000000,
           "url": "https://investasi.kontan.co.id/news/ojk-catat-transaksi-kripto-naik-3196-pada-september-2026"
+        },
+        {
+          "periode": "2026-10",
+          "nilai": 26430000000000,
+          "catatan": "Konferensi pers RDK Bulanan OJK 8 Desember 2026: turun 13,52% dari September (Rp30,56 T).",
+          "url": "https://www.liputan6.com/bisnis/read/8350818/jumlah-akun-naik-tapi-transaksi-kripto-justru-turun-jadi-rp-2643-triliun",
+          "url_lain": "https://www.cnbcindonesia.com/market/20261208134946-17-792025/transaksi-kripto-ri-per-oktober-turun-1352-ini-penjelasan-ojk"
         }
       ]
     },
@@ -219,6 +226,13 @@
           "catatan": "Sejak pertengahan 2026 OJK melaporkan jumlah akun konsumen, bukan jumlah orang. Konferensi pers RDK 5 November 2026 menyebut 23,48 juta akun; keterangan OJK 11 November 2026 menyebut 23,51 juta untuk bulan yang sama.",
           "url": "https://www.bareksa.com/berita/kripto/2026-11-09/transaksi-kripto-naik-32-ojk-ungkap-2-bursa-dan-tokenisasi/amp",
           "url_lain": "https://investortrust.id/market/121681/jumlah-konsumen-kripto-tembus-23-48-juta-nilai-transaksi-naik-31-95-per-september-2026"
+        },
+        {
+          "periode": "Okt 2026 (akun)",
+          "nilai": 23690000,
+          "catatan": "Jumlah akun konsumen perdagangan aset keuangan digital, naik 0,79% dari September, menurut konferensi pers RDK Bulanan OJK 8 Desember 2026.",
+          "url": "https://www.cnbcindonesia.com/market/20261208134946-17-792025/transaksi-kripto-ri-per-oktober-turun-1352-ini-penjelasan-ojk",
+          "url_lain": "https://www.suara.com/bisnis/2026/12/08/143309/investasi-kripto-lesu-transaksi-turun-1352-per-oktober"
         }
       ]
     },

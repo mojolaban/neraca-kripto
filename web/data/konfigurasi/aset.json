@@ -149,7 +149,7 @@
       "jelajah": "https://base.blockscout.com",
       "sumber": "blockscout",
       "blockscout": "https://base.blockscout.com",
-      "catatan": "Base tidak tersedia di Etherscan API V2 paket gratis; ditarik lewat instans publik Blockscout.",
+      "catatan": "Base tidak tersedia di Etherscan API V2 paket gratis dan di Blockscout PRO API hanya untuk paket berbayar; ditarik lewat Routescan setelah Blockscout menjawab 402.",
       "token": {
         "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {
           "simbol": "USDC",
@@ -177,7 +177,7 @@
       "jelajah": "https://optimism.blockscout.com",
       "sumber": "blockscout",
       "blockscout": "https://optimism.blockscout.com",
-      "catatan": "OP Mainnet tidak tersedia di Etherscan API V2 paket gratis; ditarik lewat instans publik Blockscout.",
+      "catatan": "OP Mainnet tidak tersedia di Etherscan API V2 paket gratis; ditarik lewat Blockscout PRO API, dengan Routescan sebagai cadangan.",
       "token": {
         "0x94b008aa00579c1307b0ef2c499ad98a8ce58e58": {
           "simbol": "USDT",

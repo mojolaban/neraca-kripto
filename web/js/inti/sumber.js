@@ -269,14 +269,19 @@ export function routescan({ chainid, ambil = fetch, pembatas }) {
   };
 }
 
-/** Gabungkan dua klien: bila yang pertama menolak (403/429/kuota), pakai yang kedua untuk sisa jalan. */
+/**
+ * Gabungkan dua klien: bila yang pertama menolak (401/402/403/429/kuota), pakai yang kedua untuk sisa jalan.
+ * 402 dijawab PRO API Blockscout untuk chain yang dibatasi ke paket berbayar ("Featured chain ...
+ * requires one of the following plans"); dokumentasi Blockscout menyebut Base hanya untuk paket
+ * berbayar (docs.blockscout.com/base-api dan /rate-limits, dibaca 9 Desember 2026).
+ */
 function denganCadangan(utama, cadangan) {
   let alih = false;
   const jalan = (aksi) => async (alamat, startblock = 0) => {
     if (!alih) {
       try { return await utama[aksi](alamat, startblock); }
       catch (e) {
-        if (!(e instanceof GalatSumber) || ![403, 429, 401, "laju", "kuota"].includes(e.status)) throw e;
+        if (!(e instanceof GalatSumber) || ![401, 402, 403, 429, "laju", "kuota"].includes(e.status)) throw e;
         alih = true;
       }
     }

@@ -588,6 +588,27 @@ test("EVM: Blockscout PRO API dengan kunci, Routescan sebagai cadangan saat host
   assert.equal(url.length, n + 1, "setelah beralih, host publik tidak dicoba lagi");
 });
 
+test("EVM: chain berbayar di Blockscout PRO API (402) dialihkan ke Routescan", async () => {
+  const { klienBlockscout, buatPembatas } = await import("../web/js/inti/sumber.js");
+  const aset = { rantai: { base: { jenis: "evm", chainid: 8453, sumber: "blockscout", blockscout: "https://base.blockscout.test", routescan: true } } };
+  const url = [];
+  const ambil = async (u) => {
+    url.push(u);
+    if (new URL(u).hostname === "api.blockscout.com") return { ok: false, status: 402, text: async () => JSON.stringify({ message: "Featured chain 8453 requires one of the following plans: Builder" }) };
+    return { ok: true, status: 200, text: async () => JSON.stringify({ status: "1", message: "OK", result: [{ hash: "0xb", blockNumber: "3", from: "0x1", to: "0x2", value: "1" }] }) };
+  };
+  const bs = klienBlockscout({ aset, kunci: "proapi_uji", ambil, pembatas: () => buatPembatas({ qps: 1000, nama: "bs" }), pembatasRoutescan: buatPembatas({ qps: 1000, nama: "rs" }) });
+  assert.equal((await bs.base.txlist("0x1"))[0].hash, "0xb", "panggilan yang ditolak 402 langsung dilayani Routescan");
+  assert.ok(url[1].startsWith("https://api.routescan.io/v2/network/mainnet/evm/8453/etherscan/api?"));
+  assert.ok(!url[1].includes("proapi_uji"), "kunci Blockscout tidak dikirim ke Routescan");
+  const n = url.length;
+  await bs.base.internal("0x1");
+  assert.equal(url.length, n + 1, "setelah 402, PRO API tidak dicoba lagi pada jalan ini");
+  // tanpa cadangan Routescan, 402 tetap menjadi galat biasa
+  const tanpa = klienBlockscout({ aset: { rantai: { base: { ...aset.rantai.base, routescan: false } } }, kunci: "proapi_uji", ambil, pembatas: () => buatPembatas({ qps: 1000, nama: "bs2" }) });
+  await assert.rejects(() => tanpa.base.txlist("0x1"), (e) => e.status === 402);
+});
+
 test("korelasi: Spearman tahan nilai ekstrem, perubahan menghapus tren bersama, parsial mengeluarkan pengendali", async () => {
   const { spearman, pearson, perubahanLog, parsial, korelasiSilang, ujiKesesuaian, peringkat } = await import("../web/js/inti/korelasi.js");
   assert.deepEqual(peringkat([10, 20, 20, 5]), [2, 3.5, 3.5, 1]);
