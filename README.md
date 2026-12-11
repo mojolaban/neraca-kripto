@@ -1,34 +1,42 @@
 # Rasi: arus aset kripto lintas negara Indonesia
 
-Estimasi terbuka nilai aset kripto yang **masuk ke** dan **keluar dari** Indonesia sepanjang riwayat on-chain, dari data blockchain publik. Situs statis di GitHub Pages; pipa data berjalan harian di GitHub Actions tanpa server dan tanpa dependensi npm.
+Rasi menaksir nilai aset kripto yang **masuk ke** dan **keluar dari** Indonesia sepanjang riwayat on-chain, hanya dari data blockchain publik dan sumber yang sudah terbit. Situsnya statis dan disajikan GitHub Pages. Pengolahan datanya berjalan setiap hari di GitHub Actions, tanpa server dan tanpa dependensi npm.
 
-Setiap angka adalah rentang estimasi (rendah, tengah, tinggi) dengan asumsi terbuka, hash bukti, nama heuristik, dan tingkat keyakinan. Bukan publikasi resmi DJP.
+Setiap angka disajikan sebagai rentang (rendah, tengah, tinggi), lengkap dengan asumsi, hash bukti, nama heuristik, dan tingkat keyakinan. Situs ini bukan publikasi resmi DJP.
 
 ## Cara kerja singkat
 
 | Lapisan | Isi |
 |---|---|
-| L1 | Seluruh riwayat dompet pedagang aset kripto berizin di Indonesia (label DefiLlama, eth-labels, daftar manual) ditarik dan setiap transfer diklasifikasikan menurut pihak lawan |
-| L2 | Pihak lawan tak berlabel disampel berstrata (30 terbesar + 60 acak per tahun, rantai, arah) dan ditafsirkan dengan heuristik alamat setoran (Victor 2020); penaksir Horvitz–Thompson |
-| L3 | Pembagian pengguna Indonesia di bursa luar negeri (definisi residensi, ala Chainalysis) |
-| L4 | Koreksi residensi dompet pribadi dengan inferensi zona waktu Bayes, kurva dikalibrasi dari setoran ke pedagang Indonesia |
-| L5 | Stablecoin rupiah dinilai dengan kurs harian |
+| L1 | Seluruh riwayat wallet exchange berizin di Indonesia ditarik dari blockchain, lalu setiap transfer dikelompokkan menurut counterparty-nya. Labelnya berasal dari DefiLlama, eth-labels, explorer, dan daftar manual. |
+| L2 | Counterparty tanpa label diambil sampelnya per tahun, chain, dan arah (30 terbesar ditambah 60 acak), lalu dikenali dengan heuristik deposit address (Victor, 2020). Hasilnya diperluas dengan estimator Horvitz–Thompson. |
+| L3 | Arus di exchange luar negeri dibagi menurut porsi pengguna Indonesia, dengan cara yang sama seperti Chainalysis. |
+| L4 | Wallet pribadi diberi peluang domisili Indonesia dari pola jam transaksinya (inferensi zona waktu Bayes), dengan kurva acuan dari setoran ke exchange lokal. |
+| L5 | Stablecoin rupiah dinilai dengan kurs harian. |
 
-Dua definisi dilaporkan: **A** lokasi exchange dan **B** domisili pengguna. Rincian di `web/metodologi.html`.
+Ada dua definisi yang dilaporkan: **A** menurut lokasi exchange dan **B** menurut domisili pengguna. Uraian lengkapnya ada di halaman Metodologi (`web/metodologi.html`).
 
-Halaman **Analisis** (`web/analisis.html`) menghitung di browser dari `data/arus.json`: peta jaringan exchange lokal ↔ counterparty (HHI, porsi top-5, kepadatan, timbal balik), arus per negara, periodisasi kebijakan (Bappebti, PMK 68/2022, OJK, PMK 50/2025; lihat `konfigurasi/periode.json`), kalender aktivitas, komposisi aset, dan paparan ke alamat berisiko.
+## Isi situs
 
-Halaman **Potensi pajak** (`web/pajak.html`) memuat ketentuan pajak kripto per periode, realisasi penerimaan DJP dan tarif efektifnya, simulasi potensi pajak atas transaksi di platform luar negeri (triangulasi jalur on-chain dua arah dan pangsa platform; tarif dan asumsi di `konfigurasi/pajak.json`), panel potensi yang masih terbuka menurut daluwarsa penetapan, pemadanan data on-chain dan off-chain (CARF, travel rule), peta jalur uang, teknik pengaburan jejak, skenario proses bisnis DJP (`konfigurasi/proses-bisnis.json`), dan katalog teknik deanonimisasi. Label Nansen hanya dipakai sebagai petunjuk pribadi di cache kerja dan tidak diterbitkan. Halaman **Panduan** (`web/panduan.html`) adalah pengantar konsep kripto bagi pembaca awam dan kaitannya dengan bidang lain.
+- **Ringkasan** (`web/index.html`): estimasi tahunan, asal-usul angka, counterparty terbesar, kelengkapan data, dan perbandingan dengan nilai transaksi OJK.
+- **Analisis** (`web/analisis.html`): dihitung langsung di browser dari `data/arus.json`. Isinya peta jaringan exchange lokal dengan counterparty-nya (HHI, porsi lima terbesar, kepadatan, hubungan dua arah), arus per negara, perbandingan antarperiode kebijakan (Bappebti, PMK 68/2022, OJK, PMK 50/2025; lihat `konfigurasi/periode.json`), kalender aktivitas, komposisi aset, dan transfer dengan alamat berisiko.
+- **Pajak** (`web/pajak.html`): aturan pajak kripto dari masa ke masa, realisasi penerimaan DJP dan tarif efektifnya, simulasi potensi pajak atas transaksi di platform luar negeri, potensi yang masih bisa ditetapkan sebelum daluwarsa, pemadanan data on-chain dan off-chain (CARF, travel rule), peta jalur uang, teknik pengaburan jejak, skenario proses bisnis DJP, dan katalog teknik deanonimisasi. Tarif dan asumsinya ada di `konfigurasi/pajak.json`. Label Nansen hanya dipakai sebagai petunjuk di cache kerja dan tidak diterbitkan.
+- **Panduan** (`web/panduan.html`): pengantar konsep kripto untuk pembaca umum, termasuk kaitannya dengan pajak, moneter, pengawasan keuangan, dan penegakan hukum.
+- **Cek Wallet** (`web/jelajah.html`): memeriksa satu alamat dengan model yang sama, langsung dari browser.
 
-Chain: Ethereum, Polygon, Arbitrum (Etherscan API V2 paket gratis), Base dan OP Mainnet (Blockscout PRO API bila secret `BLOCKSCOUT_API_KEY` ada, instans publik bila tidak, lalu Routescan tanpa kunci sebagai cadangan; Base hanya ada di paket berbayar PRO API sehingga jawaban 402 langsung dialihkan ke Routescan; Blockscout juga cadangan saat kuota Etherscan habis), TRON (TronGrid), Bitcoin (mempool.space, cadangan blockstream.info). Harga: DefiLlama. Kurs: Frankfurter (ECB). Label dan OSINT: adapter DefiLlama, eth-labels, etherscan-labels, Binance PoR, daftar sanksi OFAC SDN (0xB10C), dan MyEtherWallet darklist.
+## Sumber data
+
+- **Chain:** Ethereum, Polygon, dan Arbitrum lewat Etherscan API V2 paket gratis. Base dan OP Mainnet lewat Blockscout PRO API bila secret `BLOCKSCOUT_API_KEY` tersedia, atau instans publik Blockscout bila tidak, dengan Routescan sebagai cadangan. Base hanya tersedia di paket berbayar Blockscout, jadi jawaban 402 langsung dialihkan ke Routescan. TRON lewat TronGrid. Bitcoin lewat mempool.space, dengan blockstream.info, blockchain.info, dan BlockCypher sebagai cadangan.
+- **Harga dan kurs:** DefiLlama dan Frankfurter (ECB).
+- **Label dan OSINT:** DefiLlama, eth-labels, label Etherscan dan Tronscan, Proof of Reserves exchange, daftar sanksi OFAC SDN, dan darklist MyEtherWallet. Rincian sumber per exchange ada di `konfigurasi/entitas.json`.
 
 ## Menyiapkan
 
-1. **Rahasia.** Settings → Secrets and variables → Actions → tambahkan `ETHERSCAN_API_KEY` dan `TRONGRID_API_KEY`. Kunci tidak pernah ditulis ke berkas.
-2. **Pages.** Settings → Pages → Build and deployment → Source: **GitHub Actions** (bukan *Deploy from a branch*). Alamat situs: `https://<pemilik>.github.io/neraca-kripto/`. Bila Source masih *Deploy from a branch*, `index.html` di akar mengalihkan ke `web/` sebagai cadangan, tetapi pembaruan data harian hanya terbit otomatis lewat GitHub Actions.
-3. **Jalankan** alur kerja *Perbarui data* dari tab Actions (juga terjadwal setiap hari 02.17 WIB).
+1. **Secret.** Di Settings → Secrets and variables → Actions, tambahkan `ETHERSCAN_API_KEY` dan `TRONGRID_API_KEY`. Kunci API tidak pernah ditulis ke berkas.
+2. **Pages.** Di Settings → Pages → Build and deployment, pilih Source **GitHub Actions** (bukan *Deploy from a branch*). Alamat situs menjadi `https://<pemilik>.github.io/neraca-kripto/`. Bila Source masih *Deploy from a branch*, `index.html` di akar repo tetap mengalihkan ke `web/`, tetapi pembaruan data harian hanya terbit lewat GitHub Actions.
+3. **Jalankan** workflow *Perbarui data* dari tab Actions. Workflow ini juga terjadwal setiap hari pukul 02.17 WIB.
 
-Riwayat lengkap dibangun bertahap: setiap jalan melanjutkan dari titik terakhir dengan anggaran di bawah kuota harian (`parameter.json` → `anggaran`). Keadaan antarjalan disimpan di cache Actions (`.cache/`, tidak diterbitkan). Cache yang tidak dipakai 7 hari dihapus GitHub; bila cache hilang, `olah.mjs` menolak menimpa neraca terbit dengan hasil bercakupan lebih kecil.
+Riwayat lengkap dikumpulkan bertahap. Setiap jalan melanjutkan dari titik terakhir dengan jatah panggilan di bawah kuota harian (`parameter.json` → `anggaran`). Keadaan antarjalan disimpan di cache Actions (`.cache/`, tidak diterbitkan). GitHub menghapus cache yang tidak dipakai selama 7 hari; bila cache hilang, `olah.mjs` tidak akan menimpa angka yang sudah terbit dengan hasil yang cakupannya lebih kecil.
 
 ## Menjalankan di komputer sendiri
 
@@ -44,40 +52,41 @@ python3 -m http.server --directory web     # buka http://localhost:8000
 
 ## Memperkuat estimasi
 
-Label terbuka untuk pedagang Indonesia masih tipis, sehingga estimasi awal adalah batas bawah. Tambahkan dompet yang diketahui ke `web/data/konfigurasi/alamat-manual.csv` (kolom: `rantai,alamat,entitas,peran,dasar,tanggal_cek,keyakinan`) dengan dasar atribusi yang dapat diperiksa. Ganti asumsi `p_id` di `entitas.json` bila tersedia data yang lebih baik (misalnya CARF).
+Label terbuka untuk exchange Indonesia masih sedikit, sehingga estimasi awal sebaiknya dibaca sebagai batas bawah. Wallet yang sudah diketahui bisa ditambahkan ke `web/data/konfigurasi/alamat-manual.csv` (kolom `rantai,alamat,entitas,peran,dasar,tanggal_cek,keyakinan`) beserta dasar atribusi yang bisa diperiksa. Pengunjung situs juga bisa mengusulkan label lewat formulir di halaman Ringkasan. Asumsi `p_id` di `entitas.json` sebaiknya diganti bila ada data yang lebih baik, misalnya CARF.
 
 ## Struktur
 
 ```
-scripts/            pipa data: label, harga, tarik (L1), sampel (L2), olah (L3–L4)
-web/js/inti/        modul bersama Node dan peramban (sumber API, normalisasi, model)
-web/js/situs/       halaman ringkasan dan jelajah
-web/data/           konfigurasi, label, harga, sampel, neraca terbit, unduhan CSV
-tests/              tes unit dan pipa ujung ke ujung dengan fixture sintetis
+scripts/            pengolahan data: label, harga, tarik (L1), sampel (L2), olah (L3–L4)
+web/js/inti/        modul yang dipakai bersama oleh Node dan browser (sumber API, normalisasi, model)
+web/js/situs/       kode setiap halaman situs
+web/data/           konfigurasi, label, harga, sampel, angka terbit, dan unduhan CSV
+tests/              tes unit dan tes pengolahan data dengan contoh jawaban API sintetis
 ```
 
 ## Privasi
 
-Hanya data blockchain publik dan sumber terbit. Tidak ada data wajib pajak. Alamat dompet pribadi tak berlabel hanya ada di cache kerja dan tidak pernah diterbitkan. Halaman Cek Wallet mengirim permintaan langsung dari browser ke penyedia API.
+Hanya data blockchain publik dan sumber terbit yang dipakai. Tidak ada data wajib pajak. Alamat wallet pribadi tanpa label hanya ada di cache kerja dan tidak pernah diterbitkan. Halaman Cek Wallet mengirim permintaan langsung dari browser ke penyedia API.
 
-Indikator minat pencarian (Google Trends melalui SerpApi) ditarik sebulan sekali oleh `.github/workflows/tren.yml` dengan secret `SERPAPI_API_KEY`; kueri di `konfigurasi/tren.json`, hasil di `web/data/osint/tren.json`. Untuk Bitcoin, bila mempool.space dan blockstream.info menolak runner, pipeline beralih ke blockchain.info (anggaran di `parameter.json`).
+Minat pencarian (Google Trends lewat SerpApi) ditarik sebulan sekali oleh `.github/workflows/tren.yml` dengan secret `SERPAPI_API_KEY`. Kuerinya ada di `konfigurasi/tren.json` dan hasilnya di `web/data/osint/tren.json`.
 
 ## Pembaruan otomatis
 
-Jadwal, cara, dan batas umur setiap sumber konten tercatat di `web/data/konfigurasi/pembaruan.json`. Halaman Metodologi (`#pembaruan`) menampilkan statusnya secara langsung, dan pemantau mingguan membuka issue bila ada sumber yang melewati batas umur. Angka resmi tanpa API (OJK, DJP, whitelist, regulasi) tetap diperbarui manual, tetapi pengingatnya otomatis.
+Jadwal, cara, dan batas umur setiap sumber tercatat di `web/data/konfigurasi/pembaruan.json`. Halaman Metodologi (`#pembaruan`) menampilkan statusnya, dan pemeriksaan mingguan membuka issue bila ada sumber yang sudah terlalu lama. Angka resmi yang tidak punya API (OJK, DJP, whitelist, regulasi) tetap diperbarui manual, tetapi pengingatnya berjalan otomatis.
 
-Setiap jalan *Perbarui data* diakhiri `scripts/audit.mjs`, yang merangkum laporan tiap tahap (`.cache/laporan/*.json`), statistik panggilan setiap penyedia, dan buku kuota harian menjadi `web/data/audit.json`. Halaman `audit.html` menampilkannya: status tiap tahap, panggilan berhasil dan gagal, kesegaran berkas, asal label, cakupan wallet, riwayat 90 jalan, dan implikasinya bagi estimasi. Tahap data diberi `continue-on-error` agar tahap berikutnya tetap jalan dengan data terakhir; langkah terakhir menandai jalan gagal bila ada tahap yang gagal.
+Setiap jalan *Perbarui data* diakhiri `scripts/audit.mjs`. Skrip ini merangkum laporan setiap tahap (`.cache/laporan/*.json`), statistik panggilan ke setiap penyedia, dan catatan kuota harian menjadi `web/data/audit.json`. Halaman `audit.html` menampilkan status setiap tahap, panggilan yang berhasil dan gagal, umur setiap berkas, asal label, cakupan wallet, riwayat 90 jalan terakhir, dan artinya bagi estimasi. Tahap pengambilan data memakai `continue-on-error`, sehingga tahap berikutnya tetap berjalan dengan data terakhir; langkah penutup menandai jalan itu gagal bila ada tahap yang gagal.
 
 | Workflow | Jadwal | Isi |
 |---|---|---|
-| `data.yml` | harian | Registri label (eth-labels, Etherscan, DefiLlama, Binance PoR, OFAC, darklist), harga dan kurs, riwayat wallet, sampling, neraca |
-| `tren.yml` | bulanan | Google Trends melalui SerpApi |
-| `pinjaman.yml` | mingguan dan saat konfigurasinya berubah | Bunga pinjam Aave v3 per awal bulan dan transfer kasus pinjaman yang terbit, lewat Etherscan API V2 (`ETHERSCAN_API_KEY`) |
-| `pantau.yml` | mingguan | Pemeriksaan semua tautan rujukan dan rilis baru di siaran pers DJP dan OJK, whitelist OJK, JDIH Kemenkeu, Chainalysis, dan OECD. Tautan baru dinyatakan rusak bila permintaan GET juga menjawab 404 atau 410, karena sebagian situs menolak permintaan HEAD. Temuan dilaporkan dalam satu issue berlabel `pantau`; angka model tetap diperbarui lewat pull request yang ditinjau. |
-| `usulan-label.yml` | saat issue usulan dibuat atau disunting | Memeriksa usulan label wallet dari formulir situs dan membuka pull request ke `alamat-manual.csv`. Tidak pernah menggabungkan sendiri ke `main`. |
+| `data.yml` | harian | Registri label (eth-labels, Etherscan, DefiLlama, Proof of Reserves, OFAC, darklist), harga dan kurs, riwayat wallet, sampling, dan angka estimasi |
+| `tren.yml` | bulanan | Google Trends lewat SerpApi |
+| `pinjaman.yml` | mingguan, dan setiap kali konfigurasinya berubah | Bunga pinjam Aave v3 per awal bulan dan transfer kasus pinjaman yang sudah terbit, lewat Etherscan API V2 (`ETHERSCAN_API_KEY`) |
+| `pengunjung.yml` | setiap 6 jam | Rekap kunjungan situs dari GoatCounter (`GOATCOUNTER_API_KEY`) |
+| `pantau.yml` | mingguan | Memeriksa semua tautan rujukan dan rilis baru di siaran pers DJP dan OJK, whitelist OJK, JDIH Kemenkeu, Chainalysis, dan OECD. Tautan baru dianggap rusak bila permintaan GET juga menjawab 404 atau 410, karena sebagian situs menolak permintaan HEAD. Hasilnya dilaporkan dalam satu issue berlabel `pantau`; angka model tetap diubah lewat pull request yang ditinjau. |
+| `usulan-label.yml` | saat issue usulan dibuat atau diubah | Memeriksa usulan label wallet dari formulir situs, lalu membuka pull request ke `alamat-manual.csv`. Tidak pernah menggabungkan sendiri ke `main`. |
 
-Agar `usulan-label.yml` dapat membuka pull request, aktifkan *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*. Label `usulan-label`, `perlu-perbaikan`, dan `pantau` dibuat otomatis oleh `pantau.yml`; jalankan workflow itu sekali secara manual sebelum formulir dipakai.
+Supaya `usulan-label.yml` bisa membuka pull request, aktifkan *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*. Label `usulan-label`, `perlu-perbaikan`, dan `pantau` dibuat oleh `pantau.yml`, jadi jalankan workflow itu sekali secara manual sebelum formulir dipakai.
 
 ## Lisensi
 
-Dirancang dan dikembangkan oleh Yayan Puji R., pegawai Direktorat Jenderal Pajak. Kode berlisensi MIT. Huruf Plus Jakarta Sans (Tokotype) dan IBM Plex Mono berlisensi SIL OFL; berkas lisensi ada di `web/fonts/`. Sistem desain dijelaskan di `DESIGN.md`.
+Dirancang dan dikembangkan oleh Yayan Puji R., pegawai Direktorat Jenderal Pajak. Kode berlisensi MIT. Huruf Plus Jakarta Sans (Tokotype) dan IBM Plex Mono berlisensi SIL OFL; berkas lisensinya ada di `web/fonts/`. Sistem desain dijelaskan di `DESIGN.md`.

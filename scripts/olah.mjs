@@ -45,7 +45,7 @@ export function susunNeraca({ ag, taksiranBerkas, cakupan = [], jalan = null, la
     };
   });
 
-  // Rincian berlabel per rantai, per entitas Indonesia, dan per aset (semuanya agregat)
+  // Rincian berlabel per chain, per entitas Indonesia, dan per aset (semuanya agregat)
   const perRantai = {};
   const perEntitas = {};
   for (const [k, v] of Object.entries(ag.arus)) {

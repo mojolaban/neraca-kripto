@@ -1,6 +1,6 @@
 // Registri label alamat dari sumber terbuka:
 // - eth-labels (dawsbot/eth-labels): CSV address,chainId,label,nameTag
-// - adaptor CEX DefiLlama: berkas JS berisi daftar `owners` per rantai
+// - adaptor CEX DefiLlama: berkas JS berisi daftar `owners` per chain
 // - buku alamat bitcoin DefiLlama (projects/helper/bitcoin-book/index.js)
 // - Proof of Reserves Binance (daftar alamat per jaringan)
 // - daftar manual (CSV) yang memuat dasar atribusi
@@ -10,9 +10,9 @@ import { normal, kunci } from "./kode.js";
 
 export const RANTAI_EVM = { 1: "ethereum", 137: "polygon", 42161: "arbitrum", 8453: "base", 10: "optimism" };
 export const DIDUKUNG = new Set(["ethereum", "polygon", "arbitrum", "base", "optimism", "tron", "bitcoin", "evm"]);
-// "evm" = alamat berlabel pada rantai EVM yang tidak ditarik (mis. BNB Chain, Base, World Chain).
-// Alamat EOA bursa umumnya sama di semua rantai EVM, sehingga dipakai sebagai label
-// berkeyakinan rendah di rantai EVM yang ditarik.
+// "evm" = alamat berlabel pada chain EVM yang tidak ditarik (mis. BNB Chain, Base, World Chain).
+// Alamat EOA bursa umumnya sama di semua chain EVM, sehingga dipakai sebagai label
+// berkeyakinan rendah di chain EVM yang ditarik.
 
 /** Baca CSV sederhana dengan tanda kutip ganda. */
 export function bacaCsv(teks) {
@@ -52,7 +52,7 @@ export function buatPencocok(konfigurasi) {
   };
 }
 
-/** eth-labels: ambil baris yang namanya cocok dengan entitas/protokol pada rantai yang didukung. */
+/** eth-labels: ambil baris yang namanya cocok dengan entitas/protokol pada chain yang didukung. */
 export function dariEthLabels(baris, cocok) {
   const out = [];
   for (const r of baris) {
@@ -68,7 +68,7 @@ export function dariEthLabels(baris, cocok) {
 const NAMA_RANTAI_DL = { ethereum: "ethereum", polygon: "polygon", arbitrum: "arbitrum", base: "base", optimism: "optimism", op: "optimism", tron: "tron", bitcoin: "bitcoin" };
 
 /**
- * Ekstrak `owners` per rantai dari teks adaptor DefiLlama tanpa menjalankannya.
+ * Ekstrak `owners` per chain dari teks adaptor DefiLlama tanpa menjalankannya.
  * Mendukung bentuk `chain: { owners: [ "..." ] }` dan `chain: { owners: bitcoinAddressBook.x }`.
  */
 export function dariDefiLlama(teks, entitasId, bukuBitcoin = {}) {
@@ -110,7 +110,7 @@ export function dariPorBinance(json) {
   return out;
 }
 
-/** CSV manual: rantai,alamat,entitas,peran,dasar,tanggal_cek */
+/** CSV manual: chain,alamat,entitas,peran,dasar,tanggal_cek */
 export function dariManual(baris) {
   // entitas "protokol:<id>" menandai alamat protokol atau risiko (misalnya peretas), bukan entitas exchange
   return baris.filter((r) => DIDUKUNG.has(r.rantai) && r.alamat && r.entitas).map((r) => {
@@ -139,9 +139,9 @@ export function gabung(...kumpulan) {
 }
 
 /**
- * Indeks pencarian. Alamat EVM yang berlabel di satu rantai juga dikenali di
- * rantai EVM lain dengan keyakinan diturunkan, karena dompet EOA bursa sering
- * dipakai lintas rantai; ini dicatat agar dapat dinilai ulang.
+ * Indeks pencarian. Alamat EVM yang berlabel di satu chain juga dikenali di
+ * chain EVM lain dengan keyakinan diturunkan, karena wallet EOA bursa sering
+ * dipakai lintas chain; ini dicatat agar dapat dinilai ulang.
  */
 export function indeks(label) {
   const tepat = new Map();
@@ -205,7 +205,7 @@ export function dariDarklist(json) {
 }
 
 // ---------------------------------------------------------------------------
-// CoinMarketCap /v1/exchange/assets: dompet Proof of Reserves yang dilaporkan exchange sendiri.
+// CoinMarketCap /v1/exchange/assets: wallet Proof of Reserves yang dilaporkan exchange sendiri.
 const PLATFORM_CMC = { ethereum: "ethereum", tron: "tron", bitcoin: "bitcoin", polygon: "polygon", "polygon pos": "polygon", arbitrum: "arbitrum", "arbitrum one": "arbitrum", base: "base", optimism: "optimism", "op mainnet": "optimism" };
 export function dariCmcAssets(j, entitas) {
   const out = [];

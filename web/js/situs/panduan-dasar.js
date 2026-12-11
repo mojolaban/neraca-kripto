@@ -431,7 +431,7 @@ export function peragaAlurSro(figura) {
       if (!p.buku) tulis(ctx, id === "saldo" ? L.saldo[1] : p.s, p.x, p.y + 8 * kk, { ukuran: kecil, warna: id === "saldo" && terang(id) ? WARNA.kuning : WARNA.teks2, maks: p.w - 12 });
       ctx.globalAlpha = 1;
     }
-    // order book mini di dalam simpul sistem pedagang
+    // order book mini di dalam simpul sistem exchange
     {
       const p = P.ob, bx = p.x - p.w / 2 + 10, bw = p.w - 20, rh = Math.max(6, (p.h - 30 * kk) / 6.4), y0 = p.y - p.h / 2 + 24 * kk;
       ctx.globalAlpha = terang("ob") ? 1 : 0.38;
@@ -471,7 +471,7 @@ export function peragaAlurSro(figura) {
         dariT = sx ? { x: a.x + sx * (a.w / 2 + m), y: a.y } : { x: a.x, y: a.y + sy * (a.h / 2 + m) };
         keT = sx ? { x: b.x - sx * (b.w / 2 + m), y: b.y } : { x: b.x, y: b.y - sy * (b.h / 2 + m) };
       }
-      // jalur antara kolom pedagang dan kolom luar yang beda baris dilengkungkan ke bawah agar tidak menembus simpul kustodian
+      // jalur antara kolom exchange dan kolom luar yang beda baris dilengkungkan ke bawah agar tidak menembus simpul kustodian
       let lengkung = dari !== ke && Math.abs(a.kol - b.kol) >= 3 && Math.abs(a.y - b.y) > 1 ? { x: (dariT.x + keT.x) / 2, y: Math.max(dariT.y, keT.y) + (kb - Math.max(dariT.y, keT.y)) * 1.1 } : null;
       // satu jalur, kolom berjauhan: melengkung di bawah simpul di antaranya
       if (dari !== ke && a.jalur === b.jalur && Math.abs(a.kol - b.kol) >= 2 && Math.abs(a.y - b.y) < 1) {

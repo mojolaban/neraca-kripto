@@ -123,7 +123,7 @@ test("agregat: arah, internal, dedupe antarpedagang Indonesia, kerangka pihak", 
 
   // internal: kedua sisi entitas yang sama
   assert.equal(catat(ag, null, { ...tr[0], dari: ALAMAT.A, ke: ALAMAT.A }, kelas, nilai), "internal");
-  // dua pedagang Indonesia: dicatat sekali walau muncul dari kedua dompet
+  // dua exchange lokal: dicatat sekali walau muncul dari kedua wallet
   const label2 = [...label, { rantai: "ethereum", alamat: "0x7000000000000000000000000000000000000007", entitas: "tokocrypto", keyakinan: "tinggi" }];
   const k2 = buatKlasifikasi(entitas, indeks(label2));
   const t = { ...tr[0], dari: ALAMAT.A, ke: "0x7000000000000000000000000000000000000007" };
@@ -164,7 +164,7 @@ test("sampel: strata pasti, acak berulang, dan penaksir HT tak bias pada populas
   const benar = pop.reduce((a, u) => a + u.nilai, 0);
   assert.ok(Math.abs(h.total / benar - 1) < 0.1, `total ${h.total} vs ${benar}`);
   assert.ok(Math.abs(h.kelas.asing.rasio - 0.2) < 1e-9);
-  assert.ok(h.kelas.asing.se < 1e-9); // rasio konstan → galat baku nol
+  assert.ok(h.kelas.asing.se < 1e-9); // rasio konstan → standard error nol
 });
 
 test("pihak lawan: alamat setoran Indonesia, setoran asing, dompet pribadi", () => {
@@ -424,7 +424,7 @@ test("perluasan label: input bersama Bitcoin, CoinJoin dilewati, dan dompet inte
   const internal = P.ujiDompetInternal({ alamat: X, transfer: [tr("h1", H, X, 40000), tr("h2", X, H, 30000), tr("h3", H, X, 20000), tr("h4", X, H, 9000), tr("h5", U, X, 100)], kelas, nilai, minUsd: 50000 });
   assert.equal(internal.entitas, "indodax");
   assert.ok(internal.porsi > 0.99);
-  // alamat setoran nasabah: dana datang dari banyak dompet pribadi
+  // alamat setoran nasabah: dana datang dari banyak wallet pribadi
   const setoran = P.ujiDompetInternal({ alamat: X, transfer: [tr("s1", U, X, 30000), tr("s2", U, X, 30000), tr("s3", X, H, 60000), tr("s4", U, X, 1)], kelas, nilai, minUsd: 50000 });
   assert.equal(setoran, null);
   const kand = P.pilihKandidat(new Map([["ethereum:" + X, { e: "indodax", t: { 2025: [60000, 40000, 5] } }], ["ethereum:" + U, { e: "indodax", t: { 2025: [100, 0, 1] } }]]), { perEntitas: 5, minUsd: 50000 });

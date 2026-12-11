@@ -1,4 +1,4 @@
-// Visual pahlawan: arus antara layanan luar negeri dan pedagang Indonesia.
+// Visual bagian pembuka: arus antara layanan luar negeri dan exchange lokal.
 // Partikel biru bergerak masuk, jingga bergerak keluar. Bila ada data, laju
 // partikel tiap jalur sebanding dengan nilai teramati; bila belum, ilustrasi.
 

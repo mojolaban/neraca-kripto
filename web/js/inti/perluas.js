@@ -1,4 +1,4 @@
-// Perluasan label: menemukan dompet layanan lain milik exchange lokal dari dompet yang sudah berlabel.
+// Perluasan label: menemukan wallet layanan lain milik exchange lokal dari wallet yang sudah berlabel.
 //
 // Dua heuristik yang lazim dipakai dalam analisis blockchain:
 //
@@ -6,10 +6,10 @@
 //    pemiliknya, jadi alamat yang dibelanjakan bersama alamat milik exchange X hampir pasti juga
 //    milik X. Transaksi yang menyerupai CoinJoin (banyak output bernilai sama) dilewati karena di sana
 //    input berasal dari banyak pemilik.
-// 2. Dompet internal (EVM dan TRON). Pihak lawan tak berlabel yang hampir seluruh nilai transfernya,
-//    masuk maupun keluar, terjadi dengan dompet exchange X diperlakukan sebagai dompet internal X
-//    (cold wallet, dompet penyeimbang, atau dompet kustodian). Alamat setoran nasabah tidak lolos
-//    karena dananya datang dari banyak dompet pribadi.
+// 2. Wallet internal (EVM dan TRON). Counterparty tak berlabel yang hampir seluruh nilai transfernya,
+//    masuk maupun keluar, terjadi dengan wallet exchange X diperlakukan sebagai wallet internal X
+//    (cold wallet, wallet penyeimbang, atau wallet kustodian). Alamat setoran nasabah tidak lolos
+//    karena dananya datang dari banyak wallet pribadi.
 //
 // Hasilnya hanya alamat layanan, diberi keyakinan "sedang", lengkap dengan bukti (txid) dan nama heuristik.
 
@@ -70,10 +70,10 @@ export function labelDariKluster(kluster, { minTx = 1 } = {}) {
 }
 
 /**
- * Uji apakah satu pihak lawan adalah dompet internal sebuah entitas.
+ * Uji apakah satu counterparty adalah wallet internal sebuah entitas.
  * @param alamat   alamat yang diuji
  * @param transfer riwayat transfer baku milik alamat itu (kedua arah)
- * @param kelas    fungsi klasifikasi (rantai, alamat) → { kelas, entitas }
+ * @param kelas    fungsi klasifikasi (chain, alamat) → { kelas, entitas }
  * @param nilai    fungsi penilai transfer → { usd } | null
  * @returns { entitas, porsi, usd, n, bukti } bila lolos, selain itu null
  */
@@ -106,7 +106,7 @@ export function ujiDompetInternal({ alamat, transfer, kelas, nilai, ambang = 0.8
   return { entitas: teratas, porsi, usd: nilaiTeratas, n, bukti: bukti.get(teratas) };
 }
 
-/** Pilih kandidat dari kerangka pihak lawan: nilai terbesar per entitas, berinteraksi dua arah bila mungkin. */
+/** Pilih kandidat dari kerangka counterparty: nilai terbesar per entitas, berinteraksi dua arah bila mungkin. */
 export function pilihKandidat(pihak, { perEntitas = 15, minUsd = 50_000 } = {}) {
   const per = new Map();
   for (const [k, p] of pihak) {
@@ -123,7 +123,7 @@ export function pilihKandidat(pihak, { perEntitas = 15, minUsd = 50_000 } = {}) 
 }
 
 /**
- * Kandidat deposit address sebuah exchange lokal dari data pihak lawan yang sudah dikumpulkan
+ * Kandidat deposit address sebuah exchange lokal dari data counterparty yang sudah dikumpulkan
  * tahap tarik (tanpa panggilan API). Pola sapuan (sweep): alamat yang hanya mengirim ke wallet
  * exchange dan hampir tidak pernah menerima darinya, kecuali biaya gas yang kecil.
  */
@@ -180,7 +180,7 @@ export function ujiDeposit({ alamat, transfer, kelas, nilai, entitas, ambang = 0
 }
 
 /**
- * Label publik Tronscan untuk pihak lawan: jawaban /api/deep/account/relatedAccount atau /api/accountv2.
+ * Label publik Tronscan untuk counterparty: jawaban /api/deep/account/relatedAccount atau /api/accountv2.
  * Hanya label yang cocok dengan entitas atau kategori protokol terdaftar yang dipakai; sisanya dicatat
  * sebagai label tak dikenal untuk ditinjau.
  */

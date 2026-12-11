@@ -1,11 +1,11 @@
-// Lapisan 1: tarik seluruh riwayat transfer dompet entitas Indonesia secara
+// Lapisan 1: tarik seluruh riwayat transfer wallet entitas Indonesia secara
 // bertahap (berkelanjutan antarjalan), nilai dalam USD dan IDR, lalu agregasi.
 //
-// Keadaan (titik lanjut, agregat, kerangka pihak lawan) disimpan di .cache/
+// Keadaan (titik lanjut, agregat, kerangka counterparty) disimpan di .cache/
 // yang dipertahankan GitHub Actions cache. Yang diterbitkan hanya agregat.
 //
 // Variabel lingkungan: ETHERSCAN_API_KEY, TRONGRID_API_KEY.
-// Opsi: --rantai=ethereum,tron  --menit=300  --ambil=modul-uji (untuk tes)
+// Opsi: --chain=ethereum,tron  --menit=300  --ambil=modul-uji (untuk tes)
 
 import { join } from "node:path";
 import { konfigurasi, baca, tulis, log, tenggat, argumen, kuotaHarian, laporTahap, PERINGATAN, CACHE, TERBIT } from "./umum.mjs";
@@ -45,7 +45,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   // habis() dibaca oleh semua penelusur; ditukar sementara saat fase Bitcoin agar fase itu punya jatah waktu sendiri
   let habis = habisTotal;
 
-  // Sasaran: dompet entitas Indonesia per rantai yang ditarik.
+  // Sasaran: wallet entitas Indonesia per chain yang ditarik.
   const sasaran = [];
   for (const l of label) {
     if (!idEnt.has(l.entitas)) continue;
@@ -339,7 +339,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
         }
       } catch (e) {
         if (e instanceof GalatSumber && e.status === "kuota") {
-          // kuota satu penyedia habis: lewati rantai penyedia itu saja, lanjutkan yang lain
+          // kuota satu penyedia habis: lewati chain penyedia itu saja, lanjutkan yang lain
           habisPenyedia.add(EVM.includes(s.rantai) ? evm.penyedia(s.rantai) : "trongrid");
           log(e.message);
           continue;

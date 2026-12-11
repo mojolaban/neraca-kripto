@@ -1,4 +1,4 @@
-// Fungsi bersama untuk skrip pipa data (Node 22, tanpa dependensi).
+// Fungsi bersama untuk skrip pengolahan data (Node 22, tanpa dependensi).
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";

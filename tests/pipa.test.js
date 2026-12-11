@@ -1,4 +1,4 @@
-// Tes ujung ke ujung pipa data (tarik → sampel → olah) dengan penyedia palsu.
+// Tes ujung ke ujung pengolahan data (tarik → sampel → olah) dengan penyedia palsu.
 // Tidak ada panggilan jaringan; jawaban API diambil dari tests/fixture/.
 import { test } from "node:test";
 import assert from "node:assert/strict";

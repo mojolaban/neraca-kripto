@@ -1,6 +1,6 @@
 // Perluasan label exchange lokal dengan heuristik on-chain (input bersama untuk Bitcoin,
-// dompet internal untuk EVM dan TRON). Berjalan setelah registri label dan harga, sebelum tahap A,
-// sehingga dompet baru langsung ikut ditarik.
+// wallet internal untuk EVM dan TRON). Berjalan setelah registri label dan harga, sebelum tahap A,
+// sehingga wallet baru langsung ikut ditarik.
 //
 // Keluaran:
 //   web/data/label/turunan.json  label turunan beserta bukti (diterbitkan; semuanya alamat layanan)
@@ -61,7 +61,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     : [];
   const mp = mempool({ ambil, pembatas: { "mempool.space": pb.mempool, "blockstream.info": pb.blockstream }, tambahan: bsEnt, jedaPulih: Number(arg.jeda_pulih ?? 120_000), tidurMaks: Number(arg.tidur_maks ?? 180_000) });
 
-  // ---- 1. Bitcoin: input bersama dari halaman terbaru setiap dompet berlabel
+  // ---- 1. Bitcoin: input bersama dari halaman terbaru setiap wallet berlabel
   const kluster = baca(join(cache, "btc-kluster.json.gz"), {});
   const milik = new Map(semuaLabel.filter((l) => l.rantai === "bitcoin" && idEnt.has(l.entitas)).map((l) => [l.alamat, l.entitas]));
   for (const [alamat, e] of milik) {
@@ -85,10 +85,10 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
 
   // ---- 1b. Nansen (butuh NANSEN_API_KEY). Pedoman redistribusi Nansen melarang label alamatnya
   // diterbitkan, jadi label Nansen hanya disimpan di cache dan dipakai sebagai PETUNJUK: alamat yang
-  // ditandai Nansen sebagai wallet exchange lokal diuji ulang dengan uji dompet internal (bukti on-chain
+  // ditandai Nansen sebagai wallet exchange lokal diuji ulang dengan uji wallet internal (bukti on-chain
   // sendiri) pada langkah 2. Yang terbit hanya label yang lolos uji itu, dengan bukti transaksinya.
   // Hemat kredit: pemegang USDT/USDC berlabel exchange (sampai 1.000 alamat, 5 kredit per panggilan)
-  // bergiliran antar chain, lalu label untuk pihak lawan terbesar (jawaban kosong tidak memakan kredit).
+  // bergiliran antar chain, lalu label untuk counterparty terbesar (jawaban kosong tidak memakan kredit).
   const N = P.nansen || {};
   const simpanN = baca(join(cache, "nansen.json"), { posisi: 0, label: [], diuji: {} });
   laporan.nansen = env.NANSEN_API_KEY && N.aktif !== false ? { panggilan: 0, petunjuk_baru: 0, kredit_awal: null, kredit_akhir: null } : (env.NANSEN_API_KEY ? "nonaktif" : "tanpa kunci");
@@ -147,7 +147,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const terdaftar = new Set(semuaLabel.map((l) => `${l.rantai}:${l.alamat}`));
   const petunjukN = (N.petunjuk_uji_ulang === false ? [] : simpanN.label || []).filter((l) => !l.deposit && idEnt.has(l.entitas) && !terdaftar.has(`${l.rantai}:${l.alamat}`));
 
-  // ---- 2. EVM dan TRON: dompet internal dari kandidat pihak lawan bernilai terbesar
+  // ---- 2. EVM dan TRON: wallet internal dari kandidat counterparty bernilai terbesar
   const labelInternal = [];
   const sudahDiuji = new Set(lamaTurunan.filter((l) => l.sumber === "heuristik:dompet-internal").map((l) => `${l.rantai}:${l.alamat}`));
   const diuji = baca(join(cache, "perluas-diuji.json"), {});
@@ -215,7 +215,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   }
   tulis(join(cache, "perluas-diuji.json"), diuji);
 
-  // ---- 3. TRON: label publik Tronscan untuk pihak lawan dompet exchange lokal (butuh TRONSCAN_API_KEY gratis)
+  // ---- 3. TRON: label publik Tronscan untuk counterparty wallet exchange lokal (butuh TRONSCAN_API_KEY gratis)
   const labelTronscan = [];
   laporan.tronscan = env.TRONSCAN_API_KEY ? { panggilan: 0, label: 0, tak_dikenal: [] } : "tanpa kunci";
   if (env.TRONSCAN_API_KEY) {
@@ -241,7 +241,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
         } catch (err) { laporan.galat.push(`tronscan ${a.slice(0, 8)}…: ${err.message}`); }
       }
     }
-    // pemegang USDT terbesar beserta labelnya: dompet exchange sering ada di sini
+    // pemegang USDT terbesar beserta labelnya: wallet exchange sering ada di sini
     try {
       const j = await tanya("/api/stableCoin/holder/top?viewContract=1&sort=USDT&direction=2");
       const h = dariTronscanTag((j?.data || []).map((d) => ({ address: d.address, accountTag: d.accountTag || d.addressTag })), cocok);

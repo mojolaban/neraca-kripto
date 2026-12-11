@@ -1,6 +1,6 @@
-// Klasifikasi pihak lawan dan agregasi arus bulanan.
+// Klasifikasi counterparty dan agregasi arus bulanan.
 //
-// Sudut pandang: setiap transfer yang menyentuh dompet entitas Indonesia
+// Sudut pandang: setiap transfer yang menyentuh wallet entitas Indonesia
 // (lapisan 1) dicatat dari sisi entitas itu. "masuk" berarti nilai masuk ke
 // entitas Indonesia; "keluar" berarti nilai keluar dari entitas Indonesia.
 // Agregat tidak menyimpan transfer individual. Alamat tak berlabel disimpan
@@ -10,7 +10,7 @@ import { normal } from "./kode.js";
 
 /**
  * @param konfigurasi entitas.json
- * @param cariLabel   fungsi (rantai, alamat) -> label | null
+ * @param cariLabel   fungsi (chain, alamat) -> label | null
  */
 export function buatKlasifikasi(konfigurasi, cariLabel) {
   const ent = new Map(konfigurasi.entitas.map((e) => [e.id, e]));
@@ -52,7 +52,7 @@ export function catat(ag, pihak, t, kelas, nilai) {
   let entitas, lawan, arah, alamatLawan;
   if (kd.kelas === "id" && kk.kelas === "id") {
     if (kd.entitas.id === kk.entitas.id) return "internal";
-    // transfer antarentitas Indonesia terambil dua kali (dari kedua dompet); catat sekali
+    // transfer antarentitas Indonesia terambil dua kali (dari kedua wallet); catat sekali
     const kg = `${t.tx}|${t.dari}|${t.ke}|${t.aset}|${t.jumlah}`;
     ag.idid ||= {};
     if (ag.idid[kg]) return "ganda";
@@ -93,7 +93,7 @@ export function catat(ag, pihak, t, kelas, nilai) {
   return "dicatat";
 }
 
-/** Gabungkan dua agregat (mis. dari beberapa rantai atau beberapa jalan). */
+/** Gabungkan dua agregat (mis. dari beberapa chain atau beberapa jalan). */
 export function gabungAgregat(a, b) {
   const out = agregatBaru();
   for (const src of [a, b]) {
@@ -106,7 +106,7 @@ export function gabungAgregat(a, b) {
   return out;
 }
 
-/** Ringkas agregat per tahun dan kelas pihak lawan. */
+/** Ringkas agregat per tahun dan kelas counterparty. */
 export function perTahun(ag) {
   const out = {};
   for (const [k, v] of Object.entries(ag.arus)) {

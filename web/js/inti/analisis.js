@@ -7,7 +7,7 @@
 export const KOLOM = ["bulan", "entitas", "rantai", "lawan", "masuk_usd", "masuk_idr", "masuk_n", "keluar_usd", "keluar_idr", "keluar_n"];
 export const RISIKO = new Set(["protokol:sanksi", "protokol:phishing"]);
 
-/** ag.arus {"bulan|entitas|rantai|lawan": [6 angka]} → baris datar. */
+/** ag.arus {"bulan|entitas|chain|lawan": [6 angka]} → baris datar. */
 export function barisDariAgregat(arus) {
   return Object.entries(arus || {}).map(([k, v]) => [...k.split("|"), ...v]);
 }
@@ -142,7 +142,7 @@ export function kalender(baris) {
   return [...out.values()].sort((a, b) => (a.bulan < b.bulan ? -1 : 1));
 }
 
-/** Komposisi aset per tahun. aset: {"tahun|rantai|simbol": usd}; simbol "asli" dipetakan lewat aset.json. */
+/** Komposisi aset per tahun. aset: {"tahun|chain|simbol": usd}; simbol "asli" dipetakan lewat aset.json. */
 export function kategoriAset(asetAg, kategori, asetKonf) {
   const peta = new Map();
   for (const [id, k] of Object.entries(kategori)) for (const s of k.simbol) peta.set(s.toUpperCase(), id);

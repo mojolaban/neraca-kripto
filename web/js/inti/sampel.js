@@ -1,6 +1,6 @@
 // Penarikan sampel berstrata dan penaksir Horvitz–Thompson.
 //
-// Kerangka: pihak lawan tak berlabel per (rantai, tahun), masing-masing dengan
+// Kerangka: counterparty tak berlabel per (chain, tahun), masing-masing dengan
 // nilai total arus bersama entitas Indonesia. Strata "pasti" berisi pihak
 // bernilai terbesar (peluang terpilih 1); sisanya diambil acak sederhana
 // tanpa pengembalian (peluang m/N). Dengan begitu pihak besar yang dominan
@@ -62,7 +62,7 @@ export function taksir(unit, N) {
     const y = (u) => u.rincian?.[k] || 0;
     const tk = pasti.reduce((s, u) => s + y(u), 0) + w * ac.reduce((s, u) => s + y(u), 0);
     const rasio = total > 0 ? tk / total : 0;
-    // galat baku penaksir rasio (linearisasi) untuk strata acak; strata pasti tanpa galat
+    // standard error penaksir rasio (linearisasi) untuk strata acak; strata pasti tanpa galat
     let se = 0;
     if (m > 1 && total > 0) {
       const d = ac.map((u) => y(u) - rasio * u.nilai);

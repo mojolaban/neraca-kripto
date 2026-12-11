@@ -4,20 +4,20 @@
 // Dua definisi lintas batas dilaporkan berdampingan:
 // A. Yurisdiksi layanan (metode industri yang dirangkum IMF WP/24/261): arus
 //    antara layanan Indonesia dan layanan yang diatur di luar negeri dihitung
-//    penuh sebagai lintas batas; dompet pribadi dibagi menurut peluang residensi.
+//    penuh sebagai lintas batas; wallet pribadi dibagi menurut peluang residensi.
 // B. Residensi pengguna (metode pembagian Chainalysis): arus dengan layanan luar
 //    negeri dikurangi porsi pengguna Indonesia di layanan itu, karena nilai itu
 //    tetap milik penduduk Indonesia.
 //
 // Rentang: skenario rendah memakai asumsi yang menghasilkan arus lintas batas
 // terkecil (peluang residensi Indonesia tinggi, rasio sampel dikurangi 1,645
-// galat baku); skenario tinggi sebaliknya.
+// standard error); skenario tinggi sebaliknya.
 
 const Z = 1.645;
 const SK = ["rendah", "tengah", "tinggi"];
 const kebalikan = { rendah: "tinggi", tengah: "tengah", tinggi: "rendah" };
 
-/** Agregat → { tahun: { rantai: { kelasKunci: {masuk, keluar, masuk_idr, keluar_idr, n} } } } */
+/** Agregat → { tahun: { chain: { kelasKunci: {masuk, keluar, masuk_idr, keluar_idr, n} } } } */
 export function ringkasAgregat(ag) {
   const out = {};
   for (const [k, v] of Object.entries(ag.arus)) {
@@ -33,7 +33,7 @@ const nol = () => ({ rendah: 0, tengah: 0, tinggi: 0 });
 const tambahSk = (a, b) => SK.forEach((s) => (a[s] += b[s]));
 
 /**
- * Rasio untuk satu (tahun, rantai, arah): dari sampel bila ada, selain itu prior.
+ * Rasio untuk satu (tahun, chain, arah): dari sampel bila ada, selain itu prior.
  * Mengembalikan {asing:{r,se}, id:{r,se}, protokol:{r,se}, pribadi:{r,se}, pribadi_id:{rendah,tengah,tinggi}, sumber, n}
  */
 function rasio(sampel, prior, parameter) {
@@ -59,7 +59,7 @@ function rasio(sampel, prior, parameter) {
 
 /**
  * @param ag          agregat gabungan
- * @param taksiran    { "tahun|rantai|arah": hasil taksir() } dari lapisan 2
+ * @param taksiran    { "tahun|chain|arah": hasil taksir() } dari lapisan 2
  * @param konfigurasi entitas.json
  * @param parameter   parameter.json
  */
@@ -171,7 +171,7 @@ export function seriBulanan(ag) {
   return Object.values(out).sort((a, b) => a.bulan.localeCompare(b.bulan));
 }
 
-/** Pihak lawan berlabel terbesar sepanjang masa. */
+/** Counterparty berlabel terbesar sepanjang masa. */
 export function lawanTerbesar(ag, konfigurasi, n = 15) {
   const ent = new Map(konfigurasi.entitas.map((e) => [e.id, e]));
   const per = {};

@@ -71,7 +71,7 @@ export function linimasa(wadah) {
 }
 
 // ---------------------------------------------------------------------------
-// 2. Rantai blok yang bisa diubah dan ditambang
+// 2. Chain blok yang bisa diubah dan ditambang
 
 export function rantaiBlok(figura) {
   const isi = bingkai(figura, { judul: "Coba sendiri: rantai blok" });

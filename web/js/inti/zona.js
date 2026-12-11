@@ -2,15 +2,15 @@
 //
 // Gagasan: aktivitas transaksi seseorang umumnya mengikuti pola harian, yaitu
 // rendah pada dini hari dan meningkat pada sore hingga malam waktu setempat. Dengan membandingkan sebaran jam UTC
-// transaksi suatu dompet terhadap kurva acuan yang digeser per zona waktu,
+// transaksi suatu wallet terhadap kurva acuan yang digeser per zona waktu,
 // kita memperoleh kemungkinan (likelihood) untuk tiap zona. Pendekatan ini
 // dipakai Béres dkk. (2021) untuk menautkan akun Ethereum, dan Reuter (IMF
 // WP/25/141, 2025) memakai pola jam, kepatuhan musim panas (DST), dan fitur
-// lain untuk memperkirakan wilayah asal dompet stablecoin.
+// lain untuk memperkirakan wilayah asal wallet stablecoin.
 //
 // Di sini hasilnya dipakai sebagai rasio kemungkinan dalam aturan Bayes:
 //   P(ID | data) = π·L_ID / (π·L_ID + (1−π)·L_lain)
-// dengan π = prior lapisan (mis. nasabah pedagang Indonesia), L_ID = campuran
+// dengan π = prior lapisan (mis. nasabah exchange lokal), L_ID = campuran
 // zona WIB/WITA/WIT, dan L_lain = campuran zona pengguna dunia di luar Indonesia.
 // Zona +7 dan +8 juga dihuni negara lain, sehingga data jam hanya dapat
 // menurunkan atau menaikkan keyakinan, tidak membuktikan kewarganegaraan.
@@ -43,7 +43,7 @@ export function histogramJam(stempel) {
 /** log-likelihood histogram untuk tiap selisih zona (jam). */
 export function logKemungkinan(hist, acuan, zona, temper = 30) {
   const n = hist.reduce((a, b) => a + b, 0);
-  const lam = n > temper ? temper / n : 1; // transaksi satu dompet saling bergantung; redam bobotnya
+  const lam = n > temper ? temper / n : 1; // transaksi satu wallet saling bergantung; redam bobotnya
   const out = {};
   for (const z of zona) {
     let ll = 0;
@@ -60,8 +60,8 @@ function logCampuran(ll, bobot) {
 }
 
 /**
- * Peluang dompet ini milik pengguna di Indonesia.
- * @param stempel  larik detik Unix (sebaiknya transaksi yang ditandatangani dompet itu sendiri)
+ * Peluang wallet ini milik pengguna di Indonesia.
+ * @param stempel  larik detik Unix (sebaiknya transaksi yang ditandatangani wallet itu sendiri)
  * @param prior    peluang awal dari lapisan atribusi
  * @param zonaCfg  { w_id: {7:..}, w_lain: {..}, min_stempel, temper }
  * @returns { p, rasio, n, dipakai }
@@ -88,7 +88,7 @@ export function zonaTerbaik(stempel, zonaDaftar, acuan = ACUAN_BAWAAN) {
 
 /**
  * Kalibrasi kurva acuan dari stempel pengguna yang zonanya diketahui
- * (mis. setoran ke alamat setoran pedagang Indonesia, dianggap WIB).
+ * (mis. setoran ke alamat setoran exchange lokal, dianggap WIB).
  */
 export function kalibrasi(stempel, zona = 7, minimum = 500) {
   if (stempel.length < minimum) return null;

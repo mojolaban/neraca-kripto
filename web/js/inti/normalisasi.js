@@ -1,5 +1,5 @@
 // Ubah jawaban mentah penyedia menjadi transfer baku:
-// { rantai, tx, waktu (detik Unix), blok, dari, ke, aset, simbol, jumlah }
+// { chain, tx, waktu (detik Unix), blok, dari, ke, aset, simbol, jumlah }
 // `aset` = "asli" untuk koin asli jaringan, atau alamat kontrak token.
 
 import { normal, tronDariHex } from "./kode.js";
@@ -64,8 +64,8 @@ export function dariTronTrx(json) {
 /**
  * Transaksi Bitcoin dari sudut pandang himpunan alamat `milik` (satu entitas).
  * Model UTXO tidak punya pasangan pengirim-penerima tunggal; kami memakai:
- * - arus masuk bersih: pihak lawan = alamat input pertama yang bukan milik entitas;
- * - arus keluar bersih: pihak lawan = output terbesar yang bukan milik entitas.
+ * - arus masuk bersih: counterparty = alamat input pertama yang bukan milik entitas;
+ * - arus keluar bersih: counterparty = output terbesar yang bukan milik entitas.
  */
 export function dariMempool(txs, milik) {
   const punya = (a) => milik.has(a);

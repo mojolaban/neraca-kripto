@@ -1,6 +1,6 @@
 // Utilitas penyandian yang dipakai bersama oleh peramban dan Node:
 // SHA-256 sinkron, Base58Check untuk alamat TRON, dan normalisasi alamat.
-// Ditulis tanpa dependensi agar situs statis dan pipa data memakai kode yang sama.
+// Ditulis tanpa dependensi agar situs statis dan pengolahan data memakai kode yang sama.
 
 const K = new Uint32Array([
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,

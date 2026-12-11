@@ -1,12 +1,12 @@
-// Lapisan 2: tafsirkan sampel pihak lawan tak berlabel.
+// Lapisan 2: tafsirkan sampel counterparty tak berlabel.
 //
-// Untuk setiap (rantai, tahun, arah) disusun kerangka pihak lawan tak berlabel
+// Untuk setiap (chain, tahun, arah) disusun kerangka counterparty tak berlabel
 // dari tahap A, lalu ditarik sampel berstrata: 30 pihak bernilai terbesar
 // (pasti) dan 60 pihak acak. Riwayat tiap pihak terpilih diambil (beberapa
 // halaman), ditafsirkan dengan heuristik alamat setoran dan zona waktu, lalu
 // rasio kelas tujuan/asal ditaksir dengan penaksir Horvitz–Thompson.
 //
-// Diterbitkan: web/data/sampel/taksiran.json (rasio dan galat baku, tanpa alamat)
+// Diterbitkan: web/data/sampel/taksiran.json (rasio dan standard error, tanpa alamat)
 // dan web/data/sampel/acuan.json (kurva aktivitas harian terkalibrasi, tanpa alamat).
 
 import { join } from "node:path";
@@ -22,7 +22,7 @@ import { riwayatPihak } from "../web/js/inti/riwayat.js";
 
 const UMUR_TAFSIR_HARI = 180;
 
-/** Susun kerangka per (rantai|tahun|arah) dari peta pihak lawan tahap A. */
+/** Susun kerangka per (chain|tahun|arah) dari peta counterparty tahap A. */
 export function susunKerangka(pihakPerRantai) {
   const kerangka = {};
   for (const [rantai, peta] of Object.entries(pihakPerRantai)) {
@@ -156,7 +156,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
       stat.baru++;
     } catch (e) {
       if (e instanceof GalatSumber && (e.status === "kuota" || e.status === "tanpa-kunci" || e.status === "tak-terjangkau")) {
-        // penyedia satu rantai tidak dapat dipakai lagi pada jalan ini: lewati rantai itu, lanjutkan yang lain
+        // penyedia satu chain tidak dapat dipakai lagi pada jalan ini: lewati chain itu, lanjutkan yang lain
         // chain yang dilayani penyedia yang sama ikut dilewati (mis. semua chain lewat Etherscan)
         const pny = EVM.includes(rantai) ? evm.penyedia(rantai) : null;
         const grup = pny === "etherscan" ? EVM.filter((r) => evm.penyedia(r) === "etherscan") : [rantai];
@@ -186,7 +186,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     }
   }
 
-  // 4. Kalibrasi kurva aktivitas dari setoran ke alamat setoran pedagang Indonesia (diasumsikan WIB)
+  // 4. Kalibrasi kurva aktivitas dari setoran ke alamat setoran exchange lokal (diasumsikan WIB)
   const semuaStempel = Object.values(stempelKal).flat();
   const kurvaBaru = kalibrasi(semuaStempel, 7, parameter.zona.kalibrasi_minimum);
   tulis(join(terbit, "sampel", "acuan.json"), {

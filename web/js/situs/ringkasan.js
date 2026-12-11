@@ -384,7 +384,7 @@ function gambarSebab(R) {
   const chain = K.pembanding?.cakupan_chain;
   const butir = [
     ["Beda konsep", `Nilai transaksi OJK menghitung setiap jual beli di order book, termasuk perdagangan berulang dengan dana yang sama. Hanya setoran dan penarikan yang tercatat di blockchain. ${r ? `Pada ${r.tahun}, arus on-chain teramati hanya ${persenKecil(r.G / (r.V * (r.m?.tengah || 1)))} dari nilai transaksi exchange yang tercakup.` : ""} Bagian ini bukan kekurangan data, melainkan sifat datanya.`],
-    ["Cakupan exchange", `Baru ${berlabel.length} dari ${lokal.length || 29} exchange berizin yang wallet-nya memiliki label publik. Tokocrypto menyimpan aset di wallet Binance sejak 2023, sementara aset nasabah exchange lain semakin banyak dititipkan di kustodian (ICC dan Tennet) yang wallet-nya belum berlabel.`],
+    ["Cakupan exchange", `Baru ${berlabel.length} dari ${lokal.length || 28} exchange berizin yang wallet-nya memiliki label publik. Tokocrypto menyimpan aset di wallet Binance sejak 2023, sementara aset nasabah exchange lain semakin banyak dititipkan di kustodian (ICC dan Arganis, sebelumnya juga Tennet sampai izinnya dicabut pada Maret 2026) yang wallet-nya belum berlabel.`],
     ["Cakupan chain", chain?.teks || "Situs ini belum menarik data BNB Chain, Solana, XRP Ledger, dan Dogecoin, padahal exchange lokal juga memakai chain tersebut."],
     ["Kelengkapan riwayat", total ? `Riwayat transaksi sudah lengkap untuk ${bilangan(selesai)} dari ${bilangan(total)} wallet berlabel (${persen(selesai / total, 0)}). Sisanya ditarik bertahap setiap hari.` : "Riwayat transaksi masih ditarik bertahap setiap hari."],
     ["Saluran di luar exchange lokal", "Transaksi P2P, pembelian dengan kartu, dan jual beli langsung di exchange luar negeri tidak pernah lewat wallet exchange lokal, jadi tidak tertangkap metode ini. Saluran ini dihitung terpisah di halaman Pajak lewat pendekatan pangsa platform."],
@@ -540,7 +540,7 @@ function gambarAsumsi() {
 // Cakupan exchange lokal
 
 function gambarCakupanLokal() {
-  const lokal = (K.entitas?.entitas || []).filter((e) => e.yurisdiksi === "ID" && e.jenis !== "penerbit" && !/tidak tercantum/.test(e.izin || ""));
+  const lokal = (K.entitas?.entitas || []).filter((e) => e.yurisdiksi === "ID" && e.jenis !== "penerbit" && !/tidak tercantum|ditolak|dicabut/.test(e.izin || ""));
   if (!lokal.length) { $("cakupan-lokal").hidden = true; return; }
   const d = new Map((N?.cakupan?.dompet_id || []).map((x) => [x.id, x]));
   const per = K.label?.per_entitas || {};
@@ -551,8 +551,8 @@ function gambarCakupanLokal() {
     return { e, jumlah, selesai: x?.selesai || 0, rantai: Object.keys(per[e.id] || {}), nilai: a ? (keadaan.mata === "idr" ? a.masuk_idr + a.keluar_idr : a.masuk + a.keluar) : 0 };
   }).sort((a, b) => b.jumlah - a.jumlah || a.e.nama.localeCompare(b.e.nama));
   const ada = baris.filter((b) => b.jumlah > 0);
-  const pedagang = lokal.filter((e) => e.jenis === "pedagang" && !/tidak tercantum/.test(e.izin || ""));
-  $("ringkas-cakupan-lokal").textContent = `${ada.length} dari ${lokal.length} entitas memiliki wallet berlabel publik. Daftar mengikuti whitelist OJK (${pedagang.length} exchange) ditambah dua kustodian. Entitas tanpa label tetap tercatat di registri, sehingga label yang ditemukan kemudian langsung terpakai.`;
+  const pedagang = lokal.filter((e) => e.jenis === "pedagang"), kustodian = lokal.length - pedagang.length;
+  $("ringkas-cakupan-lokal").textContent = `${ada.length} dari ${lokal.length} entitas memiliki wallet berlabel publik. Daftar mengikuti izin OJK (${pedagang.length} exchange) ditambah ${["nol", "satu", "dua", "tiga", "empat"][kustodian] ?? kustodian} kustodian. Entitas tanpa label tetap tercatat di registri, sehingga label yang ditemukan kemudian langsung terpakai.`;
   $("kisi-cakupan-lokal").replaceChildren(...baris.map((b, i) => el("div", { class: `ent-cakupan${b.jumlah ? " ada" : ""}`, style: `--i:${i}` },
     el("div", { class: "ent-atas" }, el("b", {}, b.e.nama), el("span", { class: "ent-jenis" }, b.e.jenis === "kustodian" ? "Kustodian" : /CPAKD/.test(b.e.izin || "") ? "CPAKD" : "PAKD")),
     b.jumlah

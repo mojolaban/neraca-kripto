@@ -1,6 +1,6 @@
 {
   "catatan": "Registri entitas. yurisdiksi memakai kode ISO negara tempat layanan diatur, atau 'GLOBAL' bila tidak jelas. p_id = peluang bahwa nilai yang melewati entitas ini milik penduduk Indonesia, dalam tiga skenario. Untuk pedagang berizin OJK angkanya mendekati 1 karena nasabah wajib KYC di Indonesia. Untuk bursa global angkanya adalah pangsa pengguna Indonesia (metode pembagian lalu lintas web ala Chainalysis); nilai di sini ASUMSI AWAL dan wajib diganti dengan data lalu lintas web berlisensi (mis. Similarweb) atau data CARF ketika tersedia. pola = ekspresi reguler untuk mencocokkan label publik (nameTag/label eth-labels, nama berkas adaptor DefiLlama).",
-  "diperbarui": "2026-12-03",
+  "diperbarui": "2026-12-11",
   "entitas": [
     {
       "id": "indodax",
@@ -23,7 +23,12 @@
       "dasar_p": "nasabah wajib KYC di Indonesia; asumsi porsi nasabah asing kecil",
       "badan": "PT Indodax Nasional Indonesia",
       "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
-      "cmc": "indodax"
+      "cmc": "indodax",
+      "sumber_label": [
+        "https://coinmarketcap.com/exchanges/indodax/",
+        "https://defillama.com/exchange/indodax/information",
+        "https://wartaekonomi.co.id/read498712/bikin-tenang-ini-bukti-indodax-aman-untuk-berinvestasi-aset-kripto"
+      ]
     },
     {
       "id": "tokocrypto",
@@ -43,7 +48,10 @@
       "catatan": "Sejak 2023 kustodi memakai wallet Binance; aliran sesudahnya tercampur dengan wallet Binance dan tidak dapat dipisahkan dari data publik.",
       "badan": "PT Aset Digital Berkat",
       "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
-      "cmc": "tokocrypto"
+      "cmc": "tokocrypto",
+      "sumber_label": [
+        "https://www.tokocrypto.com/en/proof-of-reserves"
+      ]
     },
     {
       "id": "pintu",
@@ -61,7 +69,12 @@
       },
       "dasar_p": "sama dengan Indodax",
       "badan": "PT Pintu Kemana Saja",
-      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx"
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "catatan_label": "Pintu tidak menerbitkan daftar alamat Proof of Reserves. Kustodi saldo exchange memakai Fireblocks, sehingga wallet-nya sulit dibedakan dari klien Fireblocks lain tanpa data dari Pintu atau kustodian.",
+      "sumber_label": [
+        "https://www.alchemy.com/dapps/pintu",
+        "https://pintu.co.id/faq/wallet-addresses-transaction-history-at-pintu"
+      ]
     },
     {
       "id": "reku",
@@ -138,21 +151,41 @@
     },
     {
       "id": "idr-stablecoin",
-      "nama": "Pemegang stablecoin rupiah (IDRT, XIDR, BIDR)",
+      "nama": "Pemegang stablecoin rupiah (IDRT, XIDR, BIDR, IDRX)",
       "jenis": "penerbit",
       "yurisdiksi": "ID",
       "pola": [
         "\\bidrt\\b",
         "\\bxidr\\b",
         "\\bbidr\\b",
-        "rupiah token"
+        "rupiah token",
+        "\\bidrx\\b"
       ],
       "p_id": {
         "rendah": 0.75,
         "tengah": 0.9,
         "tinggi": 0.97
       },
-      "dasar_p": "stablecoin berdenominasi rupiah hampir hanya bermakna bagi pengguna Indonesia; asumsi"
+      "dasar_p": "stablecoin berdenominasi rupiah hampir hanya bermakna bagi pengguna Indonesia; asumsi",
+      "penerbit": [
+        {
+          "token": "IDRT",
+          "penerbit": "PT Rupiah Token Indonesia"
+        },
+        {
+          "token": "XIDR",
+          "penerbit": "StraitsX (Singapura)"
+        },
+        {
+          "token": "BIDR",
+          "penerbit": "Binance (dihentikan)"
+        },
+        {
+          "token": "IDRX",
+          "penerbit": "PT IDRX Indo Inovasi",
+          "sumber": "https://coinranking.com/coin/Wswk_dVu7+idrx-idrx/about"
+        }
+      ]
     },
     {
       "id": "zipmex",
@@ -1128,7 +1161,7 @@
       "jenis": "pedagang",
       "yurisdiksi": "ID",
       "izin": "PAKD berizin OJK",
-      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "sumber_izin": "https://ojk.go.id/id/berita-dan-kegiatan/pengumuman/Pages/Pemberian-Izin-Usaha-Pedagang-Aset-Keuangan-Digital-PT-Aset-Instrumen-Digital.aspx",
       "pola": [
         "^astal\\b"
       ],
@@ -1220,7 +1253,7 @@
       "jenis": "pedagang",
       "yurisdiksi": "ID",
       "izin": "PAKD berizin OJK",
-      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "sumber_izin": "https://ojk.go.id/id/berita-dan-kegiatan/pengumuman/Pages/Pemberian-Izin-Usaha-Pedagang-Aset-Keuangan-Digital-PT-Pedagang-Aset-Kripto.aspx",
       "pola": [
         "^coinvest indonesia",
         "^coinvest\\.id"
@@ -1239,7 +1272,7 @@
       "jenis": "pedagang",
       "yurisdiksi": "ID",
       "izin": "PAKD berizin OJK",
-      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "sumber_izin": "https://ojk.go.id/id/berita-dan-kegiatan/pengumuman/Pages/Pemberian-Izin-Usaha-Pedagang-Aset-Keuangan-Digital-PT-Kripto-Inovasi-Nusantara.aspx",
       "pola": [
         "^coinx\\b"
       ],
@@ -1389,14 +1422,18 @@
       "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
       "pola": [
         "^osl indonesia",
-        "^multikripto"
+        "^multikripto",
+        "^koinsayang"
       ],
       "p_id": {
         "rendah": 0.9,
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia",
+      "alias": [
+        "Koinsayang"
+      ]
     },
     {
       "id": "samuel",
@@ -1460,8 +1497,8 @@
       "badan": "PT Indonesia Digital Exchange",
       "jenis": "pedagang",
       "yurisdiksi": "ID",
-      "izin": "CPAKD terdaftar",
-      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "izin": "PAKD berizin OJK (KEP-20/D.07/2026, 13 Agustus 2026)",
+      "sumber_izin": "https://ojk.go.id/id/berita-dan-kegiatan/pengumuman/Pages/Pemberian-Izin-Usaha-PT-Indonesia-Digital-Exchange.aspx",
       "pola": [
         "^digitalexchange"
       ],
@@ -1478,8 +1515,8 @@
       "badan": "PT Gerbang Aset Digital",
       "jenis": "pedagang",
       "yurisdiksi": "ID",
-      "izin": "CPAKD terdaftar",
-      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "izin": "Permohonan izin ditolak OJK (S-2/D.07/2026, 25 Mei 2026); dilarang berusaha di bidang aset kripto",
+      "sumber_izin": "https://ojk.go.id/id/berita-dan-kegiatan/pengumuman/Pages/Penolakan-Permohonan-Izin-Usaha-PT-Gerbang-Aset-Digital-sebagai-Pedagang-Aset-Keuangan-DIgital.aspx",
       "pola": [
         "^fasset indonesia"
       ],
@@ -1496,8 +1533,8 @@
       "badan": "PT Gudang Kripto Indonesia",
       "jenis": "pedagang",
       "yurisdiksi": "ID",
-      "izin": "CPAKD terdaftar",
-      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "izin": "PAKD berizin OJK (KEP-21/D.07/2026, 22 September 2026)",
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/pengumuman/Pages/Pemberian-Izin-Usaha-Pedagang-Aset-Keuangan-Digital-PT-Gudang-Kripto-Indonesia.aspx",
       "pola": [
         "^gudang ?kripto"
       ],
@@ -1514,8 +1551,8 @@
       "badan": "PT Luno Indonesia Ltd",
       "jenis": "pedagang",
       "yurisdiksi": "ID",
-      "izin": "CPAKD terdaftar",
-      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "izin": "PAKD berizin OJK (KEP-17/D.07/2026, 25 Mei 2026)",
+      "sumber_izin": "https://ojk.go.id/id/berita-dan-kegiatan/pengumuman/Pages/Pemberian-Izin-Usaha-Pedagang-Aset-Keuangan-Digital-PT-Luno-Indonesia-Ltd.aspx",
       "pola": [
         "^luno indonesia"
       ],
@@ -1664,7 +1701,7 @@
       "sumber": "https://github.com/MyEtherWallet/ethereum-lists"
     }
   ],
-  "catatan_lokal": "Daftar exchange lokal mengikuti whitelist OJK: 25 PAKD berizin dan 4 CPAKD, ditambah dua kustodian. Pola nama hanya mencocokkan label yang menyebut entitas Indonesia secara eksplisit (misalnya 'Upbit Indonesia', bukan 'Upbit' yang merupakan entitas Korea).",
+  "catatan_lokal": "Daftar exchange lokal mengikuti OJK: 28 PAKD berizin per September 2026, setelah Luno Indonesia (Mei), Digitalexchange.id (Agustus), dan GudangKripto (September) memperoleh izin, sedangkan permohonan Fasset ditolak (Mei 2026). Dengan izin GudangKripto, seluruh permohonan calon pedagang peralihan dari Bappebti sudah diputus, sehingga tidak ada lagi CPAKD. Ditambah dua kustodian. Pola nama hanya mencocokkan label yang menyebut entitas Indonesia secara eksplisit (misalnya 'Upbit Indonesia', bukan 'Upbit' yang merupakan entitas Korea).",
   "sumber_lokal": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
   "metode_p_id": {
     "judul": "Cara menentukan porsi pengguna Indonesia di exchange luar negeri",
@@ -1684,5 +1721,9 @@
       }
     ],
     "diperbarui": "2026-12-03"
-  }
+  },
+  "sumber_lokal_lain": [
+    "https://keuangan.kontan.co.id/news/ojk-catat-kini-ada-28-pedagang-aset-keuangan-digital",
+    "https://ojk.go.id/id/Fungsi-Utama/ITSK/Perizinan-ITSK-Aset-Keuangan-Digital-Aset-Kripto/Documents/Daftar%20Penyelenggara%20Perdagangan%20Aset%20Keuangan%20Digital%20Posisi%2021%20April%202026.pdf"
+  ]
 }

@@ -1,4 +1,4 @@
-// Halaman Jelajah: menerapkan label dan heuristik pipa pada satu alamat, di peramban.
+// Halaman Jelajah: menerapkan label dan heuristik pipeline pada satu alamat, di peramban.
 // Kunci API hanya hidup di variabel memori; tidak ditulis ke penyimpanan apa pun.
 import { etherscan, trongrid, mempool, buatPembatas, klienBlockscout, klienEvm } from "../inti/sumber.js";
 import { riwayatPihak } from "../inti/riwayat.js";
@@ -175,7 +175,7 @@ function tampilkan(rantai, alamat, transfer, d) {
     requestAnimationFrame(() => requestAnimationFrame(() => isi.setAttribute("stroke-dashoffset", kel * (1 - pz.p))));
   }
 
-  // tabel pihak lawan
+  // tabel counterparty
   const baris = [...per.values()].sort((a, b) => b.masuk + b.keluar - a.masuk - a.keluar).slice(0, 25);
   const JENIS = { id: "Exchange lokal", asing: "Exchange luar negeri", protokol: "Protokol", "tak-berlabel": "Tanpa label", lain: "Lainnya" };
   $("tabel-pihak").replaceChildren(

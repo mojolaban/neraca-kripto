@@ -26,7 +26,7 @@ export const KEPALA_CSV = "rantai,alamat,entitas,peran,dasar,tanggal_cek,keyakin
 const evm = (r) => ["ethereum", "polygon", "arbitrum", "base", "optimism", "evm"].includes(r);
 export const normalAlamat = (rantai, a) => (evm(rantai) ? String(a).trim().toLowerCase() : String(a).trim());
 
-/** Kenali rantai dari bentuk alamat; null untuk alamat EVM (bisa di beberapa chain). */
+/** Kenali chain dari bentuk alamat; null untuk alamat EVM (bisa di beberapa chain). */
 export function kenaliRantai(a) {
   if (RANTAI.tron.pola.test(a)) return "tron";
   if (RANTAI.bitcoin.pola.test(a)) return "bitcoin";
@@ -42,8 +42,8 @@ export function buktiSah(dasar, bukti) {
 }
 
 /**
- * Validasi satu usulan. u = {rantai, alamat, entitas (id), peran, dasar, bukti, catatan, setuju}.
- * konteks = {entitas: [{id,nama}], terdaftar: Set("rantai|alamat") untuk label manual yang sudah ada}.
+ * Validasi satu usulan. u = {chain, alamat, entitas (id), peran, dasar, bukti, catatan, setuju}.
+ * konteks = {entitas: [{id,nama}], terdaftar: Set("chain|alamat") untuk label manual yang sudah ada}.
  * Mengembalikan {sah, galat: [teks], peringatan: [teks], entri}.
  */
 export function validasi(u, konteks = {}) {

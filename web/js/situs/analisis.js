@@ -746,7 +746,7 @@ async function gambarTren(periode) {
   const hargaU = bU.map((x) => (hb[x] ? hb[x].reduce((a, c) => a + c, 0) / hb[x].length : null));
   const U = N ? ujiKesesuaian({ bulan: bU, minat: minatU, aktivitas: aktU, harga: hargaU }) : null;
   const r = U?.rho ?? null;
-  // pembanding resmi bulanan: angka transaksi OJK (buku pedagang, sebagian besar di luar rantai)
+  // pembanding resmi bulanan: angka transaksi OJK (buku exchange, sebagian besar di luar chain)
   const ojkSeri = (B?.seri || []).find((x) => x.id === "ojk-transaksi-bulanan");
   const ojkPeta = Object.fromEntries((ojkSeri?.nilai || []).map((v) => [v.periode, v.nilai]));
   const ojkU = bU.map((x) => ojkPeta[x] ?? null);

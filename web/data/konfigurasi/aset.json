@@ -108,6 +108,11 @@
         "0x8f3cf7ad23cd3cadbd9735aff958023239c6a063": {
           "simbol": "DAI",
           "kategori": "usd"
+        },
+        "0x649a2da7b28e0d54c13d5eff95d3a660652742cc": {
+          "simbol": "IDRX",
+          "kategori": "idr",
+          "sumber": "https://www.coinbase.com/price/idrx"
         }
       },
       "blockscout": "https://polygon.blockscout.com"
@@ -162,6 +167,11 @@
         "0x50c5725949a6f0c72e6c4a641f24049a917db0cb": {
           "simbol": "DAI",
           "kategori": "usd"
+        },
+        "0x18bc5bcc660cf2b9ce3cd51a404afe1a0cbd3c22": {
+          "simbol": "IDRX",
+          "kategori": "idr",
+          "sumber": "https://www.coinbase.com/price/idrx"
         }
       },
       "routescan": true

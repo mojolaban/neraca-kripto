@@ -1,4 +1,4 @@
-// Kerangka antarmuka bersama: kepala, laci seluler, kaki, efek, dan status jalan data.
+// Kerangka antarmuka bersama: kepala, menu samping seluler, kaki, efek, dan status jalan data.
 // Dipanggil sekali per halaman: pasang({ halaman: "ringkasan" | "analisis" | "pajak" | "tindak" | "panduan" | "metodologi" | "jelajah" }).
 import { el } from "./umum.js";
 
@@ -391,7 +391,7 @@ export function pasang({ halaman }) {
   addEventListener("scroll", () => { if (!tunda) { tunda = true; requestAnimationFrame(gulir); } }, { passive: true });
   gulir();
   document.addEventListener("pointerdown", riak);
-  // urutan masuk pahlawan
+  // urutan masuk bagian pembuka
   const p = document.querySelector(".pahlawan");
   if (p) { p.classList.add("siap"); requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add("jalan"))); }
   pasangUngkap();

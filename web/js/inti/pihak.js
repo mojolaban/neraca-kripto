@@ -1,15 +1,15 @@
-// Lapisan 2: menafsirkan pihak lawan tak berlabel dari riwayatnya sendiri.
+// Lapisan 2: menafsirkan counterparty tak berlabel dari riwayatnya sendiri.
 //
 // Heuristik alamat setoran (Victor, FC 2020): bursa membuat alamat setoran unik
-// untuk tiap nasabah, lalu menyapu saldonya ke dompet panas. Alamat yang
-// meneruskan sebagian besar nilai keluarnya ke dompet satu bursa adalah alamat
+// untuk tiap nasabah, lalu menyapu saldonya ke wallet panas. Alamat yang
+// meneruskan sebagian besar nilai keluarnya ke wallet satu bursa adalah alamat
 // setoran bursa itu. Dengan demikian:
-// - pihak yang MENGIRIM ke pedagang Indonesia dan berperilaku sebagai alamat
-//   setoran pedagang itu adalah bagian internal pedagang; asal dananya yang
+// - pihak yang MENGIRIM ke exchange lokal dan berperilaku sebagai alamat
+//   setoran exchange itu adalah bagian internal exchange; asal dananya yang
 //   sebenarnya adalah pengirim ke alamat setoran tersebut (satu lompatan ke belakang);
-// - pihak yang MENERIMA dari pedagang Indonesia lalu meneruskan ke bursa luar
+// - pihak yang MENERIMA dari exchange lokal lalu meneruskan ke bursa luar
 //   negeri adalah alamat setoran bursa luar negeri: arus lintas batas;
-// - selain itu pihak diperlakukan sebagai dompet pribadi, dengan peluang
+// - selain itu pihak diperlakukan sebagai wallet pribadi, dengan peluang
 //   residensi Indonesia dari prior lapisan dan koreksi zona waktu.
 
 import { peluangIndonesia, ACUAN_BAWAAN } from "./zona.js";
@@ -39,10 +39,10 @@ function petakanKelas(kunci, entitasSendiri) {
 }
 
 /**
- * @param alamat     alamat pihak lawan
+ * @param alamat     alamat counterparty
  * @param arah       "masuk" (pihak mengirim ke entitas) | "keluar" (pihak menerima dari entitas)
  * @param entitas    id entitas Indonesia yang berinteraksi
- * @param transfer   transfer baku milik pihak lawan (kedua arah)
+ * @param transfer   transfer baku milik counterparty (kedua arah)
  * @returns { peran, porsi: {kelas: porsi}, p: {rendah,tengah,tinggi}, stempelKalibrasi }
  */
 export function tafsirPihak({ alamat, arah, entitas, transfer, kelas, nilai, parameter, acuan = ACUAN_BAWAAN }) {

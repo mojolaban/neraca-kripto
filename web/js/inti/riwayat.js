@@ -1,10 +1,10 @@
-// Riwayat ringkas satu alamat (beberapa halaman per aliran). Dipakai pipa
+// Riwayat ringkas satu alamat (beberapa halaman per aliran). Dipakai pipeline
 // tahap B dan halaman Jelajah di peramban.
 import { GalatSumber } from "./sumber.js";
 import { dariEtherscanTx, dariEtherscanToken, dariTronTrc20, dariTronTrx, dariMempool } from "./normalisasi.js";
 
 
-/** Ambil riwayat ringkas satu pihak lawan (paling banyak `halaman` halaman per aliran). */
+/** Ambil riwayat ringkas satu counterparty (paling banyak `halaman` halaman per aliran). */
 export async function riwayatPihak({ rantai, alamat, aset, klien, halaman, kabar = () => {} }) {
   const out = [];
   if (aset?.rantai?.[rantai]?.jenis === "evm") {

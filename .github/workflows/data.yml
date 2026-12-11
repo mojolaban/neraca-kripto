@@ -38,7 +38,7 @@ jobs:
       - name: Tes (tanpa jaringan)
         run: npm test
 
-      - name: Pulihkan keadaan antarjalan
+      - name: Pulihkan keadaan jalan sebelumnya
         uses: actions/cache/restore@v4
         with:
           path: .cache
@@ -73,7 +73,7 @@ jobs:
           NANSEN_API_KEY: ${{ secrets.NANSEN_API_KEY }}
         run: node scripts/perluas.mjs
 
-      - name: Tahap A, riwayat dompet pedagang Indonesia
+      - name: Tahap A, riwayat wallet exchange lokal
         id: tarik
         if: inputs.hanya_olah != 'true'
         continue-on-error: true
@@ -86,7 +86,7 @@ jobs:
           BLOCKCYPHER_TOKEN: ${{ secrets.BLOCKCYPHER_TOKEN }}
         run: node scripts/tarik.mjs --menit=${{ inputs.menit_tarik || '210' }}
 
-      - name: Tahap B, sampel pihak lawan
+      - name: Tahap B, sampling counterparty tanpa label
         id: sampel
         if: inputs.hanya_olah != 'true'
         continue-on-error: true
@@ -99,11 +99,11 @@ jobs:
           BLOCKCYPHER_TOKEN: ${{ secrets.BLOCKCYPHER_TOKEN }}
         run: node scripts/sampel.mjs
 
-      - name: Susun neraca
+      - name: Susun estimasi
         id: olah
         run: node scripts/olah.mjs ${{ inputs.paksa == 'true' && '--paksa' || '' }}
 
-      - name: Audit jalan (sumber, berhasil/gagal, implikasi)
+      - name: Audit jalan: sumber, panggilan berhasil dan gagal, dampak
         if: always()
         env:
           LANGKAH_LABEL: ${{ steps.label.outcome }}
@@ -121,7 +121,7 @@ jobs:
             { echo "### Pemakaian kuota penyedia hari ini (UTC)"; echo '```json'; cat .cache/kuota-harian.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Simpan keadaan antarjalan
+      - name: Simpan keadaan untuk jalan berikutnya
         if: always()
         uses: actions/cache/save@v4
         with:
