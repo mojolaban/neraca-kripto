@@ -100,7 +100,7 @@ function gambarPenerimaan() {
       el("td", { class: "ka" }, el("a", { href: o.url, rel: "noopener" }, rupiah(o.nilai))),
       el("td", { class: "ka" }, rupiah(x.nilai)),
       el("td", { class: "ka" }, persen(x.nilai / o.nilai, 3)),
-      el("td", { class: "redup" }, x.tahun === "2022" ? "Penerimaan hanya mencakup Mei–Desember, sedangkan nilai transaksi mencakup setahun penuh." : x.tahun === "2025" ? "Tarif lama berlaku Januari–Juli dan tarif baru berlaku Agustus–Desember." : ""));
+      el("td", { class: "redup" }, x.tahun === "2022" ? "Penerimaan hanya mencakup Mei–Desember, sedangkan nilai transaksi mencakup setahun penuh." : x.tahun === "2025" ? "Tarif lama berlaku Januari–Juli dan tarif baru berlaku Agustus–Desember." : o.sampai ? `Nilai transaksi dan penerimaan sama-sama sampai ${["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][+o.sampai.slice(5, 7) - 1]}.` : ""));
   });
   $("tabel-efektif").replaceChildren(
     el("thead", {}, el("tr", {}, el("th", {}, "Tahun"), el("th", { class: "ka" }, "Nilai transaksi di exchange berizin"), el("th", { class: "ka" }, "Penerimaan pajak"), el("th", { class: "ka" }, "Tarif efektif"), el("th", {}, "Catatan"))),
@@ -123,6 +123,39 @@ function tarifTahun(tahun) {
     if (r.pph_luar || r.ppn_luar) dipakai.add(r.singkat || r.nama);
   }
   return { tarif: jumlah / 12, rezim: [...dipakai] };
+}
+
+/** Tarif satu sisi rata-rata per tahun di exchange dalam negeri (PPh atas porsi jual, PPN atas porsi beli). */
+function tarifDalamTahun(tahun) {
+  const s = K.simulasi.porsi_jual;
+  let jumlah = 0;
+  for (let m = 1; m <= 12; m++) {
+    const t = `${tahun}-${String(m).padStart(2, "0")}-15`;
+    const r = K.rezim.find((x) => x.mulai <= t && t <= x.akhir);
+    if (r) jumlah += s * r.pph_dalam + (1 - s) * r.ppn_dalam;
+  }
+  return jumlah / 12;
+}
+
+/**
+ * Faktor sisi per tahun: realisasi ÷ (nilai transaksi OJK × tarif satu sisi). Nilai 1 berarti setiap rupiah nilai
+ * transaksi dikenai pajak di satu sisi; nilai 2 berarti di kedua sisi. Periode nilai transaksi dan realisasi harus sama.
+ */
+function faktorSisi() {
+  const tahun = K.simulasi.kalibrasi_sisi?.tahun || [];
+  const nilai = new Map((OJK?.nilai || []).filter((v) => v.nilai).map((v) => [v.periode, v]));
+  const hasil = [];
+  for (const th of tahun) {
+    const o = nilai.get(th), real = K.penerimaan.per_tahun.find((x) => x.tahun === th), tarif = tarifDalamTahun(th);
+    if (!o || !real || !tarif) continue;
+    const bulanOjk = o.sampai ? +o.sampai.slice(5, 7) : 12;
+    const bulanReal = /Januari–(\w+)/.exec(real.catatan || "") ? ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"].indexOf(/Januari–(\w+)/.exec(real.catatan)[1]) + 1 : 12;
+    if (bulanOjk !== bulanReal) continue; // periode tidak sama, tidak dipakai
+    hasil.push({ tahun: th, f: real.nilai / (o.nilai * tarif), efektif: real.nilai / o.nilai, tarif });
+  }
+  const urut = hasil.map((x) => x.f).sort((a, b) => a - b);
+  const median = urut.length ? (urut.length % 2 ? urut[(urut.length - 1) / 2] : (urut[urut.length / 2 - 1] + urut[urut.length / 2]) / 2) : null;
+  return { tahun: hasil, median };
 }
 
 /** Apakah neraca terbit sudah memuat rincian arus ke exchange luar negeri dan arus bruto (model ≥ Desember 2026). */
@@ -406,8 +439,12 @@ function gambarJembatan() {
     baris.push(["Pendekatan pangsa platform (Google Trends)", "Nilai transaksi OJK × pangsa minat luar negeri", "Tidak dipakai", pangsa.reduce((a, x) => a + x.pajak, 0)]);
     baris.push(["Triangulasi: rata-rata geometrik keduanya", "On-chain dua arah dan pangsa platform", "Kalibrasi OJK", jumlah(hitungSimulasi({ dasar: "triangulasi", mode: "kalibrasi" }))]);
   }
+  const fs = faktorSisi();
+  if (fs.median) baris.push([`Pembanding: tarif per rupiah dikalibrasi dari pemungutan dalam negeri (faktor sisi ${bilangan(Math.round(fs.median * 100) / 100)})`, baris.at(-1)[1], "Kalibrasi OJK", baris.at(-1)[3] * fs.median]);
   S.sk = sk; S.k = kLama;
   const kalibrasiSiap = rinciTersedia();
+  const cs = $("catatan-sisi");
+  if (cs && fs.tahun.length) cs.replaceChildren(el("b", {}, "Satu sisi atau dua sisi? "), `Simulasi mengenakan tarif satu sisi pada setiap rupiah nilai transaksi: PPh atas porsi jual, PPN atas porsi beli. Data dalam negeri memberi petunjuk bahwa satu rupiah nilai transaksi OJK menghasilkan pajak lebih dari satu sisi. Realisasi pajak dibagi nilai transaksi OJK menghasilkan tarif efektif ${fs.tahun.map((x) => `${persen(x.efektif, 3)} (${x.tahun})`).join(", ")}, sedangkan tarif satu sisi pada tahun yang sama sekitar ${persen(fs.tahun[0].tarif, 3)}. Faktor sisinya ${fs.tahun.map((x) => bilangan(Math.round(x.f * 100) / 100)).join("; ")}, dengan median ${bilangan(Math.round(fs.median * 100) / 100)}. Bila faktor ini juga berlaku untuk transaksi di platform luar negeri, potensinya ${fs.median >= 1 ? "lebih besar" : "lebih kecil"} sekitar ${persen(Math.abs(fs.median - 1), 0)} dari angka utama. Angka utama tetap memakai tarif satu sisi karena penyebab selisihnya belum dapat dipisahkan: cara OJK mencatat transaksi, transaksi pedagang untuk dirinya sendiri, PPN atas penambangan yang ikut dalam realisasi, dan jeda penyetoran.`);
   $("tabel-jembatan").replaceChildren(
     el("thead", {}, el("tr", {}, el("th", {}, "Langkah"), el("th", {}, "Dasar"), el("th", {}, "Perputaran"), el("th", { class: "ka" }, "Potensi kumulatif"), el("th", { class: "ka" }, "Terhadap realisasi"))),
     el("tbody", {}, baris.map(([a, b, c, v], i) => el("tr", {}, el("td", { class: "nama" }, a), el("td", {}, b),
@@ -419,10 +456,11 @@ function gambarJembatan() {
 function gambarSemesta(pembanding) {
   const c = pembanding?.seri?.find((x) => x.id === "chainalysis-diterima");
   const v = c?.nilai?.find((x) => x.nilai);
-  const t = N?.tahunan?.find((x) => x.tahun === "2024");
-  if (!v || !t?.bruto_teramati) return;
-  const rasio = t.bruto_teramati.usd / v.nilai;
-  $("konteks-semesta").replaceChildren(`Sebagai gambaran skala, Chainalysis memperkirakan nilai aset kripto yang diterima pengguna di Indonesia sekitar ${dolarRinci(v.nilai)} pada periode ${v.periode}. Arus on-chain bruto yang teramati situs ini di wallet exchange lokal sepanjang 2024 baru sekitar ${dolarRinci(t.bruto_teramati.usd)}, atau ${persenRasio(rasio)} dari angka tersebut. Cara mengukur keduanya berbeda, jadi perbandingan ini hanya gambaran kasar. ${rasio < 0.5 ? "Selisih sebesar ini menandakan sebagian besar aktivitas kripto pengguna Indonesia belum terlihat dari wallet exchange lokal yang sudah berlabel." : rasio < 1.5 ? "Besarnya sebanding. Wallet berlabel tampaknya sudah menangkap sebagian besar aktivitas, meski komposisinya belum tentu sama." : "Angka situs ini justru lebih besar, kemungkinan karena arus bruto ikut menghitung perpindahan internal antar-wallet exchange yang tidak masuk angka Chainalysis."} `, el("a", { href: c.url || v.url, rel: "noopener" }, "Sumber Chainalysis"), ".");
+  const t23 = N?.tahunan?.find((x) => x.tahun === "2023"), t = N?.tahunan?.find((x) => x.tahun === "2024");
+  if (!v || !t?.bruto_teramati || !t23?.bruto_teramati) return;
+  const bruto = (t23.bruto_teramati.usd + t.bruto_teramati.usd) / 2; // periode Juli 2023–Juni 2024
+  const rasio = bruto / v.nilai;
+  $("konteks-semesta").replaceChildren(`Sebagai gambaran skala, Chainalysis memperkirakan nilai aset kripto yang diterima pengguna di Indonesia sekitar ${dolarRinci(v.nilai)} pada periode ${v.periode}. Arus on-chain bruto yang teramati situs ini di wallet exchange lokal pada periode yang kira-kira sama (separuh 2023 ditambah separuh 2024) baru sekitar ${dolarRinci(bruto)}, atau ${persenRasio(rasio)} dari angka tersebut. Cara mengukur keduanya berbeda, jadi perbandingan ini hanya gambaran kasar. ${rasio < 0.5 ? "Selisih sebesar ini menandakan sebagian besar aktivitas kripto pengguna Indonesia belum terlihat dari wallet exchange lokal yang sudah berlabel." : rasio < 1.5 ? "Besarnya sebanding. Wallet berlabel tampaknya sudah menangkap sebagian besar aktivitas, meski komposisinya belum tentu sama." : "Angka situs ini justru lebih besar, kemungkinan karena arus bruto ikut menghitung perpindahan internal antar-wallet exchange yang tidak masuk angka Chainalysis."} `, el("a", { href: c.url || v.url, rel: "noopener" }, "Sumber Chainalysis"), ".");
 }
 const dolarRinci = (x) => x >= 1e9 ? `US$${(x / 1e9).toLocaleString("id-ID", { maximumFractionDigits: 1 })} miliar` : `US$${(x / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 1 })} juta`;
 

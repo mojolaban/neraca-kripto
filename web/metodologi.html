@@ -27,6 +27,7 @@
       <p class="judul-di">Di halaman ini</p>
       <ol>
         <li><a href="#pertanyaan">Apa yang diukur</a></li>
+        <li><a href="#arus-saldo">Arus, saldo, dan nilai transaksi</a></li>
         <li><a href="#definisi">Dua definisi lintas negara</a></li>
         <li><a href="#lapisan">Model berlapis</a></li>
         <li><a href="#sampel">Sampling dan estimator</a></li>
@@ -52,6 +53,51 @@
         <p>Peraga berikut memperlihatkan bedanya. Jalankan keempat langkahnya, lalu perhatikan angka mana yang bertambah dan mana yang tetap.</p>
         <figure class="peraga" id="peraga-arus" aria-label="Peraga perbedaan transaksi order book dan transfer on-chain"></figure>
         <div class="sorotan"><p>Blockchain tidak menyimpan informasi kewarganegaraan atau domisili siapa pun. Karena itu, setiap atribusi ke Indonesia merupakan <strong>indikasi</strong> yang disusun dari label alamat, pola perilaku, dan sejumlah asumsi yang seluruhnya dibuka untuk umum.</p></div>
+      </section>
+
+      <section id="arus-saldo">
+        <h2>Arus, saldo, dan nilai transaksi</h2>
+        <p>Tiga ukuran ini sering tertukar, padahal masing-masing berkaitan dengan pajak yang berbeda. Situs ini hanya mengukur yang pertama. Dua lainnya hanya bisa didekati, dan setiap pendekatan membawa asumsi.</p>
+        <div class="tiga-ukuran">
+          <article data-u="arus"><span class="tu-ikon" aria-hidden="true">⇄</span><h3>Arus</h3><p class="tu-tanya">Berapa nilai yang berpindah?</p><p>Jumlah nilai setiap transfer on-chain pada tanggal terjadinya. Masuk dan keluar dihitung sendiri-sendiri, jadi dana yang bolak-balik terhitung dua kali.</p><dl><dt>Sumber</dt><dd>Blockchain publik</dd><dt>Dipakai untuk</dt><dd>Arah dan besar perpindahan, petunjuk transaksi di luar negeri</dd></dl></article>
+          <article data-u="saldo"><span class="tu-ikon" aria-hidden="true">▣</span><h3>Saldo</h3><p class="tu-tanya">Berapa yang dimiliki pada satu titik waktu?</p><p>Posisi aset pada tanggal tertentu. Nilainya ikut harga pasar, sehingga bisa naik atau turun tanpa ada satu transfer pun.</p><dl><dt>Sumber</dt><dd>Saldo alamat, proof of reserves, laporan exchange</dd><dt>Dipakai untuk</dt><dd>Harta dalam SPT, uji kewajaran harta</dd></dl></article>
+          <article data-u="transaksi"><span class="tu-ikon" aria-hidden="true">⇅</span><h3>Nilai transaksi</h3><p class="tu-tanya">Berapa nilai jual beli yang terjadi?</p><p>Nilai pertukaran di order book. Sebagian besar terjadi di pembukuan internal exchange, jadi tidak pernah muncul di blockchain.</p><dl><dt>Sumber</dt><dd>Laporan OJK dan exchange, laporan CARF mulai 2027</dd><dt>Dipakai untuk</dt><dd>Dasar PPh Pasal 22 final dan, sampai Juli 2025, PPN</dd></dl></article>
+        </div>
+        <h3>Satu nasabah, satu bulan</h3>
+        <p>Contoh berikut memperlihatkan mengapa ketiganya tidak bisa saling menggantikan. Seorang nasabah memulai bulan tanpa saldo, lalu:</p>
+        <ol class="contoh-bulan">
+          <li><p><b>Menyetor 100 USDT</b> dari exchange luar negeri ke exchange lokal.</p><span>arus masuk 100</span></li>
+          <li><p><b>Menjual 100 USDT</b> ke rupiah, lalu <b>membeli BTC</b> senilai 100.</p><span>jual 100, beli 100</span></li>
+          <li><p><b>Menjual BTC itu</b> senilai 100, lalu <b>membeli lagi 100 USDT</b>.</p><span>jual 100, beli 100</span></li>
+          <li><p><b>Menarik 100 USDT</b> kembali ke exchange luar negeri.</p><span>arus keluar 100</span></li>
+        </ol>
+        <div class="gulir"><table class="data tabel-ukuran">
+          <thead><tr><th>Ukuran</th><th class="ka">Nilai</th><th>Artinya bagi pajak</th></tr></thead>
+          <tbody>
+            <tr><td class="nama">Arus on-chain</td><td class="ka">200</td><td>Masuk 100 ditambah keluar 100. Tercatat di blockchain, tetapi bukan dasar pengenaan pajak mana pun.</td></tr>
+            <tr><td class="nama">Arus neto</td><td class="ka">0</td><td>Masuk dikurangi keluar. Tidak ada dana yang "lari" ke luar negeri, padahal ada transaksi.</td></tr>
+            <tr><td class="nama">Nilai transaksi</td><td class="ka">400</td><td>Jual 200 dan beli 200, seluruhnya di pembukuan exchange dan tidak terlihat on-chain.</td></tr>
+            <tr><td class="nama">PPh Pasal 22 final</td><td class="ka">0,42</td><td>0,21% dari nilai jual 200 (PMK 50/2025), dipungut exchange lokal.</td></tr>
+            <tr><td class="nama">Saldo akhir bulan</td><td class="ka">0</td><td>Bila keadaan ini bertahan sampai 31 Desember, tidak ada harta kripto yang dilaporkan di SPT, meski nasabah aktif bertransaksi.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="sorotan waspada"><p><b>Arus bukan penghasilan, bukan harta, dan bukan nilai transaksi.</b> Arus keluar ke luar negeri sebesar Rp1 miliar tidak berarti ada penghasilan Rp1 miliar, harta Rp1 miliar yang disembunyikan, atau transaksi Rp1 miliar yang lolos pajak. Arus hanya petunjuk bahwa ada aktivitas di luar jangkauan pemungutan dalam negeri. Besar transaksinya ditaksir lewat rasio perputaran, dan besar pajaknya lewat tarif atas porsi jual dan beli.</p></div>
+        <h3>Bagian model yang paling memengaruhi potensi pajak</h3>
+        <p>Simulasi di halaman <a href="pajak.html#simulasi">Potensi pajak</a> menyambung ketiga ukuran tadi lewat beberapa asumsi. Arah pengaruhnya dirangkum di bawah, supaya angka potensi dibaca dengan takaran yang tepat.</p>
+        <div class="gulir"><table class="data">
+          <thead><tr><th>Bagian</th><th>Yang terjadi</th><th>Arah pengaruh</th></tr></thead>
+          <tbody>
+            <tr><td class="nama">Arus dihitung dua arah</td><td>Dana yang bolak-balik terhitung dua kali. Rasio perputaran juga dihitung dari arus dua arah, jadi keduanya saling menyesuaikan.</td><td>Netral selama pembilang dan penyebut memakai definisi yang sama</td></tr>
+            <tr><td class="nama">Rasio perputaran</td><td>Nilai transaksi OJK dibagi arus on-chain di wallet exchange lokal pada periode yang sama. Diasumsikan dana di platform luar negeri diperdagangkan sesering dana di dalam negeri.</td><td>Cenderung terlalu rendah, karena platform luar negeri menawarkan lebih banyak pasangan dan derivatif</td></tr>
+            <tr><td class="nama">Satu sisi atau dua sisi</td><td>Tarif dikenakan pada porsi jual (PPh) dan porsi beli (PPN). Realisasi dalam negeri per rupiah nilai transaksi OJK umumnya lebih besar daripada pajak satu sisi.</td><td>Angka utama cenderung terlalu rendah; pembandingnya ditampilkan di halaman Potensi pajak</td></tr>
+            <tr><td class="nama">Kepemilikan dana (q)</td><td>Peluang dana yang ditarik dari akun KYC tetap milik orang yang sama: 75%, 90%, dan 100%.</td><td>Menentukan batas bawah dan atas</td></tr>
+            <tr><td class="nama">Protokol dikecualikan</td><td>Arus lewat bridge, DeFi, dan mixer tidak dihitung lintas negara.</td><td>Terlalu rendah</td></tr>
+            <tr><td class="nama">Chain dan label yang belum tercakup</td><td>BNB Chain, Solana, dan wallet exchange yang belum berlabel. Kalibrasi OJK menutupnya hanya bila porsinya sama dengan yang tercakup.</td><td>Tidak pasti, kemungkinan terlalu rendah</td></tr>
+            <tr><td class="nama">Kurs</td><td>Arus dinilai dalam dolar pada tanggal transfer, lalu dikonversi dengan kurs rata-rata tahunan acuan ECB, bukan kurs pajak KMK.</td><td>Kecil dibandingkan asumsi lain, tetapi angka untuk ketetapan pajak tetap harus memakai kurs KMK</td></tr>
+            <tr><td class="nama">Saldo tidak dimodelkan</td><td>Situs ini tidak menaksir harta kripto penduduk. Proof of reserves hanya dipakai sebagai pembanding saldo wallet berlabel.</td><td>Potensi dari harta yang tidak dilaporkan di SPT tidak tercakup sama sekali</td></tr>
+            <tr><td class="nama">Penghasilan dari keuntungan</td><td>Untuk transaksi yang tidak final, pajaknya dihitung dari selisih harga jual dan harga perolehan. Data arus tidak memuat harga perolehan.</td><td>Tidak tercakup</td></tr>
+          </tbody>
+        </table></div>
       </section>
 
       <section id="definisi">

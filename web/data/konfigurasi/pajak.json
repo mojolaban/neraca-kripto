@@ -141,6 +141,15 @@
         "pangsa"
       ],
       "catatan": "Kedua estimasi bersifat perkalian dan galatnya kira-kira simetris dalam skala logaritma, sehingga rata-rata geometrik setara dengan rata-rata dengan bobot sama di skala log. Rentangnya adalah nilai terkecil dan terbesar dari kedua metode beserta skenarionya."
+    },
+    "kalibrasi_sisi": {
+      "tahun": [
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+      ],
+      "catatan": "Simulasi mengenakan tarif satu sisi pada setiap rupiah nilai transaksi: PPh atas porsi jual dan PPN atas porsi beli. Bila nilai transaksi OJK dicatat satu kali per transaksi padahal penjual dan pembelinya sama-sama nasabah dalam negeri, setiap rupiah nilai transaksi sebenarnya dikenai pajak di kedua sisi. Faktor sisi f = realisasi pajak ÷ (nilai transaksi OJK × tarif satu sisi dalam negeri) mengukur konvensi ini dari data dalam negeri; 2022 tidak dipakai karena penerimaannya hanya Mei–Desember. Median f ditampilkan sebagai pembanding, tidak mengubah angka utama."
     }
   },
   "acuan": {
