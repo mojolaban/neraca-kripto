@@ -13,6 +13,7 @@ import("./peraga-pelajaran.js").then((m) => {
   }
 }).catch((e) => console.error(e));
 
+import("./peraga-kontrak.js").then((m) => { const f = document.getElementById("peraga-kontrak"); if (f) try { m.peragaKontrak(f); } catch (e) { console.error(e); } }).catch((e) => console.error(e));
 import("./peraga-token.js").then((m) => {
   const $ = (id) => document.getElementById(id);
   for (const [f, id] of [[m.nilaiFiat, "peraga-nilai"], [m.siklusToken, "peraga-siklus"], [m.peragaNft, "peraga-nft"]]) {

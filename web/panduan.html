@@ -98,12 +98,13 @@
 
       <section id="dalam">
         <h2>Mengenal aset kripto</h2>
-        <p>Bagian ini disusun sebagai satu alur belajar. Mulai dari sejarahnya, lalu cara blockchain bekerja, mengapa token bisa bernilai rupiah, apa saja yang terjadi pada token sepanjang hidupnya, sampai cara berbagai lembaga dan aturan Indonesia mengelompokkannya. Semua peraga bisa dicoba langsung dan dibuka dalam layar penuh.</p>
+        <p>Bagian ini disusun sebagai satu alur belajar. Mulai dari sejarahnya, lalu cara blockchain bekerja, smart contract yang menjalankan hampir semua token, mengapa token bisa bernilai rupiah, apa saja yang terjadi pada token sepanjang hidupnya, sampai cara berbagai lembaga dan aturan Indonesia mengelompokkannya. Semua peraga bisa dicoba langsung dan dibuka dalam layar penuh.</p>
         <ol class="peta-belajar">
           <li><a href="#sejarah"><b>Sejarah singkat</b><span>Dari uang digital 1983 sampai CARF 2026</span></a></li>
           <li><a href="#cara-kerja"><b>Cara kerja blockchain</b><span>Hash, blok, dan mengapa sulit dipalsukan</span></a></li>
           <li><a href="#pencatatan"><b>Cara saldo dicatat</b><span>Sepuluh cara: dari UTXO dan akun sampai Layer 2, Lightning, kolam privasi, dan buku internal exchange</span></a></li>
           <li><a href="#teknologi"><b>Teknologi inti</b><span>Dari kunci dan tanda tangan sampai oracle, bridge, dan zero-knowledge proof</span></a></li>
+          <li><a href="#kontrak"><b>Smart contract</b><span>Program di dalam blockchain: cara kerjanya, jejaknya, dan batasnya</span></a></li>
           <li><a href="#nilai"><b>Dari kode menjadi rupiah</b><span>Bagaimana harga terbentuk dan dari mana nilainya</span></a></li>
           <li><a href="#siklus"><b>Siklus hidup token</b><span>Lima belas peristiwa, dari mint dan vesting sampai pembekuan, burn, dan token yang hilang</span></a></li>
           <li><a href="#nft"><b>NFT</b><span>Apa yang sebenarnya dimiliki pembeli</span></a></li>
@@ -130,16 +131,29 @@
         <figure class="peraga" id="peraga-teknologi" aria-label="Animasi teknologi inti kripto"></figure>
         <p class="bacaan-teknis">Dokumen asli: <a href="https://ethereum.org/en/developers/docs/oracles/" rel="noopener">oracle</a>, <a href="https://ethereum.org/en/bridges/" rel="noopener">bridge</a>, dan <a href="https://ethereum.org/en/zero-knowledge-proofs/" rel="noopener">zero-knowledge proof</a> di dokumentasi Ethereum.</p>
 
-        <h3 id="nilai">5. Dari kode menjadi rupiah</h3>
+        <h3 id="kontrak">5. Smart contract</h3>
+        <p>Smart contract adalah program yang disimpan di blockchain pada alamatnya sendiri. Ia punya dua bagian: kode, yaitu aturan yang tidak bisa diubah setelah dipasang, dan data, yaitu catatan yang hanya bisa diubah lewat kode itu. Kontrak tidak pernah berjalan sendiri. Ia baru bekerja ketika seseorang mengirim transaksi yang memanggil salah satu fungsinya, lalu setiap komputer di jaringan menjalankan kode yang sama dan harus sampai pada hasil yang sama.</p>
+        <p>Hampir semua token yang dibahas di situs ini, termasuk USDT, USDC, dan IDRT, adalah smart contract. Saldo token Anda bukan sesuatu yang tersimpan di wallet, melainkan satu baris angka di catatan kontrak token itu. Mengirim token berarti meminta kontrak mengurangi angka di baris Anda dan menambah angka di baris penerima.</p>
+        <figure class="peraga" id="peraga-kontrak" aria-label="Peraga smart contract token: transaksi, kode yang dijalankan, data kontrak, dan event log"></figure>
+        <ul class="kisi-ikon dua">
+          <li><span class="lencana-ikon biru" data-ikon="kode"></span><div><strong>Kode yang dipasang tidak bisa disunting.</strong> Perbaikan dilakukan dengan memasang kontrak baru. Banyak penerbit memakai pola proxy: alamat tetap sama, tetapi kode di belakangnya bisa diganti oleh pemegang kunci admin. Siapa pemegang kunci itu menentukan siapa yang sebenarnya mengendalikan token.</div></li>
+          <li><span class="lencana-ikon hijau" data-ikon="cocok"></span><div><strong>Berhasil sepenuhnya atau batal sepenuhnya.</strong> Bila satu syarat tidak terpenuhi, semua perubahan dalam transaksi itu dibatalkan (revert). Biaya gas tetap terbayar, dan transaksi gagal tetap tercatat beserta pengirimnya.</div></li>
+          <li><span class="lencana-ikon oranye" data-ikon="peringatan"></span><div><strong>Kekuasaan penerbit tertulis di kode.</strong> Pencetakan, pembekuan, dan penghentian sementara hanya mungkin bila fungsinya ada. Kontrak USDT di Ethereum, misalnya, memiliki daftar hitam yang dapat diisi penerbitnya; alamat yang masuk daftar itu tidak bisa memindahkan saldonya.</div></li>
+          <li><span class="lencana-ikon ungu" data-ikon="globe"></span><div><strong>Kontrak tidak tahu dunia luar.</strong> Harga, kurs, atau hasil pertandingan harus dimasukkan lewat transaksi oleh pihak lain yang disebut oracle. Kontrak pinjaman di DeFi bergantung pada oracle untuk tahu kapan jaminan harus dilikuidasi.</div></li>
+        </ul>
+        <div class="sorotan"><p><b>Yang perlu diingat saat menelusuri.</b> Di block explorer, transfer USDT tercatat sebagai transaksi dari pengirim ke alamat kontrak USDT, dengan nilai ETH nol. Penerima dan jumlah tokennya hanya tercantum di event log <code>Transfer</code>. Karena itu, situs ini menghitung arus token dari event log, bukan dari kolom penerima transaksi. Exchange terdesentralisasi, bridge, mixer, dan kolam DeFi juga smart contract, sehingga semuanya dikelompokkan sebagai protokol. Bagi pajak, yang menentukan adalah peristiwanya, bukan teknologinya: menukar token di DEX tetap penjualan, dan imbal hasil dari kontrak staking tetap penghasilan.</p></div>
+        <p class="bacaan-teknis">Dokumen asli: <a href="https://ethereum.org/en/developers/docs/smart-contracts/" rel="noopener">smart contract</a> dan <a href="https://ethereum.org/en/developers/docs/smart-contracts/anatomy/" rel="noopener">anatomi smart contract</a> di dokumentasi Ethereum, <a href="https://eips.ethereum.org/EIPS/eip-20" rel="noopener">ERC-20</a> untuk event <code>Transfer</code>, dan <a href="https://etherscan.io/token/0xdac17f958d2ee523a2206206994597c13d831ec7#code" rel="noopener">kode kontrak USDT</a> yang dapat dibaca siapa saja.</p>
+
+        <h3 id="nilai">6. Dari kode menjadi rupiah</h3>
         <p>Token hanyalah angka di buku besar. Ia bernilai rupiah karena ada orang yang mau menukarnya dengan rupiah, dan kesediaan itu bersumber dari kelangkaan, kegunaan, jaminan, atau sekadar kepercayaan. Peraga berikut memperlihatkan bagaimana harga terbentuk di exchange dan mengapa stablecoin bisa bertahan di dekat patokannya.</p>
         <figure class="peraga" id="peraga-nilai" aria-label="Animasi order book dan pembentukan harga"></figure>
 
-        <h3 id="siklus">6. Siklus hidup token</h3>
+        <h3 id="siklus">7. Siklus hidup token</h3>
         <p>Selain dibeli dan dijual, token bisa dicetak, dijual perdana, dikunci bertahap, dibagikan, dipinjamkan, dibungkus, dimigrasikan, dibekukan, dibelah, dibakar, bahkan hilang selamanya. Setiap peristiwa meninggalkan jejak yang berbeda di blockchain dan menimbulkan pertanyaan pajak yang berbeda pula.</p>
         <figure class="peraga" id="peraga-siklus" aria-label="Animasi siklus hidup token"></figure>
         <p class="bacaan-teknis">Dokumen asli: <a href="https://eips.ethereum.org/EIPS/eip-20" rel="noopener">ERC-20</a> untuk mint, burn, dan transfer token, serta <a href="https://eips.ethereum.org/EIPS/eip-721" rel="noopener">ERC-721</a> untuk NFT. Pembekuan hanya mungkin pada token yang kontraknya memberi wewenang itu kepada penerbit, seperti USDT dan USDC.</p>
 
-        <h3 id="nft">7. NFT</h3>
+        <h3 id="nft">8. NFT</h3>
         <p>NFT (non-fungible token) adalah token yang masing-masing unik, sehingga satu NFT tidak bisa ditukar setara dengan NFT lain seperti satu rupiah ditukar dengan satu rupiah. Peraga berikut menelusuri satu NFT dari dibuat sampai dijual kembali.</p>
         <figure class="peraga" id="peraga-nft" aria-label="Animasi alur NFT"></figure>
         <aside class="contoh-nyata" aria-label="Contoh nyata NFT">
@@ -166,7 +180,7 @@
           <p class="cn-sumber">Sumber: pemberitaan DDTCNews dan Medcom, Januari 2022. Situs ini tidak memuat data perpajakan orang yang bersangkutan.</p>
         </aside>
 
-        <h3 id="dao">8. DAO: organisasi yang dijalankan smart contract</h3>
+        <h3 id="dao">9. DAO: organisasi yang dijalankan smart contract</h3>
         <p><strong>DAO (Decentralized Autonomous Organization)</strong> adalah organisasi yang aturan, kas, dan cara mengambil keputusannya ditulis dalam smart contract. Bayangkan sebuah koperasi tanpa pengurus: anggaran dasarnya berupa kode, kasnya berupa wallet yang hanya bisa dibuka oleh kode itu, dan rapat anggotanya berupa pemungutan suara on-chain. Tidak ada direksi yang menandatangani pembayaran. Pemegang token tata kelola memberi suara, lalu kontrak menjalankan hasilnya.</p>
         <p>Peraga di bawah memakai contoh nyata, yaitu Uniswap, exchange terdesentralisasi terbesar di Ethereum. Aturan main yang dipakai, seperti kuorum 40 juta UNI dan masa tunggu dua hari, adalah aturan Uniswap yang berlaku. Proposal hibah untuk tim Rina hanyalah ilustrasi.</p>
         <figure class="peraga" id="peraga-dao" aria-label="Animasi cara kerja DAO dengan contoh Uniswap"></figure>
@@ -190,7 +204,7 @@
           <div><span class="lencana-ikon" data-ikon="pajak"></span><p><strong>Kaitan dengan pajak.</strong> Bagi penerima, hibah, gaji kontributor, airdrop, dan imbalan delegasi dari DAO merupakan tambahan kemampuan ekonomis, termasuk yang berasal dari luar Indonesia. Penjualan token tata kelola lewat pedagang dalam negeri dipungut PPh final. Karena semua pembayaran DAO tercatat on-chain, penelusuran berangkat dari alamat kas DAO ke wallet penerima.</p></div>
         </div>
 
-        <h3 id="kategori">9. Kategori token</h3>
+        <h3 id="kategori">10. Kategori token</h3>
         <p>Token bisa dikelompokkan dari beberapa sudut pandang. Menurut fungsinya, kategori menentukan cara menilai dan risikonya. Menurut lembaga dan aturan, kategori menentukan siapa yang mengawasi, data apa yang tersedia, dan pajak apa yang berlaku.</p>
         <div id="kategori-token"></div>
       </section>
