@@ -103,7 +103,7 @@ jobs:
         id: olah
         run: node scripts/olah.mjs ${{ inputs.paksa == 'true' && '--paksa' || '' }}
 
-      - name: Audit jalan: sumber, panggilan berhasil dan gagal, dampak
+      - name: "Audit jalan: sumber, panggilan berhasil dan gagal, dampak"
         if: always()
         env:
           LANGKAH_LABEL: ${{ steps.label.outcome }}
