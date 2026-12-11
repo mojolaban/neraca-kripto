@@ -118,7 +118,7 @@ export function rantaiBlok(figura) {
       el("dl", {}, el("dt", {}, "Hash sebelumnya"), el("dd", { class: "prev kode" }), el("dt", {}, "Nonce"), el("dd", { class: "nonce kode" }), el("dt", {}, "Hash blok ini"), el("dd", { class: "hash kode" })),
       t));
   });
-  isi.append(ket, wadah, el("p", { class: "peraga-catatan" }, `Hash dihitung dengan SHA-256 sungguhan di browser Anda. Blok dianggap sah bila hash-nya diawali "${SULIT}". Di Bitcoin syaratnya jauh lebih berat, sehingga satu blok butuh kerja triliunan kali lipat.`));
+  isi.append(ket, wadah, el("p", { class: "peraga-catatan" }, `Hash dihitung dengan SHA-256 sungguhan di browser ini. Blok dianggap sah bila hash-nya diawali "${SULIT}". Di Bitcoin syaratnya jauh lebih berat, sehingga satu blok butuh kerja triliunan kali lipat.`));
   segarkan();
 }
 
@@ -369,7 +369,7 @@ export function kategoriToken(wadah) {
 // 4. Teknologi inti
 
 const TEK = [
-  { id: "kunci", nama: "Kunci dan alamat", ket: "Private key adalah angka acak raksasa. Dari sana dihitung public key, lalu alamat. Arah perhitungannya hanya satu: alamat tidak bisa dibalik menjadi private key. Karena itu siapa pun boleh tahu alamat Anda, tetapi hanya pemegang private key yang bisa memindahkan isinya." },
+  { id: "kunci", nama: "Kunci dan alamat", ket: "Private key adalah angka acak raksasa. Dari sana dihitung public key, lalu alamat. Arah perhitungannya hanya satu: alamat tidak bisa dibalik menjadi private key. Karena itu siapa pun boleh tahu sebuah alamat, tetapi hanya pemegang private key yang bisa memindahkan isinya." },
   { id: "pow", nama: "Proof of work", ket: "Penambang berlomba menebak angka (nonce) sampai hash bloknya memenuhi syarat. Yang pertama menemukan berhak menambah blok dan menerima imbalan. Memalsukan riwayat berarti harus mengalahkan daya hitung seluruh jaringan." },
   { id: "pos", nama: "Proof of stake", ket: "Validator mengunci koin sebagai jaminan. Jaringan memilih validator secara acak dengan peluang sebanding besar jaminannya. Validator yang curang kehilangan sebagian jaminannya (slashing)." },
   { id: "kontrak", nama: "Smart contract", ket: "Program yang tersimpan di blockchain dan berjalan persis seperti kodenya, seperti mesin penjual otomatis: masukkan token, aturan dijalankan, hasil keluar. Tidak ada pihak yang bisa menghentikannya di tengah jalan." },

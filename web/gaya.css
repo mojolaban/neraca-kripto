@@ -650,7 +650,7 @@ label.isian{display:flex;flex-direction:column;gap:7px;font-size:13.5px;font-wei
   .kisi-metrik.kecil{grid-template-columns:1fr}
 }
 @media (max-width:560px){
-  .kartu-fitur,.kisi-metrik{grid-template-columns:1fr}
+  .kartu-fitur,.kartu-fitur.dua,.kisi-metrik{grid-template-columns:1fr}
   .baris-aset{grid-template-columns:44px minmax(0,1fr)}
   .baris-aset small{display:none}
 }
@@ -2497,6 +2497,11 @@ table.tl-rekap td.nilai{font-weight:650;font-variant-numeric:tabular-nums}
 .kka-pita{position:absolute;inset:0 0 auto;text-align:center;font-size:12px;font-weight:650;letter-spacing:.02em;padding:6px;background:var(--kuning-bg);color:var(--kuning);border-radius:6px 6px 0 0}
 .kka-kop{text-align:center;color:var(--tinta-3);font-size:13px;margin:0 0 18px;padding-bottom:14px;border-bottom:2px solid #111}
 .kka-kertas h3{text-align:center;font-size:16px;margin:0 0 22px;letter-spacing:.01em}
+.kka-kertas h3:has(+.kka-subjudul){margin-bottom:4px}
+.kka-kertas .kka-subjudul{text-align:center;font-weight:700;font-size:14px;margin:0 0 22px}
+.kka-kertas .kka-lampiran{font-size:13px;padding-left:20px}
+.kka-lampiran li{margin:4px 0}
+.tl-format{margin-right:auto}
 .kka-kertas h4{font-size:14.5px;margin:24px 0 8px}
 .kka-kertas h5{font-size:14px;margin:16px 0 6px;padding-left:18px}
 .kka-kertas p,.kka-kertas .gulir,.kka-kertas .kka-kv,.kka-kertas ol{margin:6px 0 6px 18px}
@@ -2586,7 +2591,7 @@ table.tl-rekap tr.s-kurang_data td.nilai{color:var(--tinta-3);font-weight:500}
 @media (max-width:560px){.tl-nas-fakta{grid-template-columns:1fr}.tl-isian.j-daftar,.tl-isian.j-teks{grid-column:auto}.tl-kisi-isian{grid-template-columns:1fr}}
 @page{margin:18mm 16mm}
 @media print{
-  body:has(.kka-kertas) .kepala-situs,body:has(.kka-kertas) .laci,body:has(.kka-kertas) .kaki,body:has(.kka-kertas) .pahlawan,body:has(.kka-kertas) #pilih,body:has(.kka-kertas) #nas,body:has(.kka-kertas) #jalur,body:has(.kka-kertas) #alat,body:has(.kka-kertas) #cara,body:has(.kka-kertas) #ke-atas,body:has(.kka-kertas) .tl-pembuka,body:has(.kka-kertas) .tl-langkah:not(.tl-l-kka),body:has(.kka-kertas) .tl-l-kka>header,body:has(.kka-kertas) .tl-aksi{display:none!important}
+  body:has(.kka-kertas) .kepala-situs,body:has(.kka-kertas) .laci,body:has(.kka-kertas) .kaki,body:has(.kka-kertas) .pahlawan,body:has(.kka-kertas) #pilih,body:has(.kka-kertas) #nas,body:has(.kka-kertas) #jalur,body:has(.kka-kertas) #alat,body:has(.kka-kertas) #cara,body:has(.kka-kertas) #ke-atas,body:has(.kka-kertas) #pengunjung,body:has(.kka-kertas) .tl-pembuka,body:has(.kka-kertas) .tl-langkah:not(.tl-l-kka),body:has(.kka-kertas) .tl-l-kka>header,body:has(.kka-kertas) .tl-aksi{display:none!important}
   body:has(.kka-kertas){background:#fff}
   .tl{padding:0}.tl-langkah{margin:0;opacity:1!important;transform:none!important}
   .kka-kertas{box-shadow:none;border:0;max-width:none;padding:28px 0 0;font-size:11pt}
@@ -2773,3 +2778,13 @@ ol.contoh-bulan li p{margin:0;font-size:15px}
 @media (max-width:640px){.kt-badan{grid-template-columns:1fr}}
 .peraga code{background:rgba(255,255,255,.08);color:#BFD8FF;border:0}
 .kt-kode{font-size:11.5px}
+
+/* Tabel lebar di layar sempit: gulir mendatar, kolom tidak dipadatkan */
+@media (max-width:640px){
+  .gulir>table.data:has(th:nth-child(4)){min-width:600px}
+  .gulir>table.data:has(th:nth-child(6)){min-width:760px}
+}
+@media (max-width:560px){
+  .kartu-mitos{min-height:150px}
+  .kartu-mitos .depan b{font-size:16px}
+}

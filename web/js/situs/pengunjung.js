@@ -30,8 +30,8 @@ export async function gambarPengunjung(wadah, konf) {
 
   const status = el("div", { class: `pg-status ${nyata ? "aktif" : "contoh"}` },
     el("span", { class: "pg-titik" }),
-    nyata ? el("span", {}, el("b", {}, "Aktif. "), `Rekap GoatCounter, diperbarui ${new Date(S.dibuat).toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" })}.`)
-      : el("span", {}, el("b", {}, "Data contoh. "), "Penghitung belum aktif, jadi angka di bawah ini sintetis dan hanya memperlihatkan tampilannya."));
+    nyata ? el("span", {}, el("b", {}, "Aktif. "), `Rekap diperbarui ${new Date(S.dibuat).toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" })}.`)
+      : el("span", {}, el("b", {}, "Data contoh. "), "Rekap pertama belum terbit. Angka di bawah ini sintetis."));
   const seg = el("div", { class: "segmen", role: "group", "aria-label": "Rentang waktu" },
     ...[7, 30, 90, maksHari].filter((v, i, a) => v <= maksHari && a.indexOf(v) === i).map((v) => el("button", { type: "button", "data-h": v, "aria-pressed": String(v === K.hari) }, v === maksHari && v > 90 ? `${v} hari` : `${v} hari`)));
   const pilihHal = el("select", { "aria-label": "Saring menurut halaman", class: "pg-pilih" }, el("option", { value: "" }, "Semua halaman"),
@@ -49,11 +49,11 @@ export async function gambarPengunjung(wadah, konf) {
     kpi,
     el("div", { class: "panel isi pg-panel" }, el("h3", { class: "tl-sub" }, "Kunjungan per hari"), el("p", { class: "bantu" }, "Batang menunjukkan kunjungan harian, garis menunjukkan rata-rata tujuh hari. Latar abu-abu menandai Sabtu dan Minggu. Arahkan kursor ke batang untuk melihat angkanya."), el("div", { class: "pg-tren-wadah" }, tren, tip)),
     el("div", { class: "pg-dua" },
-      el("div", { class: "panel isi pg-panel" }, el("h3", { class: "tl-sub" }, "Kapan pengunjung datang"), el("p", { class: "bantu" }, `Jumlah kunjungan menurut hari dan jam (${konf?.zona_waktu === "Asia/Jakarta" ? "WIB" : "zona waktu situs di GoatCounter"}). Makin gelap kotaknya, makin ramai.`), jam),
+      el("div", { class: "panel isi pg-panel" }, el("h3", { class: "tl-sub" }, "Kapan pengunjung datang"), el("p", { class: "bantu" }, `Jumlah kunjungan menurut hari dan jam (${konf?.zona_waktu === "Asia/Jakarta" ? "WIB" : "UTC"}). Makin gelap kotaknya, makin ramai.`), jam),
       el("div", { class: "panel isi pg-panel" }, el("h3", { class: "tl-sub" }, "Halaman yang dibuka"), el("p", { class: "bantu" }, "Klik nama halaman untuk menyaring grafik dan angka di atas."), tabelHal)),
-    el("div", { class: "panel isi pg-panel" }, el("h3", { class: "tl-sub" }, `Asal dan perangkat pengunjung, ${S.harian.length} hari terakhir`), el("p", { class: "bantu" }, "Rincian ini dihitung GoatCounter untuk seluruh rentang data dan tidak ikut berubah saat rentang waktu atau halaman dipilih."), rinci),
-    el("p", { class: "bantu pg-privasi" }, "GoatCounter tidak memakai cookie dan tidak menyimpan alamat IP. Yang terbit hanya jumlah agregat. Kunjungan dari browser yang sudah membuka halaman ini tidak dihitung, supaya angka tidak tercampur kunjungan pengelola."),
-    nyata ? null : langkahAktif(konf));
+    el("div", { class: "panel isi pg-panel" }, el("h3", { class: "tl-sub" }, `Asal dan perangkat pengunjung, ${S.harian.length} hari terakhir`), el("p", { class: "bantu" }, "Rincian ini dihitung untuk seluruh rentang data dan tidak ikut berubah saat rentang waktu atau halaman dipilih."), rinci),
+    el("p", { class: "bantu pg-privasi" }, "Penghitung tidak memakai cookie dan tidak menyimpan alamat IP. Yang terbit hanya jumlah agregat. Kunjungan dari browser yang sudah membuka halaman ini tidak dihitung, supaya angka tidak tercampur kunjungan pengelola."),
+  );
 
   pasangSegmen(seg, (b) => { K.hari = +b.dataset.h; gambar(); });
   pilihHal.addEventListener("change", () => { K.path = pilihHal.value || null; gambar(); });
@@ -153,14 +153,4 @@ export async function gambarPengunjung(wadah, konf) {
   gambar(); gambarRinci();
   let lebarLalu = tren.clientWidth, tunda;
   addEventListener("resize", () => { clearTimeout(tunda); tunda = setTimeout(() => { if (Math.abs(tren.clientWidth - lebarLalu) > 20) { lebarLalu = tren.clientWidth; gambarTren(); } }, 200); });
-}
-
-function langkahAktif(konf) {
-  return el("details", { class: "tl-lipat pg-aktifkan" }, el("summary", {}, el("b", {}, "Cara mengaktifkan penghitung"), el("span", {}, "Empat langkah, sekitar sepuluh menit")),
-    el("div", { class: "tl-isi-lipat" }, el("ol", {},
-      el("li", {}, "Buat akun gratis di ", el("a", { href: "https://www.goatcounter.com/signup", rel: "noopener" }, "goatcounter.com"), " dan pilih kode situs, misalnya ", el("code", {}, "rasi"), ". Di pengaturan situs, setel zona waktu ke Asia/Jakarta."),
-      el("li", {}, "Isi kode itu pada kolom ", el("code", {}, "kode"), " di ", el("a", { href: "data/konfigurasi/pengunjung.json" }, "pengunjung.json"), ". Sejak saat itu setiap halaman memuat skrip penghitung GoatCounter."),
-      el("li", {}, "Buat API key di menu akun GoatCounter dengan izin membaca statistik, lalu simpan sebagai secret ", el("code", {}, "GOATCOUNTER_API_KEY"), " di Settings, Secrets and variables, Actions."),
-      el("li", {}, "Jalankan workflow ", el("b", {}, "Perbarui rekap pengunjung"), " dari tab Actions. Selanjutnya rekap diperbarui otomatis setiap enam jam.")),
-      el("p", { class: "bantu" }, `Layanan: ${konf?.layanan || "GoatCounter"}. Kunci API tidak pernah disimpan di repositori atau di halaman ini.`)));
 }

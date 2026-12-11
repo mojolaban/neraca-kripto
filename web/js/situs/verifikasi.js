@@ -54,7 +54,7 @@ export function verifikasiSilang({ rantai, alamat, kunci, transfer, labelSendiri
     ...PENJELAJAH[rantai](alamat).map(([n, u]) => el("a", { href: u, target: "_blank", rel: "noopener noreferrer" }, n)));
   const panel = el("section", { class: "panel isi verif", "aria-labelledby": "judul-verif" },
     el("h3", { id: "judul-verif" }, "Verifikasi silang dari sumber luar"),
-    el("p", { class: "bantu" }, "Hasil di atas dibaca dari satu penyedia data. Bagian ini mencocokkannya dengan indexer lain yang dikelola pihak berbeda, sehingga Anda bisa menilai sendiri apakah datanya konsisten. Semua permintaan dikirim langsung dari browser Anda."),
+    el("p", { class: "bantu" }, "Hasil di atas dibaca dari satu penyedia data. Bagian ini mencocokkannya dengan indexer lain yang dikelola pihak berbeda, sehingga konsistensi datanya bisa dinilai sendiri. Semua permintaan dikirim langsung dari browser."),
     ringkas, daftar, tautan);
 
   const hasil = [];

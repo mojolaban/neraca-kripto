@@ -11,7 +11,7 @@ import { angka, daftarAngka, rpS, pctS, ujiPph22, ujiPpnKomisi, ujiOmzet, ujiPer
 
 const tenang = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const NAMA_HEURISTIK = { ...NAMA_H, biaya_bursa_terafiliasi: "Biaya bursa kepada bursa terafiliasi", ekualisasi_ppn_komisi: "Ekualisasi PPN atas komisi", ekualisasi_omzet: "Ekualisasi peredaran usaha", imbalan_afiliasi_luar_negeri: "Imbalan kepada afiliasi luar negeri", perbandingan_utang_modal: "Perbandingan utang dan modal", laba_bersih_transaksional: "Laba bersih transaksional", biaya_plus: "Biaya-plus", pembagian_laba: "Pembagian laba", ekualisasi_nasional: "Ekualisasi nasional", perbandingan_harga: "Perbandingan harga", aset_di_kustodi_grup: "Aset di kustodi grup", sumber_likuiditas_luar_negeri: "Sumber likuiditas luar negeri", paparan_alamat_berisiko: "Paparan alamat berisiko", ekualisasi_pph22: "Ekualisasi PPh Pasal 22", kerugian_luar_biasa: "Kerugian luar biasa" };
-let T, P, ARUS, BUNGA, KURS, olahan = new Map(), aktif = null;
+let T, P, ARUS, BUNGA, KURS, olahan = new Map(), aktif = null, formatKka = "tunggal";
 // Isian data internal hanya hidup di tab ini (sessionStorage) dan tidak dikirim ke mana pun.
 const KUNCI_ISIAN = "rasi-tl-isian";
 let ISIAN = (() => { try { return JSON.parse(sessionStorage.getItem(KUNCI_ISIAN)) || {}; } catch { return {}; } })();
@@ -31,6 +31,8 @@ function nilaiIsian(k) {
   return o;
 }
 
+const BLN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+const blnTeks = (b) => (/^\d{4}-\d{2}$/.test(b || "") ? `${BLN[+b.slice(5) - 1]} ${b.slice(0, 4)}` : b);
 const isi = (teks, v) => String(teks).replace(/\{\{(\w+)\}\}/g, (_, k) => (v[k] ?? "–"));
 const sumberEl = (s) => (s ? el("a", { class: "tl-sumber", href: s[1], rel: "noopener" }, s[0]) : null);
 const INTERNAL = () => el("span", { class: "tl-internal" }, "data internal");
@@ -155,7 +157,7 @@ function jejak(k, o) {
   queueMicrotask(() => grafikAliran(wadah, o.seri, { entitas: k.nama, lawan: k.nama_lawan }));
   return [
     usang ? el("div", { class: "sorotan waspada" }, el("p", {}, `Wallet berlabel ${k.nama} yang tersedia di registri terbuka tidak lagi bertransaksi setelah ${o.r.akhir}. Arus sesudahnya tidak terpantau, sehingga angka di bawah menggambarkan masa lalu dan cakupannya terbatas.`)) : null,
-    el("div", { class: "pj-ringkas tl-ringkas" }, kartu("Seluruh arus masuk wallet berlabel", o.r.total.masuk, `${o.r.awal} sampai ${o.r.akhir}`), kartu("Seluruh arus keluar", o.r.total.keluar, `${bilangan(o.r.total.n)} transfer`), kartu(`Masuk dari ${k.nama_lawan}`, o.x.masuk, `${o.v.porsi_lawan} dari arus masuk`)),
+    el("div", { class: "pj-ringkas tl-ringkas" }, kartu("Seluruh arus masuk wallet berlabel", o.r.total.masuk, `${blnTeks(o.r.awal)} sampai ${blnTeks(o.r.akhir)}`), kartu("Seluruh arus keluar", o.r.total.keluar, `${bilangan(o.r.total.n)} transfer`), kartu(`Masuk dari ${k.nama_lawan}`, o.x.masuk, `${o.v.porsi_lawan} dari arus masuk`)),
     el("div", { class: "panel isi" }, el("h4", { class: "tl-sub" }, `Arus bulanan dengan ${k.nama_lawan}`),
       el("div", { class: "legenda" }, el("span", {}, el("i", { style: "background:var(--masuk)" }), `Diterima ${k.nama}`), el("span", {}, el("i", { style: "background:var(--keluar)" }), `Dikirim ${k.nama}`), el("span", { class: "kanan" }, "US$ per bulan")), wadah),
     el("div", { class: "panel isi" }, el("h4", { class: "tl-sub" }, "Counterparty berlabel terbesar"),
@@ -307,7 +309,7 @@ function kka(k, o) {
     p("1. CRM Fungsi Pemeriksaan dan Pengawasan serta CRM Transfer Pricing: diisi dari sistem informasi DJP."),
     p("2. Data terbuka yang telah dihimpun:"),
     tbl(["Data", "Nilai", "Keterangan", "Sumber"], k.fakta.map((f) => [f.label, f.nilai, f.ket, f.sumber[0]]), "data kka-t"),
-    tbl(["Jejak on-chain wallet berlabel", "Nilai"], [["Periode", `${o.r.awal} sampai ${o.r.akhir}`], ["Seluruh arus masuk", usd(o.r.total.masuk)], ["Seluruh arus keluar", usd(o.r.total.keluar)], ["Jumlah transfer", bilangan(o.r.total.n)], [`Masuk dari ${k.nama_lawan}`, `${o.v.arus_lawan} (${o.v.porsi_lawan} dari arus masuk)`], [`Keluar ke ${k.nama_lawan}`, o.v.keluar_lawan]], "data kka-t"),
+    tbl(["Jejak on-chain wallet berlabel", "Nilai"], [["Periode", `${blnTeks(o.r.awal)} sampai ${blnTeks(o.r.akhir)}`], ["Seluruh arus masuk", usd(o.r.total.masuk)], ["Seluruh arus keluar", usd(o.r.total.keluar)], ["Jumlah transfer", bilangan(o.r.total.n)], [`Masuk dari ${k.nama_lawan}`, `${o.v.arus_lawan} (${o.v.porsi_lawan} dari arus masuk)`], [`Keluar ke ${k.nama_lawan}`, o.v.keluar_lawan]], "data kka-t"),
     el("p", { class: "kka-sumber" }, sumberData),
     hh("B. Variabel-Variabel Usulan Pemeriksaan"),
     p("1. Indikasi modus ketidakpatuhan yang perlu diuji:"), el("ol", { class: "kka-abjad" }, k.kka.modus.map((m) => el("li", {}, m))),
@@ -323,12 +325,65 @@ function kka(k, o) {
     h("IV. KESIMPULAN DAN USULAN"), hh("A. Kesimpulan"), p(k.kka.kesimpulan), hh("B. Usulan"), p(k.kka.usulan),
     kv([["NPWP", di.npwp || "Data internal"], ["Nama", k.badan_hukum], ["Tahun Pajak", k.kka.tahun], ["Pemeriksaan Grup", k.kka.pemeriksaan_grup], ["Terdapat Potensi Pengujian PKKU", k.kka.pkku], ["Unit Pengusul dan UP2 Tujuan", "Diisi unit pengusul"]]),
     el("div", { class: "kka-ttd" }, ...["Dibuat oleh, Analis I", "Dibuat oleh, Analis II", "Menyetujui, Atasan Langsung", "Mengetahui, Pejabat Administrator"].map((t) => el("div", {}, el("span", {}, t), el("i", {})))),
-    el("p", { class: "kka-kaki" }, `Disusun otomatis dari data terbuka pada ${tglPanjang(new Date().toISOString())}. Data on-chain per ${tglPanjang(ARUS.dibuat)}. Setiap indikasi menyimpan hash bukti, nama heuristik, dan tingkat keyakinan.`));
+    el("p", { class: "kka-kaki" }, `Disusun dari data terbuka pada ${tglPanjang(new Date().toISOString())}. Data on-chain per ${tglPanjang(ARUS.dibuat)}. Setiap indikasi menyimpan hash bukti, nama heuristik, dan tingkat keyakinan.`));
+  const kertasPakai = formatKka === "grup" ? kkaGrup(k, o, { kv, h, hh, p, di, bp, sumberData }) : kertas;
   const kabar = el("span", { class: "bantu", "aria-live": "polite" });
-  const aksi = el("div", { class: "tl-aksi" },
+  const pilih = el("div", { class: "segmen tl-format", role: "group", "aria-label": "Format kertas kerja" },
+    ...[["tunggal", "KKA wajib pajak"], ["grup", "KKA analisis risiko grup"]].map(([v, t]) => el("button", { type: "button", "aria-pressed": String(v === formatKka), onclick: () => { if (formatKka === v) return; formatKka = v; segarkan(); } }, t)));
+  const aksi = el("div", { class: "tl-aksi" }, pilih,
     el("button", { class: "tombol kecil", type: "button", onclick: () => window.print() }, "Cetak atau simpan PDF"),
-    el("button", { class: "tombol kedua kecil", type: "button", onclick: async () => { try { await navigator.clipboard.writeText(kertas.innerText); kabar.textContent = "Teks KKA disalin."; } catch { kabar.textContent = "Peramban menolak menyalin; blok teksnya secara manual."; } } }, "Salin teks"), kabar);
-  return [aksi, kertas];
+    el("button", { class: "tombol kedua kecil", type: "button", onclick: async () => { try { await navigator.clipboard.writeText(kertasPakai.innerText); kabar.textContent = "Teks KKA disalin."; } catch { kabar.textContent = "Peramban menolak menyalin; blok teksnya secara manual."; } } }, "Salin teks"), kabar);
+  return [aksi, kertasPakai];
+}
+
+/** Format kedua: kertas kerja analisis risiko untuk satu grup usaha, berurutan dari profil grup, analisis risiko, sampai usulan. */
+function kkaGrup(k, o, { kv, h, hh, p, di, bp, sumberData }) {
+  const K = k.kka, isiTd = (v) => v ?? "Data internal";
+  const anggota = [[k.badan_hukum, "Pedagang aset keuangan digital berizin OJK"], ...K.afiliasi.map((a) => [a[0], a[2]])];
+  const nInd = bp.filter((b) => b[7].h.status === "indikasi").length;
+  const jml = bp.reduce((a, b) => a + (b[7].h.status === "indikasi" && b[7].h.pajak ? b[7].h.pajak : 0), 0);
+  return el("article", { class: "kka-kertas", id: "kka-kertas" },
+    el("div", { class: "kka-pita" }, "Konsep · disusun dari data terbuka · bukan dokumen dinas"),
+    el("p", { class: "kka-kop" }, "(Kop surat sesuai unit kerja)"),
+    el("h3", {}, "KERTAS KERJA ANALISIS RISIKO PEMERIKSAAN WAJIB PAJAK"),
+    el("p", { class: "kka-subjudul" }, `${(di.grup_usaha || K.grup).toUpperCase()} · TAHUN PAJAK ${K.tahun}`),
+    h("I. PROFIL WAJIB PAJAK GRUP"),
+    hh("A. Gambaran Umum Wajib Pajak Grup"), p(K.kegiatan), p(k.ringkas),
+    hh("B. Identitas Anggota Wajib Pajak Grup Terpilih"),
+    tbl(["No.", "Nama", "NPWP", "KPP", "Kanwil DJP", "KLU", "Fungsi"], anggota.map(([nama, fungsi], i) => [String(i + 1), nama, i === 0 ? isiTd(di.npwp) : "Data internal", "Data internal", "Data internal", i === 0 ? isiTd(di.klu) : "Data internal", fungsi]), "data kka-t"),
+    el("p", { class: "kka-sumber" }, "Fungsi menurut informasi terbit; NPWP, KPP, Kanwil, dan KLU diisi dari sistem informasi DJP."),
+    hh("C. Reviu Kinerja Keuangan"),
+    p("Diisi dari SPT Tahunan PPh Badan dan laporan keuangan audit setiap anggota grup: peredaran usaha, laba bruto, laba usaha, beban usaha, PPh terutang, dan CTTOR per tahun pajak. Isian peredaran usaha dan laba pada langkah Data internal ikut dipakai di bagian Perkiraan Total Potensi."),
+    hh("D. Kepemilikan dan Kepengurusan"),
+    tbl(["Nama", "Kedudukan", "Kegiatan usaha", "Bentuk hubungan"], K.afiliasi, "data kka-t"),
+    el("p", { class: "kka-sumber" }, "Struktur kepemilikan sampai pemilik manfaat diisi dari Lampiran V SPT Tahunan, data Ditjen AHU, dan data pemilik manfaat."),
+    hh("E. Skema Transaksi"),
+    K.transaksi.length ? tbl(["Mitra transaksi", "Jenis transaksi", "Nilai transaksi (Rp)", "Metode"], K.transaksi, "data kka-t") : p("Belum ada transaksi afiliasi yang teridentifikasi dari data terbuka."),
+    p(`Jejak on-chain: arus masuk ${usd(o.r.total.masuk)} dan arus keluar ${usd(o.r.total.keluar)} pada ${blnTeks(o.r.awal)} sampai ${blnTeks(o.r.akhir)}; ${o.v.porsi_lawan} arus masuk berasal dari ${k.nama_lawan}.`),
+    h("II. ANALISIS RISIKO WAJIB PAJAK GRUP"),
+    hh("A. Data Transaksi Afiliasi Wajib Pajak Grup"),
+    tbl(["Jejak on-chain wallet berlabel", "Nilai"], [["Periode", `${blnTeks(o.r.awal)} sampai ${blnTeks(o.r.akhir)}`], ["Seluruh arus masuk", usd(o.r.total.masuk)], ["Seluruh arus keluar", usd(o.r.total.keluar)], ["Jumlah transfer", bilangan(o.r.total.n)], [`Masuk dari ${k.nama_lawan}`, `${o.v.arus_lawan} (${o.v.porsi_lawan} dari arus masuk)`], [`Keluar ke ${k.nama_lawan}`, o.v.keluar_lawan]], "data kka-t"),
+    el("p", { class: "kka-sumber" }, sumberData),
+    hh("B. Analisis Modus Ketidakpatuhan Wajib Pajak Grup"),
+    el("ol", { class: "kka-abjad" }, K.modus.map((m) => el("li", {}, m))),
+    ...k.skenario.flatMap((s) => { const i = s.hitung ? o.ind[s.hitung] : null; return [el("p", { class: "kka-sk" }, el("b", {}, `${s.kode}. ${s.judul}. `), isi(s.temuan, o.v), i ? ` Keyakinan ${i.keyakinan}; heuristik ${i.heuristik}; hash bukti ${i.bukti[0].slice(0, 16)}.` : " Belum ada indikasi dari data terbuka."), el("p", { class: "kka-butuh" }, el("i", {}, "Data yang perlu dilengkapi: "), s.butuh)]; }),
+    hh("C. Data/Informasi Lain"),
+    tbl(["Data", "Nilai", "Keterangan", "Sumber"], k.fakta.map((f) => [f.label, f.nilai, f.ket, f.sumber[0]]), "data kka-t"),
+    p(K.atensi),
+    hh("D. Perkiraan Total Potensi"),
+    tbl(["Jenis pajak", "Pokok uji", "cfm. data terbuka", "cfm. SPT", "Nilai uji", "Selisih", "Keyakinan"], bp.map((b) => b.slice(0, 7)), "data kka-t"),
+    p(nInd ? `Dari ${bp.length} uji, ${nInd} menunjukkan selisih dengan pengaruh pajak yang masih perlu diuji sekitar ${rpS(jml)}. Angka ini indikasi, bukan kekurangan pajak.` : `Belum ada uji yang menunjukkan selisih. Nilai potensi terisi setelah data internal pada langkah kelima dilengkapi.`),
+    hh("E. Indikasi Tindak Pidana"),
+    p("Belum dapat disimpulkan dari data terbuka. Bila pengujian menemukan SPT yang isinya tidak benar atau tidak lengkap, rujukannya Pasal 39 ayat (1) huruf d UU KUP, dan pihak yang turut serta atau membantu dapat dimintai pertanggungjawaban menurut Pasal 43 UU KUP. Indikasi pencucian uang dikoordinasikan dengan PPATK."),
+    h("III. USULAN"),
+    p(`KKA ini disusun dari informasi publik dan data on-chain. Simpulannya bersifat awal dan masih memerlukan pengujian Prinsip Kewajaran dan Kelaziman Usaha. ${K.kesimpulan}`),
+    p(K.usulan),
+    tbl(["No.", "Nama", "NPWP", "KPP", "Kanwil DJP", "Usulan P2", "Kode RIK"], [["1", k.badan_hukum, isiTd(di.npwp), "Data internal", "Data internal", "Diisi unit pengusul", "Diisi unit pengusul"]], "data kka-t"),
+    p(`Ketertagihan: ${K.ketertagihan}`),
+    el("div", { class: "kka-ttd" }, ...["Dibuat oleh, Analis I", "Dibuat oleh, Analis II", "Menyetujui, Atasan Langsung", "Mengetahui, Pejabat Administrator"].map((t) => el("div", {}, el("span", {}, t), el("i", {})))),
+    h("LAMPIRAN. Dokumen Pendukung"),
+    el("ol", { class: "kka-lampiran" }, k.fakta.filter((f) => f.sumber?.[1]).map((f) => el("li", {}, `${f.label}: `, el("a", { href: f.sumber[1], rel: "noopener" }, f.sumber[0])))),
+    el("p", { class: "kka-kaki" }, `Disusun dari data terbuka pada ${tglPanjang(new Date().toISOString())}. Data on-chain per ${tglPanjang(ARUS.dibuat)}. Setiap indikasi menyimpan hash bukti, nama heuristik, dan tingkat keyakinan.`));
 }
 
 // ---------------------------------------------------------------------------
@@ -415,7 +470,16 @@ async function mulai() {
   coba(() => pasangHitung(rr ? { median: rr.median } : null, KURS));
   let sudah = false;
   const gambar = () => { if (!sudah) { sudah = true; coba(gambarBunga); } };
-  ambilJson("data/konfigurasi/pengunjung.json").catch(() => null).then((k) => import("./pengunjung.js").then((m) => m.gambarPengunjung($("panel-pengunjung"), k))).catch((e) => console.error(e));
+  let pgDigambar = false;
+  const bukaPengunjung = (buka, gulir = false) => {
+    const s = $("pengunjung"); if (!s) return;
+    s.hidden = !buka;
+    if (!buka) return;
+    if (!pgDigambar) { pgDigambar = true; ambilJson("data/konfigurasi/pengunjung.json").catch(() => null).then((k) => import("./pengunjung.js").then((m) => m.gambarPengunjung($("panel-pengunjung"), k))).catch((e) => console.error(e)); }
+    if (gulir) s.scrollIntoView({ behavior: tenang ? "auto" : "smooth", block: "start" });
+  };
+  addEventListener("rasi:pengunjung", (e) => bukaPengunjung(e.detail.buka, e.detail.gulir));
+  try { if (sessionStorage.getItem("rasi-pg") === "1") bukaPengunjung(true); } catch { /* abaikan */ }
   $("alat-bunga").addEventListener("toggle", (e) => { if (e.target.open) gambar(); });
   let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { const w = document.querySelector("#l-jejak .grafik"); const k = T.kasus.find((c) => c.id === aktif); if (w && k) grafikAliran(w, olah(k).seri, { entitas: k.nama, lawan: k.nama_lawan }); }, 200); });
 }

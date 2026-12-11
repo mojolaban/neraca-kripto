@@ -1,7 +1,7 @@
 {
   "catatan": "Penghitung pengunjung situs. Kode situs GoatCounter (bagian depan alamat kode.goatcounter.com) diisi setelah akun dibuat; selama kosong, tidak ada skrip penghitung yang dimuat dan halaman Tindak lanjut hanya menampilkan data contoh. Kunci API disimpan sebagai secret GOATCOUNTER_API_KEY di GitHub, tidak pernah di berkas ini.",
   "layanan": "GoatCounter",
-  "kode": "",
+  "kode": "rasi",
   "hari": 120,
   "zona_waktu": "Asia/Jakarta",
   "abaikan_host": ["localhost", "127.0.0.1"],

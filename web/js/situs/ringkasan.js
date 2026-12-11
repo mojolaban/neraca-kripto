@@ -80,7 +80,7 @@ function gambarTahunan() {
       if (iMax[arah] === i && h > 0.5) g.append(svg("text", { class: "label-nilai", x: cx, y: tanda > 0 ? Math.min(hi, nol - h) - 8 : Math.max(hi, nol + h) + 18, "text-anchor": "middle" }, uang(nilaiT(t, arah, "tengah"))));
     }
     g.append(svg("rect", { class: "target", x: cx - pita / 2, y: atas, width: pita, height: H - atas - bawah }));
-    s.append(g, svg("text", { x: cx, y: H - 10, "text-anchor": "middle" }, t.tahun));
+    s.append(g, svg("text", { x: cx, y: H - 10, "text-anchor": "middle" }, pita < 34 ? `’${String(t.tahun).slice(2)}` : t.tahun));
     const tampil = () => {
       wadah.classList.add("redam");
       const k = wadah.getBoundingClientRect(), r = g.getBoundingClientRect();
@@ -359,11 +359,11 @@ function gambarBanding() {
   gambarTangga(R.find((r) => r.tahun === pilih.value));
   const ojk = seriPembanding().find((x) => x.id === "ojk-transaksi");
   $("tabel-banding").replaceChildren(
-    el("caption", {}, `Nilai transaksi menurut ${ojk?.sumber || "OJK"}. Estimasi on-chain memakai definisi ${keadaan.def === "A" ? "lokasi exchange" : "domisili pengguna"}; ${keadaan.mata === "idr" ? "nilai dolar dikonversi dengan kurs rata-rata tahunan" : "nilai rupiah dikonversi ke dolar dengan kurs rata-rata tahunan"}. Untuk 2026, arus on-chain dipotong sampai September agar periodenya sama dengan data OJK.`),
+    el("caption", {}, `Nilai transaksi menurut ${ojk?.sumber || "OJK"}. Estimasi on-chain memakai definisi ${keadaan.def === "A" ? "lokasi exchange" : "domisili pengguna"}; ${keadaan.mata === "idr" ? "nilai dolar dikonversi dengan kurs rata-rata tahunan" : "nilai rupiah dikonversi ke dolar dengan kurs rata-rata tahunan"}. ${(() => { const s = R.find((r) => r.v?.sampai); if (!s) return ""; const [th, bl] = s.v.sampai.split("-"); return `Untuk ${th}, arus on-chain dipotong sampai ${["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][+bl - 1]} agar periodenya sama dengan data OJK.`; })()}`),
     el("thead", {}, el("tr", {}, el("th", {}, "Tahun"), el("th", { class: "ka" }, "Nilai transaksi exchange berizin"), el("th", { class: "ka" }, "Arus on-chain teramati"), el("th", { class: "ka" }, "Lintas negara teramati"), el("th", { class: "ka" }, "Lintas negara, seluruh pasar"), el("th", { class: "ka" }, "Terhadap nilai transaksi"), el("th", {}, "Sumber"))),
     el("tbody", {}, R.map((r) => {
       const k = r.kurs;
-      return el("tr", {}, el("td", { class: "nama" }, r.tahun, r.catatan ? el("small", { class: "sub-sel" }, r.catatan) : null),
+      return el("tr", {}, el("td", { class: "nama" }, r.tahun, r.catatan ? el("small", { class: "sub-sel", title: r.v.rincian || null }, r.catatan) : null),
         el("td", { class: "ka" }, keadaan.mata === "idr" ? rupiah(r.v.nilai) : k ? dolar(r.v.nilai / k) : el("span", { class: "redup" }, "–")),
         el("td", { class: "ka" }, r.ada ? tampil(keUang(r.G, k)) : el("span", { class: "redup" }, "belum tersedia")),
         el("td", { class: "ka" }, r.ada ? tampil(keUang(r.X.tengah, k)) : "–"),
@@ -605,7 +605,7 @@ async function mulai() {
   if (!N) {
     stripKosong(false);
     $("judul-kosong").textContent = "Berkas data gagal dimuat";
-    $("teks-kosong").textContent = "Muat ulang halaman ini. Kalau masih gagal, periksa status workflow di GitHub Actions.";
+    $("teks-kosong").textContent = "Muat ulang halaman ini. Bila masih gagal, coba lagi beberapa saat kemudian.";
     $("batang-kosong").hidden = true;
     return;
   }
@@ -613,8 +613,7 @@ async function mulai() {
     stripKosong(st.berjalan);
     if (!st.berjalan) {
       $("judul-kosong").textContent = "Data on-chain belum tersedia";
-      $("teks-kosong").textContent = "Situs sudah aktif, tetapi workflow data belum menghasilkan estimasi. Situs ini tidak memasang angka contoh.";
-      $("langkah-kosong").hidden = false;
+      $("teks-kosong").textContent = "Estimasi belum terbit. Situs ini tidak memasang angka contoh.";
       $("batang-kosong").hidden = true;
     }
     $("ikon-kosong").append(ikon(st.berjalan ? "roda" : "jam", 24));

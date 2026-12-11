@@ -25,7 +25,7 @@ const PERAN = [
 const DASAR = [
   { id: "por", nama: "Daftar Proof of Reserves resmi", ket: "Alamatnya ada di halaman PoR exchange atau di situs agregator yang mengutipnya.", yakin: "tinggi", bukti: "url" },
   { id: "resmi", nama: "Pengumuman resmi layanan", ket: "Alamat ini disebut di situs, blog, atau akun media sosial resmi layanan.", yakin: "tinggi", bukti: "url" },
-  { id: "uji", nama: "Transaksi uji sendiri", ket: "Anda pernah menyetor ke atau menarik dari layanan ini dan melihat alamatnya sendiri.", yakin: "sedang", bukti: "tx" },
+  { id: "uji", nama: "Transaksi uji sendiri", ket: "Pengusul pernah menyetor ke atau menarik dari layanan ini dan melihat alamatnya sendiri.", yakin: "sedang", bukti: "tx" },
   { id: "explorer", nama: "Label explorer publik", ket: "Etherscan, Tronscan, atau explorer lain sudah melabeli alamat ini dengan nama layanannya.", yakin: "sedang", bukti: "url" },
   { id: "lain", nama: "Sumber lain", ket: "Tulis sumbernya di catatan supaya bisa diperiksa pengelola.", yakin: "rendah", bukti: "url" },
 ];
@@ -187,7 +187,7 @@ async function bangun() {
             el("a", { class: "tombol utama", id: "usul-github", target: "_blank", rel: "noopener" }, ikon("github", 18), "Kirim lewat GitHub"),
             el("button", { class: "tombol kedua", type: "button", id: "usul-salin" }, ikon("salin", 17), "Salin baris"),
             el("button", { class: "tombol kedua", type: "button", id: "usul-unduh" }, ikon("unduh", 17), "Unduh CSV")),
-          el("p", { class: "usul-catatan" }, "Tombol GitHub membuka formulir issue yang sudah terisi. Centang pernyataannya, lalu kirim (perlu akun GitHub). Dalam satu-dua menit, sistem memeriksa usulan Anda dan menyiapkan pull request. Setelah pengelola menyetujuinya, label baru ikut dipakai pada pembaruan data harian berikutnya. Tidak punya akun GitHub? Salin atau unduh barisnya, lalu kirim ke pengelola situs."))),
+          el("p", { class: "usul-catatan" }, "Tombol GitHub membuka formulir issue yang sudah terisi. Centang pernyataannya, lalu kirim (perlu akun GitHub). Dalam satu-dua menit, sistem memeriksa usulan itu dan menyiapkan pull request. Setelah pengelola menyetujuinya, label baru ikut dipakai pada pembaruan data harian berikutnya. Tidak punya akun GitHub? Salin atau unduh barisnya, lalu kirim ke pengelola situs."))),
       el("footer", { class: "usul-kaki" },
         el("button", { class: "tombol kedua", type: "button", id: "usul-kembali", hidden: true }, "Kembali"),
         el("span", { class: "isi-ruang" }),

@@ -128,6 +128,29 @@ function pasangPintu(h, laci, kakiEl) {
   });
 }
 
+const KUNCI_PG = "rasi-pg";
+/** Halaman Tindak lanjut: lima klik pada lambang di kaki halaman membuka atau menutup rekap kunjungan. */
+function pasangPintuPengunjung(kakiEl) {
+  const merek = kakiEl.querySelector(".merek");
+  if (!merek) return;
+  const terbuka = () => { try { return sessionStorage.getItem(KUNCI_PG) === "1"; } catch { return false; } };
+  const kabari = (buka) => dispatchEvent(new CustomEvent("rasi:pengunjung", { detail: { buka, gulir: buka } }));
+  let hitung = 0, tunda;
+  merek.addEventListener("click", (e) => {
+    e.preventDefault();
+    hitung++;
+    clearTimeout(tunda);
+    if (hitung >= 5) {
+      hitung = 0;
+      const buka = !terbuka();
+      try { buka ? sessionStorage.setItem(KUNCI_PG, "1") : sessionStorage.removeItem(KUNCI_PG); } catch { /* abaikan */ }
+      kabari(buka);
+      return;
+    }
+    tunda = setTimeout(() => { const n = hitung; hitung = 0; if (n === 1) location.href = merek.getAttribute("href"); }, 650);
+  });
+}
+
 function kepala(halaman) {
   const nav = el("nav", { class: "utama", "aria-label": "Halaman" },
     menu().map(([id, href, teks]) => el("a", { href, "aria-current": id === halaman ? "page" : null }, teks)));
@@ -354,6 +377,7 @@ export function pasang({ halaman }) {
   const kakiEl = kaki();
   document.body.append(kakiEl);
   if (halaman === "pajak") pasangPintu(h, laci, kakiEl);
+  if (halaman === "tindak") pasangPintuPengunjung(kakiEl);
   const keAtas = el("button", { id: "ke-atas", type: "button", "aria-label": "Kembali ke atas" }, ikon("atas", 20));
   keAtas.addEventListener("click", () => scrollTo({ top: 0, behavior: kurangiGerak ? "auto" : "smooth" }));
   document.body.append(keAtas);
