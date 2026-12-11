@@ -2666,3 +2666,5 @@ ol.peta-sumber ul li{font-size:12px;font-weight:600;padding:3px 8px;border-radiu
 .kb-riwayat small{font-size:11.5px;color:var(--tinta-3)}.kb-riwayat b{font-size:14px;color:var(--tinta)}
 .kb-riwayat .kini a{border-color:var(--masuk);background:#EAF2FC}.kb-riwayat .kini b{color:var(--masuk)}
 .kartu-banding .kb-riwayat li,.kartu-banding .kb-riwayat li:hover{border:0;padding:0;background:none;box-shadow:none;transform:none;border-radius:0}
+.lapisan li div p,.kisi-ikon li div p{margin:0 0 .65em}
+.lapisan li div p:last-child,.kisi-ikon li div p:last-child{margin-bottom:0}
