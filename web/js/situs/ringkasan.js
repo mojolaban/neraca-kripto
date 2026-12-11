@@ -400,6 +400,18 @@ function gambarBandingLain() {
   $("ket-banding-lain").textContent = `Semua nilai ditampilkan dalam ${keadaan.mata === "idr" ? "rupiah" : "dolar AS"} sesuai pilihan mata uang di atas. Konversi memakai kurs rata-rata periode yang sama, dan nilai aslinya ditampilkan di bawah angka.`;
   const kartu = [];
   for (const sr of seri) for (const v of sr.nilai) {
+    if (sr.satuan === "peringkat") {
+      // Satu kartu: peringkat terakhir, riwayatnya, dan catatan metodologi.
+      if (v !== sr.nilai.at(-1)) continue;
+      kartu.push(el("li", { class: "kb-peringkat" },
+        el("div", { class: "kb-kepala" }, el("span", { class: "kb-periode" }, v.periode), el("a", { href: v.url, rel: "noopener" }, v.sumber || sr.sumber)),
+        el("b", { class: "kb-nilai" }, `ke-${v.nilai}${v.dari ? ` dari ${v.dari} negara` : ""}`),
+        el("p", {}, sr.nama),
+        el("ol", { class: "kb-riwayat", "aria-label": "Peringkat per tahun" }, ...sr.nilai.map((x) => el("li", { class: x === v ? "kini" : null }, el("a", { href: x.url, rel: "noopener" }, el("small", {}, x.periode.slice(0, 4)), el("b", {}, `ke-${x.nilai}`))))),
+        v.catatan ? el("p", { class: "kb-banding" }, v.catatan) : null,
+        el("p", { class: "kb-banding" }, sr.catatan)));
+      continue;
+    }
     let kurs = null, est = null, ketEst = null;
     if (sr.id === "chainalysis-diterima") {
       kurs = kursRata("2023", "2024");
@@ -413,6 +425,7 @@ function gambarBandingLain() {
     else if (sr.id === "por-lokal") kurs = v.kurs || kursRata((v.periode.match(/20\d\d/) || [])[0]);
     const asli = sr.satuan === "USD" ? dolar(v.nilai) : sr.satuan === "IDR" ? rupiah(v.nilai) : null;
     const nilaiTampil = v.nilai == null ? (v.nilai_teks || "–")
+      : sr.satuan === "peringkat" ? `ke-${v.nilai}${v.dari ? ` dari ${v.dari} negara` : ""}`
       : sr.satuan === "orang" ? `${bilangan(v.nilai / 1e6)} juta ${/akun/.test(v.periode) ? "akun" : "orang"}`
       : sr.satuan === "USD" ? (keadaan.mata === "idr" ? (kurs ? rupiah(v.nilai * kurs) : asli) : asli)
       : (keadaan.mata === "idr" ? asli : kurs ? dolar(v.nilai / kurs) : asli);
@@ -422,7 +435,7 @@ function gambarBandingLain() {
       el("b", { class: "kb-nilai" }, nilaiTampil),
       dikonversi ? el("small", { class: "kb-asli" }, v.kurs ? `nilai asli ${asli}, ${v.catatan_kurs || `kurs Rp${bilangan(Math.round(kurs))} per dolar`}` : `nilai asli ${asli}, kurs rata-rata Rp${bilangan(Math.round(kurs))} per dolar`) : null,
       el("p", {}, sr.nama),
-      ketEst ? el("p", { class: "kb-banding" }, ketEst) : sr.id === "ppatk-judol" ? el("p", { class: "kb-banding" }, "Tidak bisa dibandingkan langsung dengan estimasi situs ini karena juga mencakup kripto yang dibeli di dalam negeri.") : sr.id === "ojk-konsumen" ? el("p", { class: "kb-banding" }, "Dipakai sebagai salah satu dasar asumsi residensi wallet tanpa label.") : sr.catatan ? el("p", { class: "kb-banding" }, sr.catatan) : null));
+      ketEst ? el("p", { class: "kb-banding" }, ketEst) : sr.id === "ppatk-judol" ? el("p", { class: "kb-banding" }, "Tidak bisa dibandingkan langsung dengan estimasi situs ini karena juga mencakup kripto yang dibeli di dalam negeri.") : sr.id === "ojk-konsumen" ? el("p", { class: "kb-banding" }, "Dipakai sebagai salah satu dasar asumsi residensi wallet tanpa label.") : v.catatan && sr.satuan === "peringkat" ? el("p", { class: "kb-banding" }, `${v.catatan} ${sr.catatan}`) : sr.satuan === "peringkat" ? null : sr.catatan ? el("p", { class: "kb-banding" }, sr.catatan) : null));
   }
   $("tabel-banding-lain").replaceChildren(...kartu);
 }

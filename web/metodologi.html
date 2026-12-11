@@ -18,7 +18,7 @@
       <nav class="remah muncul" aria-label="Breadcrumb"><a href="./">Ringkasan</a><span aria-hidden="true">/</span><span>Metodologi</span></nav>
       <h1 id="judul"><span class="baris"><span style="--i:0">Cara angka estimasi</span></span> <span class="baris"><span style="--i:1">disusun</span></span></h1>
       <p class="lead muncul" style="--i:1">Estimasi arus kripto ke dan dari Indonesia disusun dengan model berlapis dari data blockchain publik. Halaman ini menjelaskan asumsi yang dipakai, cara rentang estimasi dihitung, dan bagian yang paling rawan keliru.</p>
-      <div class="meta-hal muncul" style="--i:2"><span data-ikon="jam">Waktu baca sekitar 14 menit</span><span data-ikon="buku">31 rujukan</span><span data-ikon="kode">Open-source dengan lisensi MIT</span></div>
+      <div class="meta-hal muncul" style="--i:2"><span data-ikon="jam">Waktu baca sekitar 17 menit</span><span data-ikon="buku">50 rujukan</span><span data-ikon="kode">Open-source dengan lisensi MIT</span></div>
     </div>
   </section>
   <div class="wadah">
@@ -49,6 +49,8 @@
         <h2>Apa yang diukur</h2>
         <p>Pertanyaan pokok situs ini sederhana: sejak transaksi on-chain pertama yang bisa ditemukan sampai hari ini, berapa nilai kripto yang masuk ke Indonesia dari luar negeri, dan berapa yang keluar?</p>
         <p>Yang diukur adalah <strong>arus</strong>, yaitu nilai transfer pada tanggal transfer itu terjadi, bukan saldo. Hanya transfer yang tercatat di blockchain yang dapat diamati. Jual beli di order book exchange tidak pernah tercatat di blockchain, jadi tidak ikut terhitung. Padahal transaksi seperti itulah penyumbang terbesar nilai transaksi yang dilaporkan OJK. Singkatnya, angka on-chain dan nilai transaksi OJK mengukur dua hal yang berbeda.</p>
+        <p>Peraga berikut memperlihatkan bedanya. Jalankan keempat langkahnya, lalu perhatikan angka mana yang bertambah dan mana yang tetap.</p>
+        <figure class="peraga" id="peraga-arus" aria-label="Peraga perbedaan transaksi order book dan transfer on-chain"></figure>
         <div class="sorotan"><p>Blockchain tidak menyimpan informasi kewarganegaraan atau domisili siapa pun. Karena itu, setiap atribusi ke Indonesia merupakan <strong>indikasi</strong> yang disusun dari label alamat, pola perilaku, dan sejumlah asumsi yang seluruhnya dibuka untuk umum.</p></div>
       </section>
 
@@ -59,6 +61,7 @@
           <li><svg class="ilustrasi-def" viewBox="0 0 240 64" aria-hidden="true"><rect x="0" y="10" width="240" height="18" rx="5" class="ilus-keluar"/><text x="120" y="22" class="ilus-teks-terang">seluruh arus ke exchange luar negeri</text><text x="0" y="50" class="ilus-teks">Dihitung 100% sebagai lintas negara</text></svg><strong>A. Lokasi exchange.</strong> Seluruh arus antara exchange lokal berizin dan exchange yang beroperasi di luar negeri dihitung sebagai arus lintas negara. Lokasi exchange dijadikan proxy domisili, sesuai dengan salah satu pendekatan yang dibahas Cardozo dkk. (IMF WP/24/261). Kerangka yang mereka gunakan mendefinisikan arus kripto lintas negara sebagai perpindahan kepemilikan antara penduduk dan bukan penduduk.</li>
           <li><svg class="ilustrasi-def" viewBox="0 0 240 64" aria-hidden="true"><defs><pattern id="arsir-def" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" class="ilus-arsir"/></pattern></defs><rect x="0" y="10" width="150" height="18" rx="5" class="ilus-keluar"/><rect x="152" y="10" width="88" height="18" rx="5" fill="url(#arsir-def)" class="ilus-bingkai"/><text x="75" y="22" class="ilus-teks-terang">pengguna asing</text><text x="196" y="22" class="ilus-teks">pengguna ID</text><text x="0" y="50" class="ilus-teks">Porsi pengguna Indonesia dikeluarkan</text></svg><strong>B. Domisili pengguna.</strong> Dana yang dipindahkan dari exchange lokal ke exchange luar negeri masih menjadi milik penduduk Indonesia apabila penggunanya adalah orang Indonesia. Oleh karena itu, arus dengan exchange luar negeri dikalikan dengan perkiraan porsi pengguna bukan penduduk Indonesia di exchange tersebut. Logika ini serupa dengan cara Chainalysis membagi nilai transaksi ke setiap negara berdasarkan sebaran traffic web masing-masing layanan.</li>
         </ul>
+        <figure class="peraga" id="peraga-definisi" aria-label="Peraga perbandingan definisi A dan B"></figure>
         <p>Nilai definisi A selalu sama dengan atau lebih besar dari definisi B. Selisihnya menggambarkan berapa banyak dana di exchange luar negeri yang kemungkinan masih milik penduduk Indonesia. Angka ini penting bagi pengawasan kepatuhan pajak, seperti diuraikan di halaman <a href="pajak.html">Potensi pajak</a>.</p>
       </section>
 
@@ -72,6 +75,8 @@
           <li><b class="k">L4</b><div><strong>Domisili wallet pribadi berdasarkan zona waktu</strong>Wallet pribadi yang menarik dana dari exchange berizin hampir dapat dipastikan dimiliki oleh nasabah yang telah melewati proses KYC di Indonesia, meskipun tetap ada kemungkinan pemiliknya bukan penduduk. Peluang awal ini kemudian dikoreksi dengan pola jam transaksi wallet tersebut (lihat bagian inferensi zona waktu).</div></li>
           <li><b class="k">L5</b><div><strong>Stablecoin rupiah</strong>Transfer IDRT dan XIDR dinilai dengan kurs harian. Penerbit stablecoin rupiah diperlakukan secara terpisah agar kegiatan minting dan redemption tidak terhitung sebagai arus lintas negara.</div></li>
         </ol>
+        <p>Peraga pertama di bawah ini menunjukkan peran setiap lapisan dengan 100 satuan transfer contoh. Peraga kedua memakai data yang sedang terbit: jumlah kumulatif seluruh tahun, dari transfer yang teramati sampai estimasi akhir.</p>
+        <figure class="peraga" id="peraga-lapisan" aria-label="Peraga lima lapisan model"></figure>
         <figure class="peraga" id="peraga-alur-model" aria-label="Diagram aliran dari transfer teramati ke estimasi"></figure>
         <p>Untuk tahun t, chain r, dan arah d (masuk atau keluar), U adalah nilai arus dengan counterparty tanpa label, B adalah nilai arus dengan exchange luar negeri berlabel, dan R adalah rasio hasil sampel. Rumusnya adalah sebagai berikut.</p>
         <div class="rumus" tabindex="0">A(t,r,d) = B + U × [ R_asing + R_pribadi − R_pribadi,ID ]
@@ -109,16 +114,27 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
 
       <section id="nilai">
         <h2>Valuasi</h2>
+        <p>Blockchain mencatat jumlah token, bukan nilainya. Agar bisa dijumlahkan dan dibandingkan, setiap transfer dinilai dalam dolar AS pada tanggal terjadinya, lalu dikonversi ke rupiah. Aturannya sebagai berikut.</p>
         <ul class="kisi-ikon dua">
           <li><span class="lencana-ikon biru" data-ikon="grafik"></span><div>Harga harian dalam dolar AS diambil dari API harga terbuka DefiLlama sesuai tanggal transfer. Apabila harga pada tanggal tersebut tidak tersedia, pencarian dilakukan mundur paling jauh 7 hari.</div></li>
           <li><span class="lencana-ikon hijau" data-ikon="koin"></span><div>Stablecoin dolar dinilai sebesar 1 dolar, sedangkan stablecoin rupiah dinilai berdasarkan kurs.</div></li>
           <li><span class="lencana-ikon ungu" data-ikon="globe"></span><div>Kurs rupiah harian diambil dari Frankfurter, yang menerbitkan kurs acuan Bank Sentral Eropa. Kurs ini berbeda dengan kurs pajak yang ditetapkan Menteri Keuangan, sehingga penghitungan pajak tetap harus menggunakan kurs KMK.</div></li>
           <li><span class="lencana-ikon oranye" data-ikon="perisai"></span><div>Token di luar whitelist <a href="data/konfigurasi/aset.json">aset.json</a> tidak diberi nilai dan dicatat terpisah sebagai transfer tanpa data harga. Langkah ini mencegah token sampah atau token palsu menggelembungkan angka estimasi.</div></li>
         </ul>
+        <figure class="peraga" id="peraga-valuasi" aria-label="Peraga pencarian harga dan konversi nilai"></figure>
       </section>
 
       <section id="sumber">
         <h2>Sumber data dan OSINT</h2>
+        <p>Sumber data situs ini terbagi menjadi empat kelompok menurut perannya. Hanya dua kelompok pertama yang menentukan angka estimasi secara langsung. Kelompok ketiga mengisi asumsi model, sedangkan kelompok keempat dipakai untuk memeriksa apakah hasilnya masuk akal.</p>
+        <ol class="peta-sumber">
+          <li data-w="biru"><b>Data on-chain</b><p>Riwayat transfer setiap wallet exchange lokal.</p><ul><li>Etherscan</li><li>Blockscout</li><li>Routescan</li><li>TronGrid</li><li>mempool.space</li><li>blockstream.info</li></ul></li>
+          <li data-w="hijau"><b>Label dan atribusi</b><p>Siapa pemilik sebuah alamat.</p><ul><li>DefiLlama</li><li>eth-labels</li><li>Tronscan</li><li>Binance PoR</li><li>OFAC SDN</li><li>darklist</li><li>Nansen<sup>*</sup></li><li>daftar manual</li></ul></li>
+          <li data-w="ungu"><b>Asumsi model</b><p>Harga, kurs, dan sebaran pengguna.</p><ul><li>Harga DefiLlama</li><li>Kurs Frankfurter</li><li>Similarweb</li><li>Google Trends</li></ul></li>
+          <li data-w="oranye"><b>Pembanding</b><p>Angka resmi dan riset pihak lain.</p><ul><li>OJK</li><li>DJP dan Kemenkeu</li><li>Chainalysis</li><li>Proof of Reserves</li><li>PPATK</li></ul></li>
+        </ol>
+        <p class="bantu"><sup>*</sup> Label Nansen hanya dipakai sebagai petunjuk yang diuji ulang dengan heuristik on-chain dan tidak pernah diterbitkan.</p>
+        <h3>Data yang dipakai model</h3>
         <div class="gulir"><table class="data">
           <thead><tr><th>Sumber</th><th>Kegunaan</th><th>Akses</th></tr></thead>
           <tbody>
@@ -133,13 +149,41 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
             <tr><td class="nama">Binance Proof of Reserves</td><td>Alamat cadangan Binance</td><td>Tanpa key</td></tr>
             <tr><td class="nama">Daftar sanksi OFAC SDN</td><td>Alamat kripto dalam daftar sanksi Departemen Keuangan AS (Ethereum, USDT, USDC, TRON, dan Bitcoin) yang dirapikan secara otomatis oleh proyek 0xB10C</td><td>Dataset terbuka yang diperbarui otomatis</td></tr>
             <tr><td class="nama">MyEtherWallet darklist</td><td>Alamat phishing dan penipuan yang dilaporkan komunitas</td><td>Dataset terbuka</td></tr>
+            <tr><td class="nama">Tronscan</td><td>Tag nama alamat di TRON, dipakai sebagai salah satu heuristik perluasan wallet exchange lokal</td><td>Tanpa key, dengan batas laju</td></tr>
             <tr><td class="nama">Frankfurter</td><td>Kurs harian USD/IDR</td><td>Tanpa key</td></tr>
+            <tr><td class="nama">Similarweb</td><td>Sebaran kunjungan situs per negara untuk setiap exchange luar negeri, dasar porsi pengguna Indonesia pada lapisan L3</td><td>Halaman publik yang hanya memuat lima negara teratas. Disalin manual ke <a href="data/konfigurasi/entitas.json">entitas.json</a>.</td></tr>
             <tr><td class="nama">Nansen API</td><td>Petunjuk label exchange di Ethereum, Polygon, Arbitrum, Base, OP, dan TRON (pemegang token berlabel exchange dan label per alamat). Hanya dipakai sebagai kandidat yang diuji ulang dengan heuristik on-chain; labelnya tidak diterbitkan.</td><td>API key. Paket gratis memberi kredit awal lalu isi ulang harian kecil; satu panggilan pemegang token memakai 5 kredit dan label per alamat 10 kredit.</td></tr>
             <tr><td class="nama">Google Trends melalui SerpApi</td><td>Minat pencarian nama exchange lokal dan luar negeri serta topik pajak kripto di Indonesia, sebagai indikator pendukung di halaman Analisis dan Pajak</td><td>API key SerpApi, 250 pencarian gratis per bulan. Ditarik sebulan sekali.</td></tr>
             <tr><td class="nama">Regulasi dan siaran pers</td><td>Periodisasi kebijakan berdasarkan Permendag 99/2018, Perba 5/2019, PMK 68/2022, PMK 81/2024, POJK 27/2024, dan PMK 50/2025</td><td>Situs pemerintah dan media. Tautannya tercantum di <a href="data/konfigurasi/periode.json">periode.json</a>.</td></tr>
           </tbody>
         </table></div>
         <p>Riwayat lengkap dikumpulkan bertahap. Setiap pembaruan harian melanjutkan dari blok atau timestamp terakhir yang tersimpan, dengan jumlah call dijaga di bawah kuota harian penyedia. Data kerja antar-run disimpan di cache GitHub Actions dan tidak diterbitkan.</p>
+        <h3>Pembanding dan konteks</h3>
+        <p>Sumber berikut tidak masuk ke rumus estimasi. Angkanya ditampilkan berdampingan dengan hasil situs ini di halaman Ringkasan dan Potensi pajak, supaya pembaca bisa menilai skalanya sendiri.</p>
+        <div class="gulir"><table class="data">
+          <thead><tr><th>Sumber</th><th>Isi yang dipakai</th><th>Catatan</th></tr></thead>
+          <tbody>
+            <tr><td class="nama">Chainalysis, Global Crypto Adoption Index dan Geography of Crypto Report</td><td>Peringkat adopsi kripto Indonesia dan nilai kripto yang diterima on-chain. Pada indeks 2026 (Juli 2025 sampai Juni 2026), Indonesia berada di peringkat ke-14 dari 117 negara: ke-11 untuk arus ke layanan, ke-12 untuk saldo, ke-13 untuk transfer P2P domestik, dan ke-10 untuk arus lintas negara.</td><td>Laporan terbuka. Metodologinya diubah hampir setiap tahun (jumlah negara turun dari 151 menjadi 117 pada 2026), jadi peringkat antartahun tidak bisa dibandingkan begitu saja.</td></tr>
+            <tr><td class="nama">OJK</td><td>Nilai transaksi dan jumlah akun konsumen bulanan dari konferensi pers RDK, serta daftar pedagang, bursa, lembaga kliring, dan kustodian berizin</td><td>Tidak ada API. Diperiksa setiap Senin dan disalin ke <a href="data/konfigurasi/pembanding.json">pembanding.json</a> dan <a href="data/konfigurasi/entitas.json">entitas.json</a>.</td></tr>
+            <tr><td class="nama">DJP dan Kemenkeu</td><td>Realisasi pajak atas transaksi aset kripto per tahun dan kumulatif, dirinci menurut PPh Pasal 22 dan PPN dalam negeri</td><td>Siaran pers DJP dan konferensi pers APBN KiTa. Disalin ke <a href="data/konfigurasi/pajak.json">pajak.json</a>.</td></tr>
+            <tr><td class="nama">Proof of Reserves exchange lokal</td><td>Cadangan Indodax yang ditampilkan CoinMarketCap dan cadangan Tokocrypto yang diumumkan, untuk dibandingkan dengan saldo wallet berlabel yang terlihat on-chain</td><td>Dilaporkan sendiri oleh exchange dan nilainya ikut harga pasar. CoinMarketCap hanya menampilkan wallet bersaldo di atas US$500.000, dengan alamat yang dipotong.</td></tr>
+            <tr><td class="nama">PPATK</td><td>Nilai dana judi daring yang dialihkan ke aset kripto dan tipologi pencucian uang</td><td>Siaran pers dan laporan tahunan</td></tr>
+            <tr><td class="nama">TRM Labs dan Elliptic</td><td>Tipologi pengaburan jejak dan angka kejahatan kripto untuk materi peraga</td><td>Taksiran metodologi masing-masing perusahaan, dikutip apa adanya</td></tr>
+          </tbody>
+        </table></div>
+        <h3>Sumber yang sedang dikaji</h3>
+        <p>Sumber berikut belum dipakai, tetapi berpotensi menutup celah terbesar estimasi: chain yang belum tercakup, wallet exchange lokal yang belum berlabel, dan data entitas.</p>
+        <div class="gulir"><table class="data">
+          <thead><tr><th>Sumber</th><th>Celah yang bisa ditutup</th><th>Kendala</th></tr></thead>
+          <tbody>
+            <tr><td class="nama">Google BigQuery, dataset blockchain publik</td><td>Tabel transaksi dan log untuk TRON, Polygon, Arbitrum, Optimism, dan Avalanche yang dikelola Google, serta dataset komunitas untuk Bitcoin, Dogecoin, dan Solana. Riwayat ribuan wallet bisa ditarik dengan satu kueri SQL, bukan ribuan panggilan API.</td><td>Perlu akun Google Cloud dan kunci layanan di secret GitHub. Kueri di atas kuota gratis bulanan dikenai biaya. Lokasi dataset lama <code>goog-blockchain</code> berhenti diperbarui setelah 31 Oktober 2026, jadi yang dipakai harus <code>bigquery-public-data</code>.</td></tr>
+            <tr><td class="nama">Dune</td><td>Kueri SQL atas data yang sudah didekode untuk banyak chain, termasuk BNB Chain dan Solana yang belum tercakup, serta dasbor komunitas tentang exchange</td><td>Paket gratis dibatasi kredit. Label komunitas harus diuji ulang sebelum dipakai.</td></tr>
+            <tr><td class="nama">Explorer chain lain</td><td>XRP Ledger, Dogecoin, dan Solana. Sekitar 11% cadangan Indodax yang ditampilkan CoinMarketCap berada di ketiga chain ini.</td><td>Setiap chain punya format API sendiri, dan sebagian penyedia mewajibkan paket berbayar untuk riwayat lengkap.</td></tr>
+            <tr><td class="nama">Arkham Intelligence</td><td>Label entitas, termasuk exchange lokal dan kustodian</td><td>Diperlakukan seperti Nansen: hanya petunjuk yang diuji ulang, labelnya tidak diterbitkan.</td></tr>
+            <tr><td class="nama">AHU Online</td><td>Profil badan hukum, pengurus, dan pemegang saham exchange, kustodian, serta afiliasinya, untuk melengkapi <a href="data/konfigurasi/entitas.json">entitas.json</a></td><td>Pencarian nama gratis, tetapi salinan profil lengkap dikenai PNBP.</td></tr>
+            <tr><td class="nama">Laporan CARF (PMK 108/2025)</td><td>Data transaksi dan pengguna yang dilaporkan penyedia jasa aset kripto kepada DJP, untuk tahun 2026 dan seterusnya</td><td>Data wajib pajak yang rahasia. Hanya untuk penggunaan internal DJP dan tidak akan pernah dimuat di situs publik ini.</td></tr>
+          </tbody>
+        </table></div>
       </section>
 
       <section id="analisis">
@@ -153,6 +197,8 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
           <li><span class="lencana-ikon biru" data-ikon="koin"></span><div><strong>Komposisi aset</strong> mengelompokkan nilai transfer menjadi stablecoin USD, stablecoin rupiah, BTC, ETH, dan token lainnya.</div></li>
           <li><span class="lencana-ikon merah" data-ikon="peringatan"></span><div><strong>Paparan risiko</strong> mencatat transfer dengan alamat dalam daftar sanksi OFAC atau darklist phishing sebagai kategori tersendiri, lengkap dengan bulan pertama dan terakhir ditemukannya kecocokan.</div></li>
         </ul>
+        <p>Konsentrasi paling mudah dipahami dengan mencoba sendiri. Pilih salah satu pola di bawah ini dan perhatikan bagaimana satu counterparty yang dominan menaikkan HHI jauh lebih cepat daripada beberapa counterparty sedang.</p>
+        <figure class="peraga" id="peraga-hhi" aria-label="Peraga penghitungan HHI"></figure>
         <div class="sorotan waspada"><p>Perbandingan antarperiode hanya menggambarkan. Perubahan arus setelah sebuah aturan berlaku bisa saja dipicu harga pasar, perubahan cakupan data, atau peristiwa global. Untuk membuktikan sebab-akibat diperlukan desain penelitian tersendiri, misalnya difference-in-differences dengan kelompok pembanding.</p></div>
       </section>
 
@@ -185,6 +231,7 @@ Pajak_t    = Nilai_t × porsi_jual × tarif PPh_t  (+ PPN atas pembelian pada re
       <section id="rentang">
         <h2>Rentang dan keyakinan</h2>
         <p>Setiap tahun memiliki tiga skenario. Skenario rendah menghasilkan arus lintas negara yang paling kecil. Pada skenario ini, peluang domisili Indonesia dan porsi pengguna Indonesia di exchange luar negeri diatur pada nilai tertinggi, kemudian rasio sampel dikurangi 1,645 standard error. Skenario tinggi berlaku sebaliknya. Rentang ini sudah memperhitungkan galat sampling dan ketidakpastian asumsi, tetapi belum memperhitungkan kemungkinan label yang keliru.</p>
+        <figure class="peraga" id="peraga-rentang" aria-label="Peraga sumber rentang skenario"></figure>
         <p>Setiap kesimpulan tahunan menyimpan evidence hash (SHA-256 atas seluruh input yang digunakan), daftar heuristik, dan salah satu dari tiga tingkat keyakinan berikut.</p>
         <ul class="tingkat-yakin">
           <li class="tinggi"><span class="meter-yakin" aria-hidden="true"><i></i><i></i><i></i></span><strong>Tinggi</strong><p>Seluruh rasio berasal dari sampel lengkap dengan sedikitnya 60 counterparty.</p></li>
@@ -259,6 +306,8 @@ Pajak_t    = Nilai_t × porsi_jual × tarif PPh_t  (+ PPN atas pembelian pada re
             <li>Otoritas Jasa Keuangan (2026). Siaran pers nilai transaksi aset kripto 2024 dan 2025 pada pembukaan Bulan Literasi Kripto 2026. <a href="https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Documents/Pages/Pembukaan-Bulan-Literasi-Kripto-%28BLK%29-2026/SP%2067-%20OJK%20Minta%20Masyarakat%20Pahami%20Fundamental%20Data%20Sebelum%20Investasi%20Kripto%2c%20Pembukaan%20Bulan%20Literasi%20Kripto%20%28BLK%29%202026.pdf">ojk.go.id</a></li>
             <li>Otoritas Jasa Keuangan dan Bappebti. Siaran pers nilai transaksi dan jumlah konsumen aset kripto, 2020–2026, sebagaimana dikutip media; tautan per angka tersimpan di <a href="data/konfigurasi/pembanding.json">pembanding.json</a>.</li>
             <li>Chainalysis. <em>The Geography of Cryptocurrency Report</em>, edisi 2024 dan 2025, bagian metodologi.</li>
+            <li>Chainalysis (2026). <em>2026 Global Crypto Adoption Index: World's Crypto Economy Held Firm Through the Bear Market</em>, 23 September 2026. Metodologi baru dengan empat subindeks dan 117 negara. <a href="https://www.chainalysis.com/blog/2026-global-crypto-adoption-index/">chainalysis.com</a></li>
+            <li>Google Cloud. <em>Blockchain Analytics: Supported datasets</em> dan <em>Dataset schemas</em>. <a href="https://docs.cloud.google.com/blockchain-analytics/docs/supported-datasets">docs.cloud.google.com</a></li>
             <li>Crypto.com (2026). <em>Global Cryptocurrency Ownership Reaches 741 Million in 2025</em>. <a href="https://crypto.com/company-news/global-cryptocurrency-ownership-reaches-741-million-in-2025">crypto.com</a></li>
             <li>Direktorat Jenderal Pajak (2026). Penerimaan pajak ekonomi digital hingga 31 Oktober 2026: pajak kripto kumulatif Rp2,23 triliun (PPh Pasal 22 Rp1,34 triliun, PPN dalam negeri Rp881,82 miliar), Rp341,61 miliar pada Januari–Oktober 2026. Diberitakan <a href="https://journalarta.com/news/2026/11/21/pajak-ekonomi-digital-rp60-1-triliun-oktober-2026/">Journal Arta</a> dan <a href="https://investortrust.id/market/123931/penerimaan-pajak-kripto-10-bulan-ini-hanya-rp-341-6-miliar-industri-usulkan-tarif-turun">Investortrust</a>.</li>
             <li>Indodax dan Tokocrypto (2026). Pengumuman Proof of Reserves: Indodax sekitar US$1 miliar (6 Januari 2026, data CoinMarketCap) dan Tokocrypto US$345,4 juta (1 Januari 2026). Dipakai sebagai pembanding saldo wallet berlabel, bukan dasar estimasi. <a href="https://investasi.kontan.co.id/news/proof-of-reserves-por-indodax-tembus-rp-18-triliun-sinyal-bull-market">Kontan</a>, <a href="https://www.investortrust.id/market/91037/tokocrypto-perkuat-kepercayaan-pengguna-lewat-proof-of-reserves-por-aset-terverifikasi-tembus-rp-5-81-triliun">Investortrust</a>.</li>

@@ -192,6 +192,56 @@
       }
     },
     {
+      "id": "chainalysis-peringkat",
+      "nama": "Peringkat Indonesia dalam Global Crypto Adoption Index Chainalysis",
+      "satuan": "peringkat",
+      "sumber": "Chainalysis",
+      "catatan": "Metodologi indeks diubah hampir setiap tahun. Edisi 2025 menambah subindeks aktivitas institusional; edisi 2026 memakai empat subindeks baru (arus ke layanan, saldo, P2P domestik, dan lintas negara) dan hanya mencakup 117 negara. Peringkat antartahun karena itu tidak sebanding langsung.",
+      "nilai": [
+        {
+          "periode": "2022",
+          "nilai": 20,
+          "url": "https://www.indotelko.com/read/1694841268/tingkap-adopsi-kripto-di-indonesia-terus-tumbuh",
+          "sumber": "Chainalysis via Indotelko"
+        },
+        {
+          "periode": "2023",
+          "nilai": 7,
+          "dari": 154,
+          "url": "https://pintu.co.id/academy/post/tingkat-adopsi-crypto-global",
+          "sumber": "Chainalysis via Pintu Academy"
+        },
+        {
+          "periode": "2024",
+          "nilai": 3,
+          "dari": 151,
+          "url": "https://crypto.news/indonesia-enters-top-3-countries-by-crypto-adoption-replacing-vietnam-chainalysis/",
+          "sumber": "Chainalysis via crypto.news"
+        },
+        {
+          "periode": "2025",
+          "nilai": 7,
+          "dari": 151,
+          "url": "https://www.metrotvnews.com/read/Ky6C1wGY-peringkat-adopsi-kripto-indonesia-melorot-ke-posisi-7-dunia-digeser-amerika-dan-vietnam",
+          "sumber": "Chainalysis via Metro TV"
+        },
+        {
+          "periode": "2026 (Jul 2025–Jun 2026)",
+          "nilai": 14,
+          "dari": 117,
+          "subindeks": {
+            "arus_layanan": 11,
+            "saldo": 12,
+            "p2p": 13,
+            "lintas_negara": 10
+          },
+          "catatan": "Subindeks: arus ke layanan ke-11, saldo ke-12, P2P domestik ke-13, arus lintas negara ke-10. Arus lintas negara adalah subindeks terbaik Indonesia.",
+          "url": "https://www.chainalysis.com/blog/2026-global-crypto-adoption-index/",
+          "url_lain": "https://katadata.co.id/digital/fintech/6abb782145108/pengguna-kripto-indonesia-tembus-23-juta-tapi-mengapa-ranking-global-merosot"
+        }
+      ]
+    },
+    {
       "id": "ppatk-judol",
       "nama": "Dana judi daring yang dialihkan ke aset kripto",
       "satuan": "IDR",
@@ -251,6 +301,13 @@
           "sumber": "Indodax via Kontan",
           "kurs": 18000,
           "catatan_kurs": "setara Rp18 triliun menurut pengumuman"
+        },
+        {
+          "periode": "Indodax, 8 Des 2026",
+          "nilai": 506928452.0,
+          "url": "https://coinmarketcap.com/exchanges/indodax/",
+          "sumber": "CoinMarketCap",
+          "catatan": "Jumlah wallet bersaldo di atas US$500.000 yang ditampilkan halaman Proof of Reserves CoinMarketCap saat diakses 8 Desember 2026., sekitar separuh nilai yang diumumkan pada Januari 2026."
         },
         {
           "periode": "Tokocrypto, 1 Jan 2026",
