@@ -410,10 +410,10 @@
           ]
         },
         {
-          "label": "Pajak kripto nasional 2025",
+          "label": "Pajak kripto nasional Januari–November 2025",
           "nilai": "Rp719,61 miliar",
           "angka": 719610000000,
-          "ket": "Seluruh pedagang, PPh Pasal 22 dan PPN.",
+          "ket": "Seluruh pedagang, PPh Pasal 22 dan PPN, menurut OJK. Setahun penuh Rp796,74 miliar menurut DJP.",
           "sumber": [
             "Bisnis Indonesia, 21 Januari 2026",
             "https://market.bisnis.com/read/20260121/94/1945994/nilai-transaksi-kripto-2025-susut-jadi-rp482-triliun-setoran-pajak-melonjak"
@@ -472,7 +472,7 @@
           "judul": "Ekualisasi PPh Pasal 22 dengan volume yang diumumkan",
           "hitung": "pph22",
           "uji": "Apakah PPh Pasal 22 yang dipungut dan disetor sebanding dengan nilai transaksi yang diumumkan perusahaan.",
-          "temuan": "Nilai transaksi 2025 sebesar Rp201,2 triliun menghasilkan kisaran PPh Pasal 22 antara {{pph22_bawah}} (seluruhnya pada tarif 0,1%) dan {{pph22_atas}} (seluruhnya pada tarif 0,21%). Bila volume tersebar rata sepanjang tahun, angkanya sekitar {{pph22_tengah}}. Sebagai pembanding, pajak kripto seluruh pedagang pada 2025 adalah Rp719,61 miliar.",
+          "temuan": "Nilai transaksi 2025 sebesar Rp201,2 triliun menghasilkan kisaran PPh Pasal 22 antara {{pph22_bawah}} (seluruhnya pada tarif 0,1%) dan {{pph22_atas}} (seluruhnya pada tarif 0,21%). Bila volume tersebar rata sepanjang tahun, angkanya sekitar {{pph22_tengah}}. Sebagai pembanding, pajak kripto seluruh pedagang sepanjang 2025 adalah Rp796,74 miliar menurut DJP.",
           "butuh": "SPT Masa PPh Unifikasi dan bukti setor Januari sampai Desember 2025; rincian volume bulanan; definisi volume yang diumumkan (satu sisi atau dua sisi, termasuk derivatif atau tidak).",
           "dasar": [
             "PMK 68/PMK.03/2022",
@@ -1166,12 +1166,12 @@
     "judul": "Gambaran nasional",
     "volume_2025": 482230000000000.0,
     "volume_lama": 276450000000000.0,
-    "realisasi_2025": 719610000000.0,
+    "realisasi_2025": 796740000000.0,
     "butir": [
       [
         "Nilai transaksi 2025",
         "Rp482,23 triliun",
-        "Rp276,45 triliun di antaranya terjadi pada Januari sampai Juli.",
+        "Rp276,45 triliun di antaranya terjadi pada Januari sampai Juli menurut OJK (September 2025). Jumlah angka bulanan yang terbit kemudian sedikit lebih besar, Rp279,25 triliun.",
         [
           "Bisnis Indonesia, 21 Januari 2026",
           "https://market.bisnis.com/read/20260121/94/1945994/nilai-transaksi-kripto-2025-susut-jadi-rp482-triliun-setoran-pajak-melonjak"
@@ -1179,11 +1179,11 @@
       ],
       [
         "Pajak kripto 2025",
-        "Rp719,61 miliar",
-        "PPh Pasal 22 dan PPN dari seluruh pemungut.",
+        "Rp796,74 miliar",
+        "Setahun penuh menurut DJP. Angka Rp719,61 miliar yang sering dikutip hanya sampai November.",
         [
-          "Bisnis Indonesia, 21 Januari 2026",
-          "https://market.bisnis.com/read/20260121/94/1945994/nilai-transaksi-kripto-2025-susut-jadi-rp482-triliun-setoran-pajak-melonjak"
+          "Investortrust, mengutip DJP",
+          "https://investortrust.id/market/123931/penerimaan-pajak-kripto-10-bulan-ini-hanya-rp-341-6-miliar-industri-usulkan-tarif-turun"
         ]
       ],
       [

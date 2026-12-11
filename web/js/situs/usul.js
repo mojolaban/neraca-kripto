@@ -27,7 +27,7 @@ const DASAR = [
   { id: "resmi", nama: "Pengumuman resmi layanan", ket: "Alamat ini disebut di situs, blog, atau akun media sosial resmi layanan.", yakin: "tinggi", bukti: "url" },
   { id: "uji", nama: "Transaksi uji sendiri", ket: "Anda pernah menyetor ke atau menarik dari layanan ini dan melihat alamatnya sendiri.", yakin: "sedang", bukti: "tx" },
   { id: "explorer", nama: "Label explorer publik", ket: "Etherscan, Tronscan, atau explorer lain sudah melabeli alamat ini dengan nama layanannya.", yakin: "sedang", bukti: "url" },
-  { id: "lain", nama: "Sumber lain", ket: "Tulis sumbernya di catatan supaya bisa kami periksa.", yakin: "rendah", bukti: "url" },
+  { id: "lain", nama: "Sumber lain", ket: "Tulis sumbernya di catatan supaya bisa diperiksa pengelola.", yakin: "rendah", bukti: "url" },
 ];
 const NAMA_YAKIN = { tinggi: "Keyakinan tinggi", sedang: "Keyakinan sedang", rendah: "Keyakinan rendah" };
 

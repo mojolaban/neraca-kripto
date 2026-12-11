@@ -800,7 +800,7 @@ async function gambarTren(periode) {
       kartuUji("Setelah pengaruh harga bitcoin disisihkan", kataKuat(U.rhoParsial, U.ciParsial), teks(U.rhoParsial, U.ciParsial), U.ciParsial?.[0] > 0 ? "masih searah" : "belum tentu searah"),
       kartuUji("Mana yang lebih dulu", !lagT ? "–" : lagT.lag === 0 ? "Bersamaan" : lagT.lag > 0 ? `Minat, ${lagT.lag} bulan` : `Transaksi, ${-lagT.lag} bulan`, lagT ? `ρ ${fmtR(lagT.r)} pada jeda ${lagT.lag}` : null, !lagT ? "" : lagT.lag === 0 ? "naik-turun pada bulan yang sama" : "lebih dulu bergerak"),
       O?.onchain.rho != null
-        ? kartuUji("Dicek dengan angka OJK", kataKuat(O.onchain.rho, O.onchain.ci), teks(O.onchain.rho, O.onchain.ci), `data kami searah dengan OJK pada ${sOjk.sama} dari ${sOjk.n} bulan`)
+        ? kartuUji("Dicek dengan angka OJK", kataKuat(O.onchain.rho, O.onchain.ci), teks(O.onchain.rho, O.onchain.ci), `data situs ini searah dengan OJK pada ${sOjk.sama} dari ${sOjk.n} bulan`)
         : kartuUji("Dicek dengan angka OJK tahunan", rTahun == null ? "–" : kataKuat(rTahun, null), rTahun == null ? null : `ρ ${fmtR(rTahun)}`, `${titik.length} tahun`));
     const ambang = 1.645 / Math.sqrt(Math.max(4, U.n));
     $("ket-lag").textContent = !lagT ? "" : `${lagT.lag === 0 ? "Batang tertinggi ada di angka 0: minat dan transfer naik-turun pada bulan yang sama, tidak ada yang mendahului." : lagT.lag > 0 ? `Batang tertinggi ada di +${lagT.lag}: minat pencarian cenderung naik ${lagT.lag} bulan sebelum transfer ikut naik.` : `Batang tertinggi ada di ${lagT.lag}: transfer cenderung naik ${-lagT.lag} bulan sebelum minat pencarian ikut naik.`} Batang yang tidak keluar dari pita abu-abu bisa jadi hanya kebetulan${Math.abs(lagT.r) > ambang ? "" : ", termasuk batang tertinggi ini"}.`;
@@ -808,7 +808,7 @@ async function gambarTren(periode) {
       `Pada bulan-bulan ketika orang makin sering mencari exchange lokal di Google, kripto yang keluar-masuk exchange lokal biasanya juga naik. Keduanya bergerak searah pada ${sa.sama} dari ${sa.n} bulan.`,
       U.ciParsial?.[0] > 0 ? "Sebagian kecocokan itu karena keduanya sama-sama terdorong harga bitcoin, tetapi setelah pengaruh harga disisihkan, keduanya masih searah." : "Sebagian besar kecocokan itu ternyata karena keduanya sama-sama terdorong harga bitcoin.",
       !lagT ? null : lagT.lag === 0 ? "Tidak ada yang mendahului: keduanya naik dan turun pada bulan yang sama." : lagT.lag > 0 ? `Minat pencarian cenderung bergerak ${lagT.lag} bulan lebih dulu.` : `Transfer cenderung bergerak ${-lagT.lag} bulan lebih dulu.`,
-      sOjk?.n ? `Angka resmi OJK juga searah dengan data kami pada ${sOjk.sama} dari ${sOjk.n} bulan.` : null,
+      sOjk?.n ? `Angka resmi OJK juga searah dengan data situs ini pada ${sOjk.sama} dari ${sOjk.n} bulan.` : null,
     ].filter(Boolean);
     $("baca-mudah").replaceChildren(el("b", {}, "Singkatnya"), el("ul", {}, ...kalimat.map((x) => el("li", {}, x))),
       el("p", {}, el("strong", {}, "Artinya: "), "grafik minat pencarian cukup baik untuk melihat arah, apakah kegiatan kripto sedang naik atau turun, tetapi tidak untuk menebak berapa rupiah nilainya."));
