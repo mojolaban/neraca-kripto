@@ -415,6 +415,7 @@ async function mulai() {
   coba(() => pasangHitung(rr ? { median: rr.median } : null, KURS));
   let sudah = false;
   const gambar = () => { if (!sudah) { sudah = true; coba(gambarBunga); } };
+  ambilJson("data/konfigurasi/pengunjung.json").catch(() => null).then((k) => import("./pengunjung.js").then((m) => m.gambarPengunjung($("panel-pengunjung"), k))).catch((e) => console.error(e));
   $("alat-bunga").addEventListener("toggle", (e) => { if (e.target.open) gambar(); });
   let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { const w = document.querySelector("#l-jejak .grafik"); const k = T.kasus.find((c) => c.id === aktif); if (w && k) grafikAliran(w, olah(k).seri, { entitas: k.nama, lawan: k.nama_lawan }); }, 200); });
 }

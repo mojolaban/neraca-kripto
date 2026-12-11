@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: ["web/**", ".github/workflows/pages.yml"]
   workflow_run:
-    workflows: ["Perbarui data", "Perbarui tren pencarian", "Perbarui data pinjaman"]
+    workflows: ["Perbarui data", "Perbarui tren pencarian", "Perbarui data pinjaman", "Perbarui rekap pengunjung"]
     types: [completed]
   workflow_dispatch:
 

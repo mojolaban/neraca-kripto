@@ -1,0 +1,15 @@
+{
+  "catatan": "Jawaban API GoatCounter v0 sintetis untuk tes tanpa jaringan. Bukan data pengunjung sungguhan.",
+  "/stats/total": { "total": 21, "total_events": 0, "total_utc": 21, "stats": [
+    { "day": "2026-12-08", "daily": 5, "hourly": [0,0,0,0,0,0,0,0,1,2,1,0,0,0,0,0,0,0,0,1,0,0,0,0] },
+    { "day": "2026-12-10", "daily": 16, "hourly": [0,0,0,0,0,0,0,0,0,4,4,4,0,0,0,0,0,0,0,4,0,0,0,0] }
+  ] },
+  "/stats/hits": { "more": false, "total": 21, "hits": [
+    { "path": "/", "path_id": 1, "title": "Rasi", "count": 15, "event": false, "stats": [ { "day": "2026-12-08", "daily": 3 }, { "day": "2026-12-10", "daily": 12 } ] },
+    { "path": "/metodologi.html", "path_id": 2, "title": "Metodologi · Rasi", "count": 6, "event": false, "stats": [ { "day": "2026-12-08", "daily": 2 }, { "day": "2026-12-10", "daily": 4 } ] },
+    { "path": "unduh-csv", "path_id": 3, "title": "", "count": 2, "event": true, "stats": [] }
+  ] },
+  "/stats/toprefs": { "more": false, "stats": [ { "id": 1, "name": "google.com", "count": 9 }, { "id": 2, "name": "", "count": 12 } ] },
+  "/stats/locations": { "more": false, "stats": [ { "id": "ID", "name": "Indonesia", "count": 18 }, { "id": "AU", "name": "Australia", "count": 3 } ] },
+  "/stats/sizes": { "more": false, "stats": [ { "id": "phone", "name": "Phones", "count": 8 }, { "id": "desktop", "name": "Computer monitors", "count": 13 } ] }
+}

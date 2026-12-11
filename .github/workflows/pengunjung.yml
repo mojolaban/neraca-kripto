@@ -1,0 +1,47 @@
+name: Perbarui rekap pengunjung
+
+# Rekap pengunjung dari GoatCounter untuk halaman Tindak lanjut. Tanpa cookie dan tanpa alamat IP;
+# yang terbit hanya agregat. Dilewati selama kode situs atau secret GOATCOUNTER_API_KEY belum ada.
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pengunjung
+  cancel-in-progress: false
+
+jobs:
+  pengunjung:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tarik rekap GoatCounter
+        env:
+          GOATCOUNTER_API_KEY: ${{ secrets.GOATCOUNTER_API_KEY }}
+        run: node scripts/pengunjung.mjs
+      - name: Terbitkan
+        run: |
+          git config user.name "neraca-kripto-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f web/data/pengunjung.json ] || { echo "Belum ada rekap."; exit 0; }
+          git add web/data/pengunjung.json
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan rekap."
+          else
+            git commit -m "Perbarui rekap pengunjung $(date -u +%Y-%m-%d)"
+            ok=
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin main && git push; then ok=1; break; fi
+              git rebase --abort 2>/dev/null || true
+              sleep 10
+            done
+            [ -n "$ok" ] || { echo "::error::Rekap gagal didorong setelah 3 percobaan."; exit 1; }
+          fi

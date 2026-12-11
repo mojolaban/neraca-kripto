@@ -332,7 +332,20 @@ export async function statusData(cadanganIso) {
 
 // ---------------------------------------------------------------------------
 
+/**
+ * Penghitung pengunjung GoatCounter: tanpa cookie dan tanpa alamat IP. Hanya dimuat bila kode situs sudah diisi
+ * di konfigurasi/pengunjung.json, dan tidak dimuat di localhost maupun di browser pengelola (menu Tindak lanjut terbuka).
+ */
+function pasangPenghitung() {
+  if (tlTerbuka() || location.protocol === "file:") return;
+  fetch("data/konfigurasi/pengunjung.json").then((r) => (r.ok ? r.json() : null)).then((k) => {
+    if (!k?.kode || !/^[a-z0-9-]+$/.test(k.kode) || (k.abaikan_host || []).includes(location.hostname)) return;
+    document.head.append(el("script", { async: true, "data-goatcounter": `https://${k.kode}.goatcounter.com/count`, src: "https://gc.zgo.at/count.js" }));
+  }).catch(() => {});
+}
+
 export function pasang({ halaman }) {
+  pasangPenghitung();
   requestAnimationFrame(() => pasangMuncul());
   document.querySelectorAll(".pahlawan").forEach(latarBintang);
   import("./singkatan.js").then((m) => { m.pasangSingkatan(); setTimeout(() => m.pasangSingkatan(), 2500); setTimeout(() => m.pasangSingkatan(), 7000); }).catch(() => {});
