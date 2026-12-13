@@ -1,6 +1,6 @@
 exchange_lokal,counterparty,jenis,yurisdiksi,masuk_usd,keluar_usd,transfer
-"Indodax","Wallet belum berlabel","tak","?",12934453858.24,10111187464.24,7724845.00
-"Indodax","Binance","asing","GLOBAL",1074532047.87,33453790.74,681.00
+"Indodax","Wallet belum berlabel","tak","?",12971323517.96,10717291604.53,7959290.00
+"Indodax","Binance","asing","GLOBAL",1074536446.87,33453790.74,683.00
 "Indodax","Jembatan antarjaringan","protokol","—",0.00,1352040.55,5.00
 "Tokocrypto","Wallet belum berlabel","tak","?",10865894.50,12596996.73,670.00
 "Tokocrypto","Bitfinex","asing","VG",33101.11,0.00,3.00
@@ -9,17 +9,17 @@ exchange_lokal,counterparty,jenis,yurisdiksi,masuk_usd,keluar_usd,transfer
 "Tokocrypto","HTX (Huobi)","asing","SC",28000.00,0.00,2.00
 "Tokocrypto","OKX","asing","SC",92221.70,0.00,5.00
 "Tokocrypto","Zipmex (grup)","asing","TH",139997.00,0.00,2.00
-"Reku (Rekeningku)","Wallet belum berlabel","tak","?",35408235.11,284622036.41,26784.00
-"Reku (Rekeningku)","Binance","asing","GLOBAL",241992276.47,0.00,845.00
+"Reku (Rekeningku)","Wallet belum berlabel","tak","?",42026558.12,317844757.92,28089.00
+"Reku (Rekeningku)","Binance","asing","GLOBAL",268211152.90,0.00,953.00
 "Indodax","Reku (Rekeningku)","id","ID",0.00,5945669.48,24.00
-"Pluang","Wallet belum berlabel","tak","?",119780.30,70160.70,132248.00
-"Indodax","Bitget","asing","SC",0.00,1781541.76,57.00
+"Pluang","Wallet belum berlabel","tak","?",119780.30,70545.50,135245.00
+"Indodax","Bitget","asing","SC",0.00,1977837.44,58.00
 "Indodax","OKX","asing","SC",10.00,2.00,2.00
 "Indodax","HTX (Huobi)","asing","SC",14897.83,0.00,2.00
 "Indodax","Alamat dalam daftar sanksi OFAC","risiko","—",0.00,190.03,1.00
 "Indodax","KuCoin","asing","SC",261.32,0.00,2.00
 "Indodax","Alamat phishing atau scam yang dilaporkan","risiko","—",0.00,2099548.93,8.00
-"Triv","Wallet belum berlabel","tak","?",18445906.01,18281059.27,40098.00
+"Triv","Wallet belum berlabel","tak","?",19141647.26,18989108.72,43471.00
 "Indodax","Triv","id","ID",0.00,83732.46,5.00
 "Triv","Binance","asing","GLOBAL",19336.46,0.00,6.00
 "Reku (Rekeningku)","Gate","asing","GLOBAL",1152384.99,0.00,4.00
