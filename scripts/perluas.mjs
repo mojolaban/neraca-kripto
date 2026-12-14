@@ -229,11 +229,26 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   // ---- 2c. Mesin multi-bukti: nilai ulang semua fitur deposit yang tersimpan (tanpa panggilan API).
   // Profil tiap exchange (jumlah gas khas, kolektor, irama dan jam sapuan) dipelajari dari deposit
   // address yang lolos dengan bukti gas; kandidat lain dinilai terhadap profil itu.
+  const labelPoros = [];
   laporan.multi_bukti = deteksi ? { dinilai: 0, per_keyakinan: {}, naik: 0, baru: 0, turun: 0, evaluasi: {} } : "tanpa konfigurasi";
   if (deteksi && Object.keys(fiturDep).length) {
-    const { hasil, evaluasi } = nilaiSemua(fiturDep, acuanDep, deteksi);
+    const { hasil, evaluasi, poros } = nilaiSemua(fiturDep, acuanDep, deteksi);
     const M = laporan.multi_bukti;
     M.evaluasi = evaluasi;
+    // Poros: pengisi gas dan kolektor tanpa label yang melayani banyak deposit address satu exchange.
+    // Diterbitkan sebagai label wallet internal exchange; jalan berikutnya menarik riwayatnya sehingga
+    // deposit address lain yang dilayaninya ikut menjadi kandidat (perluasan bertahap).
+    const maksPoros = deteksi.poros?.label_per_jalan ?? 40;
+    const sudahBerlabel = new Set(semuaLabel.map((l) => `${l.rantai}:${l.alamat}`));
+    const porosBaru = (poros || []).filter((l) => !sudahBerlabel.has(`${l.rantai}:${l.alamat}`)).sort((x, y) => y.n - x.n).slice(0, maksPoros);
+    for (const l of porosBaru) labelPoros.push({
+      rantai: l.rantai, alamat: l.alamat, entitas: l.entitas,
+      nama: `${l.entitas} (${l.peran === "pengisi" ? "pengisi gas" : "kolektor"})`,
+      sumber: l.peran === "pengisi" ? "heuristik:poros-pengisi-gas" : "heuristik:poros-kolektor",
+      keyakinan: l.keyakinan, heuristik: `poros: ${l.peran === "pengisi" ? "mengisi gas" : "menampung sapuan"} ${l.n} deposit address satu exchange`,
+      n_deposit: l.n, bukti: l.bukti,
+    });
+    M.poros = { ditemukan: (poros || []).length, diterbitkan: porosBaru.length, pengisi: porosBaru.filter((l) => l.peran === "pengisi").length, kolektor: porosBaru.filter((l) => l.peran === "kolektor").length };
     const urutK = { tinggi: 3, sedang: 2, rendah: 1 };
     const minimal = urutK[deteksi.terbit_minimal || "sedang"];
     const peta = new Map(labelDeposit.map((l) => [`${l.rantai}:${l.alamat}`, l]));
@@ -328,7 +343,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   }
   for (const x of Object.values(laporan.deposit_porsi_nilai)) { x.porsi = x.masuk_usd ? Number((x.dari_deposit_usd / x.masuk_usd).toFixed(4)) : 0; x.masuk_usd = Math.round(x.masuk_usd); x.dari_deposit_usd = Math.round(x.dari_deposit_usd); }
   laporan.deposit_keyakinan = { sedang: deposit.filter((l) => l.keyakinan === "sedang").length, rendah: deposit.filter((l) => l.keyakinan === "rendah").length };
-  const turunan = gabung(lamaTurunan, labelBtc, labelInternal, labelTronscan).filter((l) => (l.sumber?.startsWith("heuristik:") && l.sumber !== DEP) || l.sumber === "tronscan-tag");
+  const turunan = gabung(lamaTurunan, labelBtc, labelInternal, labelTronscan, labelPoros).filter((l) => (l.sumber?.startsWith("heuristik:") && l.sumber !== DEP) || l.sumber === "tronscan-tag");
   laporan.jumlah = turunan.length;
   laporan.per_entitas = {};
   for (const l of turunan) laporan.per_entitas[l.entitas] = (laporan.per_entitas[l.entitas] || 0) + 1;

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ekstrakFitur, bangunProfil, skorDeposit, nilaiSemua, jensenShannon, kunciJumlah } from "../web/js/inti/sidik.js";
+import { ekstrakFitur, bangunProfil, skorDeposit, nilaiSemua, jensenShannon, kunciJumlah, temukanPoros } from "../web/js/inti/sidik.js";
 
 const konf = JSON.parse(readFileSync(new URL("../web/data/konfigurasi/deteksi.json", import.meta.url)));
 // Semua alamat di bawah sintetis.
@@ -13,7 +13,7 @@ const kelas = (rantai, x) => {
   if (a === HOT.a || a === GAS_A) return { kelas: "id", entitas: { id: "exa" } };
   if (a === HOT.b) return { kelas: "id", entitas: { id: "exb" } };
   if (a === LUAR) return { kelas: "asing", entitas: { id: "luar" } };
-  return { kelas: "pribadi" };
+  return { kelas: "tak-berlabel" };
 };
 const nilai = (t) => ({ usd: t.aset === "asli" ? t.jumlah * 3000 : t.jumlah });
 
@@ -96,4 +96,34 @@ test("sidik: uji silang melaporkan recall leave-one-out dan salah pasang terhada
   assert.equal(evaluasi.exa.salah_pasang, 0, "deposit address exchange lain tidak dipasangkan ke exa");
   assert.ok(Object.values(hasil).every((s) => typeof s.p === "number"));
   assert.equal(evaluasi.exb, undefined, "exchange tanpa acuan bergas tidak diuji silang");
+});
+
+test("sidik: poros menemukan pengisi gas lalu kolektor tanpa label secara bertahap", () => {
+  const GF = "0xgf00000000000000000000000000000000000f1"; // pengisi gas tanpa label
+  const COL = "0xcol0000000000000000000000000000000000c1"; // kolektor tanpa label
+  const fitur = {}, acuan = new Set();
+  // enam deposit address: gas dari pengisi tanpa label, disapu ke hot wallet berlabel
+  for (let i = 0; i < 6; i++) {
+    const a = `0xdepp000000000000000000000000000000000${10 + i}`;
+    fitur[`ethereum:${a}`] = ekstrakFitur({ alamat: a, rantai: "ethereum", transfer: depositSintetis(a, { gasDari: GF }), kelas, nilai, entitas: "exa" });
+    acuan.add(`ethereum:${a}`);
+  }
+  // empat deposit address lain: gas dari pengisi yang sama, tetapi disapu ke kolektor tanpa label
+  for (let i = 0; i < 4; i++) {
+    const a = `0xdepq000000000000000000000000000000000${10 + i}`;
+    fitur[`ethereum:${a}`] = ekstrakFitur({ alamat: a, rantai: "ethereum", transfer: depositSintetis(a, { gasDari: GF, hot: COL }), kelas, nilai, entitas: "exa" });
+  }
+  const f0 = fitur["ethereum:0xdepq00000000000000000000000000000000010"];
+  assert.equal(f0.gas_lalu_sapu_tl, 4);
+  // tanpa poros: deposit address ke kolektor tanpa label ditolak
+  const tanpa = nilaiSemua(fitur, acuan, { ...konf, poros: { ...konf.poros, aktif: false } });
+  assert.equal(tanpa.hasil["ethereum:0xdepq00000000000000000000000000000000010"].keyakinan, null);
+  // dengan poros: pengisi gas dikenali, lalu kolektornya, lalu keempat deposit address
+  const { hasil, poros } = nilaiSemua(fitur, acuan, konf);
+  assert.ok(poros.some((l) => l.alamat === GF && l.peran === "pengisi" && l.entitas === "exa"));
+  assert.ok(poros.some((l) => l.alamat === COL && l.peran === "kolektor"));
+  for (let i = 0; i < 4; i++) assert.ok(hasil[`ethereum:0xdepq000000000000000000000000000000000${10 + i}`].keyakinan, `depq ${i}`);
+  // alamat yang melayani dua exchange tidak dijadikan poros
+  const campur = { "ethereum:0x1": { entitas: "exa", pengisi: { [GF]: 1 }, bukti: [] }, "ethereum:0x2": { entitas: "exb", pengisi: { [GF]: 1 }, bukti: [] }, "ethereum:0x3": { entitas: "exa", pengisi: { [GF]: 1 }, bukti: [] }, "ethereum:0x4": { entitas: "exa", pengisi: { [GF]: 1 }, bukti: [] } };
+  assert.equal(temukanPoros(campur, new Set(Object.keys(campur))).label.length, 0);
 });

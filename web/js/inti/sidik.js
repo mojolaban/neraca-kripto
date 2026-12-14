@@ -41,10 +41,12 @@ export function ekstrakFitur({ alamat, rantai, transfer, kelas, nilai, entitas, 
   const f = {
     rantai, entitas, keluar_usd: 0, keluar_ke_usd: 0, keluar_lain_usd: 0, masuk_usd: 0, masuk_dari_ent_usd: 0,
     sapuan: 0, pengirim: 0, gas: [], gas_lalu_sapu: 0, kolektor: {}, jeda: [], jam: new Array(24).fill(0), tahan_hari: null, bukti: [],
+    // alamat tanpa label yang mengirim koin asli kecil (calon pengisi gas) dan yang menerima nilai keluar (calon kolektor)
+    pengisi: {}, tujuan_lain: {}, gas_lalu_sapu_tl: 0,
   };
   const urut = [...transfer].sort((x, y) => x.waktu - y.waktu);
   const pengirim = new Set();
-  let gasTerakhir = null, masukTerakhir = null;
+  let gasTerakhir = null, gasTlTerakhir = null, masukTerakhir = null;
   let saldoUsd = 0, saldoSejak = null, tahanMaks = 0;
   for (const t of urut) {
     const dari = normal(t.dari), ke = normal(t.ke);
@@ -60,6 +62,11 @@ export function ekstrakFitur({ alamat, rantai, transfer, kelas, nilai, entitas, 
         if (gasTerakhir != null && t.aset !== "asli" && t.waktu - gasTerakhir <= 86400) { f.gas_lalu_sapu++; gasTerakhir = null; }
         if (f.bukti.length < 4) f.bukti.push(t.tx);
       } else if (k.kelas === "id" || k.kelas === "asing" || k.kelas === "protokol") f.keluar_lain_usd += v;
+      else if (k.kelas === "tak-berlabel" && v > 0) {
+        f.tujuan_lain[ke] = (f.tujuan_lain[ke] || 0) + v;
+        // gas dari alamat tanpa label lalu disapu ke alamat tanpa label: pola yang sama, pelakunya belum dikenal
+        if (gasTlTerakhir != null && t.aset !== "asli" && t.waktu - gasTlTerakhir <= 86400) { f.gas_lalu_sapu_tl++; gasTlTerakhir = null; }
+      }
       saldoUsd -= v;
       if (saldoUsd <= 1 && saldoSejak != null) { tahanMaks = Math.max(tahanMaks, t.waktu - saldoSejak); saldoSejak = null; }
     } else if (ke === a && dari !== a) {
@@ -70,7 +77,8 @@ export function ekstrakFitur({ alamat, rantai, transfer, kelas, nilai, entitas, 
         if (t.aset === "asli" && v <= gasMaksUsd) { f.gas.push(kunciJumlah(t.jumlah)); gasTerakhir = t.waktu; }
       } else {
         pengirim.add(dari);
-        if (v > 0) masukTerakhir = t.waktu;
+        if (t.aset === "asli" && v > 0 && v <= gasMaksUsd && k.kelas === "tak-berlabel") { f.pengisi[dari] = (f.pengisi[dari] || 0) + 1; f.gas.push(kunciJumlah(t.jumlah)); gasTlTerakhir = t.waktu; }
+        else if (v > 0) masukTerakhir = t.waktu;
       }
       if (saldoUsd <= 1 && v > 1) saldoSejak = t.waktu;
       saldoUsd += v;
@@ -88,7 +96,7 @@ export function ekstrakFitur({ alamat, rantai, transfer, kelas, nilai, entitas, 
  * @param daftar  [{ fitur, kunci }] milik satu entitas
  * @param kecuali kunci yang dikeluarkan (untuk uji silang leave-one-out)
  */
-export function bangunProfil(daftar, { kecuali = null, minGas = 3 } = {}) {
+export function bangunProfil(daftar, { kecuali = null, minGas = 3, poros = null } = {}) {
   const gas = {}, kolektor = {}, jam = new Array(24).fill(0), jeda = [];
   let n = 0;
   for (const { fitur: f, kunci } of daftar) {
@@ -105,6 +113,9 @@ export function bangunProfil(daftar, { kecuali = null, minGas = 3 } = {}) {
     kolektor: Object.entries(kolektor).filter(([, c]) => c >= 2).map(([k]) => k),
     jam: jam.reduce((a, b) => a + b, 0) ? jam : null,
     jeda_median: median(jeda),
+    // alamat internal exchange yang ditemukan lewat poros (lihat temukanPoros)
+    pengisi: poros?.pengisi || [],
+    kolektor_poros: poros?.kolektor || [],
   };
 }
 
@@ -130,20 +141,34 @@ export function skorDeposit(fitur, profil, konf) {
   const bukti = [];
   const tambah = (heuristik, llr, rincian) => { if (llr) bukti.push({ heuristik, llr: Number(llr.toFixed(3)), rincian }); };
   const f = fitur;
-  const porsi = f.keluar_usd ? f.keluar_ke_usd / f.keluar_usd : 0;
+  // nilai yang disapu ke kolektor exchange yang ditemukan lewat poros ikut dihitung sebagai sapuan ke exchange itu
+  const kePoros = (profil?.kolektor_poros || []).reduce((s, k) => s + (f.tujuan_lain?.[k] || 0), 0);
+  let porsi = f.keluar_usd ? (f.keluar_ke_usd + kePoros) / f.keluar_usd : 0;
+  const pengisiCocok = !!(profil?.pengisi?.length && Object.keys(f.pengisi || {}).some((k) => profil.pengisi.includes(k)));
+  // Bila gas datang dari pengisi gas exchange ini dan hampir semua nilai keluar menuju satu alamat tanpa label,
+  // alamat itu diperlakukan sebagai calon kolektor exchange: porsi sapuan dihitung termasuk alamat itu.
+  let calonKolektor = null;
+  if (pengisiCocok && porsi < A.porsi_sapuan && f.keluar_usd) {
+    const [top, v] = Object.entries(f.tujuan_lain || {}).sort((x, y) => y[1] - x[1])[0] || [];
+    if (top && porsi + v / f.keluar_usd >= A.porsi_sapuan) { calonKolektor = top; porsi += v / f.keluar_usd; }
+  }
   // 1. porsi sapuan: positif bila ≥ batas, negatif kuat bila sebagian besar ke tempat lain
-  if (f.keluar_usd >= A.min_keluar_usd) tambah("porsi sapuan ke exchange", porsi >= A.porsi_sapuan ? W.porsi_sapuan * (porsi - A.porsi_sapuan) / (1 - A.porsi_sapuan + 1e-9) + W.porsi_dasar : W.porsi_rendah, `${(porsi * 100).toFixed(1)}% nilai keluar`);
+  if (f.keluar_usd >= A.min_keluar_usd) tambah(calonKolektor ? "porsi sapuan ke exchange (termasuk calon kolektor)" : "porsi sapuan ke exchange", porsi >= A.porsi_sapuan ? W.porsi_sapuan * (porsi - A.porsi_sapuan) / (1 - A.porsi_sapuan + 1e-9) + W.porsi_dasar : W.porsi_rendah, `${(porsi * 100).toFixed(1)}% nilai keluar`);
   else tambah("nilai keluar terlalu kecil", W.keluar_kecil, `US$${Math.round(f.keluar_usd)}`);
   // 2. gas lalu sapu
-  if (f.gas_lalu_sapu > 0) tambah("diisi gas oleh exchange lalu disapu", W.gas_lalu_sapu + W.gas_ulang * Math.min(3, f.gas_lalu_sapu - 1), `${f.gas_lalu_sapu} kali`);
+  const gls = f.gas_lalu_sapu + (pengisiCocok ? f.gas_lalu_sapu_tl || 0 : 0);
+  if (gls > 0) tambah("diisi gas oleh exchange lalu disapu", W.gas_lalu_sapu + W.gas_ulang * Math.min(3, gls - 1), `${gls} kali`);
   else if (f.gas.length) tambah("menerima gas dari exchange", W.gas_saja, `${f.gas.length} kiriman`);
   // 3. jumlah gas khas
   if (profil?.gas_khas?.length && f.gas.some((g) => profil.gas_khas.includes(g))) tambah("jumlah gas sama dengan pola exchange", W.gas_khas, `cocok dengan ${profil.gas_khas.length} jumlah khas`);
-  // 4. kolektor bersama
-  if (profil?.kolektor?.length) {
-    const sama = Object.keys(f.kolektor).filter((k) => profil.kolektor.includes(k));
+  // 4. kolektor bersama (berlabel atau ditemukan lewat poros)
+  const semuaKolektor = [...(profil?.kolektor || []), ...(profil?.kolektor_poros || [])];
+  if (semuaKolektor.length) {
+    const sama = [...Object.keys(f.kolektor), ...Object.keys(f.tujuan_lain || {})].filter((k) => semuaKolektor.includes(k));
     if (sama.length) tambah("disapu ke kolektor yang sama dengan deposit address lain", W.kolektor, `${sama.length} kolektor`);
   }
+  // 4b. pengisi gas bersama: gas datang dari alamat yang juga mengisi deposit address lain milik exchange itu
+  if (pengisiCocok) tambah("diisi gas oleh pengisi yang sama dengan deposit address lain", W.pengisi_bersama ?? W.gas_lalu_sapu, "pengisi gas exchange");
   // 5. irama sapuan
   const jm = median(f.jeda);
   if (jm != null && profil?.jeda_median != null && profil.n >= A.min_profil) {
@@ -168,6 +193,46 @@ export function skorDeposit(fitur, profil, konf) {
 }
 
 /**
+ * Poros (pivot): alamat tanpa label yang melayani banyak deposit address satu exchange adalah wallet
+ * internal exchange itu. Dua peran yang dicari:
+ *  - pengisi gas (gas funder): mengirim koin asli kecil ke minimal `min_deposit` deposit address;
+ *  - kolektor (consolidation wallet): menerima sapuan dari minimal `min_deposit` deposit address.
+ * Alamat yang juga melayani deposit address exchange lain dibuang, karena bisa jadi layanan pihak ketiga
+ * yang dipakai bersama (misalnya penyedia kustodi atau gas station).
+ * @param fitur  { kunci: fitur }
+ * @param yakin  Set kunci deposit address dengan keyakinan minimal sedang
+ */
+export function temukanPoros(fitur, yakin, { min_deposit = 3, min_tinggi = 10 } = {}) {
+  const hitung = { pengisi: {}, kolektor: {} };
+  for (const kunci of yakin) {
+    const f = fitur[kunci];
+    if (!f) continue;
+    const rantai = kunci.slice(0, kunci.indexOf(":"));
+    for (const [peran, sumber] of [["pengisi", f.pengisi], ["kolektor", f.tujuan_lain]]) {
+      for (const a of Object.keys(sumber || {})) {
+        const k = `${rantai}:${a}`;
+        const x = (hitung[peran][k] ||= { entitas: {}, bukti: [] });
+        x.entitas[f.entitas] = (x.entitas[f.entitas] || 0) + 1;
+        if (x.bukti.length < 4 && f.bukti?.[0]) x.bukti.push(f.bukti[0]);
+      }
+    }
+  }
+  const label = [], perEntitas = {};
+  for (const [peran, peta] of Object.entries(hitung)) {
+    for (const [k, x] of Object.entries(peta)) {
+      const ent = Object.entries(x.entitas);
+      if (ent.length !== 1 || ent[0][1] < min_deposit) continue;
+      const [entitas, n] = ent[0];
+      const rantai = k.slice(0, k.indexOf(":")), alamat = k.slice(k.indexOf(":") + 1);
+      label.push({ rantai, alamat, entitas, peran, n, keyakinan: n >= min_tinggi ? "tinggi" : "sedang", bukti: x.bukti });
+      const p = ((perEntitas[entitas] ||= { pengisi: [], kolektor: [] })[peran]);
+      p.push(alamat);
+    }
+  }
+  return { label, perEntitas };
+}
+
+/**
  * Nilai semua fitur yang tersimpan. Profil tiap exchange dipelajari dari kandidat yang lolos aturan
  * dasar dengan bukti gas (keyakinan sedang dari ujiDeposit) agar tidak melingkar ke skor itu sendiri.
  * Sekalian menjalankan uji silang:
@@ -181,9 +246,20 @@ export function skorDeposit(fitur, profil, konf) {
 export function nilaiSemua(fitur, acuan, konf) {
   const perEnt = {};
   for (const [kunci, f] of Object.entries(fitur)) if (acuan.has(kunci)) (perEnt[f.entitas] ||= []).push({ kunci, fitur: f });
-  const profil = Object.fromEntries(Object.entries(perEnt).map(([e, d]) => [e, bangunProfil(d, { minGas: konf.ambang.min_gas_khas })]));
-  const hasil = {};
-  for (const [kunci, f] of Object.entries(fitur)) hasil[kunci] = skorDeposit(f, profil[f.entitas], konf);
+  // Putaran bertahap (snowball): nilai, cari poros dari deposit address yang yakin, lalu nilai ulang
+  // dengan poros itu. Berhenti bila poros tidak bertambah atau setelah `putaran_maks` putaran.
+  let poros = { label: [], perEntitas: {} }, profil = {}, hasil = {};
+  const P = konf.poros || {};
+  for (let putaran = 0; putaran < (P.putaran_maks ?? 3); putaran++) {
+    profil = Object.fromEntries([...new Set([...Object.keys(perEnt), ...Object.keys(poros.perEntitas)])].map((e) => [e, bangunProfil(perEnt[e] || [], { minGas: konf.ambang.min_gas_khas, poros: poros.perEntitas[e] })]));
+    hasil = {};
+    for (const [kunci, f] of Object.entries(fitur)) hasil[kunci] = skorDeposit(f, profil[f.entitas], konf);
+    if (P.aktif === false) break;
+    const yakin = new Set(Object.entries(hasil).filter(([, s]) => s.keyakinan === "sedang" || s.keyakinan === "tinggi").map(([k]) => k));
+    const baru = temukanPoros(fitur, yakin, P);
+    if (baru.label.length <= poros.label.length) { poros = baru.label.length ? baru : poros; break; }
+    poros = baru;
+  }
   // uji silang
   const evaluasi = {};
   for (const [e, d] of Object.entries(perEnt)) {
@@ -203,5 +279,5 @@ export function nilaiSemua(fitur, acuan, konf) {
     }
     evaluasi[e] = { acuan: d.length, dikenali_loo: kenal, recall: Number((kenal / d.length).toFixed(3)), kontrol_negatif: nNeg, salah_pasang: lolos, fpr: nNeg ? Number((lolos / nNeg).toFixed(4)) : null, gas_khas: profil[e].gas_khas.length, kolektor: profil[e].kolektor.length };
   }
-  return { hasil, profil, evaluasi };
+  return { hasil, profil, evaluasi, poros: poros.label };
 }

@@ -53,7 +53,7 @@
         <p>Yang diukur adalah <strong>arus</strong>, yaitu nilai transfer pada tanggal transfer itu terjadi, bukan saldo. Hanya transfer yang tercatat di blockchain yang dapat diamati. Jual beli di order book exchange tidak pernah tercatat di blockchain, jadi tidak ikut terhitung. Padahal transaksi seperti itulah penyumbang terbesar nilai transaksi yang dilaporkan OJK. Singkatnya, angka on-chain dan nilai transaksi OJK mengukur dua hal yang berbeda.</p>
         <p>Peraga berikut memperlihatkan bedanya. Jalankan keempat langkahnya, lalu perhatikan angka mana yang bertambah dan mana yang tetap.</p>
         <figure class="peraga" id="peraga-arus" aria-label="Peraga perbedaan transaksi order book dan transfer on-chain"></figure>
-        <div class="sorotan"><p>Blockchain tidak menyimpan informasi kewarganegaraan atau domisili siapa pun. Karena itu, setiap atribusi ke Indonesia merupakan <strong>indikasi</strong> yang disusun dari label alamat, pola perilaku, dan sejumlah asumsi yang seluruhnya dibuka untuk umum.</p></div>
+        <div class="sorotan"><p>Blockchain tidak menyimpan informasi kewarganegaraan atau domisili siapa pun. Karena itu, setiap atribusi ke Indonesia adalah <strong>indikasi</strong> yang disusun dari label alamat, pola perilaku, dan sejumlah asumsi yang seluruhnya dibuka untuk umum.</p></div>
       </section>
 
       <section id="arus-saldo">
@@ -135,19 +135,50 @@ Domestik = arus antar-exchange lokal + U × [ R_exchange,ID + R_pribadi,ID ]</di
 
       <section id="pencocokan">
         <h2>Pencocokan wallet multi-bukti</h2>
-        <p>Cakupan estimasi bergantung pada berapa banyak wallet exchange lokal yang dikenali. Label terbuka hanya mencakup sebagian kecil, jadi sisanya dicari dari perilaku on-chain. Satu heuristik saja mudah keliru: wallet nasabah yang kebetulan hanya menyetor ke satu exchange tampak seperti deposit address, sedangkan deposit address yang belum pernah diisi gas tampak seperti wallet pribadi. Karena itu setiap kandidat dinilai dengan beberapa bukti yang saling bebas, lalu bukti-bukti itu dijumlahkan dengan aturan Bayes.</p>
+        <p>Estimasi arus hanya sebaik daftar wallet exchange yang dikenali. Label terbuka mencakup sebagian kecil wallet exchange lokal, terutama hot wallet. Yang paling banyak justru deposit address: alamat unik yang dibuat exchange untuk setiap nasabah. Alamat ini tidak pernah diberi label publik, tetapi perilakunya khas, sehingga bisa dikenali dari jejak on-chain.</p>
+
+        <h3>Cara kerja deposit address</h3>
+        <p>Polanya hampir sama di semua exchange yang memakai deposit address per nasabah. Urutan di bawah ini menjadi dasar semua bukti yang dipakai. Tekan tombol langkah, atau putar dari awal.</p>
+        <figure class="peraga" id="peraga-siklus" aria-label="Animasi siklus deposit address: setoran, pengisian gas, sapuan, dan konsolidasi"></figure>
+
+        <h3>Bukti yang dikumpulkan</h3>
+        <p>Satu petunjuk saja mudah menyesatkan. Wallet nasabah yang kebetulan hanya menyetor ke satu exchange tampak seperti deposit address, sedangkan deposit address yang belum pernah diisi gas tampak seperti wallet pribadi. Karena itu setiap kandidat diperiksa dengan sepuluh bukti. Istilah bahasa Inggris dalam kurung adalah nama yang lazim dipakai di literatur blockchain analytics.</p>
         <ol class="bukti-daftar">
-          <li><b>Porsi sapuan.</b> Berapa persen nilai yang keluar dari kandidat menuju wallet berlabel satu exchange.</li>
-          <li><b>Gas lalu sapu.</b> Exchange mengirim koin asli dalam jumlah kecil sebagai biaya gas, lalu token disapu tidak lama kemudian. Urutan waktunya ikut diperiksa.</li>
-          <li><b>Jumlah gas khas.</b> Setiap exchange cenderung mengirim gas dengan jumlah yang sama persis. Pola ini dipelajari dari deposit address yang sudah dikenali.</li>
-          <li><b>Kolektor bersama.</b> Sapuan menuju wallet penampung yang juga dipakai deposit address lain milik exchange itu.</li>
-          <li><b>Irama dan jam sapuan.</b> Jeda antara setoran dan sapuan, serta sebaran jamnya dalam WIB, dibandingkan dengan kebiasaan exchange itu memakai jarak Jensen–Shannon.</li>
-          <li><b>Banyak penyetor.</b> Deposit address menerima dari banyak pengirim berbeda.</li>
-          <li><b>Bukti penolak.</b> Menerima penarikan besar dari exchange, mengirim ke layanan lain, atau menahan saldo berminggu-minggu. Semuanya menurunkan peluang.</li>
+          <li><b>Porsi sapuan</b> <i>(sweep ratio)</i>. Persentase nilai keluar dari kandidat yang menuju wallet satu exchange. Deposit address meneruskan hampir semua isinya, biasanya di atas 90%.</li>
+          <li><b>Gas lalu sapu</b> <i>(gas top-up followed by sweep)</i>. Untuk memindahkan token seperti USDT, alamat butuh koin asli (ETH, BNB, TRX) sebagai biaya transaksi. Exchange mengirim sedikit koin asli dulu, lalu token disapu tidak lama kemudian. Urutan dan jedanya ikut diperiksa.</li>
+          <li><b>Jumlah gas khas</b> <i>(gas-amount fingerprint)</i>. Sistem exchange biasanya mengirim gas dengan jumlah yang persis sama berulang kali, misalnya 0,00105 ETH. Jumlah itu dipelajari dari deposit address yang sudah dikenali, lalu dicocokkan ke kandidat.</li>
+          <li><b>Kolektor bersama</b> <i>(shared consolidation wallet)</i>. Sapuan dari banyak deposit address bermuara di wallet penampung yang sama sebelum masuk hot wallet.</li>
+          <li><b>Pengisi gas bersama</b> <i>(shared gas funder)</i>. Gas datang dari alamat yang juga mengisi gas deposit address lain milik exchange itu, meskipun alamat pengisi itu sendiri belum berlabel.</li>
+          <li><b>Irama sapuan</b> <i>(sweep latency)</i>. Jeda antara setoran nasabah dan sapuan. Ada exchange yang menyapu dalam hitungan menit, ada yang mengumpulkan dulu sampai sehari.</li>
+          <li><b>Jam sapuan</b> <i>(hour-of-day profile)</i>. Sebaran jam sapuan dalam WIB dibandingkan dengan kebiasaan exchange itu memakai jarak Jensen–Shannon.</li>
+          <li><b>Banyak penyetor</b> <i>(fan-in)</i>. Deposit address menerima dari banyak pengirim berbeda, misalnya karena nasabah memakai beberapa wallet.</li>
+          <li><b>Bukti penolak</b> <i>(counter-evidence)</i>. Menerima penarikan besar dari exchange, mengirim ke layanan lain, atau menahan saldo berminggu-minggu. Ini ciri wallet pribadi, sehingga peluangnya turun tajam.</li>
         </ol>
-        <p>Setiap bukti diberi bobot berupa log-likelihood ratio, yaitu seberapa lebih sering bukti itu muncul pada deposit address dibandingkan pada wallet lain. Peluang akhirnya adalah p = σ(logit(prior) + Σ bobot). Label diterbitkan bila p minimal 0,85 (keyakinan sedang) atau 0,97 (tinggi). Kandidat dengan peluang di bawah itu tetap disimpan di cache kerja dan dinilai ulang setiap hari, karena profil exchange makin lengkap seiring bertambahnya deposit address yang dikenali. Label lama juga bisa dicabut bila bukti penolaknya lebih kuat. Coba centang dan hapus centang bukti di bawah ini untuk melihat cara peluangnya berubah.</p>
-        <figure class="peraga" id="peraga-pencocokan" aria-label="Peraga penggabungan bukti menjadi peluang"></figure>
-        <p>Supaya bobotnya tidak hanya ditebak, setiap jalan juga menjalankan uji silang. Pada <em>leave-one-out</em>, setiap deposit address acuan dikeluarkan dari profil exchange-nya, lalu diperiksa apakah ia tetap dikenali; hasilnya perkiraan recall. Pada kontrol negatif, deposit address milik exchange lain dinilai seolah-olah milik exchange ini; yang lolos dihitung sebagai salah pasang. Bobot dan ambang ada di <a href="data/konfigurasi/deteksi.json">deteksi.json</a>.</p>
+
+        <h3>Menggabungkan bukti menjadi satu peluang</h3>
+        <p>Bukti-bukti itu dijumlahkan dengan aturan Bayes dalam bentuk log-odds. Setiap bukti punya bobot: positif bila bukti itu lebih sering muncul pada deposit address, negatif bila lebih sering muncul pada wallet pribadi. Titik awalnya prior, lalu setiap bukti menggeser posisi ke kanan atau ke kiri. Posisi akhir diubah kembali menjadi peluang. Label diterbitkan bila peluangnya minimal 85% (keyakinan sedang) atau 97% (tinggi). Kandidat di bawah itu disimpan dan dinilai ulang setiap hari, karena profil exchange makin lengkap seiring bertambahnya deposit address yang dikenali. Label lama juga bisa dicabut bila bukti penolaknya lebih kuat.</p>
+        <p>Centang atau hapus centang bukti di bawah ini. Setiap batang menunjukkan seberapa jauh satu bukti menggeser keyakinan.</p>
+        <figure class="peraga" id="peraga-pencocokan" aria-label="Peraga penggabungan bukti menjadi peluang dalam bentuk grafik air terjun"></figure>
+        <details class="istilah">
+          <summary>Penjelasan istilah</summary>
+          <dl>
+            <dt>Prior <i>(prior probability)</i></dt><dd>Peluang awal sebelum bukti apa pun diperiksa. Nilainya 50% karena kandidat sudah disaring dulu: hanya alamat yang pernah mengirim ke wallet exchange yang dinilai.</dd>
+            <dt>Log-odds dan logit</dt><dd>Peluang p ditulis ulang sebagai log(p ÷ (1 − p)). Peluang 50% menjadi 0, 88% sekitar +2, dan 12% sekitar −2. Dalam bentuk ini bukti cukup dijumlahkan.</dd>
+            <dt>Bobot bukti <i>(log-likelihood ratio, LLR)</i></dt><dd>Logaritma perbandingan: seberapa sering bukti muncul pada deposit address dibagi seberapa sering muncul pada wallet lain. Bobot +2 berarti bukti itu kira-kira 7 kali lebih sering ada pada deposit address.</dd>
+            <dt>Sigmoid dan posterior <i>(posterior probability)</i></dt><dd>Sigmoid σ(x) = 1 ÷ (1 + e<sup>−x</sup>) mengubah log-odds kembali menjadi peluang antara 0 dan 1. Hasilnya disebut posterior, peluang setelah semua bukti diperhitungkan.</dd>
+            <dt>Jarak Jensen–Shannon <i>(Jensen–Shannon distance)</i></dt><dd>Ukuran beda dua sebaran, di sini sebaran 24 jam. Nol berarti polanya sama persis, satu berarti tidak beririsan sama sekali.</dd>
+            <dt>Uji silang <i>leave-one-out</i></dt><dd>Satu deposit address acuan dikeluarkan dari profil exchange-nya, lalu diperiksa apakah ia tetap dikenali. Diulang untuk setiap acuan.</dd>
+            <dt>Recall</dt><dd>Porsi deposit address acuan yang tetap dikenali dalam uji leave-one-out. Makin tinggi, makin sedikit yang terlewat.</dd>
+            <dt>Kontrol negatif dan <i>false positive rate</i></dt><dd>Deposit address milik exchange lain dinilai seolah-olah milik exchange ini. Yang lolos dihitung sebagai salah pasang; porsinya adalah false positive rate.</dd>
+          </dl>
+        </details>
+
+        <h3>Perluasan bertahap lewat poros</h3>
+        <p>Pengisi gas dan kolektor sering tidak berlabel, padahal keduanya wallet internal exchange. Mesin ini mencarinya dengan teknik poros <i>(pivot)</i>, yang dalam investigasi on-chain juga disebut perluasan bola salju <i>(snowball expansion)</i>. Alamat tanpa label yang mengisi gas atau menampung sapuan dari minimal tiga deposit address yang sudah yakin, dan tidak melayani exchange lain, diberi label wallet internal exchange itu. Penilaian lalu diulang dengan label baru tersebut, sampai tidak ada poros baru (paling banyak tiga putaran). Alamat poros juga ditarik riwayatnya pada jalan berikutnya, sehingga deposit address lain yang dilayaninya ikut terlihat.</p>
+        <figure class="peraga" id="peraga-poros" aria-label="Animasi perluasan bertahap: dari hot wallet berlabel ke pengisi gas, kolektor, dan deposit address baru"></figure>
+
+        <h3>Menguji ketepatan</h3>
+        <p>Supaya bobotnya tidak hanya ditebak, setiap jalan menjalankan dua uji. Uji leave-one-out memperkirakan recall, dan kontrol negatif memperkirakan false positive rate. Hasilnya ada di tabel berikut; bobot dan ambang ada di <a href="data/konfigurasi/deteksi.json">deteksi.json</a>. Pendekatan ini mengikuti studi deposit address pada Ethereum oleh Victor (2020) dan praktik clustering yang dipakai penyedia blockchain analytics.</p>
         <div id="evaluasi-pencocokan" class="gulir"><p class="bantu">Memuat hasil uji silang…</p></div>
       </section>
 
@@ -322,12 +353,12 @@ Pajak_t    = Nilai_t × porsi_jual × tarif PPh_t  (+ PPN atas pembelian pada re
       <section id="batas">
         <h2>Keterbatasan</h2>
         <ul class="kisi-ikon dua">
-          <li><span class="lencana-ikon oranye" data-ikon="label"></span><div><strong>Label wallet exchange lokal masih sedikit.</strong> Label terbuka baru mencakup sebagian kecil wallet milik exchange berizin. Selama daftar wallet belum dilengkapi, misalnya melalui permintaan data kepada exchange atau OJK yang kemudian dimasukkan ke <code>alamat-manual.csv</code>, estimasi ini masih merupakan batas bawah.</div></li>
+          <li><span class="lencana-ikon oranye" data-ikon="label"></span><div><strong>Label wallet exchange lokal masih sedikit.</strong> Label terbuka baru mencakup sebagian kecil wallet milik exchange berizin. Selama daftar wallet belum dilengkapi, misalnya melalui permintaan data kepada exchange atau OJK yang kemudian dimasukkan ke <code>alamat-manual.csv</code>, estimasi ini masih batas bawah.</div></li>
           <li><span class="lencana-ikon ungu" data-ikon="dompet"></span><div><strong>Transfer lintas negara antar-wallet pribadi</strong> yang tidak pernah melibatkan exchange lokal tidak dapat diamati dari lapisan L1. Arus semacam ini hanya dapat didekati dengan metode alokasi seperti yang digunakan Chainalysis terhadap arus global, dan tidak dihitung di sini.</div></li>
           <li><span class="lencana-ikon biru" data-ikon="rantai"></span><div><strong>Sejumlah chain belum tercakup.</strong> BNB Chain, Solana, Base, dan chain lainnya memerlukan API berbayar atau penyedia data lain, padahal sebagian arus dari dan ke Indonesia, terutama USDT, mengalir melalui chain-chain tersebut.</div></li>
           <li><span class="lencana-ikon oranye" data-ikon="gedung"></span><div><strong>Exchange luar negeri yang memiliki afiliasi lokal</strong>, misalnya melalui kepemilikan atau kustodian bersama, membuat batas antara arus domestik dan lintas negara menjadi kabur. Status setiap entitas dicatat dalam <a href="data/konfigurasi/entitas.json">entitas.json</a>.</div></li>
           <li><span class="lencana-ikon biru" data-ikon="acak"></span><div><strong>Model UTXO pada Bitcoin</strong> tidak mengenal pasangan pengirim dan penerima tunggal. Untuk arus masuk bersih, counterparty diambil dari input pertama milik pihak luar, sedangkan untuk arus keluar bersih diambil dari output terbesar milik pihak luar.</div></li>
-          <li><span class="lencana-ikon merah" data-ikon="kabut"></span><div><strong>Label OSINT</strong> seperti etherscan-labels merupakan salinan data tahun 2023, sedangkan darklist dihimpun oleh komunitas. Keduanya dapat sudah usang atau keliru, sehingga diberi tingkat keyakinan sedang.</div></li>
+          <li><span class="lencana-ikon merah" data-ikon="kabut"></span><div><strong>Label OSINT</strong> seperti etherscan-labels adalah salinan data tahun 2023, sedangkan darklist dihimpun oleh komunitas. Keduanya bisa saja sudah usang atau keliru, sehingga diberi tingkat keyakinan sedang.</div></li>
         </ul>
       </section>
 

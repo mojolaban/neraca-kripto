@@ -19,7 +19,8 @@
     "pengirim": 0.6,
     "ke_layanan_lain": -3.0,
     "menerima_penarikan": -3.0,
-    "tahan_lama": -1.2
+    "tahan_lama": -1.2,
+    "pengisi_bersama": 2.0
   },
   "ambang": {
     "porsi_sapuan": 0.9,
@@ -39,5 +40,13 @@
     "rendah": 0.65
   },
   "terbit_minimal": "sedang",
-  "dasar_ambang": "Label diterbitkan bila peluang gabungan minimal 0,85 (sedang) atau 0,97 (tinggi). Peluang 0,65 sampai 0,85 hanya disimpan sebagai kandidat di cache kerja dan dipakai lagi setelah profil exchange makin lengkap."
+  "dasar_ambang": "Label diterbitkan bila peluang gabungan minimal 0,85 (sedang) atau 0,97 (tinggi). Peluang 0,65 sampai 0,85 hanya disimpan sebagai kandidat di cache kerja dan dipakai lagi setelah profil exchange makin lengkap.",
+  "poros": {
+    "aktif": true,
+    "min_deposit": 3,
+    "min_tinggi": 10,
+    "putaran_maks": 3,
+    "label_per_jalan": 40,
+    "dasar": "Alamat tanpa label yang mengisi gas atau menampung sapuan dari minimal tiga deposit address satu exchange (dan tidak melayani exchange lain) diberi label wallet internal exchange itu. Keyakinan tinggi mulai sepuluh deposit address. Alamat poros diterbitkan sebagai label layanan, lalu riwayatnya ditarik pada jalan berikutnya sehingga deposit address lain yang dilayaninya ikut terlihat (perluasan bertahap)."
+  }
 }
