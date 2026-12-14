@@ -192,6 +192,8 @@ export function hasilEtherscan(j) {
   if (Array.isArray(j?.result) && j.result.length === 0) return [];
   const pesan = typeof j?.result === "string" ? j.result : j?.message || "jawaban tidak dikenal";
   // "Max calls per sec rate limit reached" → laju (ulangi); "Max daily rate limit" / "per day" → kuota harian.
+  if (/not supported|unsupported chain|chain .*not found/i.test(pesan)) throw new GalatSumber(`Etherscan: ${pesan}`, { status: "tidak_didukung" });
+  if (/not yet (been )?processed|still being indexed/i.test(pesan)) throw new GalatSumber(`Etherscan: ${pesan}`, { status: "belum_siap", dapatDiulang: true });
   const harian = /daily|per day|\/day/i.test(pesan);
   const laju = !harian && /rate limit|max calls|per sec|timeout|busy|too many/i.test(pesan);
   throw new GalatSumber(`Etherscan: ${pesan}`, { dapatDiulang: laju, status: harian ? "kuota" : laju ? "laju" : undefined });
@@ -269,38 +271,125 @@ export function routescan({ chainid, ambil = fetch, pembatas }) {
   };
 }
 
+const ALIH = [401, 402, 403, 429, "laju", "kuota", "tidak_didukung"];
+
 /**
- * Gabungkan dua klien: bila yang pertama menolak (401/402/403/429/kuota), pakai yang kedua untuk sisa jalan.
- * 402 dijawab PRO API Blockscout untuk chain yang dibatasi ke paket berbayar ("Featured chain ...
- * requires one of the following plans"); dokumentasi Blockscout menyebut Base hanya untuk paket
- * berbayar (docs.blockscout.com/base-api dan /rate-limits, dibaca 9 Desember 2026).
+ * Gabungkan beberapa klien berurutan: bila satu menolak (401/402/403/429, kuota, atau chain tidak
+ * didukung), klien berikutnya dipakai untuk sisa jalan. 402 dijawab PRO API Blockscout untuk chain
+ * yang dibatasi ke paket berbayar ("Featured chain ... requires one of the following plans");
+ * dokumentasi Blockscout menyebut Base hanya untuk paket berbayar (docs.blockscout.com/base-api dan
+ * /rate-limits, dibaca 9 Desember 2026). Routescan menjawab "chain not supported" untuk Base.
  */
-function denganCadangan(utama, cadangan) {
-  let alih = false;
+export function denganCadangan(...klien) {
+  const daftar = klien.filter(Boolean);
+  let i = 0;
   const jalan = (aksi) => async (alamat, startblock = 0) => {
-    if (!alih) {
-      try { return await utama[aksi](alamat, startblock); }
+    for (;;) {
+      try { return await daftar[i][aksi](alamat, startblock); }
       catch (e) {
-        if (!(e instanceof GalatSumber) || ![401, 402, 403, 429, "laju", "kuota"].includes(e.status)) throw e;
-        alih = true;
+        if (!(e instanceof GalatSumber) || !ALIH.includes(e.status) || i >= daftar.length - 1) throw e;
+        i++;
       }
     }
-    return cadangan[aksi](alamat, startblock);
   };
-  return { txlist: jalan("txlist"), internal: jalan("internal"), tokentx: jalan("tokentx"), pro: utama.pro };
+  return { txlist: jalan("txlist"), internal: jalan("internal"), tokentx: jalan("tokentx"), pro: daftar[0]?.pro, get aktif() { return daftar[i]?.nama || null; } };
+}
+
+// ---------------------------------------------------------------------------
+// Alchemy (alchemy_getAssetTransfers)
+//
+// Paket Free: 30 juta compute unit per bulan tanpa kartu pembayaran; alchemy_getAssetTransfers
+// 150 CU per panggilan dan paling banyak 1.000 transfer per halaman (alchemy.com/docs/reference/
+// pricing-plans dan compute-units, dibaca 14 Desember 2026). Satu metode mencakup transfer ETH
+// eksternal, internal (hanya Ethereum dan Polygon), dan ERC-20, dengan saringan fromAddress atau
+// toAddress. Dipakai untuk chain yang tidak tersedia gratis di Etherscan dan Blockscout (Base),
+// dan sebagai cadangan terakhir chain EVM lain. Hasilnya dibentuk ulang seperti baris Etherscan.
+
+export const JARINGAN_ALCHEMY = { ethereum: "eth-mainnet", polygon: "polygon-mainnet", arbitrum: "arb-mainnet", optimism: "opt-mainnet", base: "base-mainnet" };
+const INTERNAL_ALCHEMY = new Set(["ethereum", "polygon"]);
+
+function hexKeDesimal(h) { try { return BigInt(h || "0x0").toString(); } catch { return "0"; } }
+
+export function alchemy({ rantai, kunci, ambil = fetch, pembatas, maks = 10000, percobaan = 4 }) {
+  const jar = JARINGAN_ALCHEMY[rantai];
+  if (!kunci || !jar) return null;
+  const url = `https://${jar}.g.alchemy.com/v2/${kunci}`;
+  const kirim = async (params) => {
+    let tunda = 1500;
+    for (let i = 0; ; i++) {
+      if (pembatas) await pembatas.tunggu();
+      let r;
+      try { r = await ambil(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: 1, jsonrpc: "2.0", method: "alchemy_getAssetTransfers", params: [params] }) }); }
+      catch (e) { if (i + 1 >= percobaan) { pembatas?.catat?.(false, "jaringan"); throw new GalatSumber(`Alchemy: jaringan gagal (${e.message})`, { dapatDiulang: true }); } pembatas?.ulangi?.("jaringan"); await tidur(tunda); tunda *= 2; continue; }
+      if (r.status === 429 || r.status >= 500) {
+        if (i + 1 >= percobaan) { pembatas?.catat?.(false, r.status); throw new GalatSumber(`Alchemy menjawab ${r.status}`, { status: r.status === 429 ? "laju" : r.status, dapatDiulang: true }); }
+        pembatas?.ulangi?.(r.status); await tidur(tunda); tunda *= 2; continue;
+      }
+      if (r.status === 401 || r.status === 403) { pembatas?.catat?.(false, r.status); throw new GalatSumber(`Alchemy menolak kunci (${r.status})`, { status: r.status }); }
+      const j = await r.json().catch(() => null);
+      if (j?.error) {
+        const pesan = j.error.message || "galat";
+        pembatas?.catat?.(false, "rpc");
+        // kuota bulanan habis dijawab sebagai galat batas kapasitas
+        throw new GalatSumber(`Alchemy: ${pesan}`, { status: /capacity|limit|exceeded/i.test(pesan) ? "kuota" : undefined });
+      }
+      pembatas?.catat?.(true);
+      return j?.result || { transfers: [] };
+    }
+  };
+  /** Satu arah (fromAddress atau toAddress) sampai maks baris; kembalikan baris dan blok terakhir bila terpotong. */
+  const arah = async (kategori, kunciArah, alamat, startblock, batas) => {
+    const out = [];
+    let pageKey;
+    do {
+      const res = await kirim({ fromBlock: `0x${Number(startblock).toString(16)}`, toBlock: "latest", [kunciArah]: alamat, category: kategori, withMetadata: true, excludeZeroValue: true, maxCount: "0x3e8", order: "asc", ...(pageKey ? { pageKey } : {}) });
+      out.push(...(res.transfers || []));
+      pageKey = res.pageKey;
+    } while (pageKey && out.length < batas);
+    return { baris: out, terpotong: Boolean(pageKey) };
+  };
+  const bentuk = (t) => {
+    const token = t.category === "erc20";
+    return {
+      hash: t.hash, blockNumber: String(parseInt(t.blockNum, 16)), timeStamp: String(Math.floor(Date.parse(t.metadata?.blockTimestamp || 0) / 1000)),
+      from: (t.from || "").toLowerCase(), to: (t.to || "").toLowerCase(), value: hexKeDesimal(t.rawContract?.value),
+      contractAddress: token ? (t.rawContract?.address || "").toLowerCase() : "", tokenSymbol: token ? t.asset || "" : undefined,
+      tokenDecimal: token ? String(parseInt(t.rawContract?.decimal || "0x0", 16)) : undefined, isError: "0", logIndex: t.uniqueId,
+    };
+  };
+  const minta = (kategori) => async (alamat, startblock = 0) => {
+    if (!kategori.length) return [];
+    const separuh = Math.floor(maks / 2);
+    const [keluar, masuk] = await Promise.all([arah(kategori, "fromAddress", alamat, startblock, separuh), arah(kategori, "toAddress", alamat, startblock, separuh)]);
+    let semua = [...keluar.baris, ...masuk.baris].map(bentuk);
+    // Bila salah satu arah terpotong, potong gabungan di blok terakhir yang lengkap untuk kedua arah.
+    const potong = [keluar, masuk].filter((x) => x.terpotong).map((x) => Number(parseInt(x.baris[x.baris.length - 1].blockNum, 16)));
+    const batasBlok = potong.length ? Math.min(...potong) : Infinity;
+    semua = semua.filter((b) => Number(b.blockNumber) <= batasBlok).sort((a, b) => Number(a.blockNumber) - Number(b.blockNumber));
+    const unik = [...new Map(semua.map((b) => [`${b.hash}|${b.logIndex}`, b])).values()];
+    if (potong.length) unik.lanjut = true;
+    return unik;
+  };
+  return { nama: "alchemy", txlist: minta(["external"]), internal: minta(INTERNAL_ALCHEMY.has(rantai) ? ["internal"] : []), tokentx: minta(["erc20"]) };
 }
 
 /**
- * Klien Blockscout untuk setiap chain EVM yang punya instans Blockscout di aset.json.
- * Dengan kunci, PRO API dipakai; chain bertanda routescan mendapat Routescan sebagai cadangan.
+ * Klien Blockscout untuk setiap chain EVM yang punya instans Blockscout di aset.json, dengan
+ * cadangan berurutan: PRO API (bila ada kunci), host publik tanpa kunci, Routescan (chain bertanda
+ * routescan), lalu Alchemy (bila ALCHEMY_API_KEY tersedia).
  */
-export function klienBlockscout({ aset, ambil = fetch, pembatas, kunci = null, pembatasRoutescan = null }) {
+export function klienBlockscout({ aset, ambil = fetch, pembatas, kunci = null, pembatasRoutescan = null, kunciAlchemy = null, pembatasAlchemy = null }) {
   return Object.fromEntries(Object.entries(aset.rantai).filter(([, r]) => r.jenis === "evm" && r.blockscout)
     .map(([nama, r]) => {
-      const bs = blockscout({ dasar: r.blockscout, ambil, pembatas: typeof pembatas === "function" ? pembatas(nama) : pembatas, kunci, chainid: r.chainid });
-      if (!r.routescan) return [nama, bs];
-      const rs = routescan({ chainid: r.chainid, ambil, pembatas: typeof pembatasRoutescan === "function" ? pembatasRoutescan(nama) : pembatasRoutescan });
-      return [nama, denganCadangan(bs, rs)];
+      const pb = typeof pembatas === "function" ? pembatas(nama) : pembatas;
+      const bs = { ...blockscout({ dasar: r.blockscout, ambil, pembatas: pb, kunci, chainid: r.chainid }), nama: kunci ? "blockscout_pro" : "blockscout" };
+      const publik = kunci ? { ...blockscout({ dasar: r.blockscout, ambil, pembatas: pb }), nama: "blockscout" } : null;
+      const rs = r.routescan ? { ...routescan({ chainid: r.chainid, ambil, pembatas: typeof pembatasRoutescan === "function" ? pembatasRoutescan(nama) : pembatasRoutescan }), nama: "routescan" } : null;
+      const al = alchemy({ rantai: nama, kunci: kunciAlchemy, ambil, pembatas: typeof pembatasAlchemy === "function" ? pembatasAlchemy(nama) : pembatasAlchemy });
+      // Base: Blockscout PRO menjawab 402 dan Routescan tidak mendukungnya, jadi Alchemy didahulukan setelah host publik.
+      const urutan = r.alchemy_dulu ? [al, bs, publik, rs] : [bs, publik, rs, al];
+      const daftar = urutan.filter(Boolean);
+      return [nama, daftar.length === 1 ? daftar[0] : denganCadangan(...daftar)];
     }));
 }
 

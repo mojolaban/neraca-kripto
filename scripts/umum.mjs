@@ -33,6 +33,7 @@ export const konfigurasi = () => ({
   parameter: baca(join(KONF, "parameter.json")),
   pembanding: baca(join(KONF, "pembanding.json")),
   periode: baca(join(KONF, "periode.json")),
+  deteksi: baca(join(KONF, "deteksi.json"), null),
 });
 
 // Pesan log yang menandakan masalah dikumpulkan untuk laporan audit tiap tahap.

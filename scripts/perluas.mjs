@@ -21,11 +21,12 @@ import { buatPenilai } from "../web/js/inti/nilai.js";
 import { buatKlasifikasi } from "../web/js/inti/agregat.js";
 import { riwayatPihak } from "../web/js/inti/riwayat.js";
 import { inputBersama, labelDariKluster, ujiDompetInternal, pilihKandidat, pilihDeposit, ujiDeposit, dariTronscanTag } from "../web/js/inti/perluas.js";
+import { ekstrakFitur, nilaiSemua } from "../web/js/inti/sidik.js";
 import { buatPencocok, dariNansenPemegang, dariNansenLabel, RANTAI_NANSEN } from "../web/js/inti/label.js";
 
 export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cache = CACHE, terbit = TERBIT } = {}) {
   const mulai = Date.now(), dariPeringatan = PERINGATAN.length;
-  const { aset, entitas, parameter } = konfigurasi();
+  const { aset, entitas, parameter, deteksi } = konfigurasi();
   const P = parameter.perluas || {};
   const laporan = { dibuat: new Date().toISOString(), bitcoin: {}, internal: {}, galat: [] };
   if (P.aktif === false) { log("perluas: nonaktif"); return laporan; }
@@ -53,8 +54,9 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   };
   for (const r of Object.keys(aset.rantai).filter((x) => aset.rantai[x].blockscout)) pb[`blockscout_${r}`] = buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(A.blockscout ?? 400), nama: `blockscout_${r}` });
   const esAsli = env.ETHERSCAN_API_KEY ? etherscan({ kunci: env.ETHERSCAN_API_KEY, ambil, pembatas: pb.etherscan }) : null;
+  const kuotaAlchemy = kh.jatah("alchemy", Number(parameter.anggaran.perluas?.alchemy ?? 0));
   pb.routescan = buatPembatas({ qps: 1.5, kuota: kh.jatah("routescan", Number(parameter.anggaran.perluas.routescan ?? 0)), nama: "routescan" });
-  const es = klienEvm({ es: esAsli, bs: klienBlockscout({ aset, ambil, pembatas: (n) => pb[`blockscout_${n}`], kunci: env.BLOCKSCOUT_API_KEY || null, pembatasRoutescan: pb.routescan }), aset });
+  const es = klienEvm({ es: esAsli, bs: klienBlockscout({ aset, ambil, pembatas: (n) => pb[`blockscout_${n}`], kunci: env.BLOCKSCOUT_API_KEY || null, pembatasRoutescan: pb.routescan, kunciAlchemy: env.ALCHEMY_API_KEY || null, pembatasAlchemy: (pb.alchemy ||= buatPembatas({ qps: Number(parameter.laju?.alchemy_qps || 5), kuota: kuotaAlchemy, nama: "alchemy" })) }), aset });
   const tg = trongrid({ kunci: env.TRONGRID_API_KEY, ambil, pembatas: pb.trongrid });
   const bsEnt = env.BLOCKSTREAM_CLIENT_ID && env.BLOCKSTREAM_CLIENT_SECRET
     ? [{ dasar: DASAR_BLOCKSTREAM_ENT, nama: "kunci", pembatas: buatPembatas({ qps: 2, kuota: 300, nama: "blockstream_kunci" }), header: tokenBlockstream({ ambil, id: env.BLOCKSTREAM_CLIENT_ID, rahasia: env.BLOCKSTREAM_CLIENT_SECRET }) }]
@@ -181,14 +183,20 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   // ---- 2b. EVM dan TRON: deposit address exchange lokal dari pola sapuan
   const labelDeposit = [];
   const D = P.deposit || {};
+  const simpanFitur = baca(join(cache, "fitur-deposit.json.gz"), { fitur: {}, acuan: [] });
+  const fiturDep = simpanFitur.fitur || {};
+  const acuanDep = new Set(simpanFitur.acuan || []);
   laporan.deposit = {};
   if (D.aktif !== false) {
     const sudahDep = new Set(lamaDeposit.map((l) => `${l.rantai}:${l.alamat}`));
     let diujiRun = 0;
+    // kandidat yang sudah pernah diuji sebelum mesin multi-bukti ada: riwayatnya ditarik ulang sedikit
+    // demi sedikit agar fiturnya ikut tersimpan
+    let isiUlang = Number(D.isi_ulang_fitur ?? 150);
     for (const rantai of Object.keys(aset.rantai).filter((r) => r !== "bitcoin")) {
       const pihak = new Map(Object.entries(baca(join(cache, `pihak-${rantai}.json.gz`), {})));
       const kandidat = pilihDeposit(pihak, { perEntitas: D.kandidat_per_entitas ?? 60, minUsd: D.min_usd_masuk ?? 2_000, rasioBalik: D.rasio_balik_maks ?? 0.02 })
-        .filter((k) => idEnt.has(k.entitas) && !sudahDep.has(`${rantai}:${k.alamat}`) && diuji[`dep:${rantai}:${k.alamat}`] === undefined);
+        .filter((k) => idEnt.has(k.entitas) && !fiturDep[`${rantai}:${k.alamat}`] && ((!sudahDep.has(`${rantai}:${k.alamat}`) && diuji[`dep:${rantai}:${k.alamat}`] === undefined) || isiUlang-- > 0));
       for (const k of kandidat) {
         if (habis() || diujiRun >= (D.maks_uji_per_jalan ?? 400)) break;
         if (rantai !== "tron" && !esAsli && !aset.rantai[rantai].blockscout) break;
@@ -197,6 +205,9 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
           const transfer = await riwayatPihak({ rantai, alamat: k.alamat, aset, klien: { es, tg }, halaman: 1 });
           const h = ujiDeposit({ alamat: k.alamat, transfer, kelas, nilai, entitas: k.entitas, ambang: D.porsi_keluar_min ?? 0.95, minKeluarUsd: D.min_keluar_usd ?? 1_000 });
           diuji[`dep:${rantai}:${k.alamat}`] = h ? h.keyakinan : 0;
+          // fitur ringkas disimpan di cache kerja untuk dinilai ulang dengan mesin multi-bukti
+          fiturDep[`${rantai}:${k.alamat}`] = ekstrakFitur({ alamat: k.alamat, rantai, transfer, kelas, nilai, entitas: k.entitas });
+          if (h?.gas) acuanDep.add(`${rantai}:${k.alamat}`);
           if (h) {
             labelDeposit.push({
               rantai, alamat: k.alamat, entitas: k.entitas, nama: `${k.entitas} (deposit address)`, sumber: DEP, keyakinan: h.keyakinan,
@@ -214,6 +225,49 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     laporan.deposit_diuji = diujiRun;
   }
   tulis(join(cache, "perluas-diuji.json"), diuji);
+
+  // ---- 2c. Mesin multi-bukti: nilai ulang semua fitur deposit yang tersimpan (tanpa panggilan API).
+  // Profil tiap exchange (jumlah gas khas, kolektor, irama dan jam sapuan) dipelajari dari deposit
+  // address yang lolos dengan bukti gas; kandidat lain dinilai terhadap profil itu.
+  laporan.multi_bukti = deteksi ? { dinilai: 0, per_keyakinan: {}, naik: 0, baru: 0, turun: 0, evaluasi: {} } : "tanpa konfigurasi";
+  if (deteksi && Object.keys(fiturDep).length) {
+    const { hasil, evaluasi } = nilaiSemua(fiturDep, acuanDep, deteksi);
+    const M = laporan.multi_bukti;
+    M.evaluasi = evaluasi;
+    const urutK = { tinggi: 3, sedang: 2, rendah: 1 };
+    const minimal = urutK[deteksi.terbit_minimal || "sedang"];
+    const peta = new Map(labelDeposit.map((l) => [`${l.rantai}:${l.alamat}`, l]));
+    for (const l of lamaDeposit) if (!peta.has(`${l.rantai}:${l.alamat}`)) peta.set(`${l.rantai}:${l.alamat}`, l);
+    for (const [kunci, s] of Object.entries(hasil)) {
+      M.dinilai++;
+      if (s.keyakinan) M.per_keyakinan[s.keyakinan] = (M.per_keyakinan[s.keyakinan] || 0) + 1;
+      const [rantai, alamat] = [kunci.slice(0, kunci.indexOf(":")), kunci.slice(kunci.indexOf(":") + 1)];
+      const f = fiturDep[kunci];
+      const ada = peta.get(kunci);
+      const heuristik = `multi-bukti (p=${s.p}): ${s.bukti.filter((b) => b.llr > 0).slice(0, 3).map((b) => b.heuristik).join("; ")}`;
+      const isi = { skor: s.p, bukti_multi: s.bukti.slice(0, 6) };
+      if (s.keyakinan && urutK[s.keyakinan] >= minimal) {
+        if (ada) {
+          if (urutK[s.keyakinan] > (urutK[ada.keyakinan] || 0)) M.naik++;
+          peta.set(kunci, { ...ada, keyakinan: s.keyakinan, heuristik, ...isi });
+        } else {
+          M.baru++;
+          peta.set(kunci, { rantai, alamat, entitas: f.entitas, nama: `${f.entitas} (deposit address)`, sumber: DEP, keyakinan: s.keyakinan, heuristik, porsi: f.keluar_usd ? Number((f.keluar_ke_usd / f.keluar_usd).toFixed(3)) : 0, bukti: f.bukti, ...isi });
+        }
+      } else if (ada && (s.p < deteksi.ambang.rendah)) {
+        // bukti penolak lebih kuat daripada aturan dasar: label dicabut
+        M.turun++;
+        peta.delete(kunci);
+      } else if (ada) peta.set(kunci, { ...ada, ...isi });
+    }
+    // peta kini memuat semua deposit address (lama dan baru) dengan keyakinan terbaru
+    M.label_baru_aturan_dasar = labelDeposit.length;
+    labelDeposit.length = 0;
+    labelDeposit.push(...peta.values());
+    lamaDeposit.length = 0;
+    log(`multi-bukti: ${M.dinilai} dinilai, ${M.baru} label baru, ${M.naik} naik keyakinan, ${M.turun} dicabut`, JSON.stringify(M.per_keyakinan));
+  }
+  tulis(join(cache, "fitur-deposit.json.gz"), { fitur: fiturDep, acuan: [...acuanDep] });
 
   // ---- 3. TRON: label publik Tronscan untuk counterparty wallet exchange lokal (butuh TRONSCAN_API_KEY gratis)
   const labelTronscan = [];
@@ -290,7 +344,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const ringkas = baca(join(terbit, "label", "ringkas.json"), {});
   tulis(join(terbit, "label", "ringkas.json"), { ...ringkas, sumber, jumlah: semua.length, per_entitas: perEntitas }, { rapi: false });
   log(`perluas: ${turunan.length} label turunan`, JSON.stringify({ bitcoin: laporan.bitcoin, internal: laporan.internal, deposit: laporan.deposit, diuji_deposit: laporan.deposit_diuji, galat: laporan.galat.length }));
-  laporTahap(cache, "perluas", { mulai, pb, dariPeringatan, hasil: { label_turunan: turunan.length, baru: turunan.length - lamaTurunan.length, per_entitas: laporan.per_entitas, deposit_address: deposit.length, deposit_baru: labelDeposit.length, galat: laporan.galat.length } });
+  laporTahap(cache, "perluas", { mulai, pb, dariPeringatan, hasil: { label_turunan: turunan.length, baru: turunan.length - lamaTurunan.length, per_entitas: laporan.per_entitas, deposit_address: deposit.length, deposit_baru: laporan.multi_bukti?.baru != null ? (laporan.multi_bukti.label_baru_aturan_dasar ?? 0) + laporan.multi_bukti.baru : labelDeposit.length, multi_bukti: laporan.multi_bukti?.per_keyakinan, galat: laporan.galat.length } });
   return laporan;
 }
 

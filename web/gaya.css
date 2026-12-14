@@ -2788,3 +2788,60 @@ ol.contoh-bulan li p{margin:0;font-size:15px}
   .kartu-mitos{min-height:150px}
   .kartu-mitos .depan b{font-size:16px}
 }
+
+/* Peraga pencocokan multi-bukti (Metodologi #pencocokan) */
+.prosa ol.bukti-daftar{padding-left:22px}
+.prosa ol.bukti-daftar li{margin:6px 0}
+.pc-tata{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start;padding:20px}
+.pc-bukti{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pc-bukti li{display:grid;grid-template-columns:18px 1fr auto;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--malam-garis);border-radius:var(--r-kecil);background:rgba(255,255,255,.03);font-size:14px;color:rgba(255,255,255,.72);transition:background var(--cepat),border-color var(--cepat),color var(--cepat)}
+.pc-bukti li:has(input:checked){border-color:rgba(74,222,128,.55);background:rgba(74,222,128,.1);color:#fff}
+.pc-bukti li.tolak:has(input:checked){border-color:rgba(248,113,113,.6);background:rgba(248,113,113,.12)}
+.pc-bukti input{width:16px;height:16px;margin:0;accent-color:#4ade80}
+.pc-bukti li.tolak input{accent-color:#f87171}
+.pc-bukti label{cursor:pointer}
+.pc-bobot{font-family:var(--kode);font-size:12.5px;color:#86efac;font-variant-numeric:tabular-nums}
+.pc-bukti li.tolak .pc-bobot{color:#fca5a5}
+.pc-hasil{position:sticky;top:90px;color:rgba(255,255,255,.75)}
+.pc-angka{margin:0 0 8px;font-size:14.5px}
+.pc-angka b{display:block;font-size:40px;line-height:1.1;color:#fff;margin-bottom:2px;font-variant-numeric:tabular-nums}
+.pc-meter{position:relative;height:14px;border-radius:7px;background:var(--malam-3);margin:28px 0 24px}
+.pc-meter i{position:absolute;inset:0 auto 0 0;border-radius:7px;background:#f87171;transition:width var(--sedang) var(--lentur),background var(--sedang)}
+.pc-meter i[data-t="kandidat"]{background:#facc15}
+.pc-meter i[data-t="terbit"]{background:#4ade80}
+.pc-ambang{position:absolute;top:-6px;bottom:-6px;width:2px;background:#fff;opacity:.6}
+.pc-ambang b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11px;font-weight:600;color:rgba(255,255,255,.7);white-space:nowrap;padding-bottom:3px}
+.pc-ambang.a-tinggi b{bottom:auto;top:100%;padding:3px 0 0}
+.pc-rumus{font-family:var(--kode);font-size:12.5px;color:#cbd5e1;background:var(--malam-2);border:1px solid var(--malam-garis);border-radius:var(--r-kecil);padding:9px 11px;overflow-x:auto;white-space:nowrap}
+.pc-hasil .bantu{color:rgba(255,255,255,.6)}
+@media (prefers-reduced-motion:reduce){.pc-meter i{transition:none}}
+@media (max-width:720px){.pc-tata{grid-template-columns:minmax(0,1fr);padding:14px}.pc-hasil{position:static}}
+
+/* Halaman Pajak: grafik realisasi dan kumulasi */
+.grafik .pita-rezim{fill:var(--kertas)}
+.grafik .pita-rezim.r-pmk50{fill:var(--kuning-bg)}
+.grafik .pita-rezim.r-peralihan{fill:var(--sorot)}
+.grafik .label-rezim{font-size:11.5px;font-weight:650;fill:var(--tinta-2)}
+.grafik .label-tahun{font-weight:600;fill:var(--tinta)}
+.grafik .label-sebagian{font-size:11px;fill:var(--tinta-3)}
+.grafik .label-efektif{font-size:11px;fill:var(--tinta-2);font-variant-numeric:tabular-nums}
+.grafik .label-ubah{font-size:11px;font-weight:650}
+.grafik .label-ubah.naik{fill:var(--hijau)}
+.grafik .label-ubah.turun{fill:var(--merah)}
+.grafik .kum-pita{fill:var(--keluar);opacity:.14}
+.grafik .kum-selisih{fill:var(--keluar);opacity:.1}
+.grafik .kum-garis{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.grafik .kum-garis.potensi{stroke:var(--keluar)}
+.grafik .kum-garis.realisasi{stroke:var(--banding)}
+.grafik .kum-titik{stroke:var(--putih);stroke-width:2}
+.grafik .kum-titik.potensi{fill:var(--keluar)}
+.grafik .kum-titik.realisasi{fill:var(--banding)}
+.grafik .kum-label{font-size:11.5px;fill:var(--tinta-2)}
+.grafik .kum-nilai{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.grafik .kum-nilai.potensi{fill:var(--keluar)}
+.grafik .kum-nilai.realisasi{fill:var(--banding)}
+.grafik .kum-bantu{stroke:var(--tinta-3);stroke-dasharray:3 3;pointer-events:none}
+.legenda i.garis-leg{height:3px;border-radius:2px;width:18px}
+.legenda .bantu-kecil{color:var(--tinta-3);font-size:12.5px}
+.grafik .label-rasio.lebih{fill:var(--keluar);font-weight:650}
+.grafik .label-rasio.kurang{fill:var(--tinta-3)}

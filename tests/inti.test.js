@@ -588,25 +588,58 @@ test("EVM: Blockscout PRO API dengan kunci, Routescan sebagai cadangan saat host
   assert.equal(url.length, n + 1, "setelah beralih, host publik tidak dicoba lagi");
 });
 
-test("EVM: chain berbayar di Blockscout PRO API (402) dialihkan ke Routescan", async () => {
+test("EVM: Base berlapis: PRO API 402, host publik 401, Routescan tidak mendukung, lalu Alchemy", async () => {
   const { klienBlockscout, buatPembatas } = await import("../web/js/inti/sumber.js");
   const aset = { rantai: { base: { jenis: "evm", chainid: 8453, sumber: "blockscout", blockscout: "https://base.blockscout.test", routescan: true } } };
   const url = [];
-  const ambil = async (u) => {
+  const badan = [];
+  const ambil = async (u, opsi = {}) => {
     url.push(u);
-    if (new URL(u).hostname === "api.blockscout.com") return { ok: false, status: 402, text: async () => JSON.stringify({ message: "Featured chain 8453 requires one of the following plans: Builder" }) };
-    return { ok: true, status: 200, text: async () => JSON.stringify({ status: "1", message: "OK", result: [{ hash: "0xb", blockNumber: "3", from: "0x1", to: "0x2", value: "1" }] }) };
+    const h = new URL(u).hostname;
+    if (h === "api.blockscout.com") return { ok: false, status: 402, text: async () => JSON.stringify({ message: "Featured chain 8453 requires one of the following plans: Builder" }) };
+    if (h.endsWith("blockscout.test")) return { ok: false, status: 401, text: async () => "" };
+    if (h === "api.routescan.io") return { ok: true, status: 200, text: async () => JSON.stringify({ status: "0", message: "NOTOK", result: "chain not supported" }) };
+    if (h === "base-mainnet.g.alchemy.com") {
+      const p = JSON.parse(opsi.body).params[0];
+      badan.push(p);
+      const keluar = p.fromAddress ? [{ hash: "0xa1", blockNum: "0x10", from: "0x1", to: "0x9", category: p.category[0], rawContract: { value: "0x2386f26fc10000", address: p.category[0] === "erc20" ? "0xUSDC" : null, decimal: p.category[0] === "erc20" ? "0x6" : null }, asset: "USDC", uniqueId: "0xa1:log:1", metadata: { blockTimestamp: "2026-12-01T00:00:00.000Z" } }] : [];
+      return { ok: true, status: 200, json: async () => ({ jsonrpc: "2.0", id: 1, result: { transfers: keluar } }) };
+    }
+    throw new Error("host tak terduga " + h);
   };
-  const bs = klienBlockscout({ aset, kunci: "proapi_uji", ambil, pembatas: () => buatPembatas({ qps: 1000, nama: "bs" }), pembatasRoutescan: buatPembatas({ qps: 1000, nama: "rs" }) });
-  assert.equal((await bs.base.txlist("0x1"))[0].hash, "0xb", "panggilan yang ditolak 402 langsung dilayani Routescan");
-  assert.ok(url[1].startsWith("https://api.routescan.io/v2/network/mainnet/evm/8453/etherscan/api?"));
-  assert.ok(!url[1].includes("proapi_uji"), "kunci Blockscout tidak dikirim ke Routescan");
-  const n = url.length;
-  await bs.base.internal("0x1");
-  assert.equal(url.length, n + 1, "setelah 402, PRO API tidak dicoba lagi pada jalan ini");
-  // tanpa cadangan Routescan, 402 tetap menjadi galat biasa
-  const tanpa = klienBlockscout({ aset: { rantai: { base: { ...aset.rantai.base, routescan: false } } }, kunci: "proapi_uji", ambil, pembatas: () => buatPembatas({ qps: 1000, nama: "bs2" }) });
-  await assert.rejects(() => tanpa.base.txlist("0x1"), (e) => e.status === 402);
+  const pb = () => buatPembatas({ qps: 1000, nama: "bs", batasDitolak: 1 });
+  const bs = klienBlockscout({ aset, kunci: "proapi_uji", ambil, pembatas: pb, pembatasRoutescan: buatPembatas({ qps: 1000, nama: "rs" }), kunciAlchemy: "alch_uji", pembatasAlchemy: buatPembatas({ qps: 1000, nama: "al" }) });
+  const tx = await bs.base.txlist("0x1", 5);
+  assert.equal(tx.length, 1);
+  assert.equal(tx[0].hash, "0xa1");
+  assert.equal(tx[0].value, "10000000000000000", "nilai hex dikembalikan sebagai bilangan bulat desimal");
+  assert.equal(tx[0].blockNumber, "16");
+  assert.equal(tx[0].timeStamp, String(Date.parse("2026-12-01T00:00:00Z") / 1000));
+  assert.ok(url.some((u) => u.startsWith("https://api.routescan.io/")), "Routescan dicoba sebelum Alchemy");
+  assert.deepEqual(badan.map((b) => [b.fromBlock, b.category[0], Boolean(b.fromAddress), Boolean(b.toAddress)]), [["0x5", "external", true, false], ["0x5", "external", false, true]]);
+  assert.ok(!url.filter((u) => u.includes("alchemy")).some((u) => u.includes("proapi_uji")), "kunci Blockscout tidak dikirim ke Alchemy");
+  const tok = await bs.base.tokentx("0x1");
+  assert.equal(tok[0].contractAddress, "0xusdc");
+  assert.equal(tok[0].tokenDecimal, "6");
+  assert.deepEqual(await bs.base.internal("0x1"), [], "Alchemy tidak menyediakan internal transaction untuk Base");
+  // tanpa kunci Alchemy, galat terakhir (chain tidak didukung) diteruskan
+  const tanpa = klienBlockscout({ aset, kunci: "proapi_uji", ambil, pembatas: pb, pembatasRoutescan: buatPembatas({ qps: 1000, nama: "rs2" }) });
+  await assert.rejects(() => tanpa.base.txlist("0x1"), (e) => e.status === "tidak_didukung");
+});
+
+test("Alchemy: arah yang terpotong memotong gabungan di blok yang lengkap dan menandai lanjut", async () => {
+  const { alchemy, buatPembatas } = await import("../web/js/inti/sumber.js");
+  const tr = (n, arah) => ({ hash: `0x${arah}${n}`, blockNum: `0x${n.toString(16)}`, from: "0x1", to: "0x2", category: "external", rawContract: { value: "0x1" }, uniqueId: `${arah}${n}`, metadata: { blockTimestamp: "2026-01-01T00:00:00Z" } });
+  const ambil = async (u, opsi) => {
+    const p = JSON.parse(opsi.body).params[0];
+    if (p.fromAddress) return { ok: true, status: 200, json: async () => ({ result: p.pageKey ? { transfers: [tr(30, "k")] } : { transfers: [tr(10, "k"), tr(20, "k")], pageKey: "x" } }) };
+    return { ok: true, status: 200, json: async () => ({ result: { transfers: [tr(15, "m"), tr(25, "m"), tr(40, "m")] } }) };
+  };
+  const a = alchemy({ rantai: "arbitrum", kunci: "k", ambil, pembatas: buatPembatas({ qps: 1000, nama: "al" }), maks: 4 });
+  const baris = await a.txlist("0x1", 0);
+  assert.deepEqual(baris.map((b) => b.hash), ["0xk10", "0xm15", "0xk20"], "baris setelah blok 20 ditunda ke panggilan berikutnya");
+  assert.equal(baris.lanjut, true);
+  assert.equal(alchemy({ rantai: "tron", kunci: "k" }), null, "chain di luar Alchemy tidak dibuatkan klien");
 });
 
 test("korelasi: Spearman tahan nilai ekstrem, perubahan menghapus tren bersama, parsial mengeluarkan pengendali", async () => {

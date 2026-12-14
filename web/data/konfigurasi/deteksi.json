@@ -1,0 +1,43 @@
+{
+  "catatan": "Asumsi mesin pencocokan wallet multi-bukti (web/js/inti/sidik.js). Setiap bobot adalah log-likelihood ratio (logaritma natural): positif berarti bukti itu lebih sering muncul pada deposit address exchange daripada pada wallet lain. Nilai awal ditetapkan konservatif berdasarkan heuristik deposit address (Victor, Address Clustering Heuristics for Ethereum, Financial Cryptography 2020) dan pola sapuan exchange lokal yang terlihat di data situs ini. Uji silang di setiap jalan (leave-one-out dan kontrol negatif) dilaporkan di label/turunan.json sebagai dasar penyesuaian bobot.",
+  "prior": 0.5,
+  "dasar_prior": "Kandidat sudah disaring lebih dulu (pilihDeposit: menyetor ke satu exchange lokal dan hampir tidak pernah menerima darinya). Pada jalan 13 Desember 2026, 33 dari 35 kandidat yang diuji lolos aturan dasar, tetapi aturan dasar itu sendiri bukan kebenaran acuan. Karena itu prior dibuat netral (0,5) dan keputusan diserahkan pada bukti.",
+  "bobot": {
+    "porsi_dasar": 1.0,
+    "porsi_sapuan": 1.0,
+    "porsi_rendah": -3.0,
+    "keluar_kecil": -1.0,
+    "gas_lalu_sapu": 2.2,
+    "gas_ulang": 0.4,
+    "gas_saja": 0.8,
+    "gas_khas": 2.0,
+    "kolektor": 1.6,
+    "irama": 0.6,
+    "irama_jauh": -0.6,
+    "jam": 0.5,
+    "jam_jauh": -0.5,
+    "pengirim": 0.6,
+    "ke_layanan_lain": -3.0,
+    "menerima_penarikan": -3.0,
+    "tahan_lama": -1.2
+  },
+  "ambang": {
+    "porsi_sapuan": 0.9,
+    "min_keluar_usd": 1000,
+    "gas_maks_usd": 50,
+    "lain_toleransi_usd": 50,
+    "pengirim_banyak": 3,
+    "tahan_hari": 30,
+    "min_profil": 5,
+    "min_sapuan_jam": 3,
+    "js_mirip": 0.25,
+    "js_jauh": 0.6,
+    "min_gas_khas": 3,
+    "min_uji_silang": 5,
+    "tinggi": 0.97,
+    "sedang": 0.85,
+    "rendah": 0.65
+  },
+  "terbit_minimal": "sedang",
+  "dasar_ambang": "Label diterbitkan bila peluang gabungan minimal 0,85 (sedang) atau 0,97 (tinggi). Peluang 0,65 sampai 0,85 hanya disimpan sebagai kandidat di cache kerja dan dipakai lagi setelah profil exchange makin lengkap."
+}

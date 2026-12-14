@@ -1,0 +1,99 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { ekstrakFitur, bangunProfil, skorDeposit, nilaiSemua, jensenShannon, kunciJumlah } from "../web/js/inti/sidik.js";
+
+const konf = JSON.parse(readFileSync(new URL("../web/data/konfigurasi/deteksi.json", import.meta.url)));
+// Semua alamat di bawah sintetis.
+const HOT = { a: "0xhot0000000000000000000000000000000000a1", b: "0xhot0000000000000000000000000000000000b1" };
+const GAS_A = "0xgas0000000000000000000000000000000000a1";
+const LUAR = "0xluar000000000000000000000000000000000c1";
+const kelas = (rantai, x) => {
+  const a = String(x).toLowerCase();
+  if (a === HOT.a || a === GAS_A) return { kelas: "id", entitas: { id: "exa" } };
+  if (a === HOT.b) return { kelas: "id", entitas: { id: "exb" } };
+  if (a === LUAR) return { kelas: "asing", entitas: { id: "luar" } };
+  return { kelas: "pribadi" };
+};
+const nilai = (t) => ({ usd: t.aset === "asli" ? t.jumlah * 3000 : t.jumlah });
+
+/** Riwayat deposit address sintetis: n nasabah menyetor USDT, exchange mengisi gas, lalu menyapu. */
+function depositSintetis(alamat, { hot = HOT.a, gasDari = GAS_A, gas = 0.00105, n = 4, jam = 10, jeda = 1800, mulai = 1_700_000_000 } = {}) {
+  const t = [];
+  let w = mulai;
+  for (let i = 0; i < n; i++) {
+    t.push({ rantai: "ethereum", tx: `0xin${alamat.slice(-4)}${i}`, waktu: w, dari: `0xnasabah${i}${alamat.slice(-4)}`, ke: alamat, aset: "0xusdt", jumlah: 500 + i });
+    if (gasDari) t.push({ rantai: "ethereum", tx: `0xgs${alamat.slice(-4)}${i}`, waktu: w + jeda - 120, dari: gasDari, ke: alamat, aset: "asli", jumlah: gas });
+    // sapuan pada jam tertentu WIB
+    // sapuan pada kemunculan berikutnya jam tertentu WIB setelah jeda
+    let sapu = Math.floor((w + jeda) / 86400) * 86400 + ((jam - 7 + 24) % 24) * 3600 + 600;
+    while (sapu < w + jeda) sapu += 86400;
+    t.push({ rantai: "ethereum", tx: `0xsw${alamat.slice(-4)}${i}`, waktu: sapu, dari: alamat, ke: hot, aset: "0xusdt", jumlah: 500 + i });
+    w += 86400 * 2;
+  }
+  return t;
+}
+
+test("sidik: kunci jumlah gas dan jarak Jensen–Shannon", () => {
+  assert.equal(kunciJumlah(0.001050000001), "0.00105");
+  assert.equal(jensenShannon([1, 0], [1, 0]), 0);
+  assert.equal(jensenShannon([1, 0], [0, 1]), 1);
+  assert.equal(jensenShannon([0, 0], [1, 0]), null);
+});
+
+test("sidik: fitur deposit address mencatat gas lalu sapu, kolektor, jeda, dan jam", () => {
+  const alamat = "0xdep00000000000000000000000000000000001";
+  const f = ekstrakFitur({ alamat, rantai: "ethereum", transfer: depositSintetis(alamat), kelas, nilai, entitas: "exa" });
+  assert.equal(f.sapuan, 4);
+  assert.equal(f.gas_lalu_sapu, 4);
+  assert.deepEqual([...new Set(f.gas)], ["0.00105"]);
+  assert.deepEqual(Object.keys(f.kolektor), [HOT.a]);
+  assert.equal(f.pengirim, 4);
+  assert.equal(f.jam[10], 4, "jam sapuan dihitung dalam WIB");
+  assert.ok(f.jeda.every((x) => x >= 1800));
+  assert.ok(f.keluar_ke_usd > 1900 && f.keluar_lain_usd === 0);
+});
+
+test("sidik: deposit address yang khas mendapat keyakinan tinggi, wallet nasabah ditolak", () => {
+  const acuan = Array.from({ length: 6 }, (_, i) => `0xdep0000000000000000000000000000000000${10 + i}`);
+  const daftar = acuan.map((a) => ({ kunci: a, fitur: ekstrakFitur({ alamat: a, rantai: "ethereum", transfer: depositSintetis(a), kelas, nilai, entitas: "exa" }) }));
+  const profil = bangunProfil(daftar, { minGas: konf.ambang.min_gas_khas });
+  assert.deepEqual(profil.gas_khas, ["0.00105"]);
+  assert.deepEqual(profil.kolektor, [HOT.a]);
+  // kandidat tanpa gas tetapi kolektor, irama, dan jam sama: tetap lolos lewat bukti lain
+  const tanpaGas = "0xdep00000000000000000000000000000000099";
+  const f1 = ekstrakFitur({ alamat: tanpaGas, rantai: "ethereum", transfer: depositSintetis(tanpaGas, { gasDari: null }), kelas, nilai, entitas: "exa" });
+  const s1 = skorDeposit(f1, profil, konf);
+  assert.ok(s1.p >= konf.ambang.sedang, `peluang ${s1.p}`);
+  assert.ok(s1.bukti.some((b) => b.heuristik.includes("kolektor")));
+  // deposit address khas dengan gas: tinggi
+  const f2 = ekstrakFitur({ alamat: "0xdepx", rantai: "ethereum", transfer: depositSintetis("0xdepx"), kelas, nilai, entitas: "exa" });
+  assert.equal(skorDeposit(f2, profil, konf).keyakinan, "tinggi");
+  // wallet nasabah: menyetor ke exchange, tetapi juga menerima penarikan besar dan mengirim ke exchange luar negeri
+  const nas = "0xnas00000000000000000000000000000000001";
+  const tr = [
+    { rantai: "ethereum", tx: "0x1", waktu: 1, dari: nas, ke: HOT.a, aset: "0xusdt", jumlah: 5000 },
+    { rantai: "ethereum", tx: "0x2", waktu: 2, dari: HOT.a, ke: nas, aset: "0xusdt", jumlah: 4000 },
+    { rantai: "ethereum", tx: "0x3", waktu: 3, dari: nas, ke: LUAR, aset: "0xusdt", jumlah: 3900 },
+  ];
+  const s3 = skorDeposit(ekstrakFitur({ alamat: nas, rantai: "ethereum", transfer: tr, kelas, nilai, entitas: "exa" }), profil, konf);
+  assert.equal(s3.keyakinan, null);
+  assert.ok(s3.bukti.some((b) => b.heuristik === "menerima penarikan dari exchange" && b.llr < 0));
+});
+
+test("sidik: uji silang melaporkan recall leave-one-out dan salah pasang terhadap exchange lain", () => {
+  const fitur = {}, acuan = new Set();
+  for (let i = 0; i < 6; i++) {
+    const a = `0xdepa000000000000000000000000000000000${10 + i}`;
+    fitur[`ethereum:${a}`] = ekstrakFitur({ alamat: a, rantai: "ethereum", transfer: depositSintetis(a), kelas, nilai, entitas: "exa" });
+    acuan.add(`ethereum:${a}`);
+    const b = `0xdepb000000000000000000000000000000000${10 + i}`;
+    fitur[`ethereum:${b}`] = ekstrakFitur({ alamat: b, rantai: "ethereum", transfer: depositSintetis(b, { hot: HOT.b, gasDari: null, jam: 22, jeda: 40000 }), kelas, nilai, entitas: "exb" });
+  }
+  const { hasil, evaluasi } = nilaiSemua(fitur, acuan, konf);
+  assert.equal(evaluasi.exa.acuan, 6);
+  assert.equal(evaluasi.exa.recall, 1);
+  assert.equal(evaluasi.exa.salah_pasang, 0, "deposit address exchange lain tidak dipasangkan ke exa");
+  assert.ok(Object.values(hasil).every((s) => typeof s.p === "number"));
+  assert.equal(evaluasi.exb, undefined, "exchange tanpa acuan bergas tidak diuji silang");
+});

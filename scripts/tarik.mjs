@@ -70,8 +70,9 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const kunciEs = env.ETHERSCAN_API_KEY;
   const kunciTg = env.TRONGRID_API_KEY;
   const es = kunciEs ? etherscan({ kunci: kunciEs, ambil, pembatas: pb.etherscan }) : null;
+  const kuotaAlchemy = kh.jatah("alchemy", Number(parameter.anggaran.tarik?.alchemy ?? 0));
   pb.routescan = buatPembatas({ qps: 1.5, kuota: kh.jatah("routescan", Number(parameter.anggaran.tarik.routescan ?? 0)), nama: "routescan" });
-  const evm = klienEvm({ es, bs: klienBlockscout({ aset, ambil, pembatas: (n) => pb[`blockscout_${n}`], kunci: env.BLOCKSCOUT_API_KEY || null, pembatasRoutescan: pb.routescan }), aset });
+  const evm = klienEvm({ es, bs: klienBlockscout({ aset, ambil, pembatas: (n) => pb[`blockscout_${n}`], kunci: env.BLOCKSCOUT_API_KEY || null, pembatasRoutescan: pb.routescan, kunciAlchemy: env.ALCHEMY_API_KEY || null, pembatasAlchemy: (pb.alchemy ||= buatPembatas({ qps: Number(parameter.laju?.alchemy_qps || 5), kuota: kuotaAlchemy, nama: "alchemy" })) }), aset });
   const tg = trongrid({ kunci: kunciTg, ambil, pembatas: pb.trongrid });
   // Blockstream Explorer API berkunci (opsional, gratis 500.000 panggilan/bulan) ikut digilir bersama penyedia publik.
   const bsEnt = env.BLOCKSTREAM_CLIENT_ID && env.BLOCKSTREAM_CLIENT_SECRET
@@ -121,7 +122,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
         st.terlihat = akhir === st.blok ? [...new Set([...st.terlihat, ...diBlokAkhir])] : diBlokAkhir;
         st.blok = akhir;
       }
-      if (baris.length < 10000) { st.selesai = true; break; }
+      if (baris.length < 10000 && !baris.lanjut) { st.selesai = true; break; }
       if (baru.length === 0) { st.blok += 1; st.terlihat = []; } // satu blok berisi >10.000 baris: lompati (dicatat)
     }
   }
@@ -331,7 +332,10 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
           // alamat cermin yang tidak pernah aktif di chain itu: jangan habiskan panggilan untuk dua aliran lain
           const stCermin = keadaan.alamat[kunciAlamat(s.rantai, s.alamat)]?.aliran?.txlist;
           if (s.cermin && stCermin?.selesai && !stCermin.n) continue;
-          await aliranEvm(s, "internal", evm.internal, (rt, b) => dariEtherscanTx(rt, b, r.asli.desimal));
+          // Blockscout kadang belum selesai mengindeks internal transaction pada rentang blok terbaru;
+          // aliran itu ditunda ke jalan berikutnya tanpa menggugurkan aliran token.
+          try { await aliranEvm(s, "internal", evm.internal, (rt, b) => dariEtherscanTx(rt, b, r.asli.desimal)); }
+          catch (e) { if (!(e instanceof GalatSumber) || e.status !== "belum_siap") throw e; log(`tunda internal ${s.rantai}:${s.alamat.slice(0, 8)}…: ${e.message}`); }
           await aliranEvm(s, "tokentx", evm.tokentx, dariEtherscanToken);
         } else if (s.rantai === "tron" && !habisPenyedia.has("trongrid")) {
           await aliranTron(s, "trc20", tg.trc20, dariTronTrc20);
@@ -346,7 +350,10 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
         }
         log(`lewati ${s.rantai}:${s.alamat}:`, e.message);
         (keadaan.alamat[kunciAlamat(s.rantai, s.alamat)] ||= {}).galat = e.message;
+        simpan();
+        continue;
       }
+      if (keadaan.alamat[kunciAlamat(s.rantai, s.alamat)]?.galat) delete keadaan.alamat[kunciAlamat(s.rantai, s.alamat)].galat;
       simpan();
     }
   } finally {

@@ -26,13 +26,13 @@ Ada dua definisi yang dilaporkan: **A** menurut lokasi exchange dan **B** menuru
 
 ## Sumber data
 
-- **Chain:** Ethereum, Polygon, dan Arbitrum lewat Etherscan API V2 paket gratis. Base dan OP Mainnet lewat Blockscout PRO API bila secret `BLOCKSCOUT_API_KEY` tersedia, atau instans publik Blockscout bila tidak, dengan Routescan sebagai cadangan. Base hanya tersedia di paket berbayar Blockscout, jadi jawaban 402 langsung dialihkan ke Routescan. TRON lewat TronGrid. Bitcoin lewat mempool.space, dengan blockstream.info, blockchain.info, dan BlockCypher sebagai cadangan.
+- **Chain:** Ethereum, Polygon, dan Arbitrum lewat Etherscan API V2 paket gratis. OP Mainnet lewat Blockscout PRO API bila secret `BLOCKSCOUT_API_KEY` tersedia, atau instans publik Blockscout bila tidak, dengan Routescan sebagai cadangan. Base tidak tersedia gratis di Etherscan, Blockscout PRO, maupun Routescan, sehingga ditarik lewat Alchemy (paket Free, secret `ALCHEMY_API_KEY`), yang juga menjadi cadangan terakhir chain EVM lain. TRON lewat TronGrid. Bitcoin lewat mempool.space, dengan blockstream.info, blockchain.info, dan BlockCypher sebagai cadangan.
 - **Harga dan kurs:** DefiLlama dan Frankfurter (ECB).
 - **Label dan OSINT:** DefiLlama, eth-labels, label Etherscan dan Tronscan, Proof of Reserves exchange, daftar sanksi OFAC SDN, dan darklist MyEtherWallet. Rincian sumber per exchange ada di `konfigurasi/entitas.json`.
 
 ## Menyiapkan
 
-1. **Secret.** Di Settings → Secrets and variables → Actions, tambahkan `ETHERSCAN_API_KEY` dan `TRONGRID_API_KEY`. Kunci API tidak pernah ditulis ke berkas.
+1. **Secret.** Di Settings → Secrets and variables → Actions, tambahkan `ETHERSCAN_API_KEY` dan `TRONGRID_API_KEY`. Untuk Base, tambahkan juga `ALCHEMY_API_KEY` dari paket Free Alchemy. Semua penyedia memakai paket gratis, dan kunci API tidak pernah ditulis ke berkas.
 2. **Pages.** Di Settings → Pages → Build and deployment, pilih Source **GitHub Actions** (bukan *Deploy from a branch*). Alamat situs menjadi `https://<pemilik>.github.io/neraca-kripto/`. Bila Source masih *Deploy from a branch*, `index.html` di akar repo tetap mengalihkan ke `web/`, tetapi pembaruan data harian hanya terbit lewat GitHub Actions.
 3. **Jalankan** workflow *Perbarui data* dari tab Actions. Workflow ini juga terjadwal setiap hari pukul 02.17 WIB.
 
@@ -49,6 +49,10 @@ ETHERSCAN_API_KEY=… TRONGRID_API_KEY=… node scripts/sampel.mjs --menit=15
 node scripts/olah.mjs
 python3 -m http.server --directory web     # buka http://localhost:8000
 ```
+
+## Pencocokan wallet multi-bukti
+
+Kandidat deposit address exchange lokal dinilai oleh `web/js/inti/sidik.js` dengan beberapa bukti yang saling bebas: porsi sapuan, gas lalu sapu, jumlah gas khas, kolektor bersama, irama dan jam sapuan, banyaknya penyetor, serta bukti penolak. Bukti-bukti itu dijumlahkan sebagai log-likelihood ratio menjadi satu peluang. Fitur setiap kandidat disimpan di cache kerja, jadi seluruh kandidat dinilai ulang setiap hari tanpa panggilan API baru. Setiap jalan juga menjalankan uji silang (leave-one-out dan kontrol negatif) yang hasilnya ditulis ke `web/data/label/turunan.json`. Bobot dan ambang ada di `web/data/konfigurasi/deteksi.json`.
 
 ## Memperkuat estimasi
 

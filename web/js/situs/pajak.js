@@ -11,7 +11,7 @@ const BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt
 const tgl = (iso) => { const [y, m, d] = iso.split("-").map(Number); return `${d} ${BLN[m - 1]} ${y}`; };
 
 let K, N, OJK;
-const rupiahRinci = (x) => x >= 1e12 ? `Rp${(x / 1e12).toLocaleString("id-ID", { maximumFractionDigits: 2 })} triliun` : `Rp${(x / 1e9).toLocaleString("id-ID", { maximumFractionDigits: 2 })} miliar`;
+const rupiahRinci = (x) => x >= 1e12 ? `Rp ${(x / 1e12).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} T` : `Rp ${(x / 1e9).toLocaleString("id-ID", { maximumFractionDigits: 1 })} M`;
 const S = { dasar: "exchange", sk: "tengah", mode: "kalibrasi", k: 2 };
 let TREN = null;
 
@@ -85,13 +85,92 @@ function gambarRezim() {
       })))));
 }
 
+/**
+ * Realisasi per tahun: batang dengan label nilai, pita latar per masa ketentuan, arsiran untuk tahun yang
+ * belum penuh, perubahan dari tahun penuh sebelumnya, dan tarif efektif (penerimaan ÷ nilai transaksi OJK)
+ * di bawah setiap tahun. Tarif efektif ditulis sebagai teks, bukan sumbu kedua.
+ */
+function grafikPenerimaan(wadah, data) {
+  wadah.replaceChildren();
+  if (!data.length) return;
+  const W = Math.max(300, wadah.clientWidth || 640), sempit = W < 520, H = sempit ? 280 : 320;
+  const kiri = 54, kanan = 8, atas = 46, bawah = sempit ? 52 : 56;
+  const maks = Math.max(1, ...data.map((d) => d.nilai));
+  const langkah = langkahBulat(maks / 3), puncak = Math.ceil((maks * 1.08) / langkah) * langkah;
+  const tinggi = H - atas - bawah;
+  const y = (v) => (v / puncak) * tinggi;
+  const pita = (W - kiri - kanan) / data.length, lebar = Math.min(sempit ? 34 : 54, pita * 0.56);
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Realisasi penerimaan pajak aset kripto per tahun, dengan masa ketentuan dan tarif efektif" });
+  const defs = svg("defs");
+  defs.append(svg("pattern", { id: "arsir-penerimaan", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, svg("rect", { width: 6, height: 6, fill: "var(--banding)", opacity: 0.35 }), svg("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: "var(--banding)", "stroke-width": 3 })));
+  s.append(defs);
+  // pita masa ketentuan: tahun dikelompokkan menurut rezim yang berlaku sepanjang tahun itu
+  const rezimTahun = (th) => {
+    // hanya ketentuan pajak khusus kripto; penerimaan baru ada sejak PMK 68/2022 berlaku (Mei 2022)
+    const r = K.rezim.filter((z) => (z.id === "pmk68" || z.id === "pmk50") && z.mulai.slice(0, 4) <= th && z.akhir.slice(0, 4) >= th);
+    return r.length > 1 ? "peralihan" : r[0]?.id || null;
+  };
+  const kelompok = [];
+  data.forEach((d, i) => { const id = rezimTahun(d.label); if (kelompok.at(-1)?.id === id) kelompok.at(-1).akhir = i; else kelompok.push({ id, mulai: i, akhir: i }); });
+  const nama = sempit ? { pmk68: "PMK 68", pmk50: "PMK 50", peralihan: "Transisi" } : { pmk68: "PMK 68/2022", pmk50: "PMK 50/2025", peralihan: "Peralihan tarif" };
+  kelompok.forEach((k, j) => {
+    if (!k.id) return;
+    const x0 = kiri + pita * k.mulai, x1 = kiri + pita * (k.akhir + 1);
+    s.append(svg("rect", { class: `pita-rezim r-${k.id}`, x: x0, y: atas - 26, width: x1 - x0, height: tinggi + 26, opacity: j % 2 ? 0.55 : 0.3 }),
+      svg("text", { class: "label-rezim", x: sempit ? (x0 + x1) / 2 : x0 + 8, y: atas - 10, "text-anchor": sempit ? "middle" : "start", style: sempit ? "font-size:10px" : null }, nama[k.id] || k.id));
+  });
+  for (let v = langkah; v <= puncak + 1e-9; v += langkah) {
+    const yy = H - bawah - y(v);
+    s.append(svg("line", { class: "kisi-garis", x1: kiri, x2: W - kanan, y1: yy, y2: yy }), svg("text", { x: kiri - 10, y: yy + 4, "text-anchor": "end" }, sumbu(v, "idr")));
+  }
+  const tip = buatTip(wadah);
+  data.forEach((d, i) => {
+    const cx = kiri + pita * i + pita / 2, h = y(d.nilai), sebagian = Boolean(d.catatan);
+    const g = svg("g", { class: "kolom", tabindex: 0, "aria-label": `${d.label}: ${rupiah(d.nilai)}${sebagian ? `, ${d.catatan}` : ""}${d.efektif ? `, tarif efektif ${persen(d.efektif, 3)}` : ""}` });
+    g.append(svg("rect", { class: "latar", x: cx - pita / 2 + 3, y: atas, width: pita - 6, height: tinggi, rx: 8 }));
+    if (h > 0.5) g.append(svg("path", { class: "batang tumbuh-atas", style: `--i:${i}`, fill: sebagian ? "url(#arsir-penerimaan)" : "var(--banding)", stroke: sebagian ? "var(--banding)" : "none", "stroke-width": sebagian ? 1.5 : 0, d: kolom(cx - lebar / 2, H - bawah - 1, lebar, Math.max(0.5, h - 1)) }));
+    g.append(svg("text", { class: "label-nilai", x: cx, y: H - bawah - h - 8, "text-anchor": "middle" }, sempit ? sumbu(d.nilai, "idr") : rupiah(d.nilai)));
+    // perubahan dari tahun sebelumnya, hanya bila keduanya tahun penuh
+    const sebelum = data[i - 1];
+    if (sebelum && !sebelum.catatan && !sebagian && sebelum.nilai > 0 && !sempit) {
+      const ubah = d.nilai / sebelum.nilai - 1;
+      g.append(svg("text", { class: `label-ubah ${ubah >= 0 ? "naik" : "turun"}`, x: cx, y: H - bawah - h - 24, "text-anchor": "middle" }, `${ubah >= 0 ? "▲" : "▼"} ${persen(Math.abs(ubah), 0)}`));
+    }
+    g.append(svg("rect", { class: "target", x: cx - pita / 2, y: atas, width: pita, height: tinggi }));
+    s.append(g, svg("text", { class: "label-tahun", x: cx, y: H - bawah + 18, "text-anchor": "middle" }, d.label));
+    if (sebagian && !sempit) s.append(svg("text", { class: "label-sebagian", x: cx, y: H - bawah + 32, "text-anchor": "middle" }, d.catatan));
+    if (sebagian && sempit) s.append(svg("text", { class: "label-sebagian", x: cx, y: H - bawah + 32, "text-anchor": "middle" }, "sebagian"));
+    if (d.efektif) s.append(svg("text", { class: "label-efektif", x: cx, y: H - bawah + (sebagian ? 46 : 32), "text-anchor": "middle" }, sempit ? persen(d.efektif, 2) : `efektif ${persen(d.efektif, 3)}`));
+    const tampil = () => {
+      wadah.classList.add("redam");
+      const k = wadah.getBoundingClientRect(), r = g.getBoundingClientRect();
+      tip.tampil([el("div", { class: "judul" }, `Tahun ${d.label}`), barisTip("var(--banding)", "Penerimaan", rupiah(d.nilai)),
+        d.ojk ? barisTip("var(--tinta-3)", "Nilai transaksi OJK", rupiah(d.ojk)) : null,
+        d.efektif ? barisTip("var(--tinta-3)", "Tarif efektif", persen(d.efektif, 3)) : null,
+        sebagian ? el("div", { class: "kaki-tip" }, `Periode ${d.catatan}; tidak dibandingkan dengan tahun penuh.`) : null],
+      r.left - k.left + r.width / 2, Math.max(60, (H - bawah - h) * k.width / W));
+    };
+    const sembunyi = () => { wadah.classList.remove("redam"); tip.sembunyi(); };
+    g.addEventListener("pointerenter", tampil); g.addEventListener("focus", tampil);
+    g.addEventListener("pointerleave", sembunyi); g.addEventListener("blur", sembunyi);
+  });
+  s.append(svg("line", { class: "dasar", x1: kiri, x2: W - kanan, y1: H - bawah, y2: H - bawah }));
+  wadah.prepend(s);
+}
+
 function gambarPenerimaan() {
   const P = K.penerimaan;
-  const data = P.per_tahun.map((x) => ({ label: x.tahun, nilai: x.nilai, catatan: x.catatan ? `Periode ${x.catatan}` : null }));
-  const gambar = () => batang($("grafik-penerimaan"), data, { warna: "var(--banding)", aria: "Realisasi penerimaan pajak aset kripto per tahun", judulTip: (d) => `Tahun ${d.label}`, namaNilai: "Penerimaan" });
+  const ojkTahun = new Map((OJK?.nilai || []).map((v) => [v.periode, v]));
+  const data = P.per_tahun.map((x) => {
+    const o = ojkTahun.get(x.tahun);
+    // tarif efektif hanya bila periode penerimaan dan nilai transaksi sama
+    const setara = o && (x.tahun !== "2022");
+    return { label: x.tahun, nilai: x.nilai, catatan: x.catatan || null, ojk: o?.nilai, efektif: setara ? x.nilai / o.nilai : null };
+  });
+  const gambar = () => grafikPenerimaan($("grafik-penerimaan"), data);
   saatTerlihat($("grafik-penerimaan"), gambar);
   addEventListener("resize", () => { clearTimeout(gambarPenerimaan.t); gambarPenerimaan.t = setTimeout(gambar, 180); });
-  $("ket-penerimaan").replaceChildren("Sumber: ", el("a", { href: P.url, rel: "noopener" }, P.sumber), ". ", ...P.per_tahun.filter((x) => x.catatan).map((x) => `Angka ${x.tahun} mencakup ${x.catatan}. `));
+  $("ket-penerimaan").replaceChildren("Batang berarsir mencakup sebagian tahun. Tarif efektif adalah penerimaan dibagi nilai transaksi di exchange berizin menurut OJK; untuk 2022 tidak dihitung karena periodenya berbeda. Sumber: ", el("a", { href: P.url, rel: "noopener" }, P.sumber), ". ", ...P.per_tahun.filter((x) => x.catatan).map((x) => `Angka ${x.tahun} mencakup ${x.catatan}. `));
 
   const nilaiOjk = new Map((OJK?.nilai || []).map((v) => [v.periode, v]));
   const baris = P.per_tahun.filter((x) => nilaiOjk.has(x.tahun)).map((x) => {
@@ -260,7 +339,7 @@ function dumbbell(wadah, H) {
     if (d.atas > 0 && d.bawah > 0) g.append(svg("rect", { x: x(d.bawah), y: y - 5, width: Math.max(2, x(d.atas) - x(d.bawah)), height: 10, rx: 5, fill: "var(--keluar)", opacity: 0.22 }));
     if (d.pajak > 0) g.append(svg("circle", { cx: x(d.pajak), cy: y, r: 6.5, fill: "var(--keluar)", stroke: "var(--putih)", "stroke-width": 2 }));
     if (d.penerimaan) g.append(svg("circle", { cx: x(d.penerimaan), cy: y, r: 6.5, fill: "var(--banding)", stroke: "var(--putih)", "stroke-width": 2 }));
-    if (!sempit && d.penerimaan && d.pajak > 0) g.append(svg("text", { x: W - kanan + 14, y: y + 4, class: "label-rasio" }, `${persenRasio(d.pajak / d.penerimaan)} dari realisasi`));
+    if (!sempit && d.penerimaan && d.pajak > 0) g.append(svg("text", { x: W - kanan + 14, y: y + 4, class: `label-rasio ${d.pajak > d.penerimaan ? "lebih" : "kurang"}` }, `${persenRasio(d.pajak / d.penerimaan)} dari realisasi`));
     s.append(g);
     const tampil = () => {
       wadah.classList.add("redam");
@@ -370,44 +449,68 @@ function gambarKumulasi(H) {
     el("div", { class: "kartu-angka" }, el("div", { class: "nama" }, `Realisasi sejak Mei 2022 sampai ${sampai}`), el("div", { class: "nilai" }, rupiahRinci(akhir.r)), el("div", { class: "sub" }, "PPh Pasal 22 dan PPN atas transaksi di dalam negeri")),
     el("div", { class: "kartu-angka" }, el("div", { class: "nama" }, "Indikasi potensi pada periode yang sama"), el("div", { class: "nilai" }, rupiah(akhir.p)), el("div", { class: "sub" }, `rentang ${rupiah(akhir.lo)} – ${rupiah(akhir.hi)}`)),
     el("div", { class: "kartu-angka" }, el("div", { class: "nama" }, "Potensi dibanding realisasi"), el("div", { class: "nilai" }, akhir.r ? persenRasio(akhir.p / akhir.r) : "–"), el("div", { class: "sub" }, "mengikuti pilihan pada simulasi")));
-  const wadah = $("grafik-kumulasi");
+  const gambar = () => grafikKumulasi($("grafik-kumulasi"), data);
+  gambar();
+  if (!gambarKumulasi.dipasang) { gambarKumulasi.dipasang = true; addEventListener("resize", () => { clearTimeout(gambarKumulasi.t); gambarKumulasi.t = setTimeout(() => gambarKumulasi.akhir && grafikKumulasi($("grafik-kumulasi"), gambarKumulasi.akhir), 180); }); }
+  gambarKumulasi.akhir = data;
+  $("ket-kumulasi").textContent = `Realisasi bersumber dari ${K.penerimaan.sumber}. Angka 2022 hanya Mei–Desember. Untuk tahun berjalan, realisasi mencakup periode yang sudah dilaporkan, sedangkan potensi mencakup data on-chain sampai pembaruan terakhir.`;
+}
+
+/**
+ * Kumulasi sebagai garis: titik awal nol pada Mei 2022, lalu nilai kumulatif setiap akhir tahun.
+ * Pita menunjukkan rentang skenario potensi; area di antara potensi dan realisasi diberi warna samar
+ * sebagai selisih yang belum tergali. Label nilai ditulis langsung di ujung garis.
+ */
+function grafikKumulasi(wadah, data) {
   wadah.replaceChildren();
   if (!data.length) return;
-  const W = Math.max(300, wadah.clientWidth || 640), Ht = W < 520 ? 220 : 260, kiri = 56, kanan = 6, atas = 22, bawah = 30;
-  const maks = Math.max(1, ...data.flatMap((d) => [d.r, d.hi]));
+  const titik = [{ tahun: "Mei 2022", r: 0, p: 0, lo: 0, hi: 0, awal: true }, ...data];
+  const n = titik.length;
+  const W = Math.max(300, wadah.clientWidth || 640), sempit = W < 560, H = sempit ? 260 : 320;
+  const kiri = 56, kanan = sempit ? 14 : 132, atas = 18, bawah = 30;
+  const maks = Math.max(1, ...titik.flatMap((d) => [d.r, d.hi]));
   const langkah = langkahBulat(maks / 3), puncak = Math.ceil(maks / langkah) * langkah;
-  const y = (v) => (v / puncak) * (Ht - atas - bawah);
-  const pita = (W - kiri - kanan) / data.length, lebar = Math.min(26, pita * 0.3);
-  const s = svg("svg", { viewBox: `0 0 ${W} ${Ht}`, role: "img", "aria-label": "Realisasi penerimaan dan indikasi potensi kumulatif per tahun" });
-  for (let v = langkah; v <= puncak + 1e-9; v += langkah) {
-    const yy = Ht - bawah - y(v);
-    s.append(svg("line", { class: "kisi-garis", x1: kiri, x2: W - kanan, y1: yy, y2: yy }), svg("text", { x: kiri - 10, y: yy + 4, "text-anchor": "end" }, sumbu(v, "idr")));
-  }
-  const tip = buatTip(wadah);
-  data.forEach((d, i) => {
-    const cx = kiri + pita * i + pita / 2, y0 = Ht - bawah - 1;
-    const g = svg("g", { class: "kolom", tabindex: 0, "aria-label": `Sampai ${d.tahun}: realisasi ${rupiah(d.r)}, potensi ${rupiah(d.p)}` });
-    g.append(svg("rect", { class: "latar", x: cx - pita / 2 + 3, y: atas, width: pita - 6, height: Ht - atas - bawah, rx: 8 }));
-    if (y(d.r) > 0.5) g.append(svg("path", { class: "batang tumbuh-atas", style: `--i:${i}`, fill: "var(--banding)", d: kolom(cx - lebar - 1, y0, lebar, Math.max(0.5, y(d.r) - 1)) }));
-    if (y(d.p) > 0.5) g.append(svg("path", { class: "batang tumbuh-atas", style: `--i:${i}`, fill: "var(--keluar)", d: kolom(cx + 1, y0, lebar, Math.max(0.5, y(d.p) - 1)) }));
-    if (d.hi > d.lo) {
-      const xm = cx + 1 + lebar / 2, ya = Ht - bawah - y(d.hi), yb = Ht - bawah - y(d.lo);
-      g.append(svg("path", { d: `M${xm - 5},${ya}H${xm + 5}M${xm},${ya}V${yb}M${xm - 5},${yb}H${xm + 5}`, stroke: "var(--tinta)", "stroke-width": 1.5, fill: "none" }));
-    }
-    g.append(svg("rect", { class: "target", x: cx - pita / 2, y: atas, width: pita, height: Ht - atas - bawah }));
-    s.append(g, svg("text", { x: cx, y: Ht - 9, "text-anchor": "middle" }, `s.d. ${d.tahun}`));
-    const tampil = () => {
-      wadah.classList.add("redam");
-      const k = wadah.getBoundingClientRect(), rr = g.getBoundingClientRect();
-      tip.tampil([el("div", { class: "judul" }, `Kumulatif sampai ${d.tahun}`), barisTip("var(--banding)", "Realisasi", rupiah(d.r)), barisTip("var(--keluar)", "Indikasi potensi", rupiah(d.p)), barisTip("var(--keluar)", "Rentang", `${rupiah(d.lo)} – ${rupiah(d.hi)}`)], rr.left - k.left + rr.width / 2, 60);
-    };
-    const sembunyi = () => { wadah.classList.remove("redam"); tip.sembunyi(); };
-    g.addEventListener("pointerenter", tampil); g.addEventListener("focus", tampil);
-    g.addEventListener("pointerleave", sembunyi); g.addEventListener("blur", sembunyi);
+  const x = (i) => kiri + (i / (n - 1)) * (W - kiri - kanan);
+  const y = (v) => H - bawah - (v / puncak) * (H - atas - bawah);
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Realisasi penerimaan dan indikasi potensi kumulatif sejak Mei 2022: realisasi ${rupiah(data.at(-1).r)}, potensi ${rupiah(data.at(-1).p)}` });
+  for (let v = langkah; v <= puncak + 1e-9; v += langkah) s.append(svg("line", { class: "kisi-garis", x1: kiri, x2: W - kanan, y1: y(v), y2: y(v) }), svg("text", { x: kiri - 10, y: y(v) + 4, "text-anchor": "end" }, sumbu(v, "idr")));
+  const garis = (f) => titik.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(f(d)).toFixed(1)}`).join("");
+  const pita = `${garis((d) => d.hi)}${titik.map((d, i) => `L${x(n - 1 - i).toFixed(1)},${y(titik[n - 1 - i].lo).toFixed(1)}`).join("")}Z`;
+  const selisih = `${garis((d) => d.p)}${titik.map((d, i) => `L${x(n - 1 - i).toFixed(1)},${y(titik[n - 1 - i].r).toFixed(1)}`).join("")}Z`;
+  s.append(svg("path", { class: "kum-pita", d: pita }), svg("path", { class: "kum-selisih", d: selisih }),
+    svg("path", { class: "kum-garis potensi ", d: garis((d) => d.p) }), svg("path", { class: "kum-garis realisasi ", d: garis((d) => d.r) }));
+  titik.forEach((d, i) => {
+    if (d.awal) return;
+    s.append(svg("circle", { class: "kum-titik potensi", cx: x(i), cy: y(d.p), r: 4.5 }), svg("circle", { class: "kum-titik realisasi", cx: x(i), cy: y(d.r), r: 4.5 }));
   });
-  s.append(svg("line", { class: "dasar", x1: kiri, x2: W - kanan, y1: Ht - bawah, y2: Ht - bawah }));
+  titik.forEach((d, i) => s.append(svg("text", { x: x(i), y: H - 9, "text-anchor": i === 0 ? "start" : i === n - 1 ? "end" : "middle" }, d.awal ? (sempit ? "Mei" : d.tahun) : sempit ? `’${d.tahun.slice(2)}` : `s.d. ${d.tahun}`)));
+  const akhir = titik.at(-1), xa = x(n - 1);
+  if (!sempit) {
+    let ya = y(akhir.p), yb = y(akhir.r);
+    if (yb - ya < 34) { const m = (ya + yb) / 2; ya = m - 17; yb = m + 17; }
+    s.append(svg("text", { class: "kum-label potensi", x: xa + 12, y: ya - 2 }, "Indikasi potensi"), svg("text", { class: "kum-nilai potensi", x: xa + 12, y: ya + 14 }, rupiah(akhir.p)),
+      svg("text", { class: "kum-label realisasi", x: xa + 12, y: yb - 2 }, "Realisasi"), svg("text", { class: "kum-nilai realisasi", x: xa + 12, y: yb + 14 }, rupiah(akhir.r)));
+  }
+  s.append(svg("line", { class: "dasar", x1: kiri, x2: W - kanan, y1: H - bawah, y2: H - bawah }));
+  // garis bantu dan tooltip mengikuti kursor
+  const bantu = svg("line", { class: "kum-bantu", x1: 0, x2: 0, y1: atas, y2: H - bawah, opacity: 0 });
+  const tangkap = svg("rect", { x: kiri, y: atas, width: W - kiri - kanan, height: H - atas - bawah, fill: "transparent", tabindex: 0, "aria-label": "Geser untuk melihat angka per tahun" });
+  s.append(bantu, tangkap);
+  const tip = buatTip(wadah);
+  const tampil = (i) => {
+    i = Math.max(1, Math.min(n - 1, i));
+    const d = titik[i];
+    bantu.setAttribute("x1", x(i)); bantu.setAttribute("x2", x(i)); bantu.setAttribute("opacity", 1);
+    const k = wadah.getBoundingClientRect();
+    tip.tampil([el("div", { class: "judul" }, `Kumulatif sampai ${d.tahun}`), barisTip("var(--keluar)", "Indikasi potensi", rupiah(d.p)), barisTip("var(--keluar)", "Rentang skenario", `${rupiah(d.lo)} – ${rupiah(d.hi)}`), barisTip("var(--banding)", "Realisasi", rupiah(d.r)), d.r ? el("div", { class: "kaki-tip" }, `Potensi ${persenRasio(d.p / d.r)} dari realisasi`) : null], (x(i) / W) * k.width, (y(d.p) / H) * k.height);
+  };
+  tangkap.addEventListener("pointermove", (e) => { const r = s.getBoundingClientRect(); tampil(Math.round(((((e.clientX - r.left) / r.width) * W - kiri) / (W - kiri - kanan)) * (n - 1))); });
+  tangkap.addEventListener("pointerleave", () => { bantu.setAttribute("opacity", 0); tip.sembunyi(); });
+  let fokus = n - 1;
+  tangkap.addEventListener("focus", () => tampil(fokus));
+  tangkap.addEventListener("blur", () => { bantu.setAttribute("opacity", 0); tip.sembunyi(); });
+  tangkap.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); fokus = Math.max(1, Math.min(n - 1, fokus + (e.key === "ArrowRight" ? 1 : -1))); tampil(fokus); } });
   wadah.prepend(s);
-  $("ket-kumulasi").textContent = `Realisasi bersumber dari ${K.penerimaan.sumber}. Angka 2022 hanya Mei–Desember. Untuk tahun berjalan, realisasi mencakup periode yang sudah dilaporkan, sedangkan potensi mencakup data on-chain sampai pembaruan terakhir.`;
 }
 
 /** Tabel jembatan: pengaruh tiap perubahan metodologi terhadap potensi kumulatif (skenario tengah). */

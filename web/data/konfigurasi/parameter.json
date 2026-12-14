@@ -100,7 +100,8 @@
       "menit": 210,
       "menit_bitcoin": 35,
       "blockscout": 3000,
-      "routescan": 5000
+      "routescan": 5000,
+      "alchemy": 4000
     },
     "sampel": {
       "etherscan": 12000,
@@ -111,7 +112,8 @@
       "blockchain_info": 100,
       "blockcypher": 90,
       "menit": 90,
-      "routescan": 2500
+      "routescan": 2500,
+      "alchemy": 1200
     },
     "perluas": {
       "etherscan": 2500,
@@ -121,14 +123,16 @@
       "menit": 30,
       "tronscan": 300,
       "nansen": 120,
-      "routescan": 500
+      "routescan": 500,
+      "alchemy": 500
     },
     "batas_harian": {
       "dasar": "Plafon pemakaian per hari UTC untuk semua tahap dan semua jalan pada hari itu, dicatat di .cache/kuota-harian.json. Diletakkan di bawah kuota paket gratis agar jalan manual pada hari yang sama tidak menghabiskan kuota: Etherscan 100.000/hari; TronGrid tidak lagi menerbitkan angka (konsol akun menunjukkan sekitar 100.000/hari); blockchain.info sekitar 300/hari. Routescan tanpa kunci sekitar 10.000/hari (routescan.io/documentation, dibaca 6 Desember 2026), dipakai sebagai cadangan Base dan OP Mainnet bila Blockscout menolak.",
       "etherscan": 90000,
       "trongrid": 85000,
       "blockchain_info": 280,
-      "routescan": 9000
+      "routescan": 9000,
+      "alchemy": 6000
     }
   },
   "batas_pihak_per_rantai": 2000000,
@@ -212,7 +216,9 @@
     ]
   },
   "laju": {
-    "trongrid_qps": 4,
-    "dasar_trongrid": "Pada jalan 6 Desember 2026, 678 dari 2.971 panggilan TronGrid (23%) dijawab 429 pada 5 panggilan per detik. Dokumentasi TronGrid tidak menyebut angka QPS pasti (developers.tron.network/reference/rate-limits, dibaca 7 Desember 2026), jadi laju diturunkan ke 4 per detik untuk mengurangi panggilan yang terbuang."
+    "trongrid_qps": 3,
+    "dasar_trongrid": "Pada jalan 13 Desember 2026, 687 panggilan TronGrid masih dijawab 429 pada laju 4 per detik (sesudah diulang, tidak ada yang gagal). Dokumentasi TronGrid tidak menyebut angka QPS pasti (developers.tron.network/reference/rate-limits), jadi laju diturunkan ke 3 per detik agar jeda ulang tidak memakan waktu jalan.",
+    "alchemy_qps": 5,
+    "dasar_alchemy": "Paket Free Alchemy: 30 juta compute unit per bulan; alchemy_getAssetTransfers 150 CU per panggilan, jadi sekitar 200 ribu panggilan per bulan atau 6.000 per hari dibagi ke tahap A, B, dan perluasan (alchemy.com/docs/reference/pricing-plans, dibaca 14 Desember 2026). Laju 5 per detik jauh di bawah batas throughput paket Free."
   }
 }

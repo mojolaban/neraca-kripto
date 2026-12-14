@@ -154,7 +154,7 @@
       "jelajah": "https://base.blockscout.com",
       "sumber": "blockscout",
       "blockscout": "https://base.blockscout.com",
-      "catatan": "Base tidak tersedia di Etherscan API V2 paket gratis dan di Blockscout PRO API hanya untuk paket berbayar; ditarik lewat Routescan setelah Blockscout menjawab 402.",
+      "catatan": "Base tidak tersedia gratis di Etherscan API V2 maupun Blockscout PRO API (402), dan Routescan menjawab \"chain not supported\". Dengan ALCHEMY_API_KEY (paket Free), Base ditarik lewat alchemy_getAssetTransfers; tanpa kunci itu, host publik Blockscout dicoba lebih dulu.",
       "token": {
         "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {
           "simbol": "USDC",
@@ -174,7 +174,8 @@
           "sumber": "https://www.coinbase.com/price/idrx"
         }
       },
-      "routescan": true
+      "routescan": true,
+      "alchemy_dulu": true
     },
     "optimism": {
       "jenis": "evm",

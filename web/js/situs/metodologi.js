@@ -12,6 +12,8 @@ import("./peraga-metode.js").then((m) => {
   for (const [id, f] of pasangan) { const f2 = document.getElementById(id); if (f2) try { f(f2); } catch (e) { console.error(e); } }
 }).catch((e) => console.error(e));
 
+import("./pencocokan.js").then((m) => m.pasangPencocokan(document.getElementById("peraga-pencocokan"), document.getElementById("evaluasi-pencocokan"))).catch((e) => console.error(e));
+
 import("./peraga-pelajaran.js").then(async (m) => {
   const $ = (id) => document.getElementById(id);
   const json = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
