@@ -1,61 +1,55 @@
 {
- "dibuat": "2026-12-07T09:56:33.394Z",
+ "dibuat": "2026-12-14T15:49:54.280Z",
  "heuristik": "Pemeriksaan status HTTP tautan dan pencocokan judul tautan di halaman sumber",
  "keyakinan": "sedang",
  "tautan": {
-  "total": 101,
+  "total": 128,
   "rusak": [
    {
-    "url": "https://pajak.go.id/id/peraturan/pengawasan-kepatuhan-wajib-pajak",
+    "url": "https://metadata.services.blockscout.com",
     "status": 404,
     "asal": [
      "metodologi.html"
     ]
-   },
-   {
-    "url": "https://www.pajak.go.id/id/artikel/pmk-502025-babak-baru-pemajakan-aset-kripto",
-    "status": 404,
-    "asal": [
-     "data/konfigurasi/pajak.json"
-    ]
    }
   ],
-  "tak_terverifikasi": 34
+  "tak_terverifikasi": 29
  },
  "sumber": {
   "djp-siaran-pers": {
    "status": 200,
-   "dicek": "2026-12-07T09:56:33.394Z",
-   "sidik": "f745465c6da13273bac1527380e475767dfbc6cab7b837d26eda9bc3ce0cf999"
+   "dicek": "2026-12-14T15:49:54.280Z",
+   "sidik": "3e6b9129fed8c903d2924f2bb4ee600e89ccc7a1e50c32ea298944fc05eb2e09"
   },
   "ojk-siaran-pers": {
    "status": 200,
-   "dicek": "2026-12-07T09:56:33.394Z",
-   "sidik": "da58d4894d9b6d36a9774e344df3125cb21d978849d272963942df9abd608543"
+   "dicek": "2026-12-14T15:49:54.280Z",
+   "sidik": "89cfc729d121a678633f9264a11f11c85d367f711512100c3745ed519e48c7cd"
   },
   "ojk-whitelist": {
    "status": 200,
-   "dicek": "2026-12-07T09:56:33.394Z",
-   "sidik": "3216dee97cbf557ab718d44300e583d4de850342870da9944971524baee4113a"
+   "dicek": "2026-12-14T15:49:54.280Z",
+   "sidik": "e5c0d0955bcd8f1ddc02d9a711474cfddc465e7cd4b7c6c4e75e99c0fcd9c630"
   },
   "jdih-kemenkeu": {
    "status": 200,
-   "dicek": "2026-12-07T09:56:33.394Z",
-   "sidik": "cfbd34a5d4fb6dad28dafdec6797de5bec830538cffdd008bac40ed88727b7a6"
+   "dicek": "2026-12-14T15:49:54.280Z",
+   "sidik": "2e00c4abe1ba93230ed083f3725ded9e9de527fe05b4b3d36973edab5390b152"
   },
   "chainalysis-blog": {
    "status": 200,
-   "dicek": "2026-12-07T09:56:33.394Z",
+   "dicek": "2026-12-14T15:49:54.280Z",
    "dikenal": [
     "https://www.chainalysis.com/reports/the-2026-geography-of-cryptocurrency-report/",
     "https://www.chainalysis.com/blog/eastern-asia-crypto-adoption-2026/",
     "https://www.chainalysis.com/blog/central-southeast-asia-oceania-crypto-adoption-2026/",
-    "https://www.chainalysis.com/blog/2026-geography-of-crypto-report-part-1-ep-177/"
+    "https://www.chainalysis.com/blog/2026-geography-of-crypto-report-part-1-ep-177/",
+    "https://www.chainalysis.com/blog/2026-geography-of-crypto-report-part-2-ep-178/"
    ]
   },
   "oecd-carf": {
    "status": 403,
-   "dicek": "2026-12-07T09:56:33.394Z"
+   "dicek": "2026-12-14T15:49:54.280Z"
   }
  },
  "kesegaran": [
@@ -64,7 +58,7 @@
    "nama": "Estimasi arus on-chain",
    "cara": "otomatis",
    "status": "segar",
-   "tanggal": "2026-12-07T06:30:40.454Z",
+   "tanggal": "2026-12-14T10:47:21.120Z",
    "umur_hari": 0
   },
   {
@@ -72,7 +66,7 @@
    "nama": "Registri label wallet",
    "cara": "otomatis",
    "status": "segar",
-   "tanggal": "2026-12-07T01:17:08.687Z",
+   "tanggal": "2026-12-14T08:42:54.862Z",
    "umur_hari": 0
   },
   {
@@ -80,7 +74,7 @@
    "nama": "Harga aset dan kurs rupiah",
    "cara": "otomatis",
    "status": "segar",
-   "tanggal": "2026-12-07T01:17:15.323Z",
+   "tanggal": "2026-12-14T08:42:59.592Z",
    "umur_hari": 0
   },
   {
@@ -88,8 +82,8 @@
    "nama": "Pemantauan sumber dan tautan",
    "cara": "otomatis",
    "status": "segar",
-   "tanggal": "2026-12-03T05:10:05.150Z",
-   "umur_hari": 4
+   "tanggal": "2026-12-07T09:56:33.394Z",
+   "umur_hari": 7
   },
   {
    "id": "tren",
@@ -97,15 +91,15 @@
    "cara": "otomatis",
    "status": "segar",
    "tanggal": "2026-12-05T11:07:52.718Z",
-   "umur_hari": 2
+   "umur_hari": 9
   },
   {
    "id": "ojk",
    "nama": "Nilai transaksi kripto menurut OJK",
    "cara": "manual",
    "status": "segar",
-   "tanggal": "2026-09-30T12:00:00.000Z",
-   "umur_hari": 68
+   "tanggal": "2026-10-31T12:00:00.000Z",
+   "umur_hari": 44
   },
   {
    "id": "penerimaan",
@@ -113,23 +107,31 @@
    "cara": "manual",
    "status": "segar",
    "tanggal": "2026-10-31T00:00:00.000Z",
-   "umur_hari": 37
+   "umur_hari": 45
   },
   {
    "id": "regulasi",
    "nama": "Dasar hukum proses bisnis",
    "cara": "manual",
    "status": "segar",
-   "tanggal": "2026-12-05T00:00:00.000Z",
-   "umur_hari": 2
+   "tanggal": "2026-12-14T00:00:00.000Z",
+   "umur_hari": 1
   },
   {
    "id": "entitas",
    "nama": "Daftar exchange berizin OJK",
    "cara": "manual",
    "status": "segar",
-   "tanggal": "2026-12-03T00:00:00.000Z",
+   "tanggal": "2026-12-11T00:00:00.000Z",
    "umur_hari": 4
+  },
+  {
+   "id": "pinjaman",
+   "nama": "Bunga Aave dan kasus pinjaman",
+   "cara": "otomatis",
+   "status": "segar",
+   "tanggal": "2026-12-14T09:07:32.653Z",
+   "umur_hari": 0
   }
  ]
 }
