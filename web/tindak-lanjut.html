@@ -25,7 +25,7 @@
 
   <nav class="tl-subnav" aria-label="Bagian halaman">
     <div class="wadah">
-      <a href="#ikhtisar">Ikhtisar</a><a href="#proses-djp">Proses bisnis</a><a href="#skenario">Peta skenario</a><a href="#nas">Gambaran nasional</a><a href="#pilih">Berkas kasus</a><a href="#alat">Alat bantu</a><a href="#cara">Cara hitung</a>
+      <a href="#ikhtisar"><i>1</i>Ikhtisar</a><a href="#nas"><i>2</i>Gambaran nasional</a><a href="#proses-djp"><i>3</i>Proses bisnis</a><a href="#mikro"><i>4</i>Kasus mikro</a><a href="#pilih"><i>5</i>Berkas kasus</a><a href="#alat"><i>6</i>Alat bantu</a><a href="#cara"><i>7</i>Cara hitung</a>
     </div>
   </nav>
 
@@ -38,56 +38,38 @@
         <p>Diagram di bawah memperlihatkan jalurnya: empat jenis sumber data terbuka diolah menjadi sepuluh produk di situs ini, dan setiap produk menjadi titik masuk bagi satu atau beberapa proses bisnis DJP.</p>
       </div>
       <figure class="peraga rn" id="rantai-djp" aria-label="Diagram jalur dari sumber data terbuka ke produk Rasi dan proses bisnis DJP"></figure>
-      <div class="kaca-kisi" id="angka-djp"></div>
       <div class="tl-prinsip"><h3>Empat prinsip pemakaian</h3><ul id="prinsip-djp"></ul></div>
       <details class="istilah" data-istilah="on-chain,atribusi,carf,pjak,ibk,pengawasan,sp2dk,pemeriksaan,crm,komite-kepatuhan"><summary>Penjelasan istilah</summary></details>
     </section>
 
-    <section id="proses-djp" class="tl-proses" aria-labelledby="j-proses-djp">
-      <div class="tl-kepala"><h2 id="j-proses-djp">Proses bisnis satu per satu</h2><p>Dasar hukum, unit, penanggung jawab, alur kerja, dokumen, dan titik masuk data on-chain</p></div>
-      <div class="panel isi">
-        <h3>Matriks keterkaitan</h3>
-        <p class="bantu">Baris adalah proses bisnis, kolom adalah produk situs ini.</p>
-        <div class="gulir"><table class="matriks-djp" id="matriks-djp"></table></div>
-        <ul class="produk-djp" id="produk-djp"></ul>
-      </div>
-      <div class="alat-proses"><p class="bantu">Urutan mengikuti siklus kepatuhan: dari perencanaan, pengawasan, dan pemeriksaan sampai sengketa, kerja sama internasional, dan kebijakan.</p><button type="button" class="tombol kedua kecil" id="buka-semua-djp" aria-pressed="false">Buka semua</button></div>
-      <div id="daftar-djp" class="pd-daftar"></div>
-      <p class="bantu">Nama unit mengikuti PMK 124/2024 dan KEP-174/PJ/2026. Pembagian tugas di tingkat subdirektorat dan seksi dapat berubah setelah penataan organisasi selesai; periksa teks resmi sebelum dikutip dalam dokumen dinas. Seluruh isi tersimpan di <a href="data/konfigurasi/proses-djp.json">proses-djp.json</a>.</p>
-      <details class="istilah" data-istilah="lhp2dk,bukper,penyidikan,penagihan,jurusita,transfer-pricing,pkku,kka,aeoi,ilap,coretax"><summary>Penjelasan istilah</summary></details>
-    </section>
-
-    <section id="skenario" class="tl-skenario" aria-labelledby="j-skenario">
-        <div class="tl-kepala"><h2 id="j-skenario">Peta skenario</h2><p>Kasus kripto yang mungkin dihadapi setiap proses bisnis, dari yang cukup dihitung ulang sampai yang perlu kerja sama lintas negara.</p></div>
-        <p class="tl-lead">Peta ini menyusun skenario menurut proses bisnis dan tingkat kerumitannya, mulai dari exchange yang salah menerapkan tarif sampai pinjaman stablecoin antarpihak berelasi. Setiap skenario memuat situasi, dasar hukum, data yang dibutuhkan, dan langkah DJP.</p>
-        <div class="panel isi">
-          <h3>Alur proses bisnis</h3>
-          <div id="alur-proses"></div>
-        </div>
-        <div class="ringkas-proses" id="statistik-proses"></div>
-        <div class="panel isi">
-          <h3>Peta skenario</h3>
-          <p class="bantu">Baris menunjukkan proses bisnis, kolom menunjukkan tingkat kerumitan. Makin besar lingkarannya, makin banyak skenarionya. Klik lingkaran, nama proses, atau tingkat kerumitan untuk menyaring daftar.</p>
-          <div class="gulir"><table class="peta-proses" id="peta-proses"></table></div>
-          <dl class="legenda-kerumitan" id="legenda-kerumitan"></dl>
-        </div>
-        <div class="alat-proses">
-          <label class="cari-proses"><span class="sr">Cari skenario</span><input type="search" id="cari-proses" placeholder="Cari skenario, misalnya staking, PMK 172, atau stablecoin" autocomplete="off"></label>
-          <button type="button" class="tombol kedua kecil" id="buka-semua-proses" aria-pressed="false">Buka semua</button>
-          <button type="button" class="tombol-teks" id="reset-proses" hidden>Tampilkan semua skenario</button>
-        </div>
-        <p class="bantu" id="ringkas-proses" aria-live="polite"></p>
-        <div id="daftar-proses"></div>
-        <p class="bantu">Setiap skenario mencantumkan pasal yang relevan dan sudah dicocokkan dengan peraturan yang berlaku per Desember 2026. Tetap periksa teks resminya sebelum dikutip dalam dokumen dinas. Skenario bersifat ilustratif dan tidak merujuk pada wajib pajak tertentu. Seluruh isi peta tersimpan di <a href="data/konfigurasi/proses-bisnis.json">proses-bisnis.json</a>.</p>
-      </section>
-
     <section id="nas" class="tl-nas" aria-labelledby="j-nas">
-      <div class="tl-kepala"><h2 id="j-nas">Gambaran nasional</h2><p>Angka terbit terbaru dan satu uji silang antara nilai transaksi dan realisasi pajak.</p></div>
+      <div class="tl-kepala"><h2 id="j-nas">Gambaran nasional</h2><p>Skala yang menjadi titik berangkat: angka terbit terbaru dan uji silang nilai transaksi dengan realisasi pajak</p></div>
       <div id="nasional"></div>
     </section>
 
+    <section id="proses-djp" class="tl-proses" aria-labelledby="j-proses-djp">
+      <div class="tl-kepala"><h2 id="j-proses-djp">Proses bisnis satu per satu</h2><p>Alur kerja, contoh dokumen, unit dan penanggung jawab, skenario kripto, dan titik masuk data on-chain</p></div>
+      <p class="tl-lead">Dua belas proses disusun mengikuti siklus kepatuhan, dari perencanaan sampai kebijakan. Setiap kartu memuat empat lapis: alur kerja beserta contoh dokumen di setiap tahap, unit dan penanggung jawabnya, skenario kripto yang mungkin dihadapi, dan produk situs ini yang bisa dipakai.</p>
+      <div class="pd-alat" role="search">
+        <label class="cari-proses"><span class="sr">Cari di semua proses</span><input type="search" id="cari-djp" placeholder="Cari proses, dokumen, atau skenario, misalnya SP2DK, staking, PMK 172" autocomplete="off"></label>
+        <div class="pd-saring" id="saring-djp" role="group" aria-label="Saring skenario menurut kerumitan"></div>
+        <button type="button" class="tombol kedua kecil" id="buka-semua-djp" aria-pressed="false">Buka semua</button>
+      </div>
+      <p class="bantu" id="ringkas-djp" aria-live="polite"></p>
+      <div id="daftar-djp" class="pd-daftar"></div>
+      <p class="bantu">Contoh dokumen bersifat ilustratif: nama wajib pajak, angka, alamat, dan nomor fiktif, sedangkan jangka waktu, tarif, dan dasar hukum mengikuti peraturan yang berlaku. Nama unit mengikuti PMK 124/2024 dan KEP-174/PJ/2026; pembagian tugas di tingkat subdirektorat dan seksi dapat berubah setelah penataan organisasi selesai. Sumber: <a href="data/konfigurasi/proses-djp.json">proses-djp.json</a> dan <a href="data/konfigurasi/proses-bisnis.json">proses-bisnis.json</a>.</p>
+      <details class="istilah" data-istilah="lhp2dk,bukper,penyidikan,penagihan,jurusita,transfer-pricing,pkku,kka,aeoi,ilap,coretax"><summary>Penjelasan istilah</summary></details>
+    </section>
+
+    <section id="mikro" class="tl-mikro" aria-labelledby="j-mikro">
+      <div class="tl-kepala"><h2 id="j-mikro">Dari proses bisnis ke satu kasus</h2><p>Berkas kasus dan alat bantu di bawah adalah lapisan paling mikro</p></div>
+      <p class="tl-lead">Bagian sesudah ini hanya menggarap satu jalur dari peta di atas: pemeriksaan, lalu transaksi afiliasi, lalu pinjaman antarpihak berelasi, sampai satu exchange dan satu konsep Kertas Kerja Analisis. Jalur ini dipilih sebagai contoh yang paling bisa diuji dengan data publik, bukan karena paling penting.</p>
+      <figure class="peraga zoom" id="zoom-djp" aria-label="Penyempitan dari dua belas proses bisnis ke satu konsep Kertas Kerja Analisis"></figure>
+    </section>
+
+
     <section id="pilih" aria-labelledby="j-pilih">
-      <div class="tl-kepala"><h2 id="j-pilih">Berkas kasus</h2><p>Pilih satu exchange. Angka pada kartu dihitung dari data arus terbaru; data internal diisi pada langkah kelima.</p></div>
+      <div class="tl-kepala"><h2 id="j-pilih">Berkas kasus</h2><p class="tl-jejak">Pemeriksaan › Transaksi afiliasi › Pinjaman antarpihak berelasi</p><p>Pilih satu exchange. Angka pada kartu dihitung dari data arus terbaru; data internal diisi pada langkah kelima.</p></div>
       <div class="tl-kasus" id="daftar-kasus" role="tablist" aria-label="Berkas kasus"></div>
     </section>
 
@@ -97,7 +79,7 @@
     </div>
 
     <section id="alat" class="tl-alat" aria-labelledby="j-alat">
-      <div class="tl-kepala"><h2 id="j-alat">Alat bantu</h2><p>Dipakai lintas kasus. Buka yang diperlukan.</p></div>
+      <div class="tl-kepala"><h2 id="j-alat">Alat bantu</h2><p class="tl-jejak">Pemeriksaan › Transaksi afiliasi › Pengujian</p><p>Dipakai lintas kasus. Buka yang diperlukan.</p></div>
 
       <details class="tl-lipat" id="alat-bunga"><summary><b>Bunga pasar terbuka</b><span>Bunga pinjam USDT dan USDC di Aave v3, langsung dari log kontrak di Ethereum</span></summary>
         <div class="tl-isi-lipat"><div class="panel isi">

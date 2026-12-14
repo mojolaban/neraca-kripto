@@ -465,7 +465,6 @@ async function mulai() {
   pasang({ halaman: "tindak" });
   document.querySelectorAll("[data-ikon]").forEach((x) => x.prepend(ikon(x.dataset.ikon, 16)));
   import("./proses-djp.js").then((m) => m.pasangProsesDjp()).catch((e) => console.error(e));
-  import("./skenario-djp.js").then((m) => m.pasangSkenario()).catch((e) => console.error(e));
   pasangSubnav();
   muat.mulai();
   let kasusPinjam, kurs;

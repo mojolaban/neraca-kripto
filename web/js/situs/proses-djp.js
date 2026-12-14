@@ -13,20 +13,18 @@ const NAMA_JENJANG = { pusat: "Kantor Pusat", kanwil: "Kanwil", kpp: "KPP", luar
 const kurangiGerak = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export async function pasangProsesDjp() {
-  const D = await ambilJson("data/konfigurasi/proses-djp.json").catch(() => null);
+  const [D, S] = await Promise.all([ambilJson("data/konfigurasi/proses-djp.json").catch(() => null), ambilJson("data/konfigurasi/proses-bisnis.json").catch(() => null)]);
   if (!D) return;
   const P = new Map(D.produk.map((p) => [p.id, p]));
   gambarIkhtisar(D, P);
-  gambarMatriks(D, P);
-  gambarRincian(D, P);
+  gambarRincian(D, P, S);
+  gambarZoom(D, S);
 }
 
 // ---------------------------------------------------------------------------------------------
 function gambarIkhtisar(D, P) {
   const wadah = document.getElementById("rantai-djp");
-  const angka = document.getElementById("angka-djp");
   const prinsip = document.getElementById("prinsip-djp");
-  if (angka) angka.replaceChildren(...D.angka.map((a, i) => el("a", { class: "kaca-angka", href: a.sumber, rel: "noopener", target: "_blank", style: `--i:${i}` }, el("b", {}, a.nilai), el("span", {}, a.label))));
   if (prinsip) prinsip.replaceChildren(...D.prinsip.map((x) => el("li", {}, el("b", {}, x.j), el("span", {}, x.t))));
   if (!wadah) return;
   const kolom = (judul, sub, item, kelas) => el("div", { class: `rn-kolom ${kelas}` }, el("p", { class: "rn-judul" }, judul, el("small", {}, sub)), el("ul", {}, ...item));
@@ -103,60 +101,202 @@ function bukaProses(id) {
 }
 
 // ---------------------------------------------------------------------------------------------
-function gambarMatriks(D, P) {
-  const t = document.getElementById("matriks-djp");
-  if (!t) return;
-  t.replaceChildren(
-    el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Proses bisnis"), ...D.produk.map((p) => el("th", { scope: "col", title: p.nama }, el("abbr", { title: p.nama }, p.id))))),
-    el("tbody", {}, ...D.proses.map((x, i) => el("tr", {},
-      el("th", { scope: "row" }, el("button", { type: "button", class: "mx-proses", onclick: () => bukaProses(x.id) }, el("span", {}, String(i + 1).padStart(2, "0")), x.nama)),
-      ...D.produk.map((p) => {
-        const k = x.masuk.findIndex((m) => m.p === p.id);
-        if (k < 0) return el("td", { class: "mx-kosong" }, el("span", { "aria-label": "tidak terkait" }, ""));
-        const m = x.masuk[k];
-        return el("td", {}, el("i", { class: `mx-titik ${k === 0 ? "utama" : "dukung"}`, tabindex: "0", title: `${p.nama}: ${m.c}`, "aria-label": `${p.nama}, ${k === 0 ? "titik masuk utama" : "pendukung"}` }));
-      })))),
-    el("caption", {}, "Titik besar menandai produk yang menjadi titik masuk utama; titik kecil menandai produk pendukung. Arahkan kursor ke titik untuk membaca perannya, atau klik nama proses untuk membuka rinciannya."));
-  const ket = document.getElementById("produk-djp");
-  if (ket) ket.replaceChildren(...D.produk.map((p) => el("li", {}, el("b", {}, p.id), el("a", { href: p.tautan }, p.nama), el("small", {}, p.en))));
+// Rincian proses: kartu berlapis dengan tab, stepper alur, dan contoh dokumen per tahap.
+
+const WARNA_K = { 1: "#CFE0F6", 2: "#8DB5E8", 3: "#3F7FD3", 4: "#174A8C" };
+const TAB = [["alur", "Alur dan dokumen"], ["unit", "Unit dan PIC"], ["skenario", "Skenario kripto"], ["masuk", "Titik masuk Rasi"]];
+const normal = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+function dokumen(c, x) {
+  if (!c) return el("div", { class: "dk-kosong" }, "Tidak ada contoh dokumen untuk tahap ini.");
+  const unit = c.dari || (x.unit?.kpp?.[0] ? "KPP Madya Contoh" : "Kantor Pusat DJP");
+  return el("article", { class: "dk-kertas", "aria-label": `Contoh ${c.judul}` },
+    el("header", { class: "dk-kop" },
+      el("div", { class: "dk-lambang", "aria-hidden": "true" }),
+      el("div", {}, el("b", {}, "Direktorat Jenderal Pajak"), el("span", {}, unit))),
+    el("div", { class: "dk-meta" }, el("span", { class: "dk-jenis" }, c.jenis), el("span", {}, c.nomor), c.tgl ? el("span", {}, c.tgl) : null),
+    el("h5", { class: "dk-judul" }, c.judul),
+    c.kepada ? el("p", { class: "dk-alamat" }, el("span", {}, "Kepada"), c.kepada) : null,
+    el("ol", { class: "dk-isi" }, ...c.isi.map((s) => el("li", {}, s))),
+    c.tabel ? el("div", { class: "dk-tabel" }, el("table", {}, el("thead", {}, el("tr", {}, ...c.tabel.kolom.map((k) => el("th", {}, k)))), el("tbody", {}, ...c.tabel.baris.map((b) => el("tr", {}, ...b.map((v) => el("td", {}, v))))))) : null,
+    c.ttd ? el("p", { class: "dk-ttd" }, el("span", {}, c.ttd), el("i", { "aria-hidden": "true" })) : null,
+    el("p", { class: "dk-cap", "aria-hidden": "true" }, "Contoh"));
 }
 
-// ---------------------------------------------------------------------------------------------
-function gambarRincian(D, P) {
+function panelAlur(x) {
+  let pilih = 0;
+  const n = x.alur.length;
+  const isiLangkah = el("div", { class: "pa-langkah", "aria-live": "polite" });
+  const wadahDok = el("div", { class: "pa-dok" });
+  const isi = el("div", { class: "pa-jalur-isi" });
+  const tombol = x.alur.map((a, j) => el("button", { type: "button", class: "pa-titik", role: "tab", "aria-selected": "false", style: `--j:${j}`, onclick: () => ganti(j) },
+    el("i", {}, String(j + 1)), el("b", {}, a.l), a.waktu ? el("small", {}, a.waktu) : null));
+  const jalur = el("div", { class: "pa-jalur", role: "tablist", "aria-label": `Tahap ${x.nama}`, style: `--n:${n}` }, el("span", { class: "pa-rel", "aria-hidden": "true" }, isi), ...tombol);
+  jalur.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") ganti(Math.min(n - 1, pilih + 1), true); if (e.key === "ArrowLeft") ganti(Math.max(0, pilih - 1), true); });
+  const sebelum = el("button", { type: "button", class: "tombol-teks", onclick: () => ganti(Math.max(0, pilih - 1)) }, "‹ Tahap sebelumnya");
+  const sesudah = el("button", { type: "button", class: "tombol-teks", onclick: () => ganti(Math.min(n - 1, pilih + 1)) }, "Tahap berikutnya ›");
+  function ganti(j, fokus) {
+    const arah = j >= pilih ? 1 : -1;
+    pilih = j;
+    tombol.forEach((b, k) => { b.setAttribute("aria-selected", String(k === j)); b.classList.toggle("lalu", k < j); b.tabIndex = k === j ? 0 : -1; });
+    if (fokus) tombol[j].focus({ preventScroll: true });
+    if (jalur.scrollWidth > jalur.clientWidth) jalur.scrollTo({ left: tombol[j].offsetLeft - jalur.clientWidth / 2 + tombol[j].offsetWidth / 2, behavior: kurangiGerak() ? "auto" : "smooth" });
+    isi.style.transform = `scaleX(${n > 1 ? j / (n - 1) : 1})`;
+    const a = x.alur[j];
+    isiLangkah.replaceChildren(
+      el("p", { class: "pa-no" }, `Tahap ${j + 1} dari ${n}`),
+      el("h5", {}, a.l, a.waktu ? el("span", { class: "pd-waktu" }, a.waktu) : null),
+      el("p", {}, a.d),
+      a.dok?.length ? el("div", {}, el("p", { class: "pa-label" }, "Dokumen di tahap ini"), el("ul", { class: "pd-dok" }, ...a.dok.map((d) => el("li", {}, d)))) : null,
+      el("div", { class: "pa-nav" }, sebelum, sesudah));
+    sebelum.disabled = j === 0; sesudah.disabled = j === n - 1;
+    const baru = dokumen(a.contoh, x);
+    if (kurangiGerak() || !wadahDok.firstChild) wadahDok.replaceChildren(baru);
+    else {
+      baru.classList.add(arah > 0 ? "masuk-kanan" : "masuk-kiri");
+      wadahDok.replaceChildren(baru);
+      requestAnimationFrame(() => requestAnimationFrame(() => baru.classList.remove("masuk-kanan", "masuk-kiri")));
+    }
+  }
+  const panel = el("div", { class: "pa" }, jalur, el("div", { class: "pa-tata" }, isiLangkah, el("div", {}, el("p", { class: "pa-label" }, "Contoh dokumen", el("small", {}, "ilustratif")), wadahDok)));
+  ganti(0);
+  return panel;
+}
+
+function panelUnit(x) {
+  const lajur = Object.entries(x.unit || {});
+  return el("div", { class: "pu" },
+    el("ol", { class: "pu-lajur" }, ...lajur.map(([k, v], i) => el("li", { "data-j": k, style: `--i:${i}` },
+      el("span", { class: "pu-jenjang" }, NAMA_JENJANG[k] || k),
+      el("ul", {}, ...v.map((u) => el("li", {}, u)))))),
+    el("div", { class: "pu-bawah" },
+      el("section", {}, el("h5", {}, "Penanggung jawab", el("small", {}, "PIC")), el("ul", { class: "pu-pic" }, ...x.pic.map((s) => el("li", {}, s)))),
+      el("section", {}, el("h5", {}, "Dasar hukum", el("small", {}, "legal basis")), el("ul", { class: "pd-dasar" }, ...x.dasar.map((d) => el("li", {}, el("b", {}, d.kode), el("span", {}, d.judul))))),
+      x.sistem ? el("section", {}, el("h5", {}, "Sistem yang dipakai", el("small", {}, "systems")), el("ul", { class: "pd-dok" }, ...x.sistem.map((s) => el("li", {}, s)))) : null));
+}
+
+function panelSkenario(x, S, F) {
+  const daftar = (S?.skenario || []).filter((s) => (x.tahap_skenario || []).includes(s.tahap));
+  const namaK = Object.fromEntries((S?.kerumitan || []).map((k) => [k.id, k.nama]));
+  const wadah = el("div", { class: "ps" });
+  const gambar = () => {
+    const pilih = daftar.filter((s) => (!F.k || s.kerumitan === F.k) && (!F.cari || normal([s.judul, s.situasi, s.data, s.langkah, ...(s.dasar || [])].join(" ")).includes(normal(F.cari)))).sort((a, b) => a.kerumitan - b.kerumitan);
+    if (!daftar.length) { wadah.replaceChildren(el("p", { class: "ps-kosong" }, "Proses ini belum punya skenario khusus. Skenario kripto yang menyangkutnya tercantum pada proses pengawasan, pemeriksaan, atau transaksi afiliasi.")); return 0; }
+    wadah.replaceChildren(
+      el("div", { class: "ps-batang", "aria-hidden": "true" }, ...[1, 2, 3, 4].map((k) => { const c = daftar.filter((s) => s.kerumitan === k).length; return c ? el("i", { style: `flex:${c};background:${WARNA_K[k]}`, title: `${namaK[k]}: ${c}` }) : null; })),
+      pilih.length ? el("div", {}, ...pilih.map((s, i) => el("details", { class: "akordeon skenario", style: `--i:${i}` },
+        el("summary", {}, el("span", { class: "tingkat", "data-k": s.kerumitan }, namaK[s.kerumitan]), el("span", { class: "judul-skenario" }, s.judul), el("span", { class: "panah", "aria-hidden": "true" }, "⌄")),
+        el("div", { class: "isi-akordeon" }, el("dl", { class: "rincian-skenario" },
+          el("dt", {}, "Situasi"), el("dd", {}, s.situasi),
+          el("dt", {}, "Dasar hukum"), el("dd", {}, el("ul", { class: "keping-dasar" }, ...(s.dasar || []).map((d) => el("li", {}, d)))),
+          el("dt", {}, "Data dan indikasi"), el("dd", {}, s.data),
+          el("dt", {}, "Langkah DJP"), el("dd", {}, s.langkah),
+          ...(s.situs ? [el("dt", {}, "Bantuan situs ini"), el("dd", { class: "bantuan-situs" }, s.situs.teks, " ", el("a", { href: s.situs.tautan }, "Buka"))] : [])))))) : el("p", { class: "ps-kosong" }, "Tidak ada skenario yang cocok dengan saringan."));
+    return pilih.length;
+  };
+  return { wadah, gambar, jumlah: daftar.length };
+}
+
+function panelMasuk(x, P) {
+  return el("div", { class: "pm" },
+    el("ul", { class: "pm-produk" }, ...x.masuk.map((m, k) => { const p = P.get(m.p); return el("li", { class: k === 0 ? "utama" : "", style: `--i:${k}` }, el("a", { class: "pd-produk", href: p?.tautan || "#" }, el("em", {}, m.p), p?.nama || m.p), el("p", {}, m.c)); })),
+    el("div", { class: "pm-samping" },
+      el("h5", {}, "Keluaran yang diperkaya", el("small", {}, "outputs")), el("ul", {}, ...x.keluaran.map((k) => el("li", {}, k))),
+      el("h5", {}, "Batas dan pengaman", el("small", {}, "limits and safeguards")), el("ul", { class: "pd-batas" }, ...x.batas.map((k) => el("li", {}, k))),
+      x.id === "tp" ? el("a", { class: "pm-mikro", href: "#mikro" }, el("b", {}, "Lihat kasus mikro"), el("span", {}, "Berkas kasus per exchange, alat uji, dan konsep KKA untuk proses ini")) : null));
+}
+
+function gambarRincian(D, P, S) {
   const wadah = document.getElementById("daftar-djp");
   if (!wadah) return;
-  wadah.replaceChildren(...D.proses.map((x, i) => {
-    const unit = Object.entries(x.unit || {});
-    return el("details", { class: "pd-kartu", id: `pd-${x.id}`, open: i === 0 ? "" : null },
+  const F = { k: null, cari: "" };
+  const kartu = D.proses.map((x, i) => {
+    const sk = panelSkenario(x, S, F);
+    const nDok = x.alur.filter((a) => a.contoh).length;
+    const tabBtn = TAB.map(([id, nama]) => el("button", { type: "button", role: "tab", class: "pt-tab", "data-t": id, "aria-selected": id === "alur" ? "true" : "false" }, nama, id === "skenario" ? el("span", { class: "pt-n" }, String(sk.jumlah)) : null));
+    const penanda = el("span", { class: "pt-penanda", "aria-hidden": "true" });
+    const panel = { alur: null, unit: null, skenario: sk.wadah, masuk: null };
+    const isi = el("div", { class: "pt-isi" });
+    const buat = { alur: () => panelAlur(x), unit: () => panelUnit(x), skenario: () => { sk.gambar(); return sk.wadah; }, masuk: () => panelMasuk(x, P) };
+    const bar = el("div", { class: "pt-bar", role: "tablist", "aria-label": `Lapisan ${x.nama}` }, ...tabBtn, penanda);
+    const pilihTab = (id) => {
+      tabBtn.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.t === id)));
+      const b = tabBtn.find((q) => q.dataset.t === id);
+      penanda.style.transform = `translateX(${b.offsetLeft}px)`; penanda.style.width = `${b.offsetWidth}px`;
+      panel[id] ||= buat[id]();
+      if (id === "skenario") sk.gambar();
+      isi.classList.remove("tampil"); isi.replaceChildren(panel[id]);
+      requestAnimationFrame(() => isi.classList.add("tampil"));
+    };
+    tabBtn.forEach((b) => b.addEventListener("click", () => pilihTab(b.dataset.t)));
+    const d = el("details", { class: "pd-kartu", id: `pd-${x.id}`, style: `--i:${i}` },
       el("summary", {},
         el("span", { class: "pd-no" }, String(i + 1).padStart(2, "0")),
         el("span", { class: "pd-judul" }, el("b", {}, x.nama), el("i", {}, x.en), el("span", {}, x.ringkas)),
-        el("span", { class: "pd-meta" }, el("span", {}, `${x.alur.length} tahap`), el("span", {}, `${x.masuk.length} titik masuk`)),
+        el("span", { class: "pd-meta" }, el("span", {}, `${x.alur.length} tahap · ${nDok} contoh dokumen`), el("span", { class: "pd-meta-sk" }, sk.jumlah ? `${sk.jumlah} skenario kripto` : "tanpa skenario khusus")),
         el("span", { class: "pd-panah", "aria-hidden": "true" })),
-      el("div", { class: "pd-isi" },
-        el("section", { class: "pd-alur", "aria-label": "Alur kerja dan dokumen" },
-          el("h4", {}, "Alur kerja dan dokumen", el("small", {}, "workflow and documents")),
-          el("ol", {}, ...x.alur.map((a, j) => el("li", { style: `--j:${j}` },
-            el("span", { class: "pd-titik", "aria-hidden": "true" }, String(j + 1)),
-            el("div", {}, el("b", {}, a.l), a.waktu ? el("span", { class: "pd-waktu" }, a.waktu) : null, el("p", {}, a.d),
-              a.dok?.length ? el("ul", { class: "pd-dok", "aria-label": "Dokumen" }, ...a.dok.map((d) => el("li", {}, d))) : null))))),
-        el("div", { class: "pd-samping" },
-          el("section", {}, el("h4", {}, "Unit dan penanggung jawab", el("small", {}, "units and PIC")),
-            el("dl", { class: "pd-unit" }, ...unit.flatMap(([k, v]) => [el("dt", {}, NAMA_JENJANG[k] || k), el("dd", {}, el("ul", {}, ...v.map((u) => el("li", {}, u))))])),
-            el("p", { class: "pd-pic" }, el("span", { class: "pd-label" }, "PIC"), x.pic.join("; "))),
-          el("section", {}, el("h4", {}, "Dasar hukum", el("small", {}, "legal basis")),
-            el("ul", { class: "pd-dasar" }, ...x.dasar.map((d) => el("li", {}, el("b", {}, d.kode), el("span", {}, d.judul))))),
-          x.sistem ? el("section", {}, el("h4", {}, "Sistem yang dipakai", el("small", {}, "systems")), el("ul", { class: "pd-dok" }, ...x.sistem.map((s) => el("li", {}, s)))) : null)),
-      el("div", { class: "pd-bawah" },
-        el("section", { class: "pd-masuk" }, el("h4", {}, "Titik masuk Rasi", el("small", {}, "where this site plugs in")),
-          el("ul", {}, ...x.masuk.map((m, k) => { const p = P.get(m.p); return el("li", { class: k === 0 ? "utama" : "" }, el("a", { class: "pd-produk", href: p?.tautan || "#" }, el("em", {}, m.p), p?.nama || m.p), el("p", {}, m.c)); }))),
-        el("section", { class: "pd-hasil" }, el("h4", {}, "Keluaran yang diperkaya", el("small", {}, "outputs")), el("ul", {}, ...x.keluaran.map((k) => el("li", {}, k))),
-          el("h4", {}, "Batas dan pengaman", el("small", {}, "limits and safeguards")), el("ul", { class: "pd-batas" }, ...x.batas.map((k) => el("li", {}, k))))));
+      el("div", { class: "pd-badan" }, bar, isi));
+    d.addEventListener("toggle", () => { if (d.open && !isi.firstChild) pilihTab("alur"); else if (d.open) { const b = tabBtn.find((q) => q.getAttribute("aria-selected") === "true"); penanda.style.transform = `translateX(${b.offsetLeft}px)`; penanda.style.width = `${b.offsetWidth}px`; } });
+    d.bukaTab = (id) => { d.open = true; requestAnimationFrame(() => pilihTab(id)); };
+    d.saring = () => {
+      const teks = normal([x.nama, x.en, x.ringkas, ...x.alur.flatMap((a) => [a.l, a.d, ...(a.dok || []), a.contoh?.judul, ...(a.contoh?.isi || [])]), ...x.pic, ...Object.values(x.unit || {}).flat(), ...x.dasar.map((q) => q.kode)].join(" "));
+      const nSk = sk.gambar();
+      const cocokTeks = !F.cari || teks.includes(normal(F.cari));
+      const tampil = cocokTeks || (F.cari && nSk > 0);
+      d.hidden = !tampil;
+      d.querySelector(".pd-meta-sk").textContent = sk.jumlah ? (F.k || F.cari ? `${nSk} dari ${sk.jumlah} skenario` : `${sk.jumlah} skenario kripto`) : "tanpa skenario khusus";
+      if (F.cari && tampil && !cocokTeks) d.bukaTab("skenario");
+      return tampil;
+    };
+    return d;
+  });
+  wadah.replaceChildren(...kartu);
+  kartu[0].open = true;
+  const ringkas = document.getElementById("ringkas-djp");
+  const saringSemua = () => {
+    const n = kartu.filter((d) => d.saring()).length;
+    if (ringkas) ringkas.textContent = F.cari || F.k ? `${n} dari ${kartu.length} proses cocok dengan saringan.` : "";
+  };
+  // saring kerumitan skenario
+  const saring = document.getElementById("saring-djp");
+  if (saring && S) saring.replaceChildren(el("span", { class: "pd-saring-label" }, "Kerumitan skenario"), ...S.kerumitan.map((k) => {
+    const b = el("button", { type: "button", "aria-pressed": "false", title: k.arti }, el("i", { style: `background:${WARNA_K[k.id]}` }), k.nama);
+    b.addEventListener("click", () => { F.k = F.k === k.id ? null : k.id; saring.querySelectorAll("button").forEach((q) => q.setAttribute("aria-pressed", String(q === b && F.k === k.id))); saringSemua(); });
+    return b;
   }));
+  let tunda;
+  document.getElementById("cari-djp")?.addEventListener("input", (e) => { clearTimeout(tunda); tunda = setTimeout(() => { F.cari = e.target.value.trim(); saringSemua(); }, 160); });
   const tombol = document.getElementById("buka-semua-djp");
   tombol?.addEventListener("click", () => {
     const buka = tombol.getAttribute("aria-pressed") !== "true";
     tombol.setAttribute("aria-pressed", String(buka)); tombol.textContent = buka ? "Tutup semua" : "Buka semua";
-    wadah.querySelectorAll("details.pd-kartu").forEach((d) => (d.open = buka));
+    kartu.forEach((d) => (d.open = buka));
   });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Penyempitan dari makro ke mikro
+
+function gambarZoom(D, S) {
+  const f = document.getElementById("zoom-djp");
+  if (!f) return;
+  const nTp = (S?.skenario || []).filter((s) => s.tahap === "afiliasi").length;
+  const tingkat = [
+    { j: `${D.proses.length} proses bisnis DJP`, s: "seluruh siklus kepatuhan", ke: "#proses-djp" },
+    { j: "Pemeriksaan", s: "proses 05, lima tahap dari usulan sampai LHP", ke: "pd-pemeriksaan" },
+    { j: "Transaksi afiliasi dan transfer pricing", s: `proses 06, ${nTp} skenario kripto`, ke: "pd-tp" },
+    { j: "Tiga exchange dengan grup luar negeri", s: "Tokocrypto, Indodax, dan Reku", ke: "#pilih" },
+    { j: "Delapan langkah per berkas", s: "profil, jejak on-chain, skenario, pembanding, data internal, metode, potensi", ke: "#jalur" },
+    { j: "Konsep Kertas Kerja Analisis", s: "keluaran paling mikro, siap dilengkapi data internal", ke: "#l-kka" },
+  ];
+  const daftar = el("ol", { class: "zm-tangga" }, ...tingkat.map((t, i) => el("li", { style: `--i:${i};--w:${100 - i * 11}%` },
+    el("a", { href: t.ke.startsWith("#") ? t.ke : `#${t.ke}`, onclick: (e) => { if (!t.ke.startsWith("#")) { e.preventDefault(); const d = document.getElementById(t.ke); if (d) { d.bukaTab ? d.bukaTab(i === 2 ? "skenario" : "alur") : (d.open = true); d.scrollIntoView({ behavior: kurangiGerak() ? "auto" : "smooth", block: "start" }); } } } },
+      el("em", {}, i === 0 ? "makro" : i === tingkat.length - 1 ? "mikro" : String(i + 1)), el("b", {}, t.j), el("span", {}, t.s)))));
+  f.replaceChildren(el("div", { class: "peraga-atas" }, el("span", { class: "peraga-judul" }, "Dari makro ke mikro"), el("span", { class: "zm-ket" }, "Klik satu tingkat untuk melompat")), daftar,
+    el("figcaption", {}, "Setiap tingkat adalah bagian kecil dari tingkat di atasnya. Berkas kasus dan alat bantu di bawah bekerja di tiga tingkat terbawah."));
+  if (!kurangiGerak() && "IntersectionObserver" in window) {
+    f.classList.add("zm-siap");
+    const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { io.disconnect(); f.classList.add("zm-masuk"); } }, { threshold: 0, rootMargin: "0px 0px -25% 0px" });
+    io.observe(f);
+  }
 }
