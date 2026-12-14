@@ -311,7 +311,14 @@
     "Data publik tidak memuat identitas wajib pajak orang pribadi; yang terbit hanya agregat dan alamat layanan.",
     "Indikator dari Rasi melengkapi, bukan menggantikan, skor CRM berbasis data internal."
    ],
-   "tahap_skenario": []
+   "tahap_skenario": [
+    "perencanaan"
+   ],
+   "hasil": [
+    "Daftar sasaran prioritas penggalian potensi (DSP4)",
+    "Daftar kolaboratif lintas fungsi",
+    "Rencana penerimaan per sektor"
+   ]
   },
   {
    "id": "pendaftaran",
@@ -511,6 +518,11 @@
    ],
    "tahap_skenario": [
     "registrasi"
+   ],
+   "hasil": [
+    "Pemungut terdaftar dan aktif",
+    "Keputusan penunjukan PPMSE luar negeri",
+    "Daftar pemungut yang diawasi"
    ]
   },
   {
@@ -735,6 +747,12 @@
    ],
    "tahap_skenario": [
     "pemungutan"
+   ],
+   "hasil": [
+    "Bukti pungut",
+    "Setoran ke kas negara",
+    "SPT Masa pemungut",
+    "Hasil ekualisasi"
    ]
   },
   {
@@ -939,6 +957,10 @@
    ],
    "tahap_skenario": [
     "pelaporan"
+   ],
+   "hasil": [
+    "SPT Tahunan yang memuat harta dan penghasilan kripto",
+    "SPT pembetulan"
    ]
   },
   {
@@ -1096,6 +1118,11 @@
    ],
    "tahap_skenario": [
     "pelayanan"
+   ],
+   "hasil": [
+    "Jawaban tertulis dan penegasan",
+    "Kegiatan edukasi",
+    "Keputusan pengembalian"
    ]
   },
   {
@@ -1270,7 +1297,13 @@
       },
       "dari": "AR Seksi Pengawasan III",
       "tgl": "30 Juni 2026"
-     }
+     },
+     "cabang": [
+      "Wajib pajak membetulkan SPT atau menyetor",
+      "Usulan pemeriksaan",
+      "Usulan bukti permulaan",
+      "Tidak ada tindak lanjut: penjelasan diterima"
+     ]
     },
     {
      "l": "Tindak lanjut",
@@ -1328,6 +1361,11 @@
    ],
    "tahap_skenario": [
     "pengawasan"
+   ],
+   "hasil": [
+    "LHP2DK",
+    "Pembetulan SPT dan setoran",
+    "Usulan pemeriksaan atau bukti permulaan"
    ]
   },
   {
@@ -1482,7 +1520,12 @@
       ],
       "kepada": "PT Contoh Penukaran Kripto",
       "tgl": "20 April 2026"
-     }
+     },
+     "cabang": [
+      "Mendaftar sendiri",
+      "NPWP secara jabatan",
+      "Tidak memenuhi syarat"
+     ]
     }
    ],
    "masuk": [
@@ -1507,7 +1550,14 @@
     "Hanya sumber publik; tidak menargetkan individu.",
     "Alamat wallet pribadi tak berlabel tidak diterbitkan."
    ],
-   "tahap_skenario": []
+   "tahap_skenario": [
+    "ekstensifikasi"
+   ],
+   "hasil": [
+    "Wajib pajak baru",
+    "NPWP secara jabatan",
+    "Pengawasan sejak kewajiban timbul"
+   ]
   },
   {
    "id": "ilap",
@@ -1664,7 +1714,14 @@
    "batas": [
     "Rasi tidak menerima atau menyimpan data pihak ketiga yang bersifat rahasia."
    ],
-   "tahap_skenario": []
+   "tahap_skenario": [
+    "data"
+   ],
+   "hasil": [
+    "Data pihak ketiga yang sudah dijamin mutunya",
+    "Distribusi data ke unit"
+   ],
+   "kop": "Kantor Pusat DJP"
   },
   {
    "id": "akses",
@@ -1874,7 +1931,13 @@
     "CARF tidak menjangkau wallet pribadi dan transfer antarwallet di luar penyedia jasa.",
     "Permintaan IBK harus memenuhi prosedur dan persetujuan dalam SE-9/PJ/2026."
    ],
-   "tahap_skenario": []
+   "tahap_skenario": [
+    "akses"
+   ],
+   "hasil": [
+    "Informasi keuangan untuk pengawasan, pemeriksaan, dan penagihan",
+    "Uji kelengkapan laporan PJAK"
+   ]
   },
   {
    "id": "pemeriksaan",
@@ -2068,7 +2131,13 @@
       ],
       "dari": "Tim pemeriksa",
       "tgl": "20 November 2026"
-     }
+     },
+     "cabang": [
+      "SKPKB",
+      "SKPLB",
+      "SKPN",
+      "SKPKBT"
+     ]
     }
    ],
    "masuk": [
@@ -2104,6 +2173,11 @@
    ],
    "tahap_skenario": [
     "pemeriksaan"
+   ],
+   "hasil": [
+    "LHP",
+    "Surat ketetapan pajak",
+    "Usulan bukti permulaan bila ada indikasi pidana"
    ]
   },
   {
@@ -2334,7 +2408,12 @@
       },
       "kepada": "PT Contoh Aset Digital",
       "tgl": "21 Oktober 2026"
-     }
+     },
+     "cabang": [
+      "Koreksi harga transfer",
+      "Penyesuaian sekunder bila berlaku",
+      "Wajib pajak mengajukan MAP"
+     ]
     }
    ],
    "masuk": [
@@ -2361,6 +2440,10 @@
    ],
    "tahap_skenario": [
     "afiliasi"
+   ],
+   "hasil": [
+    "Koreksi harga transfer dalam LHP",
+    "Bahan MAP bila diajukan"
    ]
   },
   {
@@ -2519,7 +2602,12 @@
     "Belum ada standar baku penilaian aset kripto sitaan.",
     "Token yang tidak likuid perlu penyesuaian kedalaman pasar."
    ],
-   "tahap_skenario": []
+   "tahap_skenario": [
+    "penilaian"
+   ],
+   "hasil": [
+    "Laporan penilaian"
+   ]
   },
   {
    "id": "penagihan",
@@ -2677,7 +2765,13 @@
        "Aset dicairkan menjadi rupiah dan dipindahbukukan untuk melunasi utang pajak."
       ],
       "tgl": "2 September 2026"
-     }
+     },
+     "cabang": [
+      "Lunas",
+      "Lelang barang sitaan",
+      "Pencegahan ke luar negeri",
+      "Penyanderaan sebagai upaya terakhir"
+     ]
     }
    ],
    "masuk": [
@@ -2699,6 +2793,10 @@
    ],
    "tahap_skenario": [
     "penagihan"
+   ],
+   "hasil": [
+    "Pelunasan utang pajak",
+    "Sita, lelang, atau pencairan aset"
    ]
   },
   {
@@ -2847,7 +2945,14 @@
    "batas": [
     "Penyimpanan kunci privat oleh negara memerlukan prosedur khusus."
    ],
-   "tahap_skenario": []
+   "tahap_skenario": [
+    "sitaan"
+   ],
+   "hasil": [
+    "Register barang sitaan",
+    "Nilai ulang berkala",
+    "Hasil pencairan yang disetor"
+   ]
   },
   {
    "id": "intelijen",
@@ -2983,7 +3088,14 @@
    "batas": [
     "Hasil analisis sumber terbuka adalah petunjuk, bukan alat bukti."
    ],
-   "tahap_skenario": []
+   "tahap_skenario": [
+    "intelijen"
+   ],
+   "hasil": [
+    "Laporan analisis intelijen",
+    "Rekomendasi tindak lanjut"
+   ],
+   "kop": "Kantor Pusat DJP"
   },
   {
    "id": "gakum",
@@ -3091,7 +3203,12 @@
        "Perolehan data digital mengikuti prosedur forensik agar keutuhannya terjaga."
       ],
       "tgl": "30 September 2026"
-     }
+     },
+     "cabang": [
+      "Pengungkapan ketidakbenaran (UU KUP Pasal 8 ayat (3))",
+      "Ditingkatkan ke penyidikan",
+      "Tidak ditemukan bukti permulaan"
+     ]
     },
     {
      "l": "Penyidikan",
@@ -3168,6 +3285,11 @@
    ],
    "tahap_skenario": [
     "penegakan"
+   ],
+   "hasil": [
+    "Berkas penyidikan",
+    "Pemulihan kerugian pada pendapatan negara",
+    "Penghentian penyidikan sesuai UU KUP Pasal 44B bila dipenuhi"
    ]
   },
   {
@@ -3317,7 +3439,14 @@
    "batas": [
     "Prosedur perolehan dan rantai penguasaan bukti mengikuti standar forensik, di luar cakupan situs ini."
    ],
-   "tahap_skenario": []
+   "tahap_skenario": [
+    "forensik"
+   ],
+   "hasil": [
+    "Laporan hasil forensik digital",
+    "Salinan bukti dengan nilai hash"
+   ],
+   "kop": "Kantor Pusat DJP"
   },
   {
    "id": "sengketa",
@@ -3411,7 +3540,13 @@
       ],
       "kepada": "PT Contoh Aset Digital",
       "tgl": "5 Agustus 2026"
-     }
+     },
+     "cabang": [
+      "Dikabulkan seluruhnya",
+      "Dikabulkan sebagian",
+      "Ditolak",
+      "Menambah jumlah pajak"
+     ]
     },
     {
      "l": "Banding",
@@ -3429,6 +3564,30 @@
       "dari": "DJP",
       "kepada": "Pengadilan Pajak",
       "tgl": "12 November 2026"
+     },
+     "cabang": [
+      "Mengabulkan",
+      "Mengabulkan sebagian",
+      "Menolak",
+      "Menambah pajak",
+      "Tidak dapat diterima"
+     ]
+    },
+    {
+     "l": "Peninjauan kembali",
+     "d": "Pihak yang tidak menerima putusan Pengadilan Pajak dapat mengajukan peninjauan kembali ke Mahkamah Agung.",
+     "dok": [
+      "Memori atau kontra memori PK"
+     ],
+     "waktu": "dalam batas waktu menurut UU 14/2002",
+     "contoh": {
+      "jenis": "Memori",
+      "judul": "Kontra memori peninjauan kembali (petikan)",
+      "nomor": "KMPK/2027/03",
+      "isi": [
+       "Atribusi alamat didukung hash bukti dan tingkat keyakinan yang dapat diuji ulang oleh majelis."
+      ],
+      "tgl": "10 Maret 2027"
      }
     }
    ],
@@ -3450,6 +3609,12 @@
    ],
    "tahap_skenario": [
     "sengketa"
+   ],
+   "hasil": [
+    "Keputusan keberatan",
+    "Putusan banding",
+    "Putusan peninjauan kembali",
+    "Pengurangan atau penghapusan sanksi (UU KUP Pasal 36) bila diajukan"
    ]
   },
   {
@@ -3582,7 +3747,12 @@
    ],
    "tahap_skenario": [
     "internasional"
-   ]
+   ],
+   "hasil": [
+    "Informasi dari yurisdiksi mitra",
+    "Laporan pertukaran otomatis"
+   ],
+   "kop": "Kantor Pusat DJP"
   },
   {
    "id": "map",
@@ -3694,53 +3864,107 @@
    "batas": [
     "Perundingan antarotoritas bersifat rahasia."
    ],
-   "tahap_skenario": []
+   "tahap_skenario": [
+    "map"
+   ],
+   "hasil": [
+    "Persetujuan bersama (MAP)",
+    "Kesepakatan harga transfer (APA)"
+   ],
+   "kop": "Kantor Pusat DJP"
   },
   {
    "id": "kebijakan",
    "nama": "Perumusan kebijakan dan peraturan",
    "en": "policy and regulation",
-   "ringkas": "Merumuskan aturan, membangun data dan sistem, dan mengedukasi wajib pajak, termasuk menilai dampak perubahan tarif.",
+   "ringkas": "Membuat aturan baru, mengubah atau mencabut aturan lama, dan menerbitkan penegasan, berdasarkan evaluasi pelaksanaan, kajian dampak, dan perkembangan pasar serta standar internasional.",
    "dasar": [
     {
-     "kode": "KEP-252/PJ/2025",
-     "judul": "Renstra DJP 2025–2029"
+     "kode": "UU 12/2011 jo. UU 13/2022",
+     "judul": "Pembentukan peraturan perundang-undangan: perencanaan, penyusunan, pembahasan, penetapan, pengundangan"
     },
     {
-     "kode": "PMK 124/2024 dan KEP-174/PJ/2026",
-     "judul": "Organisasi dan tata kerja"
+     "kode": "UU 7/2021 (HPP)",
+     "judul": "Dasar kewenangan pengaturan PPh dan PPN atas transaksi aset kripto"
     },
     {
      "kode": "PMK 50/2025",
-     "judul": "PPh dan PPN atas transaksi aset kripto"
+     "judul": "PPh dan PPN atas transaksi aset kripto, berlaku 1 Agustus 2025"
+    },
+    {
+     "kode": "PMK 108/2025",
+     "judul": "Pelaksanaan CARF"
+    },
+    {
+     "kode": "PMK 124/2024 dan KEP-174/PJ/2026",
+     "judul": "Organisasi dan tata kerja DJP"
     }
    ],
    "unit": {
     "pusat": [
-     "Direktorat Peraturan Perpajakan I dan II"
+     "Direktorat Peraturan Perpajakan I dan II (penyusun rancangan)",
+     "Direktorat Perpajakan Internasional (CARF dan P3B)",
+     "Direktorat Penyuluhan, Pelayanan, dan Hubungan Masyarakat (sosialisasi)"
+    ],
+    "kanwil": [
+     "Bidang Penyuluhan, Pelayanan, dan Hubungan Masyarakat"
+    ],
+    "kpp": [
+     "Pemberi masukan pelaksanaan dari pengawasan dan pemeriksaan"
     ],
     "luar": [
-     "Badan Kebijakan Fiskal (perumusan kebijakan fiskal)"
+     "Direktorat Jenderal Strategi Ekonomi dan Fiskal (pengganti Badan Kebijakan Fiskal; Direktorat Strategi Perpajakan)",
+     "Biro Hukum Sekretariat Jenderal Kementerian Keuangan",
+     "Kementerian Hukum (harmonisasi dan pengundangan)",
+     "OJK (sinkronisasi dengan pengaturan sektor keuangan)"
     ]
    },
    "pic": [
     "Perumus peraturan",
-    "Pemilik proses bisnis yang mengajukan kebutuhan sistem",
+    "Analis kebijakan perpajakan",
     "Penyuluh pajak"
    ],
    "alur": [
     {
-     "l": "Kajian",
-     "d": "Dampak kebijakan dan kebutuhan pengaturan.",
+     "l": "Identifikasi isu",
+     "d": "Isu datang dari evaluasi pelaksanaan, temuan pengawasan dan pemeriksaan, sengketa yang berulang, perubahan pengaturan OJK, atau pembaruan standar internasional.",
      "dok": [
-      "Naskah kajian"
+      "Nota usulan pengaturan"
+     ],
+     "cabang": [
+      "Evaluasi pelaksanaan aturan",
+      "Masukan unit pengawasan atau pemeriksaan",
+      "Putusan sengketa yang berulang",
+      "Perubahan pengaturan sektor keuangan",
+      "Pembaruan standar internasional (CARF, OECD)"
+     ],
+     "contoh": {
+      "jenis": "Nota dinas",
+      "judul": "Usulan pengaturan perlakuan imbalan staking",
+      "nomor": "ND-PP/2026/14",
+      "isi": [
+       "Ditemukan perlakuan yang tidak seragam atas imbalan staking di exchange dalam negeri.",
+       "Diusulkan kajian apakah cukup penegasan atau perlu perubahan PMK 50/2025."
+      ],
+      "dari": "Direktorat Pengawasan Perpajakan",
+      "kepada": "Direktorat Peraturan Perpajakan I",
+      "tgl": "10 Februari 2026"
+     }
+    },
+    {
+     "l": "Kajian dan analisis dampak",
+     "d": "Masalah, pilihan pengaturan, dan dampaknya terhadap penerimaan, kepatuhan, dan pasar dikaji, termasuk pilihan tanpa mengubah aturan.",
+     "dok": [
+      "Naskah kajian",
+      "Analisis dampak"
      ],
      "contoh": {
       "jenis": "Laporan",
-      "judul": "Naskah kajian dampak kebijakan",
+      "judul": "Kajian dampak perubahan tarif PPh Pasal 22 final",
       "nomor": "KJ/2026/03",
       "isi": [
-       "Arus on-chain sebelum dan sesudah 1 Agustus 2025 dipakai menilai pergeseran transaksi ke luar negeri."
+       "Arus on-chain sebelum dan sesudah 1 Agustus 2025 dipakai untuk menilai pergeseran transaksi ke luar negeri.",
+       "Pilihan: tetap, menyesuaikan tarif, atau memperluas penunjukan PPMSE luar negeri."
       ],
       "tabel": {
        "kolom": [
@@ -3762,77 +3986,197 @@
      }
     },
     {
-     "l": "Rancangan",
-     "d": "Rancangan peraturan atau kebutuhan sistem.",
+     "l": "Pilih bentuk pengaturan",
+     "d": "Hasil kajian menentukan bentuknya: tidak perlu aturan baru, cukup penegasan, peraturan pelaksana, atau PMK baru, perubahan, maupun pencabutan.",
      "dok": [
-      "Rancangan PMK atau PER",
-      "Permintaan perubahan sistem"
+      "Memo pilihan pengaturan"
+     ],
+     "cabang": [
+      "Tidak perlu diatur; cukup edukasi",
+      "Penegasan atau surat edaran",
+      "Peraturan Direktur Jenderal",
+      "PMK baru",
+      "Perubahan PMK",
+      "Pencabutan ketentuan lama"
      ],
      "contoh": {
-      "jenis": "Formulir",
-      "judul": "Permintaan perubahan sistem",
-      "nomor": "RFC/2026/021",
+      "jenis": "Memo",
+      "judul": "Pilihan bentuk pengaturan",
+      "nomor": "MEMO-PP/2026/14",
       "isi": [
-       "Kebutuhan: modul register atribusi alamat di lingkungan internal DJP, dengan prototipe terbuka sebagai rujukan."
+       "Imbalan staking: cukup penegasan karena sudah tercakup PMK 50/2025.",
+       "Token aset nyata: perlu perubahan PMK karena definisi objek belum mencakup."
       ],
+      "tabel": {
+       "kolom": [
+        "Isu",
+        "Bentuk yang dipilih"
+       ],
+       "baris": [
+        [
+         "Imbalan staking",
+         "Penegasan"
+        ],
+        [
+         "Token aset nyata",
+         "Perubahan PMK"
+        ],
+        [
+         "Ketentuan lama di PMK 81/2024",
+         "Sudah dicabut PMK 54/2025"
+        ]
+       ]
+      },
       "tgl": "2 April 2026"
      }
     },
     {
-     "l": "Uji coba",
-     "d": "Prototipe atau uji terbatas sebelum diterapkan luas.",
+     "l": "Penyusunan rancangan",
+     "d": "Rancangan disusun bersama perumus kebijakan fiskal; untuk tarif dan objek pajak, DJSEF ikut merumuskan.",
      "dok": [
-      "Laporan uji coba"
+      "Rancangan PMK atau PER",
+      "Matriks pembahasan"
      ],
      "contoh": {
-      "jenis": "Laporan",
-      "judul": "Laporan uji coba terbatas",
-      "nomor": "UJI/2026/021",
+      "jenis": "Rancangan",
+      "judul": "Rancangan PMK perubahan atas PMK 50/2025 (petikan)",
+      "nomor": "RPMK/2026/07",
       "isi": [
-       "Uji coba 90 hari pada beberapa unit; diukur akurasi atribusi dan waktu analisis."
+       "Pasal 1 angka baru: definisi token aset nyata.",
+       "Ketentuan peralihan untuk transaksi sebelum tanggal berlaku."
       ],
-      "tgl": "30 Juli 2026"
+      "tgl": "20 Mei 2026"
      }
     },
     {
-     "l": "Penerapan dan edukasi",
-     "d": "Sosialisasi kepada wajib pajak dan pegawai.",
+     "l": "Pembahasan dan harmonisasi",
+     "d": "Dibahas dengan unit terkait dan pemangku kepentingan, lalu diharmonisasi agar selaras dengan peraturan lain.",
      "dok": [
-      "Materi edukasi"
+      "Risalah pembahasan",
+      "Berita acara harmonisasi"
+     ],
+     "contoh": {
+      "jenis": "Berita acara",
+      "judul": "Harmonisasi rancangan PMK",
+      "nomor": "BA-HARM/2026/07",
+      "isi": [
+       "Disesuaikan dengan definisi aset keuangan digital dalam pengaturan OJK.",
+       "Rumusan sanksi merujuk ke UU KUP, tidak membuat sanksi baru."
+      ],
+      "tgl": "8 Juli 2026"
+     }
+    },
+    {
+     "l": "Penetapan dan pengundangan",
+     "d": "Ditetapkan oleh pejabat berwenang dan diundangkan dalam Berita Negara untuk PMK.",
+     "dok": [
+      "PMK atau PER yang ditetapkan"
+     ],
+     "waktu": "berlaku sesuai tanggal yang ditetapkan",
+     "contoh": {
+      "jenis": "Peraturan",
+      "judul": "PMK perubahan (petikan)",
+      "nomor": "PMK XX/2026",
+      "isi": [
+       "Mulai berlaku pada tanggal yang ditetapkan.",
+       "Ketentuan lama yang bertentangan dinyatakan tidak berlaku."
+      ],
+      "tgl": "1 Oktober 2026"
+     }
+    },
+    {
+     "l": "Penerapan",
+     "d": "Sistem disesuaikan, petunjuk pelaksanaan disusun, dan pegawai serta wajib pajak disosialisasi.",
+     "dok": [
+      "Petunjuk pelaksanaan",
+      "Materi sosialisasi",
+      "Permintaan perubahan sistem"
+     ],
+     "contoh": {
+      "jenis": "Surat edaran",
+      "judul": "Petunjuk pelaksanaan (petikan)",
+      "nomor": "SE-XX/PJ/2026",
+      "isi": [
+       "Langkah penelitian bukti pungut atas token aset nyata.",
+       "Penyesuaian formulir SPT Masa di Coretax."
+      ],
+      "tgl": "15 Oktober 2026"
+     }
+    },
+    {
+     "l": "Evaluasi pasca-penerapan",
+     "d": "Dampak diukur setelah berlaku; hasilnya menjadi isu baru bila aturan perlu disesuaikan lagi.",
+     "dok": [
+      "Laporan evaluasi"
      ],
      "contoh": {
       "jenis": "Laporan",
-      "judul": "Materi edukasi wajib pajak",
-      "nomor": "EDU/2026/09",
+      "judul": "Evaluasi enam bulan",
+      "nomor": "EVAL/2027/02",
       "isi": [
-       "Ringkasan kewajiban PPh Pasal 22 final dan pelaporan harta aset kripto dalam SPT."
+       "Penerimaan, kepatuhan pemungut, dan arus ke luar negeri dibandingkan dengan sebelum perubahan."
       ],
-      "tgl": "1 September 2026"
+      "tabel": {
+       "kolom": [
+        "Ukuran",
+        "Sebelum",
+        "Sesudah"
+       ],
+       "baris": [
+        [
+         "Pemungut patuh",
+         "82%",
+         "91%"
+        ],
+        [
+         "Porsi arus ke luar negeri",
+         "38%",
+         "34%"
+        ]
+       ]
+      },
+      "tgl": "15 April 2027"
      }
     }
    ],
    "masuk": [
     {
      "p": "R1",
-     "c": "Gambaran arus sebelum dan sesudah perubahan aturan sebagai bahan kajian dampak."
+     "c": "Arus sebelum dan sesudah perubahan aturan sebagai bahan kajian dampak dan evaluasi."
     },
     {
      "p": "R9",
-     "c": "Simulasi potensi menurut tarif lama dan baru."
+     "c": "Simulasi potensi menurut tarif dan cakupan objek yang berbeda."
+    },
+    {
+     "p": "R4",
+     "c": "Profil arus per exchange untuk menilai efek ke pemungut dalam negeri."
     },
     {
      "p": "R10",
-     "c": "Materi pengenalan aset kripto untuk pegawai dan wajib pajak."
+     "c": "Materi pengenalan aset kripto untuk sosialisasi aturan baru."
     }
    ],
    "keluaran": [
-    "Bahan kajian kebijakan",
-    "Prototipe terbuka sebagai rujukan kebutuhan sistem"
+    "Bahan kajian dampak dari arus on-chain",
+    "Simulasi tarif dan potensi",
+    "Inventaris aktivitas kripto yang belum jelas perlakuannya"
    ],
    "batas": [
     "Rasi adalah prototipe publik; penerapan dengan data internal perlu dipasang di jaringan DJP."
    ],
-   "tahap_skenario": []
+   "tahap_skenario": [
+    "kebijakan"
+   ],
+   "hasil": [
+    "Peraturan baru (PMK atau PER)",
+    "Perubahan peraturan",
+    "Pencabutan ketentuan lama",
+    "Penegasan atau surat edaran",
+    "Keputusan tetap tanpa perubahan, disertai edukasi",
+    "Laporan evaluasi pasca-penerapan"
+   ],
+   "kop": "Kantor Pusat DJP"
   },
   {
    "id": "datati",
@@ -3840,6 +4184,10 @@
    "en": "data, IT, and business process transformation",
    "ringkas": "Mengubah kebutuhan unit menjadi sistem: dari permintaan perubahan, uji coba terbatas, sampai fitur di Coretax atau aplikasi pendukung.",
    "dasar": [
+    {
+     "kode": "KEP-252/PJ/2025",
+     "judul": "Renstra DJP 2025–2029: transformasi data dan teknologi"
+    },
     {
      "kode": "PMK 124/2024 dan KEP-174/PJ/2026",
      "judul": "Tugas Direktorat Data dan Informasi Perpajakan, TIK, dan Transformasi Proses Bisnis"
@@ -3957,7 +4305,15 @@
    "batas": [
     "Kode terbuka di situs ini tidak memuat data internal."
    ],
-   "tahap_skenario": []
+   "tahap_skenario": [
+    "teknologi"
+   ],
+   "hasil": [
+    "Fitur atau modul sistem",
+    "Laporan uji coba",
+    "Catatan rilis"
+   ],
+   "kop": "Kantor Pusat DJP"
   }
  ],
  "prinsip": [
@@ -3978,5 +4334,92 @@
    "t": "Pemakaian bersama data internal tunduk pada kewajiban kerahasiaan Pasal 34 UU KUP."
   }
  ],
- "catatan_contoh": "Contoh dokumen bersifat ilustratif: nama wajib pajak, angka, alamat, dan nomor fiktif; format nomor tidak mengikuti tata naskah dinas. Ketentuan yang dirujuk (jangka waktu, tarif, dasar hukum) mengikuti peraturan yang berlaku."
+ "catatan_contoh": "Contoh dokumen bersifat ilustratif: nama wajib pajak, angka, alamat, dan nomor fiktif; format nomor tidak mengikuti tata naskah dinas. Ketentuan yang dirujuk (jangka waktu, tarif, dasar hukum) mengikuti peraturan yang berlaku.",
+ "fase": [
+  {
+   "id": "rencana",
+   "nama": "Perencanaan",
+   "r": "Menentukan prioritas berdasarkan risiko.",
+   "p": [
+    "perencanaan"
+   ]
+  },
+  {
+   "id": "daftar",
+   "nama": "Pendaftaran dan pemungutan",
+   "r": "Memastikan pemungut terdaftar dan pajak dipungut di sumbernya.",
+   "p": [
+    "pendaftaran",
+    "pemungutan"
+   ]
+  },
+  {
+   "id": "lapor",
+   "nama": "Pelaporan dan pelayanan",
+   "r": "Wajib pajak melapor; DJP menjawab, mengedukasi, dan mengembalikan kelebihan.",
+   "p": [
+    "spt",
+    "pelayanan"
+   ]
+  },
+  {
+   "id": "awas",
+   "nama": "Pengawasan dan data",
+   "r": "Menguji laporan dengan data dari dalam, pihak ketiga, dan luar negeri.",
+   "p": [
+    "pengawasan",
+    "wilayah",
+    "ilap",
+    "akses"
+   ]
+  },
+  {
+   "id": "periksa",
+   "nama": "Pemeriksaan dan penilaian",
+   "r": "Menguji kepatuhan secara mendalam dan menetapkan nilai.",
+   "p": [
+    "pemeriksaan",
+    "tp",
+    "penilaian"
+   ]
+  },
+  {
+   "id": "tagih",
+   "nama": "Penagihan dan barang sitaan",
+   "r": "Mencairkan utang pajak, termasuk menyita aset kripto.",
+   "p": [
+    "penagihan",
+    "sitaan"
+   ]
+  },
+  {
+   "id": "gakum",
+   "nama": "Intelijen dan penegakan hukum",
+   "r": "Dari informasi ke bukti permulaan, penyidikan, dan forensik.",
+   "p": [
+    "intelijen",
+    "gakum",
+    "forensik"
+   ]
+  },
+  {
+   "id": "sengketa",
+   "nama": "Sengketa dan kerja sama internasional",
+   "r": "Menyelesaikan perbedaan pendapat di dalam dan lintas negara.",
+   "p": [
+    "sengketa",
+    "internasional",
+    "map"
+   ]
+  },
+  {
+   "id": "kebijakan",
+   "nama": "Kebijakan dan teknologi",
+   "r": "Memperbaiki aturan dan sistem berdasarkan semua tahap di atas.",
+   "p": [
+    "kebijakan",
+    "datati"
+   ]
+  }
+ ]
 }

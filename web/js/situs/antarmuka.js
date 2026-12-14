@@ -196,9 +196,8 @@ function kaki() {
         kol("Situs", [["Ringkasan", "./"], ["Analisis", "analisis.html"], ["Potensi pajak", "pajak.html"], ["Panduan dasar", "panduan.html"], ["Metodologi", "metodologi.html"], ["Cek Wallet", "jelajah.html"]]),
         kol("Data", [["Katalog data terbuka", "data.html"], ["Audit pembaruan data", "audit.html"], ["Semua unduhan", "./#data"], ["neraca.json", "data/neraca.json"], ["Estimasi tahunan (CSV)", "data/unduh/neraca-tahunan.csv"], ["Arus bulanan (arus.json)", "data/arus.json"], ["Registri label", "data/label/alamat.json"]]),
         kol("Proyek", [["Source code", GITHUB], ["Jadwal pembaruan", "metodologi.html#pembaruan"], ["Status workflow", `${GITHUB}/actions`], ["Usulkan label wallet", "./#usul-label"], ["Lisensi MIT", `${GITHUB}/blob/main/LICENSE`]])),
-      el("div", { class: "kaki-akronim", "aria-hidden": "true" }, ...[["R", "Rantai"], ["A", "Analisis"], ["S", "Sirkulasi aset kripto"], ["I", "Indonesia"]].map(([h, k], i) => el("span", { style: `--i:${i}` }, el("b", {}, h), el("small", {}, k)))),
       el("div", { class: "bawah-kaki" },
-        el("span", {}, "Rasi · Rantai Analisis Sirkulasi Aset Kripto Indonesia. Data dari blockchain publik dan sumber terbuka."),
+        el("span", {}, "Data dari blockchain publik dan sumber terbuka."),
         el("span", { class: "hak-cipta" }, "© 2026 Yayan Puji R. · ", el("a", { href: `${GITHUB}/blob/main/LICENSE`, rel: "noopener" }, "MIT")))));
 }
 
@@ -432,6 +431,7 @@ export function pasang({ halaman }) {
   if (p) { p.classList.add("siap"); requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add("jalan"))); }
   pasangUngkap();
   pasangPasLayar();
+  pasangLompat(halaman);
   if (halaman !== "ringkasan") statusData();
   // Formulir usulan label wallet: dimuat hanya ketika dibutuhkan.
   const bukaUsul = (opsi = {}) => import("./usul.js").then((m) => m.buka(opsi));
@@ -566,4 +566,26 @@ export function jagaJangkar(batasMs = 6000) {
   ro.observe(document.body);
   luruskan();
   setTimeout(henti, batasMs);
+}
+
+// Navigasi lompat antarbagian untuk halaman panjang yang tidak punya daftar isi samping.
+const LOMPAT = {
+  ringkasan: [["estimasi", "Estimasi"], ["bagian-asal", "Asal-usul angka"], ["bagian-lawan", "Counterparty"], ["bagian-cakupan", "Kelengkapan data"], ["bagian-banding", "Angka resmi"], ["bagian-asumsi", "Asumsi"], ["data", "Unduh"]],
+  analisis: [["jaringan", "Hubungan antarpihak"], ["yurisdiksi", "Negara"], ["periode", "Antarperiode"], ["aset", "Jenis aset"], ["risiko", "Alamat berisiko"], ["tren", "Minat pencarian"]],
+};
+function pasangLompat(halaman) {
+  const daftar = LOMPAT[halaman];
+  const pahlawan = document.querySelector(".pahlawan");
+  if (!daftar || !pahlawan || document.querySelector(".tl-subnav")) return;
+  const tautan = daftar.map(([id, nama], i) => el("a", { href: `#${id}`, "data-ke": id }, el("i", {}, String(i + 1)), nama));
+  const nav = el("nav", { class: "tl-subnav lompat", "aria-label": "Bagian halaman" }, el("div", { class: "wadah" }, ...tautan));
+  const bilah = document.querySelector(".bilah-saring");
+  if (bilah) { nav.classList.add("dalam-bilah"); bilah.append(nav); } else pahlawan.after(nav);
+  const segarkan = () => tautan.forEach((a) => { const s = document.getElementById(a.dataset.ke); a.hidden = !s || s.hidden; });
+  segarkan(); setTimeout(segarkan, 2500); setTimeout(segarkan, 6000);
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((ent) => {
+    for (const e of ent) if (e.isIntersecting) tautan.forEach((a) => a.classList.toggle("aktif", a.dataset.ke === e.target.id));
+  }, { rootMargin: "-35% 0px -60% 0px" });
+  daftar.forEach(([id]) => { const s = document.getElementById(id); if (s) io.observe(s); });
 }

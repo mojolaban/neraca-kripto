@@ -120,11 +120,14 @@ const normal = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[Ì
 
 function dokumen(c, x) {
   if (!c) return el("div", { class: "dk-kosong" }, "Tidak ada contoh dokumen untuk tahap ini.");
-  const unit = c.dari || (x.unit?.kpp?.[0] ? "KPP Madya Contoh" : "Kantor Pusat DJP");
-  return el("article", { class: "dk-kertas", "aria-label": `Contoh ${c.judul}` },
+  const unit = c.dari || x.kop || (x.unit?.kpp?.[0] ? "KPP Madya Contoh" : "Kantor Pusat DJP");
+  // dokumen buatan wajib pajak atau pihak luar tidak memakai kop DJP
+  const luar = c.dari && !/^(Direktorat|KPP|Kanwil|Kantor|AR|DJP|Seksi|Bidang|Sub)/.test(c.dari);
+  return el("article", { class: `dk-kertas${luar ? " dk-luar" : ""}`, "aria-label": `Contoh ${c.judul}` },
     el("header", { class: "dk-kop" },
       el("div", { class: "dk-lambang", "aria-hidden": "true" }),
-      el("div", {}, el("b", {}, "Direktorat Jenderal Pajak"), el("span", {}, unit))),
+      luar ? el("div", {}, el("b", {}, c.dari), el("span", {}, "Dokumen dari wajib pajak atau pihak luar"))
+        : el("div", {}, el("b", {}, "Direktorat Jenderal Pajak"), el("span", {}, unit))),
     el("div", { class: "dk-meta" }, el("span", { class: "dk-jenis" }, c.jenis), el("span", {}, c.nomor), c.tgl ? el("span", {}, c.tgl) : null),
     el("h5", { class: "dk-judul" }, c.judul),
     c.kepada ? el("p", { class: "dk-alamat" }, el("span", {}, "Kepada"), c.kepada) : null,
@@ -141,7 +144,7 @@ function panelAlur(x) {
   const wadahDok = el("div", { class: "pa-dok" });
   const isi = el("div", { class: "pa-jalur-isi" });
   const tombol = x.alur.map((a, j) => el("button", { type: "button", class: "pa-titik", role: "tab", "aria-selected": "false", style: `--j:${j}`, onclick: () => ganti(j) },
-    el("i", {}, String(j + 1)), el("b", {}, a.l), a.waktu ? el("small", {}, a.waktu) : null));
+    el("i", {}, String(j + 1)), el("b", {}, a.l, a.cabang?.length ? el("span", { class: "pa-garpu", title: `${a.cabang.length} kemungkinan arah`, "aria-label": `${a.cabang.length} kemungkinan arah` }) : null), a.waktu ? el("small", {}, a.waktu) : null));
   const jalur = el("div", { class: "pa-jalur", role: "tablist", "aria-label": `Tahap ${x.nama}`, style: `--n:${n}` }, el("span", { class: "pa-rel", "aria-hidden": "true" }, isi), ...tombol);
   jalur.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") ganti(Math.min(n - 1, pilih + 1), true); if (e.key === "ArrowLeft") ganti(Math.max(0, pilih - 1), true); });
   const sebelum = el("button", { type: "button", class: "tombol-teks", onclick: () => ganti(Math.max(0, pilih - 1)) }, "â€¹ Tahap sebelumnya");
@@ -154,12 +157,14 @@ function panelAlur(x) {
     if (jalur.scrollWidth > jalur.clientWidth) jalur.scrollTo({ left: tombol[j].offsetLeft - jalur.clientWidth / 2 + tombol[j].offsetWidth / 2, behavior: kurangiGerak() ? "auto" : "smooth" });
     isi.style.transform = `scaleX(${n > 1 ? j / (n - 1) : 1})`;
     const a = x.alur[j];
-    isiLangkah.replaceChildren(
+    isiLangkah.replaceChildren(...[
       el("p", { class: "pa-no" }, `Tahap ${j + 1} dari ${n}`),
       el("h5", {}, a.l, a.waktu ? el("span", { class: "pd-waktu" }, a.waktu) : null),
       el("p", {}, a.d),
       a.dok?.length ? el("div", {}, el("p", { class: "pa-label" }, "Dokumen di tahap ini"), el("ul", { class: "pd-dok" }, ...a.dok.map((d) => el("li", {}, d)))) : null,
-      el("div", { class: "pa-nav" }, sebelum, sesudah));
+      a.cabang?.length ? el("div", { class: "pa-cabang" }, el("p", { class: "pa-label" }, j === n - 1 ? "Kemungkinan hasil" : "Kemungkinan arah"),
+        el("ul", {}, ...a.cabang.map((c, k) => el("li", { style: `--k:${k}` }, c)))) : null,
+      el("div", { class: "pa-nav" }, sebelum, sesudah)].filter(Boolean));
     sebelum.disabled = j === 0; sesudah.disabled = j === n - 1;
     const baru = dokumen(a.contoh, x);
     if (kurangiGerak() || !wadahDok.firstChild) wadahDok.replaceChildren(baru);
@@ -180,7 +185,8 @@ function panelAlur(x) {
     putar = setInterval(() => { if (pilih >= n - 1) return hentiPutar(); ganti(pilih + 1); }, kurangiGerak() ? 4500 : 3400);
   });
   jalur.addEventListener("click", (e) => { if (e.isTrusted && putar) hentiPutar(); }, true);
-  const panelEl = el("div", { class: "pa" }, el("div", { class: "pa-atas" }, el("span", { class: "pa-judul" }, `${n} tahap`), tPutar), jalur, el("div", { class: "pa-tata" }, isiLangkah, el("div", {}, el("p", { class: "pa-label" }, "Contoh dokumen", el("small", {}, "ilustratif")), wadahDok)));
+  const panelEl = el("div", { class: "pa" }, el("div", { class: "pa-atas" }, el("span", { class: "pa-judul" }, `${n} tahap`), tPutar), jalur, el("div", { class: "pa-tata" }, isiLangkah, el("div", {}, el("p", { class: "pa-label" }, "Contoh dokumen", el("small", {}, "ilustratif")), wadahDok)),
+    x.hasil?.length ? el("div", { class: "pa-hasil" }, el("p", { class: "pa-label" }, "Hasil proses ini", el("small", {}, "outputs")), el("ul", {}, ...x.hasil.map((h) => el("li", {}, h)))) : null);
   ganti(0);
   return panelEl;
 }
@@ -203,7 +209,7 @@ function panelSkenario(x, S, F) {
   const wadah = el("div", { class: "ps" });
   const gambar = () => {
     const pilih = daftar.filter((s) => (!F.k || s.kerumitan === F.k) && (!F.cari || normal([s.judul, s.situasi, s.data, s.langkah, ...(s.dasar || [])].join(" ")).includes(normal(F.cari)))).sort((a, b) => a.kerumitan - b.kerumitan);
-    if (!daftar.length) { wadah.replaceChildren(el("p", { class: "ps-kosong" }, "Proses ini belum punya skenario khusus. Skenario kripto yang menyangkutnya tercantum pada proses pengawasan, pemeriksaan, atau transaksi afiliasi.")); return 0; }
+    if (!daftar.length) { wadah.replaceChildren(el("p", { class: "ps-kosong" }, "Skenario untuk proses ini sedang disusun.")); return 0; }
     wadah.replaceChildren(
       el("div", { class: "ps-batang", "aria-hidden": "true" }, ...[1, 2, 3, 4].map((k) => { const c = daftar.filter((s) => s.kerumitan === k).length; return c ? el("i", { style: `flex:${c};background:${WARNA_K[k]}`, title: `${namaK[k]}: ${c}` }) : null; })),
       pilih.length ? el("div", {}, ...pilih.map((s, i) => el("details", { class: "akordeon skenario", style: `--i:${i}` },
@@ -272,11 +278,29 @@ function gambarRincian(D, P, S) {
     };
     return d;
   });
-  wadah.replaceChildren(...kartu);
+  // kelompokkan menurut fase siklus kepatuhan
+  const fase = (D.fase || [{ id: "semua", nama: "", p: D.proses.map((x) => x.id) }]).map((f, i) => {
+    const isi = kartu.filter((d) => f.p.includes(d.id.slice(3)));
+    const sec = el("section", { class: "pd-fase", id: `fase-${f.id}`, style: `--i:${i}` },
+      el("header", { class: "pd-fase-kepala" }, el("span", { class: "pd-fase-no" }, String(i + 1)),
+        el("div", {}, el("h3", {}, f.nama), el("p", {}, f.r)), el("span", { class: "pd-fase-n" }, `${isi.length} proses`)),
+      el("div", { class: "pd-fase-isi" }, ...isi));
+    sec.cek = () => { sec.hidden = isi.every((d) => d.hidden); };
+    return sec;
+  });
+  const navFase = document.getElementById("fase-djp");
+  if (navFase && D.fase) {
+    const tautan = fase.map((s, i) => el("a", { href: `#${s.id}`, style: `--i:${i}`, onclick: (e) => { e.preventDefault(); s.scrollIntoView({ behavior: kurangiGerak() ? "auto" : "smooth", block: "start" }); } }, el("i", {}, String(i + 1)), D.fase[i].nama));
+    navFase.replaceChildren(...tautan);
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const j = fase.indexOf(e.target); tautan.forEach((a, k) => a.classList.toggle("aktif", k === j)); if (navFase.scrollWidth > navFase.clientWidth) navFase.scrollTo({ left: tautan[j].offsetLeft - navFase.clientWidth / 2 + tautan[j].offsetWidth / 2 }); } }), { rootMargin: "-30% 0px -60% 0px" });
+    fase.forEach((s) => io.observe(s));
+  }
+  wadah.replaceChildren(...fase);
   kartu[0].open = true;
   const ringkas = document.getElementById("ringkas-djp");
   const saringSemua = () => {
     const n = kartu.filter((d) => d.saring()).length;
+    fase.forEach((s) => s.cek());
     if (ringkas) ringkas.textContent = F.cari || F.k ? `${n} dari ${kartu.length} proses cocok dengan saringan.` : "";
   };
   // saring kerumitan skenario

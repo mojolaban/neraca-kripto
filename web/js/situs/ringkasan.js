@@ -562,7 +562,9 @@ function gambarCakupanLokal() {
   $("ringkas-cakupan-lokal").textContent = `${ada.length} dari ${lokal.length} entitas sudah punya wallet berlabel: ${bilangan(totalWallet)} alamat layanan${totalDep ? ` ditambah ${bilangan(totalDep)} deposit address hasil indikasi on-chain` : ""}. Daftar mengikuti izin OJK (${pedagang.length} exchange dan ${["nol", "satu", "dua", "tiga", "empat"][kustodian] ?? kustodian} kustodian). Entitas yang belum berlabel tetap tercatat, sehingga label yang ditemukan kemudian langsung terpakai.`;
   const tingkat = (b) => (b.jumlah >= 50 ? "kuat" : b.jumlah >= 5 ? "sedang" : b.jumlah > 0 ? "awal" : "kosong");
   const KET_TINGKAT = { kuat: "Cakupan kuat", sedang: "Cakupan sedang", awal: "Cakupan awal", kosong: "Belum terlacak" };
-  $("kisi-cakupan-lokal").replaceChildren(...baris.map((b, i) => {
+  const tercakup = baris.filter((b) => b.jumlah || b.dep), belum = baris.filter((b) => !b.jumlah && !b.dep);
+  const kisi = $("kisi-cakupan-lokal");
+  kisi.replaceChildren(...tercakup.map((b, i) => {
     const t = tingkat(b);
     const rantai = Object.entries(b.rantai).sort((x, y) => y[1] - x[1]);
     const sumber = Object.entries(b.r?.sumber || {}).sort((x, y) => y[1] - x[1]);
@@ -582,6 +584,12 @@ function gambarCakupanLokal() {
       b.jumlah ? el("div", { class: "meter tipis", title: "Wallet yang riwayatnya sudah selesai ditarik" }, el("i", { style: `width:${(b.selesai / b.jumlah) * 100}%` })) : null,
       !b.jumlah ? el("button", { type: "button", class: "ent-usul", "data-usul-label": "", "data-entitas": b.e.id }, ikon("label", 14), "Belum ada label publik. Usulkan label") : null);
   }));
+  // entitas yang belum terlacak diringkas menjadi daftar ringkas agar kisi tidak dipenuhi kartu kosong
+  document.getElementById("belum-cakupan-lokal")?.remove();
+  if (belum.length) kisi.after(el("div", { class: "ent-belum", id: "belum-cakupan-lokal" },
+    el("p", { class: "ent-belum-kepala" }, el("b", {}, `Belum terlacak · ${belum.length} entitas`), el("span", {}, "Belum ada wallet berlabel dari sumber publik. Klik nama untuk mengusulkan label beserta buktinya.")),
+    el("ul", {}, ...belum.map((b, i) => el("li", { style: `--i:${i}` }, el("button", { type: "button", "data-usul-label": "", "data-entitas": b.e.id, title: b.e.catatan || b.e.izin || "" },
+      b.e.nama, el("small", {}, b.e.jenis === "kustodian" ? "Kustodian" : /CPAKD/.test(b.e.izin || "") ? "CPAKD" : "PAKD")))))));
   $("ket-cakupan-lokal").textContent = "Wallet layanan adalah hot wallet, cold wallet, dan wallet internal yang ditandai sumber publik atau ditemukan lewat heuristik on-chain. Deposit address dihitung terpisah karena satu nasabah biasanya punya satu alamat. Batang tipis menunjukkan berapa wallet yang riwayatnya sudah selesai ditarik sampai transfer pertamanya.";
   if (depositTerbit == null) {
     depositTerbit = {};
