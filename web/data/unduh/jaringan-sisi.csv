@@ -1,7 +1,7 @@
 exchange_lokal,counterparty,jenis,yurisdiksi,masuk_usd,keluar_usd,transfer
-"Indodax","Wallet belum berlabel","tak","?",12971323517.96,10717291604.53,7959290.00
-"Indodax","Binance","asing","GLOBAL",1074536446.87,33453790.74,683.00
-"Indodax","Jembatan antarjaringan","protokol","—",0.00,1352040.55,5.00
+"Indodax","Wallet belum berlabel","tak","?",13189543312.41,10750785066.66,8094783.00
+"Indodax","Binance","asing","GLOBAL",1130476880.25,243707142.88,3270.00
+"Indodax","Jembatan antarjaringan","protokol","—",66233.23,1352040.55,13.00
 "Tokocrypto","Wallet belum berlabel","tak","?",10865894.50,12596996.73,670.00
 "Tokocrypto","Bitfinex","asing","VG",33101.11,0.00,3.00
 "Tokocrypto","Binance","asing","GLOBAL",759296.50,0.00,22.00
@@ -9,20 +9,39 @@ exchange_lokal,counterparty,jenis,yurisdiksi,masuk_usd,keluar_usd,transfer
 "Tokocrypto","HTX (Huobi)","asing","SC",28000.00,0.00,2.00
 "Tokocrypto","OKX","asing","SC",92221.70,0.00,5.00
 "Tokocrypto","Zipmex (grup)","asing","TH",139997.00,0.00,2.00
-"Reku (Rekeningku)","Wallet belum berlabel","tak","?",42026558.12,317844757.92,28089.00
-"Reku (Rekeningku)","Binance","asing","GLOBAL",268211152.90,0.00,953.00
+"Reku (Rekeningku)","Wallet belum berlabel","tak","?",43886775.71,320367584.95,38363.00
+"Reku (Rekeningku)","Binance","asing","GLOBAL",268741847.91,0.00,996.00
 "Indodax","Reku (Rekeningku)","id","ID",0.00,5945669.48,24.00
-"Pluang","Wallet belum berlabel","tak","?",119780.30,70545.50,135245.00
-"Indodax","Bitget","asing","SC",0.00,1977837.44,58.00
-"Indodax","OKX","asing","SC",10.00,2.00,2.00
-"Indodax","HTX (Huobi)","asing","SC",14897.83,0.00,2.00
+"Pluang","Wallet belum berlabel","tak","?",142806.99,81602.82,192069.00
+"Indodax","Bitget","asing","SC",1754173.92,2268219.24,140.00
+"Indodax","OKX","asing","SC",112057.69,2.00,23.00
+"Indodax","HTX (Huobi)","asing","SC",1434940.39,0.00,153.00
 "Indodax","Alamat dalam daftar sanksi OFAC","risiko","—",0.00,190.03,1.00
-"Indodax","KuCoin","asing","SC",261.32,0.00,2.00
+"Indodax","KuCoin","asing","SC",276820.67,0.00,48.00
 "Indodax","Alamat phishing atau scam yang dilaporkan","risiko","—",0.00,2099548.93,8.00
-"Triv","Wallet belum berlabel","tak","?",19141647.26,18989108.72,43471.00
+"Triv","Wallet belum berlabel","tak","?",20139888.63,20115234.34,47856.00
 "Indodax","Triv","id","ID",0.00,83732.46,5.00
-"Triv","Binance","asing","GLOBAL",19336.46,0.00,6.00
-"Reku (Rekeningku)","Gate","asing","GLOBAL",1152384.99,0.00,4.00
+"Triv","Binance","asing","GLOBAL",273525.95,0.00,17.00
+"Reku (Rekeningku)","Gate","asing","GLOBAL",1285384.74,0.00,9.00
 "Reku (Rekeningku)","OKX","asing","SC",235779.02,0.00,3.00
 "Reku (Rekeningku)","Bitget","asing","SC",0.00,20125.35,2.00
 "Reku (Rekeningku)","Bitfinex","asing","VG",0.00,40.54,1.00
+"Indodax","Coinbase","asing","US",9694574.59,0.00,502.00
+"Indodax","Zipmex (grup)","asing","TH",13.00,0.00,1.00
+"Indodax","MEXC","asing","SC",91446.75,0.00,26.00
+"Indodax","Bybit","asing","AE",800278.37,661759.99,110.00
+"Indodax","Gate","asing","GLOBAL",556173.52,0.00,39.00
+"Indodax","Crypto.com","asing","SG",124529.91,0.00,166.00
+"Indodax","Protokol DeFi","protokol","—",850.60,0.00,2.00
+"Indodax","Kraken","asing","US",580246.41,0.00,93.00
+"Indodax","Bithumb","asing","KR",1475012.55,0.00,70.00
+"Indodax","Bitkub","asing","TH",2130155.70,412189.51,58.00
+"Indodax","Bitstamp","asing","LU",13952058.33,0.00,163.00
+"Indodax","Luno","asing","GB",19763.38,0.00,8.00
+"Triv","Indodax","id","ID",0.00,11.66,1.00
+"Indodax","CoinEx","asing","GLOBAL",484.36,0.00,1.00
+"Indodax","Bitfinex","asing","VG",538161.42,0.00,114.00
+"Indodax","BTSE","asing","GLOBAL",2332.62,0.00,1.00
+"Reku (Rekeningku)","Indodax","id","ID",0.00,78069.26,8.00
+"Indodax","Gemini","asing","US",35.46,0.00,1.00
+"Indodax","Phemex","asing","SG",200.00,0.00,1.00
