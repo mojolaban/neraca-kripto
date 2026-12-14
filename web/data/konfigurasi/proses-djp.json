@@ -314,6 +314,791 @@
    "tahap_skenario": []
   },
   {
+   "id": "pendaftaran",
+   "nama": "Pendaftaran dan penunjukan pemungut",
+   "en": "registration and collector appointment",
+   "ringkas": "Memastikan setiap exchange yang melayani pengguna Indonesia terdaftar dan menjalankan peran sebagai pemungut PPh Pasal 22 final, baik yang berizin di dalam negeri maupun yang beroperasi dari luar negeri.",
+   "dasar": [
+    {
+     "kode": "UU KUP Pasal 2",
+     "judul": "Kewajiban mendaftar dan NPWP secara jabatan"
+    },
+    {
+     "kode": "PMK 50/2025 Pasal 12",
+     "judul": "PPMSE dalam negeri memungut, menyetor, dan melaporkan PPh Pasal 22 final 0,21%"
+    },
+    {
+     "kode": "PMK 50/2025 Pasal 17–20 dan 22",
+     "judul": "Kriteria dan penunjukan PPMSE luar negeri sebagai pemungut 1%; penjual menyetor sendiri bila belum ditunjuk"
+    },
+    {
+     "kode": "PMK 81/2024",
+     "judul": "Pendaftaran dan administrasi di Coretax"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Direktorat Peraturan Perpajakan I (perumus ketentuan pemungut)",
+     "Direktorat Pengawasan Perpajakan"
+    ],
+    "kanwil": [
+     "Bidang Pendaftaran, Ekstensifikasi, dan Penilaian"
+    ],
+    "kpp": [
+     "KPP tempat exchange terdaftar",
+     "Seksi Pengawasan"
+    ],
+    "luar": [
+     "OJK sebagai pemberi izin pedagang aset keuangan digital"
+    ]
+   },
+   "pic": [
+    "AR yang menangani exchange",
+    "Kepala KPP"
+   ],
+   "alur": [
+    {
+     "l": "Identifikasi",
+     "d": "Daftar pedagang berizin OJK dan platform luar negeri yang melayani pengguna Indonesia dicocokkan dengan data pemungut di DJP.",
+     "dok": [
+      "Daftar pencocokan"
+     ],
+     "contoh": {
+      "jenis": "Kertas kerja",
+      "judul": "Pencocokan daftar izin OJK dengan data pemungut",
+      "nomor": "KK-PEM/2026/02",
+      "isi": [
+       "Sumber: daftar pedagang aset keuangan digital berizin OJK dan data pemungut PPh Pasal 22 di Coretax.",
+       "Exchange luar negeri diidentifikasi dari arus on-chain pengguna Indonesia dan data kunjungan situs."
+      ],
+      "tabel": {
+       "kolom": [
+        "Penyelenggara",
+        "Izin OJK",
+        "Terdaftar sebagai pemungut"
+       ],
+       "baris": [
+        [
+         "PT Contoh Aset Digital",
+         "PAKD",
+         "Ya"
+        ],
+        [
+         "PT Contoh Kripto Baru",
+         "PAKD",
+         "Belum"
+        ],
+        [
+         "Exchange Luar Negeri X",
+         "Tidak",
+         "Belum ditunjuk"
+        ]
+       ]
+      },
+      "tgl": "6 Januari 2026"
+     }
+    },
+    {
+     "l": "Pemberitahuan",
+     "d": "Penyelenggara yang belum menjalankan kewajiban diberi tahu dan diminta mendaftar atau melengkapi data.",
+     "dok": [
+      "Surat pemberitahuan"
+     ],
+     "contoh": {
+      "jenis": "Surat",
+      "judul": "Pemberitahuan kewajiban sebagai pemungut PPh Pasal 22 final",
+      "nomor": "S-PEM/KPP/2026/04",
+      "isi": [
+       "Berdasarkan izin OJK, Saudara merupakan penyelenggara perdagangan melalui sistem elektronik aset kripto.",
+       "Saudara wajib memungut, menyetor, dan melaporkan PPh Pasal 22 final atas penjualan aset kripto pengguna sejak 1 Agustus 2025."
+      ],
+      "kepada": "PT Contoh Kripto Baru",
+      "ttd": "Kepala KPP",
+      "tgl": "20 Januari 2026"
+     }
+    },
+    {
+     "l": "Penunjukan",
+     "d": "PPMSE luar negeri yang memenuhi kriteria ditunjuk sebagai pemungut 1%.",
+     "dok": [
+      "Keputusan penunjukan"
+     ],
+     "contoh": {
+      "jenis": "Surat",
+      "judul": "Keputusan penunjukan PPMSE luar negeri sebagai pemungut",
+      "nomor": "KEP-PPMSE/2026/03",
+      "isi": [
+       "Exchange Luar Negeri X memenuhi kriteria nilai transaksi atau jumlah pengakses dari Indonesia.",
+       "Ditunjuk sebagai pemungut PPh Pasal 22 final 1% mulai masa pajak berikutnya setelah keputusan."
+      ],
+      "kepada": "Exchange Luar Negeri X",
+      "tgl": "2 Maret 2026"
+     }
+    },
+    {
+     "l": "Aktivasi",
+     "d": "Pemungut terdaftar dan mengaktifkan akun Coretax untuk membuat bukti pungut.",
+     "dok": [
+      "NPWP",
+      "Akun Coretax"
+     ],
+     "contoh": {
+      "jenis": "Formulir",
+      "judul": "Konfirmasi aktivasi akun pemungut",
+      "nomor": "AKT/KPP/2026/11",
+      "isi": [
+       "Akun Coretax pemungut aktif; bukti pungut elektronik dapat dibuat per transaksi atau rekapitulasi sesuai ketentuan."
+      ],
+      "tgl": "16 Maret 2026"
+     }
+    },
+    {
+     "l": "Pemantauan",
+     "d": "Kepatuhan pemungut dipantau setiap masa.",
+     "dok": [
+      "Laporan pemantauan"
+     ],
+     "contoh": {
+      "jenis": "Laporan",
+      "judul": "Pemantauan pemungut aset kripto triwulan I",
+      "nomor": "MON-PEM/2026/Q1",
+      "isi": [
+       "Dua pemungut baru mulai menyetor; satu PPMSE luar negeri belum melapor dan masuk daftar pengawasan."
+      ],
+      "tabel": {
+       "kolom": [
+        "Pemungut",
+        "Masa pertama setor",
+        "Status"
+       ],
+       "baris": [
+        [
+         "PT Contoh Kripto Baru",
+         "Februari 2026",
+         "Patuh"
+        ],
+        [
+         "Exchange Luar Negeri X",
+         "Belum",
+         "Diawasi"
+        ]
+       ]
+      },
+      "tgl": "15 April 2026"
+     }
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R2",
+     "c": "Register entitas memuat seluruh pedagang berizin OJK beserta statusnya, termasuk yang izinnya dicabut, sebagai daftar acuan pencocokan."
+    },
+    {
+     "p": "R4",
+     "c": "Arus on-chain pengguna Indonesia ke exchange luar negeri menunjukkan platform mana yang memenuhi kriteria untuk ditunjuk."
+    },
+    {
+     "p": "R1",
+     "c": "Skala arus ke luar negeri sebagai dasar prioritas penunjukan."
+    }
+   ],
+   "keluaran": [
+    "Daftar exchange yang belum menjalankan peran pemungut",
+    "Usulan PPMSE luar negeri untuk ditunjuk"
+   ],
+   "batas": [
+    "Arus on-chain tidak membuktikan jumlah pengguna; penunjukan tetap berdasarkan kriteria dalam PMK 50/2025."
+   ],
+   "tahap_skenario": [
+    "registrasi"
+   ]
+  },
+  {
+   "id": "pemungutan",
+   "nama": "Pemungutan, penyetoran, dan pelaporan pemungut",
+   "en": "withholding, payment, and periodic return",
+   "ringkas": "Exchange memungut PPh Pasal 22 final dari setiap penjualan aset kripto pengguna, membuat bukti pungut, menyetor, dan melaporkannya dalam SPT Masa.",
+   "dasar": [
+    {
+     "kode": "PMK 50/2025 Pasal 11–12",
+     "judul": "Objek, dasar pengenaan, tarif 0,21%, bukti pungut, setor, dan lapor"
+    },
+    {
+     "kode": "PMK 68/2022 dan PMK 81/2024",
+     "judul": "Tarif sebelum 1 Agustus 2025: 0,1% (terdaftar Bappebti) atau 0,2%"
+    },
+    {
+     "kode": "PMK 81/2024",
+     "judul": "Batas setor tanggal 15 dan lapor tanggal 20 bulan berikutnya, SPT Masa di Coretax"
+    },
+    {
+     "kode": "UU KUP Pasal 9 ayat (2a) dan Pasal 14",
+     "judul": "Sanksi keterlambatan setor dan STP"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Direktorat Peraturan Perpajakan I"
+    ],
+    "kpp": [
+     "Seksi Pengawasan",
+     "Seksi Pelayanan"
+    ],
+    "luar": [
+     "Exchange sebagai pemungut"
+    ]
+   },
+   "pic": [
+    "Petugas pajak di exchange (pihak luar)",
+    "AR yang mengawasi pemungut"
+   ],
+   "alur": [
+    {
+     "l": "Transaksi pengguna",
+     "d": "Pengguna menjual atau menukar aset kripto di exchange.",
+     "dok": [
+      "Catatan transaksi"
+     ],
+     "contoh": {
+      "jenis": "Daftar",
+      "judul": "Rekap transaksi penjualan pengguna, Maret 2026",
+      "nomor": "REK/2026/03",
+      "isi": [
+       "Disusun exchange dari order book; dasar pengenaan adalah nilai transaksi dalam rupiah."
+      ],
+      "tabel": {
+       "kolom": [
+        "Tanggal",
+        "Aset",
+        "Nilai transaksi",
+        "PPh 22 final 0,21%"
+       ],
+       "baris": [
+        [
+         "3 Mar 2026",
+         "BTC",
+         "Rp125.000.000",
+         "Rp262.500"
+        ],
+        [
+         "3 Mar 2026",
+         "USDT↔ETH (swap)",
+         "Rp40.000.000",
+         "Rp84.000"
+        ]
+       ]
+      },
+      "dari": "PT Contoh Aset Digital",
+      "tgl": "31 Maret 2026"
+     }
+    },
+    {
+     "l": "Pungut dan bukti",
+     "d": "PPh dipungut saat transaksi dan bukti pungut dibuat.",
+     "dok": [
+      "Bukti pungut"
+     ],
+     "contoh": {
+      "jenis": "Formulir",
+      "judul": "Bukti pungut PPh Pasal 22 final aset kripto",
+      "nomor": "BP-2026-03-000184",
+      "isi": [
+       "Penjual: pengguna (identitas sesuai akun).",
+       "Nilai transaksi Rp125.000.000; PPh dipungut Rp262.500 (0,21%)."
+      ],
+      "dari": "PT Contoh Aset Digital",
+      "tgl": "3 Maret 2026"
+     }
+    },
+    {
+     "l": "Setor",
+     "d": "PPh yang dipungut disetor ke kas negara.",
+     "dok": [
+      "Bukti penerimaan negara"
+     ],
+     "contoh": {
+      "jenis": "Formulir",
+      "judul": "Bukti penerimaan negara",
+      "nomor": "NTPN 2026-04-15-XXXX",
+      "isi": [
+       "Setoran PPh Pasal 22 final masa Maret 2026."
+      ],
+      "tabel": {
+       "kolom": [
+        "Masa",
+        "Jumlah setor"
+       ],
+       "baris": [
+        [
+         "Maret 2026",
+         "Rp1.812.430.000"
+        ]
+       ]
+      },
+      "dari": "PT Contoh Aset Digital",
+      "tgl": "15 April 2026"
+     },
+     "waktu": "paling lambat tanggal 15"
+    },
+    {
+     "l": "Lapor",
+     "d": "SPT Masa disampaikan dengan rincian bukti pungut.",
+     "dok": [
+      "SPT Masa"
+     ],
+     "contoh": {
+      "jenis": "Formulir",
+      "judul": "SPT Masa PPh Unifikasi, masa Maret 2026",
+      "nomor": "SPT-M/2026/03",
+      "isi": [
+       "Melampirkan daftar bukti pungut PPh Pasal 22 final aset kripto."
+      ],
+      "tabel": {
+       "kolom": [
+        "Komponen",
+        "Nilai"
+       ],
+       "baris": [
+        [
+         "Jumlah bukti pungut",
+         "48.211"
+        ],
+        [
+         "Nilai transaksi",
+         "Rp863,1 miliar"
+        ],
+        [
+         "PPh dipungut",
+         "Rp1,81 miliar"
+        ]
+       ]
+      },
+      "dari": "PT Contoh Aset Digital",
+      "tgl": "20 April 2026"
+     },
+     "waktu": "paling lambat tanggal 20"
+    },
+    {
+     "l": "Ekualisasi",
+     "d": "AR membandingkan setoran dengan nilai transaksi yang dilaporkan ke OJK dan arus on-chain.",
+     "dok": [
+      "Kertas kerja ekualisasi"
+     ],
+     "contoh": {
+      "jenis": "Kertas kerja",
+      "judul": "Ekualisasi PPh Pasal 22 final",
+      "nomor": "EKU/KPP/2026/03",
+      "isi": [
+       "Nilai transaksi menurut laporan OJK dikali tarif dibandingkan dengan setoran."
+      ],
+      "tabel": {
+       "kolom": [
+        "Masa",
+        "Nilai × tarif",
+        "Disetor",
+        "Selisih"
+       ],
+       "baris": [
+        [
+         "Mar 2026",
+         "Rp1,84 miliar",
+         "Rp1,81 miliar",
+         "Rp0,03 miliar"
+        ]
+       ]
+      },
+      "dari": "AR",
+      "tgl": "30 April 2026"
+     }
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R9",
+     "c": "Ekualisasi nasional: nilai transaksi terbit OJK dikalikan tarif yang berlaku dibandingkan dengan realisasi penerimaan."
+    },
+    {
+     "p": "R7",
+     "c": "Indikasi per exchange: selisih tarif, swap yang tidak dipungut, atau transaksi yang dialihkan ke afiliasi."
+    },
+    {
+     "p": "R4",
+     "c": "Volume on-chain exchange sebagai pembanding kewajaran nilai transaksi."
+    }
+   ],
+   "keluaran": [
+    "Daftar masa dengan selisih setoran",
+    "Bahan SP2DK pemungut"
+   ],
+   "batas": [
+    "Volume on-chain mencakup penyetoran dan penarikan, bukan hanya penjualan; tidak bisa langsung dikalikan tarif."
+   ],
+   "tahap_skenario": [
+    "pemungutan"
+   ]
+  },
+  {
+   "id": "spt",
+   "nama": "Pelaporan SPT Tahunan",
+   "en": "annual tax return",
+   "ringkas": "Wajib pajak melaporkan harta aset kripto dan penghasilan yang belum dipungut, seperti transaksi di exchange luar negeri, DEX, staking, atau pembayaran dalam kripto.",
+   "dasar": [
+    {
+     "kode": "UU KUP Pasal 3",
+     "judul": "SPT diisi benar, lengkap, dan jelas; batas waktu"
+    },
+    {
+     "kode": "UU PPh Pasal 4 ayat (1)",
+     "judul": "Tambahan kemampuan ekonomis sebagai objek pajak"
+    },
+    {
+     "kode": "PMK 50/2025 Pasal 22",
+     "judul": "Setor sendiri PPh 1% atas transaksi melalui PPMSE luar negeri yang belum ditunjuk"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Direktorat Penyuluhan, Pelayanan, dan Hubungan Masyarakat"
+    ],
+    "kpp": [
+     "Seksi Pelayanan",
+     "Seksi Pengawasan"
+    ]
+   },
+   "pic": [
+    "Wajib pajak (pihak luar)",
+    "AR yang meneliti SPT"
+   ],
+   "alur": [
+    {
+     "l": "Kumpulkan bukti",
+     "d": "Bukti pungut dari exchange dalam negeri dan riwayat transaksi lain dikumpulkan.",
+     "dok": [
+      "Bukti pungut",
+      "Riwayat transaksi"
+     ],
+     "contoh": {
+      "jenis": "Daftar",
+      "judul": "Ringkasan bukti pungut setahun",
+      "nomor": "RBP/2025",
+      "isi": [
+       "Diunduh dari exchange; dipakai untuk mengisi penghasilan yang dikenai PPh final."
+      ],
+      "tabel": {
+       "kolom": [
+        "Exchange",
+        "Nilai jual",
+        "PPh dipungut"
+       ],
+       "baris": [
+        [
+         "Exchange dalam negeri A",
+         "Rp312 juta",
+         "Rp0,66 juta"
+        ]
+       ]
+      },
+      "dari": "Contoh Pengguna",
+      "tgl": "Februari 2026"
+     }
+    },
+    {
+     "l": "Hitung yang belum dipungut",
+     "d": "Transaksi di luar pemungut dihitung dan disetor sendiri bila diwajibkan.",
+     "dok": [
+      "Bukti setor mandiri"
+     ],
+     "contoh": {
+      "jenis": "Kertas kerja",
+      "judul": "Penghitungan transaksi luar negeri dan DEX",
+      "nomor": "KK-SPT/2025",
+      "isi": [
+       "Transaksi di exchange luar negeri yang belum ditunjuk: setor sendiri PPh 1%.",
+       "Imbalan staking dan airdrop dicatat sebagai penghasilan."
+      ],
+      "tabel": {
+       "kolom": [
+        "Jenis",
+        "Nilai",
+        "Perlakuan"
+       ],
+       "baris": [
+        [
+         "Jual di exchange luar negeri",
+         "Rp80 juta",
+         "Setor sendiri 1%"
+        ],
+        [
+         "Imbalan staking",
+         "Rp4,2 juta",
+         "Penghasilan"
+        ]
+       ]
+      },
+      "dari": "Contoh Pengguna",
+      "tgl": "Maret 2026"
+     }
+    },
+    {
+     "l": "Daftar harta",
+     "d": "Saldo aset kripto akhir tahun dicantumkan dalam daftar harta.",
+     "dok": [
+      "Lampiran daftar harta"
+     ],
+     "contoh": {
+      "jenis": "Formulir",
+      "judul": "Lampiran daftar harta, aset kripto",
+      "nomor": "L-HARTA/2025",
+      "isi": [
+       "Nilai yang dicantumkan mengikuti ketentuan pengisian SPT; catat jenis, jumlah, dan tempat penyimpanan."
+      ],
+      "tabel": {
+       "kolom": [
+        "Aset",
+        "Jumlah",
+        "Tempat",
+        "Nilai"
+       ],
+       "baris": [
+        [
+         "BTC",
+         "0,15",
+         "Exchange dalam negeri A",
+         "Rp221 juta"
+        ],
+        [
+         "USDT",
+         "3.000",
+         "Wallet pribadi",
+         "Rp49 juta"
+        ]
+       ]
+      },
+      "dari": "Contoh Pengguna",
+      "tgl": "Maret 2026"
+     }
+    },
+    {
+     "l": "Sampaikan SPT",
+     "d": "SPT disampaikan lewat Coretax.",
+     "dok": [
+      "SPT Tahunan",
+      "Bukti penerimaan elektronik"
+     ],
+     "contoh": {
+      "jenis": "Formulir",
+      "judul": "Bukti penerimaan elektronik SPT Tahunan",
+      "nomor": "BPE-2025-XXXX",
+      "isi": [
+       "SPT Tahunan orang pribadi tahun pajak 2025 diterima."
+      ],
+      "dari": "DJP",
+      "kepada": "Contoh Pengguna",
+      "tgl": "28 Maret 2026"
+     },
+     "waktu": "OP 31 Maret, badan 30 April"
+    },
+    {
+     "l": "Penelitian dan pembetulan",
+     "d": "DJP meneliti SPT; wajib pajak dapat membetulkan bila ada yang terlewat.",
+     "dok": [
+      "SPT pembetulan"
+     ],
+     "contoh": {
+      "jenis": "Surat",
+      "judul": "SPT pembetulan",
+      "nomor": "SPT-B/2025/01",
+      "isi": [
+       "Menambahkan harta USDT di wallet pribadi yang belum tercantum."
+      ],
+      "dari": "Contoh Pengguna",
+      "tgl": "10 Juni 2026"
+     }
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R10",
+     "c": "Panduan perlakuan staking, airdrop, NFT, dan transaksi di luar exchange untuk materi pengisian SPT."
+    },
+    {
+     "p": "R1",
+     "c": "Skala arus ke exchange luar negeri dan wallet pribadi sebagai gambaran transaksi yang tidak melewati pemungut."
+    },
+    {
+     "p": "R6",
+     "c": "Harga akhir tahun untuk menilai kewajaran nilai harta yang dilaporkan."
+    }
+   ],
+   "keluaran": [
+    "Materi bantuan pengisian SPT aset kripto",
+    "Indikator kewajaran nilai harta"
+   ],
+   "batas": [
+    "Rasi tidak menghubungkan alamat dengan wajib pajak orang pribadi."
+   ],
+   "tahap_skenario": [
+    "pelaporan"
+   ]
+  },
+  {
+   "id": "pelayanan",
+   "nama": "Pelayanan, edukasi, dan pengembalian",
+   "en": "taxpayer services and refunds",
+   "ringkas": "Menjawab pertanyaan, mengedukasi pengguna dan exchange, serta memproses pengembalian pungutan yang seharusnya tidak terutang.",
+   "dasar": [
+    {
+     "kode": "UU KUP Pasal 17 ayat (2)",
+     "judul": "Pengembalian pajak yang seharusnya tidak terutang"
+    },
+    {
+     "kode": "PMK 81/2024 Pasal 122 dan 130",
+     "judul": "Permohonan pengembalian oleh wajib pajak dan oleh pemungut"
+    },
+    {
+     "kode": "PMK 50/2025 Pasal 12",
+     "judul": "Kewajiban membuat bukti pungut"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Direktorat Penyuluhan, Pelayanan, dan Hubungan Masyarakat",
+     "Kring Pajak"
+    ],
+    "kanwil": [
+     "Bidang Penyuluhan, Pelayanan, dan Hubungan Masyarakat"
+    ],
+    "kpp": [
+     "Seksi Pelayanan",
+     "Fungsional penyuluh pajak"
+    ]
+   },
+   "pic": [
+    "Petugas layanan",
+    "Penyuluh pajak",
+    "Pejabat yang memutus pengembalian"
+   ],
+   "alur": [
+    {
+     "l": "Pertanyaan",
+     "d": "Pertanyaan masuk lewat Kring Pajak, surel, media sosial, atau KPP.",
+     "dok": [
+      "Tiket layanan"
+     ],
+     "contoh": {
+      "jenis": "Formulir",
+      "judul": "Tiket pertanyaan wajib pajak",
+      "nomor": "TKT-2026-118734",
+      "isi": [
+       "Pertanyaan: apakah imbalan staking di exchange dalam negeri dikenai PPh final?"
+      ],
+      "tgl": "12 Februari 2026"
+     }
+    },
+    {
+     "l": "Jawaban",
+     "d": "Jawaban diberikan dengan rujukan ketentuan.",
+     "dok": [
+      "Jawaban tertulis"
+     ],
+     "contoh": {
+      "jenis": "Surat",
+      "judul": "Jawaban pertanyaan",
+      "nomor": "JWB-2026-118734",
+      "isi": [
+       "Merujuk PMK 50/2025 Pasal 10 dan 11 tentang cakupan penghasilan yang dikenai PPh Pasal 22 final.",
+       "Bila imbalan diterima di luar PPMSE, dilaporkan sebagai penghasilan dalam SPT."
+      ],
+      "tgl": "14 Februari 2026"
+     }
+    },
+    {
+     "l": "Edukasi",
+     "d": "Sosialisasi untuk pengguna dan exchange.",
+     "dok": [
+      "Materi edukasi"
+     ],
+     "contoh": {
+      "jenis": "Laporan",
+      "judul": "Laporan kegiatan sosialisasi",
+      "nomor": "SOS/2026/07",
+      "isi": [
+       "Peserta: 6 exchange dan komunitas pengguna; materi pemungutan, bukti pungut, dan SPT."
+      ],
+      "tgl": "24 Juli 2026"
+     }
+    },
+    {
+     "l": "Permohonan pengembalian",
+     "d": "Pengguna atau pemungut mengajukan pengembalian pungutan yang seharusnya tidak terutang.",
+     "dok": [
+      "Permohonan pengembalian"
+     ],
+     "contoh": {
+      "jenis": "Formulir",
+      "judul": "Permohonan pengembalian pajak yang seharusnya tidak terutang",
+      "nomor": "PMH-PBK/2026/03",
+      "isi": [
+       "Pungutan ganda atas satu transaksi akibat gangguan sistem exchange."
+      ],
+      "tabel": {
+       "kolom": [
+        "Bukti pungut",
+        "Nilai",
+        "Alasan"
+       ],
+       "baris": [
+        [
+         "BP-2026-03-000184",
+         "Rp262.500",
+         "Dipungut dua kali"
+        ]
+       ]
+      },
+      "dari": "PT Contoh Aset Digital",
+      "tgl": "5 Mei 2026"
+     }
+    },
+    {
+     "l": "Keputusan",
+     "d": "Permohonan diteliti lalu diputus.",
+     "dok": [
+      "Surat keputusan pengembalian"
+     ],
+     "contoh": {
+      "jenis": "Surat",
+      "judul": "Keputusan pengembalian",
+      "nomor": "KEP-PBK/2026/03",
+      "isi": [
+       "Permohonan dikabulkan; pengembalian dipindahbukukan atau dibayarkan."
+      ],
+      "kepada": "PT Contoh Aset Digital",
+      "tgl": "2 Juli 2026"
+     }
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R10",
+     "c": "Materi pengenalan aset kripto, ekosistem, dan peraga interaktif untuk penyuluhan."
+    },
+    {
+     "p": "R2",
+     "c": "Daftar exchange berizin untuk menjawab pertanyaan apakah sebuah platform menjadi pemungut."
+    }
+   ],
+   "keluaran": [
+    "Materi edukasi yang konsisten",
+    "Jawaban berbasis rujukan"
+   ],
+   "batas": [
+    "Materi situs ini bukan penegasan resmi DJP."
+   ],
+   "tahap_skenario": [
+    "pelayanan"
+   ]
+  },
+  {
    "id": "pengawasan",
    "nama": "Pengawasan wajib pajak terdaftar",
    "en": "compliance monitoring",
@@ -542,8 +1327,6 @@
     "Indikasi on-chain bukan temuan; simpulan tetap ditentukan AR dan Kepala KPP."
    ],
    "tahap_skenario": [
-    "pemungutan",
-    "pelaporan",
     "pengawasan"
    ]
   },
@@ -724,14 +1507,168 @@
     "Hanya sumber publik; tidak menargetkan individu.",
     "Alamat wallet pribadi tak berlabel tidak diterbitkan."
    ],
-   "tahap_skenario": [
-    "registrasi",
-    "pelayanan"
-   ]
+   "tahap_skenario": []
+  },
+  {
+   "id": "ilap",
+   "nama": "Data pihak ketiga dan kerja sama data",
+   "en": "third-party data and data-sharing",
+   "ringkas": "Menghimpun data dari instansi, lembaga, dan asosiasi, misalnya laporan transaksi pedagang aset keuangan digital ke OJK, lalu menjamin kualitasnya sebelum dipakai unit lain.",
+   "dasar": [
+    {
+     "kode": "UU KUP Pasal 35A",
+     "judul": "Kewajiban instansi, lembaga, asosiasi, dan pihak lain memberikan data"
+    },
+    {
+     "kode": "PP 31/2012",
+     "judul": "Pemberian dan penghimpunan data dan informasi perpajakan"
+    },
+    {
+     "kode": "PMK 228/PMK.03/2017",
+     "judul": "Rincian jenis data dan tata cara penyampaian"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Direktorat Data dan Informasi Perpajakan"
+    ],
+    "kanwil": [
+     "Bidang Data dan Pengawasan Potensi Perpajakan"
+    ],
+    "luar": [
+     "OJK",
+     "PPATK",
+     "Bank Indonesia",
+     "Asosiasi dan bursa aset kripto"
+    ]
+   },
+   "pic": [
+    "Pengelola data pihak ketiga",
+    "Penjamin kualitas data"
+   ],
+   "alur": [
+    {
+     "l": "Kebutuhan data",
+     "d": "Unit menyampaikan kebutuhan data, misalnya daftar pengguna atau transaksi bulanan pedagang.",
+     "dok": [
+      "Nota kebutuhan data"
+     ],
+     "contoh": {
+      "jenis": "Formulir",
+      "judul": "Nota kebutuhan data aset kripto",
+      "nomor": "ND-DATA/2026/05",
+      "isi": [
+       "Kebutuhan: nilai transaksi bulanan per pedagang dan daftar pedagang berizin, untuk ekualisasi pemungutan."
+      ],
+      "tgl": "10 Februari 2026"
+     }
+    },
+    {
+     "l": "Kerja sama",
+     "d": "Perjanjian kerja sama atau penetapan rincian data dengan instansi pemilik data.",
+     "dok": [
+      "Perjanjian kerja sama"
+     ],
+     "contoh": {
+      "jenis": "Surat",
+      "judul": "Perjanjian kerja sama pertukaran data (petikan)",
+      "nomor": "PKS/2026/02",
+      "isi": [
+       "Jenis data, periode, format, dan pengamanan; data dipakai hanya untuk kepentingan perpajakan."
+      ],
+      "tgl": "18 Maret 2026"
+     }
+    },
+    {
+     "l": "Penerimaan",
+     "d": "Data disampaikan berkala.",
+     "dok": [
+      "Berita acara serah terima data"
+     ],
+     "contoh": {
+      "jenis": "Berita acara",
+      "judul": "Serah terima data triwulan I",
+      "nomor": "BAST-DATA/2026/Q1",
+      "isi": [
+       "Diterima 4 berkas: daftar pedagang, nilai transaksi bulanan, jumlah pengguna aktif, daftar kustodian."
+      ],
+      "tgl": "20 April 2026"
+     }
+    },
+    {
+     "l": "Penjaminan kualitas",
+     "d": "Data dibersihkan, dicocokkan dengan NPWP, dan diuji kelengkapannya.",
+     "dok": [
+      "Laporan kualitas data"
+     ],
+     "contoh": {
+      "jenis": "Laporan",
+      "judul": "Laporan penjaminan kualitas data",
+      "nomor": "LKD/2026/Q1",
+      "isi": [
+       "Tingkat padanan NPWP 97%; dua pedagang memakai NPWP pusat lama."
+      ],
+      "tabel": {
+       "kolom": [
+        "Ukuran",
+        "Nilai"
+       ],
+       "baris": [
+        [
+         "Kelengkapan",
+         "99%"
+        ],
+        [
+         "Padanan NPWP",
+         "97%"
+        ]
+       ]
+      },
+      "tgl": "5 Mei 2026"
+     }
+    },
+    {
+     "l": "Distribusi",
+     "d": "Data dialirkan ke unit pengguna lewat sistem.",
+     "dok": [
+      "Daftar distribusi"
+     ],
+     "contoh": {
+      "jenis": "Daftar",
+      "judul": "Distribusi data ke unit",
+      "nomor": "DIST/2026/Q1",
+      "isi": [
+       "Dialirkan ke KPP yang mengadministrasikan pedagang untuk ekualisasi PPh Pasal 22 final."
+      ],
+      "tgl": "8 Mei 2026"
+     }
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R2",
+     "c": "Daftar pedagang dan kustodian berizin yang diperbarui dari sumber terbit OJK, sebagai acuan pemadanan."
+    },
+    {
+     "p": "R1",
+     "c": "Pembanding independen terhadap nilai transaksi yang dilaporkan pihak ketiga."
+    },
+    {
+     "p": "R9",
+     "c": "Ekualisasi nasional antara nilai transaksi terbit dan realisasi pajak."
+    }
+   ],
+   "keluaran": [
+    "Uji kewajaran data pihak ketiga"
+   ],
+   "batas": [
+    "Rasi tidak menerima atau menyimpan data pihak ketiga yang bersifat rahasia."
+   ],
+   "tahap_skenario": []
   },
   {
    "id": "akses",
-   "nama": "Akses informasi keuangan, CARF, dan data pihak ketiga",
+   "nama": "Akses informasi keuangan dan CARF",
    "en": "financial information access and CARF",
    "ringkas": "Mendapatkan data identitas dan transaksi pengguna dari lembaga keuangan dan penyedia jasa aset kripto, secara otomatis maupun berdasarkan permintaan.",
    "dasar": [
@@ -746,10 +1683,6 @@
     {
      "kode": "SE-9/PJ/2026",
      "judul": "Tata cara permintaan informasi dan/atau bukti atau keterangan (IBK), termasuk lewat Coretax"
-    },
-    {
-     "kode": "PMK 228/PMK.03/2017",
-     "judul": "Data dan informasi dari instansi, lembaga, asosiasi, dan pihak lain (ILAP)"
     }
    ],
    "unit": {
@@ -1769,9 +2702,293 @@
    ]
   },
   {
+   "id": "sitaan",
+   "nama": "Pengelolaan barang sitaan",
+   "en": "seized asset management",
+   "ringkas": "Menyimpan, memelihara, menilai, dan mencairkan aset yang disita dalam penagihan atau penyidikan, termasuk aset kripto yang nilainya berubah setiap hari.",
+   "dasar": [
+    {
+     "kode": "SE-10/PJ/2026",
+     "judul": "Pengelolaan benda sitaan, barang sitaan, dan jaminan aset"
+    },
+    {
+     "kode": "UU 19/1997 jo. UU 19/2000",
+     "judul": "Penyitaan dan lelang dalam penagihan"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Direktorat Penegakan Hukum"
+    ],
+    "kanwil": [
+     "Bidang Pemeriksaan, Penagihan, Intelijen, dan Penyidikan"
+    ],
+    "kpp": [
+     "Seksi Pemeriksaan, Penilaian, dan Penagihan"
+    ],
+    "luar": [
+     "Exchange atau kustodian penyimpan"
+    ]
+   },
+   "pic": [
+    "Jurusita pajak",
+    "Pengelola barang sitaan",
+    "Penilai pajak"
+   ],
+   "alur": [
+    {
+     "l": "Penerimaan",
+     "d": "Barang sitaan dicatat dan diserahkan ke tempat penyimpanan.",
+     "dok": [
+      "Berita acara serah terima"
+     ],
+     "contoh": {
+      "jenis": "Berita acara",
+      "judul": "Serah terima barang sitaan aset kripto",
+      "nomor": "BAST-SITA/2026/09",
+      "isi": [
+       "Aset diblokir di exchange berizin; exchange bertindak sebagai penyimpan sampai pencairan."
+      ],
+      "tabel": {
+       "kolom": [
+        "Aset",
+        "Jumlah",
+        "Penyimpan"
+       ],
+       "baris": [
+        [
+         "USDT",
+         "250.000",
+         "Exchange berizin A"
+        ]
+       ]
+      },
+      "tgl": "13 Agustus 2026"
+     }
+    },
+    {
+     "l": "Pencatatan",
+     "d": "Didaftar dalam register barang sitaan.",
+     "dok": [
+      "Register barang sitaan"
+     ],
+     "contoh": {
+      "jenis": "Daftar",
+      "judul": "Register barang sitaan",
+      "nomor": "REG-SITA/2026",
+      "isi": [
+       "Dicatat jenis, jumlah, nilai saat sita, dan tempat penyimpanan."
+      ],
+      "tgl": "13 Agustus 2026"
+     }
+    },
+    {
+     "l": "Pemeliharaan dan nilai ulang",
+     "d": "Nilai dipantau berkala karena harga bergerak.",
+     "dok": [
+      "Laporan penilaian ulang"
+     ],
+     "contoh": {
+      "jenis": "Laporan",
+      "judul": "Penilaian ulang barang sitaan",
+      "nomor": "PNU/2026/09",
+      "isi": [
+       "Nilai turun 3% sejak sita; tidak diperlukan sita tambahan."
+      ],
+      "tabel": {
+       "kolom": [
+        "Tanggal",
+        "Nilai"
+       ],
+       "baris": [
+        [
+         "13 Agu 2026",
+         "Rp4,11 miliar"
+        ],
+        [
+         "10 Sep 2026",
+         "Rp3,99 miliar"
+        ]
+       ]
+      },
+      "tgl": "10 September 2026"
+     }
+    },
+    {
+     "l": "Pencairan",
+     "d": "Dicairkan menjadi rupiah atau dilelang, lalu disetor.",
+     "dok": [
+      "Risalah pencairan"
+     ],
+     "contoh": {
+      "jenis": "Laporan",
+      "judul": "Risalah pencairan",
+      "nomor": "RIS-SITA/2026/09",
+      "isi": [
+       "Dikonversi ke rupiah melalui exchange berizin dan dipindahbukukan."
+      ],
+      "tgl": "2 Oktober 2026"
+     }
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R6",
+     "c": "Harga harian lintas sumber untuk penilaian ulang."
+    },
+    {
+     "p": "R2",
+     "c": "Memastikan alamat penyimpanan adalah wallet exchange yang ditunjuk."
+    }
+   ],
+   "keluaran": [
+    "Seri nilai harian barang sitaan"
+   ],
+   "batas": [
+    "Penyimpanan kunci privat oleh negara memerlukan prosedur khusus."
+   ],
+   "tahap_skenario": []
+  },
+  {
+   "id": "intelijen",
+   "nama": "Intelijen perpajakan",
+   "en": "tax intelligence",
+   "ringkas": "Mengumpulkan dan menganalisis informasi, termasuk dari sumber terbuka, untuk menemukan ketidakpatuhan yang tidak terlihat dari data administrasi.",
+   "dasar": [
+    {
+     "kode": "PMK 124/2024",
+     "judul": "Tugas dan fungsi Direktorat Intelijen Perpajakan"
+    },
+    {
+     "kode": "UU KUP Pasal 35A dan PP 31/2012",
+     "judul": "Penghimpunan data dan informasi"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Direktorat Intelijen Perpajakan"
+    ],
+    "kanwil": [
+     "Bidang Pemeriksaan, Penagihan, Intelijen, dan Penyidikan"
+    ]
+   },
+   "pic": [
+    "Analis intelijen",
+    "Pengumpul informasi"
+   ],
+   "alur": [
+    {
+     "l": "Pengumpulan",
+     "d": "Informasi dari sumber terbuka, pengaduan, dan kerja sama.",
+     "dok": [
+      "Catatan informasi"
+     ],
+     "contoh": {
+      "jenis": "Laporan",
+      "judul": "Catatan informasi sumber terbuka",
+      "nomor": "CI/2026/031",
+      "isi": [
+       "Iklan layanan penukaran kripto ke rupiah tanpa izin yang menyebut volume harian besar.",
+       "Alamat deposit yang diumumkan layanan itu tercatat on-chain."
+      ],
+      "tgl": "4 Maret 2026"
+     }
+    },
+    {
+     "l": "Analisis",
+     "d": "Informasi diuji keterhubungannya dengan data internal dan on-chain.",
+     "dok": [
+      "Laporan analisis"
+     ],
+     "contoh": {
+      "jenis": "Laporan",
+      "judul": "Laporan analisis intelijen",
+      "nomor": "LAI/2026/031",
+      "isi": [
+       "Alamat layanan terhubung ke hot wallet exchange lokal dengan keyakinan sedang."
+      ],
+      "tabel": {
+       "kolom": [
+        "Uji",
+        "Hasil",
+        "Keyakinan"
+       ],
+       "baris": [
+        [
+         "Arus ke exchange lokal",
+         "Rp12,4 miliar",
+         "Tinggi"
+        ],
+        [
+         "Pengelompokan alamat",
+         "8 alamat",
+         "Sedang"
+        ]
+       ]
+      },
+      "tgl": "25 Maret 2026"
+     }
+    },
+    {
+     "l": "Rekomendasi",
+     "d": "Hasil analisis diteruskan ke unit yang tepat.",
+     "dok": [
+      "Nota rekomendasi"
+     ],
+     "contoh": {
+      "jenis": "Surat",
+      "judul": "Nota rekomendasi tindak lanjut",
+      "nomor": "NR/2026/031",
+      "isi": [
+       "Direkomendasikan pengawasan atau pemeriksaan bukti permulaan sesuai bobot indikasi."
+      ],
+      "kepada": "Unit pengawasan dan penegakan hukum",
+      "tgl": "2 April 2026"
+     }
+    },
+    {
+     "l": "Umpan balik",
+     "d": "Unit penerima melaporkan hasil pemanfaatan.",
+     "dok": [
+      "Laporan umpan balik"
+     ],
+     "contoh": {
+      "jenis": "Laporan",
+      "judul": "Umpan balik pemanfaatan",
+      "nomor": "UB/2026/031",
+      "isi": [
+       "Ditindaklanjuti dengan SP2DK; wajib pajak mendaftar dan membetulkan SPT."
+      ],
+      "tgl": "15 Juli 2026"
+     }
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R5",
+     "c": "Paparan alamat sanksi, phishing, dan mixer."
+    },
+    {
+     "p": "R3",
+     "c": "Penelusuran berantai untuk menemukan wallet lain dari layanan yang sama."
+    },
+    {
+     "p": "R2",
+     "c": "Atribusi bertingkat dengan hash bukti."
+    }
+   ],
+   "keluaran": [
+    "Petunjuk awal dengan bukti yang bisa diuji ulang"
+   ],
+   "batas": [
+    "Hasil analisis sumber terbuka adalah petunjuk, bukan alat bukti."
+   ],
+   "tahap_skenario": []
+  },
+  {
    "id": "gakum",
-   "nama": "Intelijen, bukti permulaan, dan penyidikan",
-   "en": "intelligence and criminal enforcement",
+   "nama": "Bukti permulaan dan penyidikan",
+   "en": "criminal enforcement",
    "ringkas": "Menangani indikasi tindak pidana perpajakan, dari pengumpulan informasi intelijen sampai penyidikan oleh PPNS.",
    "dasar": [
     {
@@ -1789,8 +3006,7 @@
    ],
    "unit": {
     "pusat": [
-     "Direktorat Intelijen Perpajakan",
-     "Direktorat Penegakan Hukum, termasuk laboratorium forensik digital"
+     "Direktorat Penegakan Hukum"
     ],
     "kanwil": [
      "Bidang Pemeriksaan, Penagihan, Intelijen, dan Penyidikan"
@@ -1953,6 +3169,155 @@
    "tahap_skenario": [
     "penegakan"
    ]
+  },
+  {
+   "id": "forensik",
+   "nama": "Forensik digital",
+   "en": "digital forensics",
+   "ringkas": "Memperoleh dan memeriksa data elektronik, termasuk wallet, seed phrase, dan riwayat exchange di perangkat, dengan cara yang menjaga keutuhannya sebagai bukti.",
+   "dasar": [
+    {
+     "kode": "UU KUP Pasal 29 dan 43A",
+     "judul": "Kewenangan memperoleh data dalam pemeriksaan dan bukti permulaan"
+    },
+    {
+     "kode": "UU 11/2008 jo. UU 1/2024 Pasal 5",
+     "judul": "Informasi dan dokumen elektronik sebagai alat bukti"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Direktorat Penegakan Hukum, laboratorium forensik digital"
+    ],
+    "kanwil": [
+     "Bidang Pemeriksaan, Penagihan, Intelijen, dan Penyidikan"
+    ]
+   },
+   "pic": [
+    "Pemeriksa forensik digital",
+    "Pengelola barang bukti"
+   ],
+   "alur": [
+    {
+     "l": "Permintaan",
+     "d": "Tim pemeriksa atau penyidik meminta bantuan forensik.",
+     "dok": [
+      "Surat permintaan bantuan"
+     ],
+     "contoh": {
+      "jenis": "Surat",
+      "judul": "Permintaan bantuan forensik digital",
+      "nomor": "PBF/2026/017",
+      "isi": [
+       "Objek: dua laptop dan satu ponsel; diduga berisi aplikasi wallet dan catatan transaksi."
+      ],
+      "tgl": "9 Juli 2026"
+     }
+    },
+    {
+     "l": "Perolehan",
+     "d": "Data disalin dengan metode yang terverifikasi (imaging) dan diberi nilai hash.",
+     "dok": [
+      "Berita acara perolehan data elektronik"
+     ],
+     "contoh": {
+      "jenis": "Berita acara",
+      "judul": "Perolehan data elektronik",
+      "nomor": "BAPDE/2026/017",
+      "isi": [
+       "Salinan bit-per-bit; nilai hash SHA-256 dicatat untuk setiap media."
+      ],
+      "tabel": {
+       "kolom": [
+        "Media",
+        "Kapasitas",
+        "Hash (dipersingkat)"
+       ],
+       "baris": [
+        [
+         "Laptop 1",
+         "512 GB",
+         "9a1f…c03e"
+        ],
+        [
+         "Ponsel",
+         "128 GB",
+         "44d0…71ab"
+        ]
+       ]
+      },
+      "tgl": "10 Juli 2026"
+     }
+    },
+    {
+     "l": "Pemeriksaan",
+     "d": "Ditemukan aplikasi wallet, alamat, dan riwayat transaksi; dicocokkan dengan data on-chain.",
+     "dok": [
+      "Kertas kerja forensik"
+     ],
+     "contoh": {
+      "jenis": "Kertas kerja",
+      "judul": "Temuan aset kripto pada media",
+      "nomor": "KKF/2026/017",
+      "isi": [
+       "Alamat yang ditemukan dicocokkan dengan register atribusi dan block explorer."
+      ],
+      "tabel": {
+       "kolom": [
+        "Alamat",
+        "Ditemukan di",
+        "Saldo on-chain"
+       ],
+       "baris": [
+        [
+         "0x5e1…a9c",
+         "Ekstensi peramban",
+         "USDT 18.200"
+        ],
+        [
+         "bc1q…7f3k",
+         "Aplikasi ponsel",
+         "BTC 0,42"
+        ]
+       ]
+      },
+      "tgl": "24 Juli 2026"
+     }
+    },
+    {
+     "l": "Laporan",
+     "d": "Hasil diserahkan kepada peminta.",
+     "dok": [
+      "Laporan hasil forensik"
+     ],
+     "contoh": {
+      "jenis": "Laporan",
+      "judul": "Laporan hasil pemeriksaan forensik digital",
+      "nomor": "LHF/2026/017",
+      "isi": [
+       "Ditemukan 5 alamat aktif; riwayat dan saldo terlampir dengan hash transaksi."
+      ],
+      "tgl": "31 Juli 2026"
+     }
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R2",
+     "c": "Mencocokkan alamat yang ditemukan dengan label exchange atau layanan."
+    },
+    {
+     "p": "R6",
+     "c": "Nilai aset pada tanggal temuan."
+    }
+   ],
+   "keluaran": [
+    "Lampiran pencocokan alamat dengan label publik"
+   ],
+   "batas": [
+    "Prosedur perolehan dan rantai penguasaan bukti mengikuti standar forensik, di luar cakupan situs ini."
+   ],
+   "tahap_skenario": []
   },
   {
    "id": "sengketa",
@@ -2220,9 +3585,121 @@
    ]
   },
   {
+   "id": "map",
+   "nama": "MAP dan APA",
+   "en": "mutual agreement procedure and advance pricing agreement",
+   "ringkas": "Menyelesaikan sengketa transfer pricing lintas negara dan menyepakati harga transfer di muka, misalnya untuk biaya jasa likuiditas dari grup exchange global.",
+   "dasar": [
+    {
+     "kode": "PMK 172/2023",
+     "judul": "Tata cara MAP dan kesepakatan harga transfer (APA)"
+    },
+    {
+     "kode": "P3B Pasal tentang prosedur persetujuan bersama",
+     "judul": "Dasar perundingan antarotoritas"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Direktorat Perpajakan Internasional"
+    ],
+    "luar": [
+     "Otoritas pajak yurisdiksi mitra"
+    ]
+   },
+   "pic": [
+    "Tim perunding MAP dan APA"
+   ],
+   "alur": [
+    {
+     "l": "Permohonan",
+     "d": "Wajib pajak mengajukan MAP atau APA.",
+     "dok": [
+      "Surat permohonan"
+     ],
+     "contoh": {
+      "jenis": "Surat",
+      "judul": "Permohonan APA bilateral",
+      "nomor": "APA/2026/004",
+      "isi": [
+       "Transaksi: jasa likuiditas dan teknologi dari exchange global grup.",
+       "Periode yang diusulkan: 2026–2030."
+      ],
+      "dari": "PT Contoh Aset Digital",
+      "tgl": "3 Februari 2026"
+     }
+    },
+    {
+     "l": "Penelaahan",
+     "d": "DJP menelaah dokumen dan analisis kesebandingan.",
+     "dok": [
+      "Laporan penelaahan"
+     ],
+     "contoh": {
+      "jenis": "Laporan",
+      "judul": "Laporan penelaahan APA",
+      "nomor": "LP-APA/2026/004",
+      "isi": [
+       "Pembanding usulan diuji; data on-chain dipakai melihat volume jasa yang benar-benar diberikan."
+      ],
+      "tgl": "30 Juni 2026"
+     }
+    },
+    {
+     "l": "Perundingan",
+     "d": "Perundingan dengan otoritas mitra.",
+     "dok": [
+      "Risalah perundingan"
+     ],
+     "contoh": {
+      "jenis": "Laporan",
+      "judul": "Risalah perundingan",
+      "nomor": "RP-APA/2026/004",
+      "isi": [
+       "Disepakati metode laba bersih transaksional dengan rentang margin tertentu."
+      ],
+      "tgl": "15 Oktober 2026"
+     }
+    },
+    {
+     "l": "Persetujuan",
+     "d": "Kesepakatan dituangkan dan dilaksanakan.",
+     "dok": [
+      "Naskah kesepakatan"
+     ],
+     "contoh": {
+      "jenis": "Surat",
+      "judul": "Naskah kesepakatan harga transfer",
+      "nomor": "NK-APA/2026/004",
+      "isi": [
+       "Berlaku untuk periode yang disepakati; laporan tahunan wajib disampaikan."
+      ],
+      "tgl": "1 Desember 2026"
+     }
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R4",
+     "c": "Volume dan arah arus antara exchange lokal dan grupnya sebagai pembanding substansi jasa."
+    },
+    {
+     "p": "R8",
+     "c": "Pembanding pasar terbuka untuk bunga pinjaman aset kripto."
+    }
+   ],
+   "keluaran": [
+    "Bahan uji substansi transaksi grup"
+   ],
+   "batas": [
+    "Perundingan antarotoritas bersifat rahasia."
+   ],
+   "tahap_skenario": []
+  },
+  {
    "id": "kebijakan",
-   "nama": "Kebijakan, data, teknologi, dan edukasi",
-   "en": "policy, data, technology, and outreach",
+   "nama": "Perumusan kebijakan dan peraturan",
+   "en": "policy and regulation",
    "ringkas": "Merumuskan aturan, membangun data dan sistem, dan mengedukasi wajib pajak, termasuk menilai dampak perubahan tarif.",
    "dasar": [
     {
@@ -2240,11 +3717,10 @@
    ],
    "unit": {
     "pusat": [
-     "Direktorat Peraturan Perpajakan I dan II",
-     "Direktorat Data dan Informasi Perpajakan",
-     "Direktorat Teknologi Informasi dan Komunikasi",
-     "Direktorat Transformasi Proses Bisnis",
-     "Direktorat Penyuluhan, Pelayanan, dan Hubungan Masyarakat"
+     "Direktorat Peraturan Perpajakan I dan II"
+    ],
+    "luar": [
+     "Badan Kebijakan Fiskal (perumusan kebijakan fiskal)"
     ]
    },
    "pic": [
@@ -2355,6 +3831,135 @@
    ],
    "batas": [
     "Rasi adalah prototipe publik; penerapan dengan data internal perlu dipasang di jaringan DJP."
+   ],
+   "tahap_skenario": []
+  },
+  {
+   "id": "datati",
+   "nama": "Data, teknologi, dan transformasi proses bisnis",
+   "en": "data, IT, and business process transformation",
+   "ringkas": "Mengubah kebutuhan unit menjadi sistem: dari permintaan perubahan, uji coba terbatas, sampai fitur di Coretax atau aplikasi pendukung.",
+   "dasar": [
+    {
+     "kode": "KEP-252/PJ/2025",
+     "judul": "Renstra DJP 2025–2029: pengembangan data dan teknologi"
+    },
+    {
+     "kode": "PMK 124/2024 dan KEP-174/PJ/2026",
+     "judul": "Tugas Direktorat Data dan Informasi Perpajakan, TIK, dan Transformasi Proses Bisnis"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Direktorat Transformasi Proses Bisnis",
+     "Direktorat Teknologi Informasi dan Komunikasi",
+     "Direktorat Data dan Informasi Perpajakan"
+    ]
+   },
+   "pic": [
+    "Pemilik proses bisnis",
+    "Analis sistem",
+    "Pengelola data"
+   ],
+   "alur": [
+    {
+     "l": "Kebutuhan",
+     "d": "Unit pemilik proses menyusun kebutuhan.",
+     "dok": [
+      "Dokumen kebutuhan bisnis"
+     ],
+     "contoh": {
+      "jenis": "Formulir",
+      "judul": "Kebutuhan bisnis: register atribusi alamat",
+      "nomor": "KB/2026/021",
+      "isi": [
+       "Kebutuhan: menyimpan alamat yang diatribusikan ke wajib pajak beserta sumber, hash bukti, dan tingkat keyakinan."
+      ],
+      "tgl": "2 Maret 2026"
+     }
+    },
+    {
+     "l": "Permintaan perubahan",
+     "d": "Kebutuhan diajukan sebagai permintaan perubahan sistem.",
+     "dok": [
+      "Permintaan perubahan"
+     ],
+     "contoh": {
+      "jenis": "Formulir",
+      "judul": "Permintaan perubahan sistem",
+      "nomor": "RFC/2026/021",
+      "isi": [
+       "Prototipe terbuka dilampirkan sebagai rujukan antarmuka dan model data."
+      ],
+      "tgl": "16 Maret 2026"
+     }
+    },
+    {
+     "l": "Uji coba",
+     "d": "Uji coba terbatas di beberapa unit.",
+     "dok": [
+      "Laporan uji coba"
+     ],
+     "contoh": {
+      "jenis": "Laporan",
+      "judul": "Laporan uji coba",
+      "nomor": "UJI/2026/021",
+      "isi": [
+       "Diukur akurasi atribusi dan waktu analisis per kasus."
+      ],
+      "tabel": {
+       "kolom": [
+        "Ukuran",
+        "Sebelum",
+        "Sesudah"
+       ],
+       "baris": [
+        [
+         "Waktu analisis",
+         "5 hari",
+         "1 hari"
+        ]
+       ]
+      },
+      "tgl": "30 Juli 2026"
+     }
+    },
+    {
+     "l": "Penerapan",
+     "d": "Fitur dipasang dan pengguna dilatih.",
+     "dok": [
+      "Catatan rilis"
+     ],
+     "contoh": {
+      "jenis": "Laporan",
+      "judul": "Catatan rilis",
+      "nomor": "REL/2026/021",
+      "isi": [
+       "Modul tersedia bagi unit pengawasan dan pemeriksaan; data internal tetap di jaringan DJP."
+      ],
+      "tgl": "1 Oktober 2026"
+     }
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R2",
+     "c": "Model data register atribusi dengan hash bukti dan tingkat keyakinan."
+    },
+    {
+     "p": "R3",
+     "c": "Mesin pencocokan multi-bukti sebagai rujukan algoritme."
+    },
+    {
+     "p": "R1",
+     "c": "Contoh pipeline data otomatis yang dapat diaudit."
+    }
+   ],
+   "keluaran": [
+    "Rujukan kebutuhan sistem yang sudah teruji di data publik"
+   ],
+   "batas": [
+    "Kode terbuka di situs ini tidak memuat data internal."
    ],
    "tahap_skenario": []
   }

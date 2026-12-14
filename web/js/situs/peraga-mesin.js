@@ -34,6 +34,20 @@ export function panggung(kanvas, gambar, { rasio = 0.52, tinggiMaya = 520, figur
     kanvas.parentElement.classList.toggle("gulir-x", sempit);
     let h = s.W * (typeof rasio === "function" ? rasio(sempit ? r.width : s.W, p) : rasio);
     if (p) h = Math.min(h, Math.max(280, innerHeight - (figura.querySelector(".peraga-atas")?.offsetHeight || 0) - 150));
+    // Di desktop seluruh peraga harus muat satu layar: tinggi kanvas dikurangi bila bagian lain sudah memakan ruang.
+    const fig = figura || kanvas.closest(".peraga");
+    if (!p && fig && innerWidth >= 900) {
+      const tinggiK = parseFloat(kanvas.style.height) || 0;
+      const kol = kanvas.closest(".peraga-layar") || kanvas.parentElement;
+      const induk = kol.parentElement;
+      const duaKolom = induk && induk !== fig && getComputedStyle(induk).gridTemplateColumns.trim().split(/\s+/).length > 1;
+      // dalam tata dua kolom, tinggi kanvas hanya bersaing dengan isi di atas dan di bawah kolomnya
+      const lain = duaKolom
+        ? fig.getBoundingClientRect().height - induk.getBoundingClientRect().height + (kol.getBoundingClientRect().height - tinggiK)
+        : fig.getBoundingClientRect().height - tinggiK;
+      const ruang = innerHeight - 92 - lain;
+      h = Math.min(h, Math.max(h * 0.4, 180, ruang));
+    }
     s.H = h;
     kanvas.style.height = `${s.H}px`;
     kanvas.width = Math.round(s.W * dpr); kanvas.height = Math.round(s.H * dpr);
@@ -54,6 +68,7 @@ export function panggung(kanvas, gambar, { rasio = 0.52, tinggiMaya = 520, figur
   if ("IntersectionObserver" in window) new IntersectionObserver((e) => (s.terlihat = e[0].isIntersecting)).observe(kanvas);
   ukur();
   document.fonts?.ready.then(() => { jejak = ""; ukur(); });
+  setTimeout(() => { jejak = ""; ukur(); }, 1200);
   if (!kurangi()) requestAnimationFrame(putar);
   s.gambarUlang = () => gambar(s, 0);
   s.ukur = () => { jejak = ""; ukur(); };

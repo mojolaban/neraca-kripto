@@ -191,12 +191,14 @@ function kaki() {
     el("div", { class: "wadah" },
       el("div", { class: "kisi-kaki" },
         el("div", {}, el("a", { class: "merek", href: "./", "aria-label": "Rasi, beranda" }, lambang(), tandaKata()),
+          el("p", { class: "kepanjangan", lang: "id" }, el("b", {}, "R"), "antai ", el("b", {}, "A"), "nalisis ", el("b", {}, "S"), "irkulasi Aset Kripto ", el("b", {}, "I"), "ndonesia"),
           el("p", {}, "Alat kajian open-source untuk mendukung analisis Direktorat Jenderal Pajak. Situs ini bukan publikasi resmi pemerintah. Semua datanya berasal dari blockchain publik dan sumber terbuka, tanpa data wajib pajak.")),
         kol("Situs", [["Ringkasan", "./"], ["Analisis", "analisis.html"], ["Potensi pajak", "pajak.html"], ["Panduan dasar", "panduan.html"], ["Metodologi", "metodologi.html"], ["Cek Wallet", "jelajah.html"]]),
         kol("Data", [["Katalog data terbuka", "data.html"], ["Audit pembaruan data", "audit.html"], ["Semua unduhan", "./#data"], ["neraca.json", "data/neraca.json"], ["Estimasi tahunan (CSV)", "data/unduh/neraca-tahunan.csv"], ["Arus bulanan (arus.json)", "data/arus.json"], ["Registri label", "data/label/alamat.json"]]),
         kol("Proyek", [["Source code", GITHUB], ["Jadwal pembaruan", "metodologi.html#pembaruan"], ["Status workflow", `${GITHUB}/actions`], ["Usulkan label wallet", "./#usul-label"], ["Lisensi MIT", `${GITHUB}/blob/main/LICENSE`]])),
+      el("div", { class: "kaki-akronim", "aria-hidden": "true" }, ...[["R", "Rantai"], ["A", "Analisis"], ["S", "Sirkulasi aset kripto"], ["I", "Indonesia"]].map(([h, k], i) => el("span", { style: `--i:${i}` }, el("b", {}, h), el("small", {}, k)))),
       el("div", { class: "bawah-kaki" },
-        el("span", {}, "Data dari blockchain publik dan sumber terbuka."),
+        el("span", {}, "Rasi · Rantai Analisis Sirkulasi Aset Kripto Indonesia. Data dari blockchain publik dan sumber terbuka."),
         el("span", { class: "hak-cipta" }, "© 2026 Yayan Puji R. · ", el("a", { href: `${GITHUB}/blob/main/LICENSE`, rel: "noopener" }, "MIT")))));
 }
 
@@ -367,6 +369,32 @@ function pasangPenghitung() {
   }).catch(() => {});
 }
 
+/**
+ * Peraga tanpa kanvas yang lebih tinggi dari layar diperkecil sedikit (CSS zoom, paling kecil 0,8)
+ * supaya seluruh isinya terlihat tanpa menggulir. Peraga berkanvas mengatur tingginya sendiri.
+ */
+function pasangPasLayar() {
+  const ukur = () => {
+    const desktop = innerWidth >= 900;
+    for (const f of document.querySelectorAll("figure.peraga, .peraga")) {
+      if (f.querySelector("canvas") || f.classList.contains("layar-penuh") || document.fullscreenElement === f) { f.style.removeProperty("--pas"); f.classList.remove("pas-layar"); continue; }
+      const z = Number(f.style.getPropertyValue("--pas")) || 1;
+      const alami = f.getBoundingClientRect().height / z;
+      const ruang = innerHeight - 92;
+      const baru = desktop && alami > ruang ? Math.max(0.8, ruang / alami) : 1;
+      if (Math.abs(baru - z) < 0.02) continue;
+      if (baru === 1) { f.style.removeProperty("--pas"); f.classList.remove("pas-layar"); }
+      else { f.style.setProperty("--pas", baru.toFixed(3)); f.classList.add("pas-layar"); }
+    }
+  };
+  let t;
+  const jadwal = () => { clearTimeout(t); t = setTimeout(ukur, 250); };
+  addEventListener("resize", jadwal);
+  document.addEventListener("fullscreenchange", jadwal);
+  setTimeout(ukur, 1500); setTimeout(ukur, 4000);
+  document.addEventListener("click", (e) => { if (e.target.closest?.(".peraga")) jadwal(); });
+}
+
 export function pasang({ halaman }) {
   pasangPenghitung();
   requestAnimationFrame(() => pasangMuncul());
@@ -403,6 +431,7 @@ export function pasang({ halaman }) {
   const p = document.querySelector(".pahlawan");
   if (p) { p.classList.add("siap"); requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add("jalan"))); }
   pasangUngkap();
+  pasangPasLayar();
   if (halaman !== "ringkasan") statusData();
   // Formulir usulan label wallet: dimuat hanya ketika dibutuhkan.
   const bukaUsul = (opsi = {}) => import("./usul.js").then((m) => m.buka(opsi));

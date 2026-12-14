@@ -4,10 +4,10 @@
 import { el, svg, ambilJson } from "./umum.js";
 
 const SUMBER = [
-  { id: "S1", nama: "Blockchain publik", isi: "Transfer di Ethereum, TRON, Bitcoin, dan chain lain", ke: ["R1", "R3", "R4", "R5", "R7", "R8"] },
-  { id: "S2", nama: "Label terbuka", isi: "Label penjelajah, adapter DefiLlama, Proof of Reserves, daftar sanksi", ke: ["R2", "R3", "R5"] },
-  { id: "S3", nama: "Sumber terbit", isi: "Izin OJK, peraturan, laporan perusahaan dan otoritas", ke: ["R7", "R9", "R10"] },
-  { id: "S4", nama: "Harga dan kurs", isi: "Harga harian lintas sumber dan kurs rupiah", ke: ["R6", "R1", "R9"] },
+  { id: "S1", tautan: "metodologi.html#sumber", nama: "Blockchain publik", isi: "Transfer di Ethereum, TRON, Bitcoin, dan chain lain", ke: ["R1", "R3", "R4", "R5", "R7", "R8"] },
+  { id: "S2", tautan: "metodologi.html#lapisan", nama: "Label terbuka", isi: "Label penjelajah, adapter DefiLlama, Proof of Reserves, daftar sanksi", ke: ["R2", "R3", "R5"] },
+  { id: "S3", tautan: "metodologi.html#sumber", nama: "Sumber terbit", isi: "Izin OJK, peraturan, laporan perusahaan dan otoritas", ke: ["R7", "R9", "R10"] },
+  { id: "S4", tautan: "metodologi.html#nilai", nama: "Harga dan kurs", isi: "Harga harian lintas sumber dan kurs rupiah", ke: ["R6", "R1", "R9"] },
 ];
 const NAMA_JENJANG = { pusat: "Kantor Pusat", kanwil: "Kanwil", kpp: "KPP", luar: "Di luar DJP" };
 const kurangiGerak = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -28,8 +28,8 @@ function gambarIkhtisar(D, P) {
   if (prinsip) prinsip.replaceChildren(...D.prinsip.map((x) => el("li", {}, el("b", {}, x.j), el("span", {}, x.t))));
   if (!wadah) return;
   const kolom = (judul, sub, item, kelas) => el("div", { class: `rn-kolom ${kelas}` }, el("p", { class: "rn-judul" }, judul, el("small", {}, sub)), el("ul", {}, ...item));
-  const iS = SUMBER.map((s) => el("li", { class: "rn-simpul s", "data-id": s.id, tabindex: "0" }, el("b", {}, s.nama), el("small", {}, s.isi)));
-  const iR = D.produk.map((p) => el("li", { class: "rn-simpul r", "data-id": p.id, tabindex: "0", title: p.isi }, el("em", {}, p.id), el("b", {}, p.nama)));
+  const iS = SUMBER.map((s) => el("li", { class: "rn-simpul s", "data-id": s.id, "data-tautan": s.tautan, role: "link", tabindex: "0", title: "Klik untuk membuka sumbernya di Metodologi." }, el("b", {}, s.nama), el("small", {}, s.isi)));
+  const iR = D.produk.map((p) => el("li", { class: "rn-simpul r", "data-id": p.id, "data-tautan": p.tautan, role: "link", tabindex: "0", title: `${p.isi} Klik untuk membuka.` }, el("em", {}, p.id), el("b", {}, p.nama), el("span", { class: "rn-buka", "aria-hidden": "true" }, "↗")));
   const iP = D.proses.map((x, i) => el("li", { class: "rn-simpul p", "data-id": x.id, tabindex: "0" }, el("em", {}, String(i + 1).padStart(2, "0")), el("b", {}, x.nama)));
   const kanvas = svg("svg", { class: "rn-garis", "aria-hidden": "true" });
   const ket = el("p", { class: "rn-ket", "aria-live": "polite" }, "Arahkan kursor atau ketuk salah satu kotak untuk melihat jalurnya.");
@@ -70,7 +70,7 @@ function gambarIkhtisar(D, P) {
     wadah.querySelectorAll(".rn-simpul").forEach((s) => s.classList.toggle("nyala", aktif.has(s.dataset.id)));
     for (const [k, p] of garis) { const [a, z] = k.split(">"); p.classList.toggle("nyala", aktif.has(a) && aktif.has(z)); }
     const x = D.proses.find((q) => q.id === id), r = P.get(id), s = SUMBER.find((q) => q.id === id);
-    ket.textContent = x ? `${x.nama}: ${x.masuk.length} produk Rasi menjadi titik masuk. ${x.ringkas}` : r ? `${r.id} ${r.nama}: ${r.isi}` : s ? `${s.nama}: ${s.isi}` : "";
+    ket.textContent = x ? `${x.nama}: ${x.masuk.length} produk Rasi menjadi titik masuk. Klik untuk membuka rinciannya.` : r ? `${r.id} ${r.nama}: ${r.isi} Klik untuk membuka.` : s ? `${s.nama}: ${s.isi} Klik untuk membuka sumbernya.` : "";
   };
   const lepas = () => { wadah.classList.remove("menyorot"); wadah.querySelectorAll(".nyala").forEach((n) => n.classList.remove("nyala")); ket.textContent = "Arahkan kursor atau ketuk salah satu kotak untuk melihat jalurnya."; };
   wadah.querySelectorAll(".rn-simpul").forEach((s) => {
@@ -78,8 +78,9 @@ function gambarIkhtisar(D, P) {
     s.addEventListener("focus", () => sorot(s.dataset.id));
     s.addEventListener("mouseleave", lepas);
     s.addEventListener("blur", lepas);
-    if (s.classList.contains("p")) s.addEventListener("click", () => bukaProses(s.dataset.id));
-    s.addEventListener("keydown", (e) => { if (e.key === "Enter" && s.classList.contains("p")) bukaProses(s.dataset.id); });
+    const buka = () => (s.classList.contains("p") ? bukaProses(s.dataset.id) : bukaTautan(s.dataset.tautan));
+    s.addEventListener("click", buka);
+    s.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); buka(); } });
   });
   requestAnimationFrame(gambarGaris);
   let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(gambarGaris, 150); });
@@ -90,6 +91,16 @@ function gambarIkhtisar(D, P) {
     const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { io.disconnect(); wadah.classList.add("rn-masuk"); } }, { threshold: 0, rootMargin: "0px 0px -20% 0px" });
     io.observe(wadah);
   }
+}
+
+function bukaTautan(h) {
+  if (!h) return;
+  if (h.startsWith("#")) {
+    const t = document.querySelector(h);
+    if (t) { t.scrollIntoView({ behavior: kurangiGerak() ? "auto" : "smooth", block: "start" }); history.replaceState(null, "", h); t.classList.remove("kilat"); void t.offsetWidth; t.classList.add("kilat"); }
+    return;
+  }
+  location.href = h;
 }
 
 function bukaProses(id) {
@@ -158,9 +169,20 @@ function panelAlur(x) {
       requestAnimationFrame(() => requestAnimationFrame(() => baru.classList.remove("masuk-kanan", "masuk-kiri")));
     }
   }
-  const panel = el("div", { class: "pa" }, jalur, el("div", { class: "pa-tata" }, isiLangkah, el("div", {}, el("p", { class: "pa-label" }, "Contoh dokumen", el("small", {}, "ilustratif")), wadahDok)));
+  // putar alur: berjalan otomatis dari tahap pertama sampai terakhir; berhenti bila pengguna memilih tahap sendiri
+  let putar = null;
+  const tPutar = el("button", { type: "button", class: "pa-putar", "aria-pressed": "false" }, el("i", { "aria-hidden": "true" }), el("span", {}, "Putar alur"));
+  const hentiPutar = () => { clearInterval(putar); putar = null; tPutar.setAttribute("aria-pressed", "false"); tPutar.lastChild.textContent = "Putar alur"; panelEl.classList.remove("memutar"); };
+  tPutar.addEventListener("click", () => {
+    if (putar) return hentiPutar();
+    tPutar.setAttribute("aria-pressed", "true"); tPutar.lastChild.textContent = "Jeda"; panelEl.classList.add("memutar");
+    ganti(0);
+    putar = setInterval(() => { if (pilih >= n - 1) return hentiPutar(); ganti(pilih + 1); }, kurangiGerak() ? 4500 : 3400);
+  });
+  jalur.addEventListener("click", (e) => { if (e.isTrusted && putar) hentiPutar(); }, true);
+  const panelEl = el("div", { class: "pa" }, el("div", { class: "pa-atas" }, el("span", { class: "pa-judul" }, `${n} tahap`), tPutar), jalur, el("div", { class: "pa-tata" }, isiLangkah, el("div", {}, el("p", { class: "pa-label" }, "Contoh dokumen", el("small", {}, "ilustratif")), wadahDok)));
   ganti(0);
-  return panel;
+  return panelEl;
 }
 
 function panelUnit(x) {
@@ -198,12 +220,12 @@ function panelSkenario(x, S, F) {
 }
 
 function panelMasuk(x, P) {
-  return el("div", { class: "pm" },
-    el("ul", { class: "pm-produk" }, ...x.masuk.map((m, k) => { const p = P.get(m.p); return el("li", { class: k === 0 ? "utama" : "", style: `--i:${k}` }, el("a", { class: "pd-produk", href: p?.tautan || "#" }, el("em", {}, m.p), p?.nama || m.p), el("p", {}, m.c)); })),
-    el("div", { class: "pm-samping" },
+  return el("div", { class: "pmk" },
+    el("ul", { class: "pmk-produk" }, ...x.masuk.map((m, k) => { const p = P.get(m.p); return el("li", { class: k === 0 ? "utama" : "", style: `--i:${k}` }, el("a", { class: "pd-produk", href: p?.tautan || "#" }, el("em", {}, m.p), p?.nama || m.p), el("p", {}, m.c)); })),
+    el("div", { class: "pmk-samping" },
       el("h5", {}, "Keluaran yang diperkaya", el("small", {}, "outputs")), el("ul", {}, ...x.keluaran.map((k) => el("li", {}, k))),
       el("h5", {}, "Batas dan pengaman", el("small", {}, "limits and safeguards")), el("ul", { class: "pd-batas" }, ...x.batas.map((k) => el("li", {}, k))),
-      x.id === "tp" ? el("a", { class: "pm-mikro", href: "#mikro" }, el("b", {}, "Lihat kasus mikro"), el("span", {}, "Berkas kasus per exchange, alat uji, dan konsep KKA untuk proses ini")) : null));
+      x.id === "tp" ? el("a", { class: "pmk-mikro", href: "#mikro" }, el("b", {}, "Lihat kasus mikro"), el("span", {}, "Berkas kasus per exchange, alat uji, dan konsep KKA untuk proses ini")) : null));
 }
 
 function gambarRincian(D, P, S) {
@@ -281,10 +303,12 @@ function gambarZoom(D, S) {
   const f = document.getElementById("zoom-djp");
   if (!f) return;
   const nTp = (S?.skenario || []).filter((s) => s.tahap === "afiliasi").length;
+  const no = (id) => String(D.proses.findIndex((x) => x.id === id) + 1).padStart(2, "0");
+  const nPem = D.proses.find((x) => x.id === "pemeriksaan")?.alur.length || 5;
   const tingkat = [
     { j: `${D.proses.length} proses bisnis DJP`, s: "seluruh siklus kepatuhan", ke: "#proses-djp" },
-    { j: "Pemeriksaan", s: "proses 05, lima tahap dari usulan sampai LHP", ke: "pd-pemeriksaan" },
-    { j: "Transaksi afiliasi dan transfer pricing", s: `proses 06, ${nTp} skenario kripto`, ke: "pd-tp" },
+    { j: "Pemeriksaan", s: `proses ${no("pemeriksaan")}, ${nPem} tahap dari usulan sampai LHP`, ke: "pd-pemeriksaan" },
+    { j: "Transaksi afiliasi dan transfer pricing", s: `proses ${no("tp")}, ${nTp} skenario kripto`, ke: "pd-tp" },
     { j: "Tiga exchange dengan grup luar negeri", s: "Tokocrypto, Indodax, dan Reku", ke: "#pilih" },
     { j: "Delapan langkah per berkas", s: "profil, jejak on-chain, skenario, pembanding, data internal, metode, potensi", ke: "#jalur" },
     { j: "Konsep Kertas Kerja Analisis", s: "keluaran paling mikro, siap dilengkapi data internal", ke: "#l-kka" },
