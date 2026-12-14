@@ -20,12 +20,24 @@ export async function jalankan({ ambil = fetch, env = process.env, kini = new Da
   const rentang = { start: awal.toISOString().replace(".000", ""), end: akhir.toISOString().replace(".000", "") };
   const api = async (jalur, param = {}) => {
     const url = `https://${kode}.goatcounter.com/api/v0${jalur}?${new URLSearchParams({ ...rentang, ...param })}`;
-    const r = await ambil(url, { headers: { Authorization: `Bearer ${kunci}`, "Content-Type": "application/json" } });
+    // GoatCounter sesekali menjawab 404 atau 5xx sesaat (terlihat 14 Desember 2026); diulang sebelum menyerah
+    let r;
+    for (let i = 0; i < 3; i++) {
+      r = await ambil(url, { headers: { Authorization: `Bearer ${kunci}`, "Content-Type": "application/json" } });
+      if (r.ok || !(r.status === 404 || r.status === 429 || r.status >= 500)) break;
+      await tunggu(jeda * 10 * (i + 1));
+    }
     if (!r.ok) throw new Error(`pengunjung: ${jalur} dijawab ${r.status}`);
     await tunggu(jeda);
     return r.json();
   };
-  const total = await api("/stats/total");
+  let total;
+  try { total = await api("/stats/total"); }
+  catch (e) {
+    // Rekap lama di berkas terbit dipertahankan; alur kerja tidak dianggap gagal karena gangguan sesaat.
+    log(`${e.message}; rekap lama dipertahankan.`);
+    return null;
+  }
   const hits = await api("/stats/hits", { limit: "100", group: "day" });
   const rincian = {};
   for (const k of RINCIAN) {
