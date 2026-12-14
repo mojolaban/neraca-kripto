@@ -539,27 +539,54 @@ function gambarAsumsi() {
 // ---------------------------------------------------------------------------
 // Cakupan exchange lokal
 
+const NAMA_SUMBER = { defillama: "DefiLlama", "blockscout-metadata": "Blockscout", "cmc-por": "PoR CoinMarketCap", manual: "Manual bertanda bukti", "eth-labels": "eth-labels", "etherscan-labels": "Etherscan (2023)", "tronscan-tag": "Tronscan", heuristik: "Heuristik on-chain", nansen: "Nansen" };
+const RANTAI_PENDEK = { ...NAMA_RANTAI, optimism: "OP", evm: "EVM lain" };
+let depositTerbit = null;
+
 function gambarCakupanLokal() {
   const lokal = (K.entitas?.entitas || []).filter((e) => e.yurisdiksi === "ID" && e.jenis !== "penerbit" && !/tidak tercantum|ditolak|dicabut/.test(e.izin || ""));
   if (!lokal.length) { $("cakupan-lokal").hidden = true; return; }
   const d = new Map((N?.cakupan?.dompet_id || []).map((x) => [x.id, x]));
   const per = K.label?.per_entitas || {};
+  const rinci = K.label?.lokal || {};
   const arus = new Map((N?.per_entitas_id || []).map((x) => [x.id, x]));
+  const dep = depositTerbit || {};
   const baris = lokal.map((e) => {
     const x = d.get(e.id), jumlah = x?.alamat || Object.values(per[e.id] || {}).reduce((a, b) => a + b, 0);
     const a = arus.get(e.id);
-    return { e, jumlah, selesai: x?.selesai || 0, rantai: Object.keys(per[e.id] || {}), nilai: a ? (keadaan.mata === "idr" ? a.masuk_idr + a.keluar_idr : a.masuk + a.keluar) : 0 };
-  }).sort((a, b) => b.jumlah - a.jumlah || a.e.nama.localeCompare(b.e.nama));
+    return { e, jumlah, selesai: x?.selesai || 0, rantai: per[e.id] || {}, r: rinci[e.id] || null, dep: dep[e.id] || 0, nilai: a ? (keadaan.mata === "idr" ? a.masuk_idr + a.keluar_idr : a.masuk + a.keluar) : 0 };
+  }).sort((a, b) => (b.jumlah + b.dep) - (a.jumlah + a.dep) || a.e.nama.localeCompare(b.e.nama));
   const ada = baris.filter((b) => b.jumlah > 0);
   const pedagang = lokal.filter((e) => e.jenis === "pedagang"), kustodian = lokal.length - pedagang.length;
-  $("ringkas-cakupan-lokal").textContent = `${ada.length} dari ${lokal.length} entitas memiliki wallet berlabel publik. Daftar mengikuti izin OJK (${pedagang.length} exchange) ditambah ${["nol", "satu", "dua", "tiga", "empat"][kustodian] ?? kustodian} kustodian. Entitas tanpa label tetap tercatat di registri, sehingga label yang ditemukan kemudian langsung terpakai.`;
-  $("kisi-cakupan-lokal").replaceChildren(...baris.map((b, i) => el("div", { class: `ent-cakupan${b.jumlah ? " ada" : ""}`, style: `--i:${i}` },
-    el("div", { class: "ent-atas" }, el("b", {}, b.e.nama), el("span", { class: "ent-jenis" }, b.e.jenis === "kustodian" ? "Kustodian" : /CPAKD/.test(b.e.izin || "") ? "CPAKD" : "PAKD")),
-    b.jumlah
-      ? el("div", { class: "ent-isi" }, el("span", {}, `${bilangan(b.jumlah)} wallet`), b.nilai ? el("span", {}, uang(b.nilai)) : null)
-      : el("button", { type: "button", class: "ent-usul", "data-usul-label": "", "data-entitas": b.e.id }, ikon("label", 14), "Belum ada label publik. Usulkan"),
-    b.jumlah ? el("div", { class: "meter tipis" }, el("i", { style: `width:${b.jumlah ? (b.selesai / b.jumlah) * 100 : 0}%` })) : null)));
-  $("ket-cakupan-lokal").textContent = "Batang tipis menunjukkan berapa banyak wallet yang riwayatnya sudah selesai ditarik. Nilai di sampingnya adalah total arus yang teramati di wallet tersebut sejak awal.";
+  const totalWallet = baris.reduce((s, b) => s + b.jumlah, 0), totalDep = baris.reduce((s, b) => s + b.dep, 0);
+  $("ringkas-cakupan-lokal").textContent = `${ada.length} dari ${lokal.length} entitas sudah punya wallet berlabel: ${bilangan(totalWallet)} alamat layanan${totalDep ? ` ditambah ${bilangan(totalDep)} deposit address hasil indikasi on-chain` : ""}. Daftar mengikuti izin OJK (${pedagang.length} exchange dan ${["nol", "satu", "dua", "tiga", "empat"][kustodian] ?? kustodian} kustodian). Entitas yang belum berlabel tetap tercatat, sehingga label yang ditemukan kemudian langsung terpakai.`;
+  const tingkat = (b) => (b.jumlah >= 50 ? "kuat" : b.jumlah >= 5 ? "sedang" : b.jumlah > 0 ? "awal" : "kosong");
+  const KET_TINGKAT = { kuat: "Cakupan kuat", sedang: "Cakupan sedang", awal: "Cakupan awal", kosong: "Belum terlacak" };
+  $("kisi-cakupan-lokal").replaceChildren(...baris.map((b, i) => {
+    const t = tingkat(b);
+    const rantai = Object.entries(b.rantai).sort((x, y) => y[1] - x[1]);
+    const sumber = Object.entries(b.r?.sumber || {}).sort((x, y) => y[1] - x[1]);
+    const peranDep = b.r?.peran?.deposit || 0;
+    return el("article", { class: `ent-cakupan t-${t}`, style: `--i:${i}` },
+      el("div", { class: "ent-atas" }, el("b", {}, b.e.nama), el("span", { class: "ent-jenis", title: b.e.izin || "" }, b.e.jenis === "kustodian" ? "Kustodian" : /CPAKD/.test(b.e.izin || "") ? "CPAKD" : "PAKD")),
+      el("div", { class: "ent-tingkat" }, el("i", { "aria-hidden": "true" }), KET_TINGKAT[t]),
+      b.jumlah || b.dep
+        ? el("dl", { class: "ent-angka" },
+          el("div", {}, el("dt", {}, "Wallet layanan"), el("dd", {}, bilangan(b.jumlah))),
+          el("div", {}, el("dt", { title: "Deposit address yang ditandai sumber publik ditambah hasil indikasi mesin pencocokan multi-bukti" }, "Deposit address"), el("dd", {}, bilangan(peranDep + b.dep))),
+          b.nilai ? el("div", {}, el("dt", {}, "Arus teramati"), el("dd", {}, uang(b.nilai))) : null)
+        : null,
+      rantai.length ? el("ul", { class: "ent-rantai", "aria-label": "Chain" }, ...rantai.slice(0, 5).map(([r, n]) => el("li", { title: `${bilangan(n)} wallet di ${RANTAI_PENDEK[r] || r}` }, RANTAI_PENDEK[r] || r, el("small", {}, bilangan(n))))) : null,
+      sumber.length ? el("p", { class: "ent-sumber" }, "Sumber: ", sumber.slice(0, 3).map(([s]) => NAMA_SUMBER[s] || s).join(", ")) : null,
+      b.e.catatan ? el("p", { class: "ent-catatan" }, b.e.catatan) : null,
+      b.jumlah ? el("div", { class: "meter tipis", title: "Wallet yang riwayatnya sudah selesai ditarik" }, el("i", { style: `width:${(b.selesai / b.jumlah) * 100}%` })) : null,
+      !b.jumlah ? el("button", { type: "button", class: "ent-usul", "data-usul-label": "", "data-entitas": b.e.id }, ikon("label", 14), "Belum ada label publik. Usulkan label") : null);
+  }));
+  $("ket-cakupan-lokal").textContent = "Wallet layanan adalah hot wallet, cold wallet, dan wallet internal yang ditandai sumber publik atau ditemukan lewat heuristik on-chain. Deposit address dihitung terpisah karena satu nasabah biasanya punya satu alamat. Batang tipis menunjukkan berapa wallet yang riwayatnya sudah selesai ditarik sampai transfer pertamanya.";
+  if (depositTerbit == null) {
+    depositTerbit = {};
+    ambilJson("data/label/turunan.json").then((j) => { depositTerbit = j?.deposit_total || {}; if (Object.keys(depositTerbit).length) gambarCakupanLokal(); }).catch(() => {});
+  }
 }
 
 function gambarUnduh() {

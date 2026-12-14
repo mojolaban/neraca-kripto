@@ -450,9 +450,23 @@ function jalur() {
   j.append(el("ol", {}, T.langkah.map(([id, nama], i) => el("li", {}, el("button", { type: "button", "aria-current": "false", onclick: () => document.getElementById(`l-${id}`)?.scrollIntoView({ behavior: tenang ? "auto" : "smooth", block: "start" }) }, el("i", {}, String(i + 1)), el("span", {}, nama))))));
 }
 
+/** Navigasi bagian: menandai bagian yang sedang dibaca. */
+function pasangSubnav() {
+  const nav = document.querySelector(".tl-subnav");
+  if (!nav || !("IntersectionObserver" in window)) return;
+  const tautan = [...nav.querySelectorAll("a")];
+  const io = new IntersectionObserver((ent) => {
+    for (const e of ent) if (e.isIntersecting) tautan.forEach((a) => a.classList.toggle("aktif", a.getAttribute("href") === `#${e.target.id}`));
+  }, { rootMargin: "-35% 0px -60% 0px" });
+  tautan.forEach((a) => { const s = document.querySelector(a.getAttribute("href")); if (s) io.observe(s); });
+}
+
 async function mulai() {
   pasang({ halaman: "tindak" });
   document.querySelectorAll("[data-ikon]").forEach((x) => x.prepend(ikon(x.dataset.ikon, 16)));
+  import("./proses-djp.js").then((m) => m.pasangProsesDjp()).catch((e) => console.error(e));
+  import("./skenario-djp.js").then((m) => m.pasangSkenario()).catch((e) => console.error(e));
+  pasangSubnav();
   muat.mulai();
   let kasusPinjam, kurs;
   [T, P, ARUS, BUNGA, kasusPinjam, kurs] = await Promise.all([

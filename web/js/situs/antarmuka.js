@@ -372,6 +372,7 @@ export function pasang({ halaman }) {
   requestAnimationFrame(() => pasangMuncul());
   document.querySelectorAll(".pahlawan").forEach(latarBintang);
   import("./singkatan.js").then((m) => { m.pasangSingkatan(); setTimeout(() => m.pasangSingkatan(), 2500); setTimeout(() => m.pasangSingkatan(), 7000); }).catch(() => {});
+  import("./istilah.js").then((m) => { m.pasangIstilah(); setTimeout(() => m.pasangIstilah(), 2600); setTimeout(() => m.pasangIstilah(), 7200); }).catch(() => {});
   const [h, laci] = kepala(halaman);
   document.body.prepend(h, laci);
   const kakiEl = kaki();
@@ -381,12 +382,19 @@ export function pasang({ halaman }) {
   const keAtas = el("button", { id: "ke-atas", type: "button", "aria-label": "Kembali ke atas" }, ikon("atas", 20));
   keAtas.addEventListener("click", () => scrollTo({ top: 0, behavior: kurangiGerak ? "auto" : "smooth" }));
   document.body.append(keAtas);
+  // bilah kemajuan baca di bawah kepala situs, hanya untuk halaman panjang
+  const kemajuan = el("div", { class: "kemajuan-baca", "aria-hidden": "true" }, el("i"));
+  h.append(kemajuan);
   let tunda = false;
   const gulir = () => {
     tunda = false;
     const y = scrollY;
     h.classList.toggle("tergulir", y > 24);
     keAtas.classList.toggle("tampil", y > 900);
+    const tinggi = document.documentElement.scrollHeight - innerHeight;
+    const panjang = tinggi > innerHeight * 2.5;
+    kemajuan.classList.toggle("tampil", panjang && y > 24);
+    if (panjang) kemajuan.firstChild.style.transform = `scaleX(${Math.min(1, y / tinggi).toFixed(4)})`;
   };
   addEventListener("scroll", () => { if (!tunda) { tunda = true; requestAnimationFrame(gulir); } }, { passive: true });
   gulir();

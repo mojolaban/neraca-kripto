@@ -291,3 +291,86 @@ export function dariNansenLabel(j, rantai, alamat, cocok) {
   }
   return null;
 }
+
+// ---------------------------------------------------------------------------
+// Layanan metadata Blockscout (metadata.services.blockscout.com): label publik per chain yang
+// dihimpun Blockscout dari label penjelajah dan Open Labels Initiative (OLI). Gratis, tanpa kunci.
+
+export const META_BLOCKSCOUT = "https://metadata.services.blockscout.com/api/v1/";
+export const CHAIN_META = { ethereum: 1, polygon: 137, arbitrum: 42161, optimism: 10, base: 8453 };
+// Tag yang menunjuk kontrak token, akun pembuat kontrak, atau pelaku peretasan bukan wallet layanan exchange.
+const TOLAK_TAG = /token|deployer|exploit|hacker|attacker|scam|phish|fake|\bmint|minter|router|\bnft\b|airdrop|treasury|vesting/i;
+
+/** Peran wallet menurut nama tag: deposit address, pengisi gas, hot wallet, cold wallet, atau layanan umum. */
+export function peranTag(nama) {
+  const t = String(nama || "");
+  if (/deposit\s*funder|gas\s*(supplier|funder|station)|fee\s*payer/i.test(t)) return "pengisi";
+  if (/deposit/i.test(t)) return "deposit";
+  if (/cold/i.test(t)) return "cold";
+  if (/hot/i.test(t)) return "hot";
+  return "layanan";
+}
+
+function metaTag(tag) {
+  try { return typeof tag.meta === "string" ? JSON.parse(tag.meta || "{}") : tag.meta || {}; } catch { return {}; }
+}
+
+/**
+ * Jawaban `tags:search`: pilih tag yang namanya cocok dengan entitas yang dicari dan bukan tag token/peretas.
+ * @returns [{ slug, nama, peran, oli }]
+ */
+export function pilihTagBlockscout(j, entitasId, cocok) {
+  const out = [];
+  for (const it of j?.items || []) {
+    const t = it.tag || it;
+    if (!t?.slug || !t.name || TOLAK_TAG.test(t.name)) continue;
+    const m = metaTag(t);
+    const c = cocok(t.name) || (m.main_entity ? cocok(m.main_entity) : null);
+    if (c?.entitas !== entitasId) continue;
+    out.push({ slug: t.slug, nama: t.name, peran: peranTag(t.name), oli: /openlabelsinitiative/i.test(m.tooltipAttribution || "") });
+  }
+  return out;
+}
+
+/** Ubah daftar alamat satu tag menjadi label. Tag dari OLI diberi keyakinan sedang karena diisi komunitas. */
+export function labelDariTagBlockscout(tag, alamat, rantai, entitasId) {
+  return (alamat || []).filter((a) => /^0x[0-9a-fA-F]{40}$/.test(a)).map((a) => ({
+    rantai, alamat: normal(a), entitas: entitasId, nama: tag.nama, peran: tag.peran,
+    sumber: tag.oli ? "blockscout-metadata (OLI)" : "blockscout-metadata", keyakinan: tag.oli ? "sedang" : "tinggi",
+  }));
+}
+
+/**
+ * Jawaban `metadata?addresses=…`: label untuk alamat yang tag namanya cocok dengan entitas atau protokol terdaftar.
+ * Dipakai untuk memeriksa counterparty tanpa label secara berkelompok.
+ */
+export function dariMetadataBlockscout(j, rantai, cocok) {
+  const out = [];
+  for (const [alamat, isi] of Object.entries(j?.addresses || {})) {
+    if (!/^0x[0-9a-fA-F]{40}$/.test(alamat)) continue;
+    for (const t of isi?.tags || []) {
+      if (t.tagType !== "name" || !t.name || TOLAK_TAG.test(t.name)) continue;
+      const m = metaTag(t);
+      const c = (m.main_entity ? cocok(m.main_entity) : null) || cocok(t.name);
+      if (!c) continue;
+      const oli = /openlabelsinitiative/i.test(m.tooltipAttribution || "");
+      out.push({ rantai, alamat: normal(alamat), ...c, nama: t.name, peran: peranTag(t.name), sumber: oli ? "blockscout-metadata (OLI)" : "blockscout-metadata", keyakinan: oli ? "sedang" : "tinggi" });
+      break;
+    }
+  }
+  return out;
+}
+
+/** Tronscan `search/v2` (type=address): alamat yang tag atau namanya cocok dengan entitas terdaftar. */
+export function dariTronscanCari(j, cocok) {
+  const out = [];
+  for (const x of j?.address || []) {
+    if (!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(x.address || "")) continue;
+    const nama = x.address_tag || x.name || "";
+    if (!nama || TOLAK_TAG.test(nama)) continue;
+    const c = cocok(nama);
+    if (!c) continue;
+    out.push({ rantai: "tron", alamat: x.address, ...c, nama, peran: peranTag(nama), sumber: "tronscan-tag", keyakinan: x.address_tag ? "tinggi" : "sedang" });
+  }
+  return out;
+}

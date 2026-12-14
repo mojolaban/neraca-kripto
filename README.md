@@ -50,11 +50,15 @@ node scripts/olah.mjs
 python3 -m http.server --directory web     # buka http://localhost:8000
 ```
 
-## Pencocokan wallet multi-bukti
+## Sumber label exchange lokal
 
-Kandidat deposit address exchange lokal dinilai oleh `web/js/inti/sidik.js` dengan beberapa bukti yang saling bebas: porsi sapuan, gas lalu sapu, jumlah gas khas, kolektor bersama, irama dan jam sapuan, banyaknya penyetor, serta bukti penolak. Bukti-bukti itu dijumlahkan sebagai log-likelihood ratio menjadi satu peluang. Fitur setiap kandidat disimpan di cache kerja, jadi seluruh kandidat dinilai ulang setiap hari tanpa panggilan API baru. Setiap jalan juga menjalankan uji silang (leave-one-out dan kontrol negatif) yang hasilnya ditulis ke `web/data/label/turunan.json`. Bobot dan ambang ada di `web/data/konfigurasi/deteksi.json`.
+Selain dataset label terbuka, `scripts/label.mjs` mencari nama setiap exchange lokal di layanan metadata Blockscout (gratis, tanpa key) untuk lima chain EVM dan mengambil seluruh alamat pada tag yang cocok, termasuk tag deposit address dan pemasok biaya gas. Deposit address berlabel menjadi acuan profil exchange pada mesin pencocokan. `scripts/perluas.mjs` juga memeriksa counterparty tanpa label terbesar ke endpoint metadata Blockscout secara berkelompok, dan mencari nama exchange lokal di Tronscan bila `TRONSCAN_API_KEY` tersedia. Istilah pencarian per entitas diatur lewat field `cari` di `entitas.json`.
 
-Pengisi gas (gas funder) dan kolektor (consolidation wallet) yang belum berlabel dicari dengan teknik poros (pivot). Alamat tanpa label yang mengisi gas atau menampung sapuan dari minimal tiga deposit address yang sudah yakin, dan tidak melayani exchange lain, diberi label wallet internal exchange itu (`heuristik:poros-pengisi-gas` atau `heuristik:poros-kolektor`). Penilaian diulang dengan label baru itu sampai tidak ada poros baru, paling banyak tiga putaran. Jalan berikutnya menarik riwayat alamat poros, sehingga deposit address lain yang dilayaninya ikut menjadi kandidat. Batasnya ada di bagian `poros` pada `deteksi.json`.
+## Mengenali deposit address dari banyak bukti
+
+Kandidat deposit address exchange lokal dinilai oleh `web/js/inti/sidik.js` dengan beberapa bukti yang saling bebas: porsi dana yang diteruskan ke exchange (sweep ratio), pola diisi biaya gas lalu dikosongkan (gas top-up, then sweep), nominal biaya gas yang selalu sama (gas-amount fingerprint), wallet penampung yang sama (shared consolidation wallet), jeda dan jam dana diteruskan (sweep latency, hour-of-day profile), banyaknya pengirim (fan-in), serta bukti yang melemahkan (counter-evidence). Bukti-bukti itu dijumlahkan sebagai log-likelihood ratio menjadi satu peluang. Fitur setiap kandidat disimpan di cache kerja, jadi seluruh kandidat dinilai ulang setiap hari tanpa panggilan API baru. Setiap jalan juga menjalankan uji silang (leave-one-out dan kontrol negatif) yang hasilnya ditulis ke `web/data/label/turunan.json`. Bobot dan ambang ada di `web/data/konfigurasi/deteksi.json`.
+
+Pemasok biaya gas (gas funder) dan wallet penampung (consolidation wallet) yang belum berlabel dicari dengan penelusuran berantai (pivoting). Alamat tanpa label yang membayari biaya gas atau menampung dana dari minimal tiga deposit address yang sudah yakin, dan tidak melayani exchange lain, diberi label wallet internal exchange itu (`heuristik:poros-pengisi-gas` atau `heuristik:poros-kolektor`). Penilaian diulang dengan label baru itu sampai tidak ada poros baru, paling banyak tiga putaran. Jalan berikutnya menarik riwayat alamat poros, sehingga deposit address lain yang dilayaninya ikut menjadi kandidat. Batasnya ada di bagian `poros` pada `deteksi.json`.
 
 ## Memperkuat estimasi
 

@@ -8,7 +8,7 @@
 import { join } from "node:path";
 import { readFileSync, existsSync } from "node:fs";
 import { konfigurasi, baca, tulis, log, ambilTeks, argumen, laporTahap, PERINGATAN, CACHE, TERBIT, KONF } from "./umum.mjs";
-import { bacaCsv, buatPencocok, dariEthLabels, dariDefiLlama, bacaBukuBitcoin, dariPorBinance, dariManual, gabung, dariEtherscanLabels, dariDaftarSanksi, dariDarklist, dariCmcAssets, dariSpellbook, pilihContoh } from "../web/js/inti/label.js";
+import { bacaCsv, buatPencocok, dariEthLabels, dariDefiLlama, bacaBukuBitcoin, dariPorBinance, dariManual, gabung, dariEtherscanLabels, dariDaftarSanksi, dariDarklist, dariCmcAssets, dariSpellbook, pilihContoh, META_BLOCKSCOUT, CHAIN_META, pilihTagBlockscout, labelDariTagBlockscout } from "../web/js/inti/label.js";
 
 const arg = argumen();
 const lokal = typeof arg.lokal === "string" ? arg.lokal : null;
@@ -110,6 +110,48 @@ async function main() {
     } catch (e) { laporan.cmc = `gagal: ${e.message}`; }
   } else laporan.cmc = "tanpa kunci";
 
+  // Layanan metadata Blockscout: label publik exchange lokal per chain EVM, termasuk deposit address
+  // dan pengisi gas yang sudah ditandai penjelajah. Gratis tanpa kunci; dibatasi dua panggilan per detik.
+  {
+    const jeda = () => new Promise((r) => setTimeout(r, 500));
+    const ambilJson = async (u) => {
+      for (let i = 0; i < 3; i++) {
+        try { const r = await fetch(u, { headers: { accept: "application/json", "user-agent": "neraca-kripto/1.0" } }); if (r.ok) return r.json(); if (r.status < 500 && r.status !== 429) throw new Error(String(r.status)); }
+        catch (e) { if (i === 2) throw e; }
+        await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+      }
+      throw new Error("gagal");
+    };
+    const lokal = entitas.entitas.filter((e) => e.yurisdiksi === "ID" && e.jenis !== "penerbit");
+    const maksHalaman = Number(konfigurasi().parameter?.sumber_label?.blockscout_maks_halaman ?? 20);
+    let n = 0;
+    try {
+      for (const e of lokal) {
+        const istilah = e.cari || [e.nama.replace(/\s*\(.*\)\s*/g, "").trim()];
+        for (const [rantai, chainId] of Object.entries(CHAIN_META)) {
+          const tag = new Map();
+          for (const q of istilah) {
+            const j = await ambilJson(`${META_BLOCKSCOUT}tags:search?name=${encodeURIComponent(q)}&chain_id=${chainId}&tag_types=name`);
+            for (const t of pilihTagBlockscout(j, e.id, cocok)) tag.set(t.slug, t);
+            await jeda();
+          }
+          for (const t of tag.values()) {
+            let token = null, hal = 0;
+            do {
+              const j = await ambilJson(`${META_BLOCKSCOUT}addresses?slug=${encodeURIComponent(t.slug)}&tagType=name&chain_id=${chainId}&page_size=50${token ? `&page_token=${encodeURIComponent(token)}` : ""}`);
+              const l = labelDariTagBlockscout(t, j.addresses || j.items || [], rantai, e.id);
+              hasil.push(l); n += l.length;
+              laporan[`blockscout:${e.id}`] = (laporan[`blockscout:${e.id}`] || 0) + l.length;
+              token = j.next_page_params?.page_token || null;
+              await jeda();
+            } while (token && ++hal < maksHalaman);
+          }
+        }
+      }
+      laporan.blockscout = n;
+    } catch (e) { laporan.blockscout = `gagal: ${e.message} (${n} label sebelum gagal)`; }
+  }
+
   // Dune Spellbook berlisensi BSL 1.1 yang melarang pemakaian untuk platform data publik sampai berubah
   // menjadi GPL pada tanggal perubahan lisensinya. Sumber ini baru aktif sejak tanggal itu.
   const mulaiSpellbook = konfigurasi().parameter?.sumber_label?.spellbook_mulai;
@@ -145,9 +187,22 @@ async function main() {
     (perEntitas[k] ||= {})[l.rantai] = ((perEntitas[k] ||= {})[l.rantai] || 0) + 1;
   }
   tulis(join(TERBIT, "label", "alamat.json"), { dibuat: new Date().toISOString(), sumber: laporan, jumlah: semua.length, per_entitas: perEntitas, label: semua }, { rapi: false });
+  // Rincian exchange lokal untuk kartu cakupan di beranda: sumber label, peran wallet, dan chain.
+  const idLokal = new Set(entitas.entitas.filter((e) => e.yurisdiksi === "ID").map((e) => e.id));
+  const lokalRinci = {};
+  const sumberPendek = (s) => String(s || "").replace(/\s*\(.*$/, "").replace(/:.*$/, "");
+  for (const l of semua) {
+    if (!idLokal.has(l.entitas)) continue;
+    const x = (lokalRinci[l.entitas] ||= { sumber: {}, peran: {}, keyakinan: {} });
+    const s = sumberPendek(l.sumber);
+    x.sumber[s] = (x.sumber[s] || 0) + 1;
+    const p = l.peran || (/deposit/i.test(l.nama || "") ? "deposit" : "layanan");
+    x.peran[p] = (x.peran[p] || 0) + 1;
+    x.keyakinan[l.keyakinan || "?"] = (x.keyakinan[l.keyakinan || "?"] || 0) + 1;
+  }
   // Ringkasan kecil untuk halaman web (alamat.json berukuran beberapa megabita).
   // Contoh alamat layanan (hot wallet exchange lokal) untuk dicoba di halaman Cek Wallet.
-  tulis(join(TERBIT, "label", "ringkas.json"), { dibuat: new Date().toISOString(), sumber: laporan, jumlah: semua.length, per_entitas: perEntitas, contoh: pilihContoh(semua, entitas) }, { rapi: false });
+  tulis(join(TERBIT, "label", "ringkas.json"), { dibuat: new Date().toISOString(), sumber: laporan, jumlah: semua.length, per_entitas: perEntitas, lokal: lokalRinci, contoh: pilihContoh(semua, entitas) }, { rapi: false });
   log(`label: ${semua.length} alamat`, JSON.stringify(laporan));
   laporTahap(CACHE, "label", { mulai, dariPeringatan, hasil: { jumlah: semua.length, sumber: laporan } });
 }

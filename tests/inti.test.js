@@ -752,3 +752,26 @@ test("hitung pajak: PPh Pasal 17 progresif dan tambahan marjinal", async () => {
   assert.equal(t.tambahan, 9e6);
   assert.equal(tambahanPph({ penghasilan: 10e6, lain: 0, ptkp: 54e6, lapisan: L }).tambahan, 0);
 });
+
+test("label: tag Blockscout dipilih menurut entitas, tag token dan peretas dibuang, peran dibaca dari nama", async () => {
+  const { pilihTagBlockscout, labelDariTagBlockscout, dariMetadataBlockscout, dariTronscanCari, buatPencocok, peranTag } = await import("../web/js/inti/label.js");
+  const cocok = buatPencocok({ entitas: [{ id: "exa", pola: ["^exa\\b"] }, { id: "exb", pola: ["^exb\\b"] }], kategori_protokol: [] });
+  const j = { items: [
+    { tag: { slug: "exa-deposit-address", name: "Exa: Deposit Address", meta: "{}" }, addresses: [] },
+    { tag: { slug: "exa-token", name: "Exa Token", meta: "{}" }, addresses: [] },
+    { tag: { slug: "exa-exploiter-1", name: "Exa Exploiter 1", meta: "{}" }, addresses: [] },
+    { tag: { slug: "exb-1", name: "Exb 1", meta: "{}" }, addresses: [] },
+    { tag: { slug: "exa-gas", name: "Exa: Gas Supplier", meta: JSON.stringify({ tooltipAttribution: "https://www.openlabelsinitiative.org" }) }, addresses: [] },
+  ] };
+  const t = pilihTagBlockscout(j, "exa", cocok);
+  assert.deepEqual(t.map((x) => [x.slug, x.peran, x.oli]), [["exa-deposit-address", "deposit", false], ["exa-gas", "pengisi", true]]);
+  const l = labelDariTagBlockscout(t[0], ["0x00000000000000000000000000000000000000AA", "bukan-alamat"], "ethereum", "exa");
+  assert.equal(l.length, 1);
+  assert.equal(l[0].alamat, "0x00000000000000000000000000000000000000aa");
+  assert.equal(l[0].keyakinan, "tinggi");
+  assert.equal(peranTag("Exa: Hot Wallet"), "hot");
+  const m = dariMetadataBlockscout({ addresses: { "0x00000000000000000000000000000000000000bb": { tags: [{ tagType: "generic", name: "Exchange" }, { tagType: "name", name: "Exb 14", meta: JSON.stringify({ main_entity: "Exb" }) }] }, "0x00000000000000000000000000000000000000cc": { tags: [{ tagType: "name", name: "Lain" }] } } }, "base", cocok);
+  assert.deepEqual(m.map((x) => [x.alamat.slice(-2), x.entitas, x.rantai]), [["bb", "exb", "base"]]);
+  const tr = dariTronscanCari({ address: [{ address: "TXWUpJMWYjqGMzeUzC794uxnXRTp666666", name: "", address_tag: "Exa Hot Wallet" }, { address: "salah", address_tag: "Exa" }] }, cocok);
+  assert.deepEqual(tr.map((x) => [x.entitas, x.peran, x.keyakinan]), [["exa", "hot", "tinggi"]]);
+});

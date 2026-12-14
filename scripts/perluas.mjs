@@ -22,7 +22,7 @@ import { buatKlasifikasi } from "../web/js/inti/agregat.js";
 import { riwayatPihak } from "../web/js/inti/riwayat.js";
 import { inputBersama, labelDariKluster, ujiDompetInternal, pilihKandidat, pilihDeposit, ujiDeposit, dariTronscanTag } from "../web/js/inti/perluas.js";
 import { ekstrakFitur, nilaiSemua } from "../web/js/inti/sidik.js";
-import { buatPencocok, dariNansenPemegang, dariNansenLabel, RANTAI_NANSEN } from "../web/js/inti/label.js";
+import { buatPencocok, dariNansenPemegang, dariNansenLabel, RANTAI_NANSEN, META_BLOCKSCOUT, CHAIN_META, dariMetadataBlockscout, dariTronscanCari } from "../web/js/inti/label.js";
 
 export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cache = CACHE, terbit = TERBIT } = {}) {
   const mulai = Date.now(), dariPeringatan = PERINGATAN.length;
@@ -223,6 +223,27 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
       }
     }
     laporan.deposit_diuji = diujiRun;
+
+    // Deposit address yang sudah berlabel publik (misalnya tag "Indodax: Deposit Address" di Blockscout)
+    // menjadi acuan profil exchange: riwayatnya ditarik sekali, fiturnya disimpan, lalu dipakai untuk
+    // mempelajari jumlah gas khas, kolektor, irama, dan jam sapuan exchange itu.
+    let acuanBaru = 0;
+    const maksAcuan = Number(D.acuan_label_per_jalan ?? 60);
+    for (const l of semuaLabel) {
+      if (acuanBaru >= maksAcuan || habis()) break;
+      if (l.peran !== "deposit" || !idEnt.has(l.entitas) || !CHAIN_META[l.rantai]) continue;
+      const kunci = `${l.rantai}:${l.alamat}`;
+      if (fiturDep[kunci]) { acuanDep.add(kunci); continue; }
+      try {
+        const transfer = await riwayatPihak({ rantai: l.rantai, alamat: l.alamat, aset, klien: { es, tg }, halaman: 1 });
+        fiturDep[kunci] = ekstrakFitur({ alamat: l.alamat, rantai: l.rantai, transfer, kelas, nilai, entitas: l.entitas });
+        acuanDep.add(kunci); acuanBaru++;
+      } catch (err) {
+        laporan.galat.push(`acuan ${l.rantai} ${l.alamat.slice(0, 8)}…: ${err.message}`);
+        if (err instanceof GalatSumber && err.status === "kuota") break;
+      }
+    }
+    laporan.deposit_acuan_label = { baru: acuanBaru, total: [...acuanDep].length };
   }
   tulis(join(cache, "perluas-diuji.json"), diuji);
 
@@ -243,9 +264,9 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     const porosBaru = (poros || []).filter((l) => !sudahBerlabel.has(`${l.rantai}:${l.alamat}`)).sort((x, y) => y.n - x.n).slice(0, maksPoros);
     for (const l of porosBaru) labelPoros.push({
       rantai: l.rantai, alamat: l.alamat, entitas: l.entitas,
-      nama: `${l.entitas} (${l.peran === "pengisi" ? "pengisi gas" : "kolektor"})`,
+      nama: `${l.entitas} (${l.peran === "pengisi" ? "pemasok biaya gas" : "wallet penampung"})`,
       sumber: l.peran === "pengisi" ? "heuristik:poros-pengisi-gas" : "heuristik:poros-kolektor",
-      keyakinan: l.keyakinan, heuristik: `poros: ${l.peran === "pengisi" ? "mengisi gas" : "menampung sapuan"} ${l.n} deposit address satu exchange`,
+      keyakinan: l.keyakinan, heuristik: `penelusuran berantai: ${l.peran === "pengisi" ? "membayari biaya gas" : "menampung dana dari"} ${l.n} deposit address satu exchange`,
       n_deposit: l.n, bukti: l.bukti,
     });
     M.poros = { ditemukan: (poros || []).length, diterbitkan: porosBaru.length, pengisi: porosBaru.filter((l) => l.peran === "pengisi").length, kolektor: porosBaru.filter((l) => l.peran === "kolektor").length };
@@ -321,6 +342,65 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     laporan.tronscan.tak_dikenal = [...tak.entries()].sort((x, y) => y[1] - x[1]).slice(0, 60).map(([tag, n]) => ({ tag, n }));
   }
 
+  // ---- 3b. TRON: cari nama setiap exchange lokal di Tronscan (search/v2, type=address)
+  if (env.TRONSCAN_API_KEY && !pb.tronscan?.diblokir) {
+    const cocok = buatPencocok(entitas);
+    const pbC = pb.tronscan || buatPembatas({ qps: 1, kuota: 120, nama: "tronscan" });
+    laporan.tronscan_cari = { panggilan: 0, label: 0 };
+    for (const e of entitas.entitas.filter((x) => idEnt.has(x.id))) {
+      if (habis()) break;
+      for (const q of e.cari || [e.nama.replace(/\s*\(.*\)\s*/g, "").trim()]) {
+        try {
+          laporan.tronscan_cari.panggilan++;
+          const j = await panggil(ambil, `https://apilist.tronscanapi.com/api/search/v2?term=${encodeURIComponent(q)}&type=address&start=0&limit=50`, { pembatas: pbC, percobaan: 3, header: { "TRON-PRO-API-KEY": env.TRONSCAN_API_KEY, accept: "application/json" } });
+          const l = dariTronscanCari(j, cocok).filter((x) => x.entitas === e.id);
+          labelTronscan.push(...l); laporan.tronscan_cari.label += l.length;
+        } catch (err) { laporan.galat.push(`tronscan cari ${q}: ${err.message}`); }
+      }
+    }
+  }
+
+  // ---- 3c. EVM: periksa counterparty tanpa label terbesar ke layanan metadata Blockscout secara berkelompok.
+  // Alamat yang ternyata sudah diberi tag publik (exchange lokal, exchange luar negeri, atau protokol)
+  // langsung diberi label; alamat lain dicatat agar tidak diperiksa ulang sebelum 30 hari.
+  const labelMeta = [];
+  const MB = P.metadata_blockscout || {};
+  if (MB.aktif !== false) {
+    const cocok = buatPencocok(entitas);
+    const sudah = baca(join(cache, "meta-diperiksa.json"), {});
+    const kini = Date.now(), segar = Number(MB.periksa_ulang_hari ?? 30) * 86400e3;
+    const pbM = buatPembatas({ qps: Number(MB.qps ?? 2), kuota: Number(MB.panggilan ?? 60), nama: "blockscout_meta" });
+    pb.blockscout_meta = pbM;
+    laporan.metadata_blockscout = { diperiksa: 0, label: 0, panggilan: 0 };
+    const cari = (rantai, a) => kelas(rantai, a);
+    for (const rantai of Object.keys(CHAIN_META)) {
+      if (habis()) break;
+      const pihak = Object.entries(baca(join(cache, `pihak-${rantai}.json.gz`), {}));
+      const calon = pihak
+        .filter(([k, p]) => idEnt.has(p?.e) && /^0x/.test(k.slice(k.indexOf(":") + 1)) && !(kini - (sudah[k] || 0) < segar))
+        .map(([k, p]) => ({ k, alamat: k.slice(k.indexOf(":") + 1), v: Object.values(p.t || {}).reduce((s, r) => s + (r[0] || 0) + (r[1] || 0), 0) }))
+        .filter((x) => cari(rantai, x.alamat).kelas === "tak-berlabel")
+        .sort((x, y) => y.v - x.v).slice(0, Number(MB.alamat_per_rantai ?? 400));
+      for (let i = 0; i < calon.length; i += 40) {
+        if (habis() || pbM.diblokir) break;
+        const grup = calon.slice(i, i + 40);
+        try {
+          laporan.metadata_blockscout.panggilan++;
+          const j = await panggil(ambil, `${META_BLOCKSCOUT}metadata?addresses=${grup.map((x) => x.alamat).join(",")}&chainId=${CHAIN_META[rantai]}`, { pembatas: pbM, percobaan: 3 });
+          const l = dariMetadataBlockscout(j, rantai, cocok).map((x) => ({ ...x, heuristik: "tag publik Blockscout untuk counterparty tanpa label" }));
+          labelMeta.push(...l);
+          laporan.metadata_blockscout.label += l.length;
+          for (const x of grup) sudah[x.k] = kini;
+          laporan.metadata_blockscout.diperiksa += grup.length;
+        } catch (err) {
+          laporan.galat.push(`metadata blockscout ${rantai}: ${err.message}`);
+          if (err instanceof GalatSumber && err.status === "kuota") break;
+        }
+      }
+    }
+    tulis(join(cache, "meta-diperiksa.json"), sudah);
+  }
+
   kh.simpan(pb);
   // ---- 4. Gabungkan dan terbitkan
   const deposit = gabung(lamaDeposit, labelDeposit);
@@ -343,7 +423,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   }
   for (const x of Object.values(laporan.deposit_porsi_nilai)) { x.porsi = x.masuk_usd ? Number((x.dari_deposit_usd / x.masuk_usd).toFixed(4)) : 0; x.masuk_usd = Math.round(x.masuk_usd); x.dari_deposit_usd = Math.round(x.dari_deposit_usd); }
   laporan.deposit_keyakinan = { sedang: deposit.filter((l) => l.keyakinan === "sedang").length, rendah: deposit.filter((l) => l.keyakinan === "rendah").length };
-  const turunan = gabung(lamaTurunan, labelBtc, labelInternal, labelTronscan, labelPoros).filter((l) => (l.sumber?.startsWith("heuristik:") && l.sumber !== DEP) || l.sumber === "tronscan-tag");
+  const turunan = gabung(lamaTurunan, labelBtc, labelInternal, labelTronscan, labelPoros, labelMeta).filter((l) => (l.sumber?.startsWith("heuristik:") && l.sumber !== DEP) || l.sumber === "tronscan-tag" || l.sumber?.startsWith("blockscout-metadata"));
   laporan.jumlah = turunan.length;
   laporan.per_entitas = {};
   for (const l of turunan) laporan.per_entitas[l.entitas] = (laporan.per_entitas[l.entitas] || 0) + 1;

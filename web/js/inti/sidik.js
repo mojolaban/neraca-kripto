@@ -153,39 +153,39 @@ export function skorDeposit(fitur, profil, konf) {
     if (top && porsi + v / f.keluar_usd >= A.porsi_sapuan) { calonKolektor = top; porsi += v / f.keluar_usd; }
   }
   // 1. porsi sapuan: positif bila ≥ batas, negatif kuat bila sebagian besar ke tempat lain
-  if (f.keluar_usd >= A.min_keluar_usd) tambah(calonKolektor ? "porsi sapuan ke exchange (termasuk calon kolektor)" : "porsi sapuan ke exchange", porsi >= A.porsi_sapuan ? W.porsi_sapuan * (porsi - A.porsi_sapuan) / (1 - A.porsi_sapuan + 1e-9) + W.porsi_dasar : W.porsi_rendah, `${(porsi * 100).toFixed(1)}% nilai keluar`);
+  if (f.keluar_usd >= A.min_keluar_usd) tambah(calonKolektor ? "porsi dana yang diteruskan ke exchange (termasuk calon wallet penampung)" : "porsi dana yang diteruskan ke exchange", porsi >= A.porsi_sapuan ? W.porsi_sapuan * (porsi - A.porsi_sapuan) / (1 - A.porsi_sapuan + 1e-9) + W.porsi_dasar : W.porsi_rendah, `${(porsi * 100).toFixed(1)}% nilai keluar`);
   else tambah("nilai keluar terlalu kecil", W.keluar_kecil, `US$${Math.round(f.keluar_usd)}`);
   // 2. gas lalu sapu
   const gls = f.gas_lalu_sapu + (pengisiCocok ? f.gas_lalu_sapu_tl || 0 : 0);
-  if (gls > 0) tambah("diisi gas oleh exchange lalu disapu", W.gas_lalu_sapu + W.gas_ulang * Math.min(3, gls - 1), `${gls} kali`);
-  else if (f.gas.length) tambah("menerima gas dari exchange", W.gas_saja, `${f.gas.length} kiriman`);
+  if (gls > 0) tambah("diisi biaya gas oleh exchange lalu dikosongkan", W.gas_lalu_sapu + W.gas_ulang * Math.min(3, gls - 1), `${gls} kali`);
+  else if (f.gas.length) tambah("menerima biaya gas dari exchange", W.gas_saja, `${f.gas.length} kiriman`);
   // 3. jumlah gas khas
-  if (profil?.gas_khas?.length && f.gas.some((g) => profil.gas_khas.includes(g))) tambah("jumlah gas sama dengan pola exchange", W.gas_khas, `cocok dengan ${profil.gas_khas.length} jumlah khas`);
+  if (profil?.gas_khas?.length && f.gas.some((g) => profil.gas_khas.includes(g))) tambah("nominal biaya gas sama dengan pola exchange", W.gas_khas, `cocok dengan ${profil.gas_khas.length} jumlah khas`);
   // 4. kolektor bersama (berlabel atau ditemukan lewat poros)
   const semuaKolektor = [...(profil?.kolektor || []), ...(profil?.kolektor_poros || [])];
   if (semuaKolektor.length) {
     const sama = [...Object.keys(f.kolektor), ...Object.keys(f.tujuan_lain || {})].filter((k) => semuaKolektor.includes(k));
-    if (sama.length) tambah("disapu ke kolektor yang sama dengan deposit address lain", W.kolektor, `${sama.length} kolektor`);
+    if (sama.length) tambah("bermuara di wallet penampung yang sama dengan deposit address lain", W.kolektor, `${sama.length} kolektor`);
   }
   // 4b. pengisi gas bersama: gas datang dari alamat yang juga mengisi deposit address lain milik exchange itu
-  if (pengisiCocok) tambah("diisi gas oleh pengisi yang sama dengan deposit address lain", W.pengisi_bersama ?? W.gas_lalu_sapu, "pengisi gas exchange");
+  if (pengisiCocok) tambah("biaya gas dari pemasok yang sama dengan deposit address lain", W.pengisi_bersama ?? W.gas_lalu_sapu, "pengisi gas exchange");
   // 5. irama sapuan
   const jm = median(f.jeda);
   if (jm != null && profil?.jeda_median != null && profil.n >= A.min_profil) {
     const rasio = Math.abs(Math.log((jm + 60) / (profil.jeda_median + 60)));
-    tambah("jeda sapuan mirip kebiasaan exchange", rasio <= Math.log(3) ? W.irama : rasio >= Math.log(30) ? W.irama_jauh : 0, `median ${Math.round(jm / 60)} menit`);
+    tambah("jeda sebelum diteruskan mirip kebiasaan exchange", rasio <= Math.log(3) ? W.irama : rasio >= Math.log(30) ? W.irama_jauh : 0, `median ${Math.round(jm / 60)} menit`);
   }
   // 6. jam operasional
   if (profil?.jam && f.sapuan >= A.min_sapuan_jam && profil.n >= A.min_profil) {
     const js = jensenShannon(f.jam, profil.jam);
-    if (js != null) tambah("sebaran jam sapuan mirip profil exchange", js <= A.js_mirip ? W.jam : js >= A.js_jauh ? W.jam_jauh : 0, `jarak JS ${js.toFixed(2)}`);
+    if (js != null) tambah("jam dana diteruskan mirip profil exchange", js <= A.js_mirip ? W.jam : js >= A.js_jauh ? W.jam_jauh : 0, `jarak JS ${js.toFixed(2)}`);
   }
   // 7. banyak penyetor
   if (f.pengirim >= A.pengirim_banyak) tambah("menerima dari banyak pengirim", W.pengirim, `${f.pengirim} pengirim`);
   // 8. bukti penolak
   if (f.keluar_lain_usd > Math.max(A.lain_toleransi_usd, f.keluar_usd * 0.02)) tambah("mengirim ke layanan lain", W.ke_layanan_lain, `US$${Math.round(f.keluar_lain_usd)}`);
   if (f.masuk_dari_ent_usd > Math.max(A.gas_maks_usd * 4, f.keluar_ke_usd * 0.02)) tambah("menerima penarikan dari exchange", W.menerima_penarikan, `US$${Math.round(f.masuk_dari_ent_usd)}`);
-  if (f.tahan_hari != null && f.tahan_hari >= A.tahan_hari) tambah("menahan saldo lama sebelum disapu", W.tahan_lama, `${Math.round(f.tahan_hari)} hari`);
+  if (f.tahan_hari != null && f.tahan_hari >= A.tahan_hari) tambah("menahan saldo lama sebelum diteruskan", W.tahan_lama, `${Math.round(f.tahan_hari)} hari`);
   const llr = bukti.reduce((s, b) => s + b.llr, 0);
   const p = sigmoid(logit(konf.prior) + llr);
   const keyakinan = p >= A.tinggi ? "tinggi" : p >= A.sedang ? "sedang" : p >= A.rendah ? "rendah" : null;

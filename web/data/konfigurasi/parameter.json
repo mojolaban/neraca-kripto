@@ -163,7 +163,9 @@
   "sumber_label": {
     "dasar": "Sumber label tambahan. Dune Spellbook (daftar alamat exchange yang dikurasi komunitas) berlisensi Business Source License 1.1 yang tidak mengizinkan pemakaian untuk platform data yang dibuka ke pihak lain; lisensinya berubah menjadi GPL v3 pada 3 Maret 2027, sehingga sumber ini baru dipakai sejak tanggal itu.",
     "spellbook_mulai": "2027-03-03",
-    "lisensi_spellbook": "https://github.com/duneanalytics/spellbook/blob/main/LICENSE"
+    "lisensi_spellbook": "https://github.com/duneanalytics/spellbook/blob/main/LICENSE",
+    "blockscout_maks_halaman": 20,
+    "dasar_blockscout": "Layanan metadata Blockscout (metadata.services.blockscout.com) gratis tanpa kunci. Diuji 14 Desember 2026: tag 'Indodax: Deposit Address' di Ethereum memuat 299 alamat, ditambah tag hot wallet, pengisi gas, Tokocrypto, Reku, Triv, dan Pluang di beberapa chain EVM. Paling banyak 20 halaman x 50 alamat per tag."
   },
   "perluas": {
     "dasar": "Perluasan label exchange lokal dengan heuristik on-chain. Input bersama (Bitcoin): alamat yang dibelanjakan bersama dompet berlabel dalam satu transaksi dianggap milik pemilik yang sama; transaksi mirip CoinJoin dilewati. Dompet internal (EVM dan TRON): pihak lawan tak berlabel yang sedikitnya ambang_porsi nilai transfernya terjadi dengan satu exchange lokal, bernilai sedikitnya min_usd dan sedikitnya min_transfer kali, dianggap dompet internal exchange itu. Semua label turunan berkeyakinan sedang dan menyimpan txid bukti. Label publik Tronscan (opsional, TRONSCAN_API_KEY gratis): pihak lawan dompet TRON exchange lokal dan pemegang USDT terbesar yang labelnya cocok dengan pola entitas diberi keyakinan sedang; label lain dicatat di laporan untuk ditinjau.",
@@ -182,7 +184,8 @@
       "rasio_balik_maks": 0.02,
       "porsi_keluar_min": 0.95,
       "min_keluar_usd": 1000,
-      "maks_uji_per_jalan": 400
+      "maks_uji_per_jalan": 400,
+      "acuan_label_per_jalan": 60
     },
     "nansen": {
       "dasar": "Nansen API (docs.nansen.ai, dibaca 5 Desember 2026): paket gratis 100 kredit awal lalu diisi ulang ke 10 kredit per hari; tgm/holders 5 kredit per panggilan sampai 1.000 pemegang; profiler/address/labels 10 kredit bila ada label, 0 bila kosong. Pedoman redistribusi Nansen melarang label alamat diterbitkan, jadi label Nansen hanya disimpan di cache sebagai petunjuk yang diuji ulang dengan bukti on-chain sendiri.",
@@ -206,6 +209,14 @@
       "min_usd_label": 50000,
       "kredit_cadangan": 0,
       "petunjuk_uji_ulang": true
+    },
+    "metadata_blockscout": {
+      "aktif": true,
+      "qps": 2,
+      "panggilan": 60,
+      "alamat_per_rantai": 400,
+      "periksa_ulang_hari": 30,
+      "dasar": "Counterparty tanpa label terbesar dari wallet exchange lokal diperiksa berkelompok (40 alamat per panggilan) ke endpoint metadata Blockscout. Tag yang cocok dengan registri entitas menjadi label; alamat yang sudah diperiksa tidak diulang sebelum 30 hari."
     }
   },
   "cermin_evm": {

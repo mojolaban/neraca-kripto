@@ -3,17 +3,17 @@
 import { el, svg, ambilJson, persen, bilangan } from "./umum.js";
 
 const BUKTI = [
-  { k: "porsi", nama: "Porsi sapuan ≥ 90% ke satu exchange", en: "sweep ratio", bobot: (W) => W.porsi_dasar + W.porsi_sapuan * 0.8, awal: true },
-  { k: "gas", nama: "Diisi gas lalu disapu", en: "gas top-up → sweep", bobot: (W) => W.gas_lalu_sapu, awal: true },
-  { k: "gas_khas", nama: "Jumlah gas sama dengan pola exchange", en: "gas-amount fingerprint", bobot: (W) => W.gas_khas, awal: false },
-  { k: "kolektor", nama: "Disapu ke kolektor yang sama", en: "shared consolidation wallet", bobot: (W) => W.kolektor, awal: false },
-  { k: "pengisi", nama: "Gas dari pengisi yang sama", en: "shared gas funder", bobot: (W) => W.pengisi_bersama ?? W.gas_lalu_sapu, awal: false },
-  { k: "irama", nama: "Jeda sapuan mirip kebiasaan exchange", en: "sweep latency", bobot: (W) => W.irama, awal: false },
-  { k: "jam", nama: "Jam sapuan mirip profil exchange", en: "hour-of-day profile", bobot: (W) => W.jam, awal: false },
+  { k: "porsi", nama: "≥ 90% dana diteruskan ke satu exchange", en: "sweep ratio", bobot: (W) => W.porsi_dasar + W.porsi_sapuan * 0.8, awal: true },
+  { k: "gas", nama: "Diisi biaya gas, lalu dikosongkan", en: "gas top-up, then sweep", bobot: (W) => W.gas_lalu_sapu, awal: true },
+  { k: "gas_khas", nama: "Nominal biaya gas sama dengan pola exchange", en: "gas-amount fingerprint", bobot: (W) => W.gas_khas, awal: false },
+  { k: "kolektor", nama: "Bermuara di wallet penampung yang sama", en: "shared consolidation wallet", bobot: (W) => W.kolektor, awal: false },
+  { k: "pengisi", nama: "Biaya gas dari pemasok yang sama", en: "shared gas funder", bobot: (W) => W.pengisi_bersama ?? W.gas_lalu_sapu, awal: false },
+  { k: "irama", nama: "Jeda sebelum diteruskan mirip kebiasaan exchange", en: "sweep latency", bobot: (W) => W.irama, awal: false },
+  { k: "jam", nama: "Jam dana diteruskan mirip profil exchange", en: "hour-of-day profile", bobot: (W) => W.jam, awal: false },
   { k: "pengirim", nama: "Menerima dari banyak pengirim", en: "fan-in", bobot: (W) => W.pengirim, awal: true },
-  { k: "penarikan", nama: "Menerima penarikan besar dari exchange", en: "counter-evidence", bobot: (W) => W.menerima_penarikan, awal: false, tolak: true },
-  { k: "lain", nama: "Mengirim ke layanan lain", en: "counter-evidence", bobot: (W) => W.ke_layanan_lain, awal: false, tolak: true },
-  { k: "tahan", nama: "Menahan saldo lebih dari 30 hari", en: "counter-evidence", bobot: (W) => W.tahan_lama, awal: false, tolak: true },
+  { k: "penarikan", nama: "Menerima penarikan besar dari exchange", en: "counter-evidence: withdrawal", bobot: (W) => W.menerima_penarikan, awal: false, tolak: true },
+  { k: "lain", nama: "Mengirim ke layanan lain", en: "counter-evidence: other service", bobot: (W) => W.ke_layanan_lain, awal: false, tolak: true },
+  { k: "tahan", nama: "Menahan saldo lebih dari 30 hari", en: "counter-evidence: long holding", bobot: (W) => W.tahan_lama, awal: false, tolak: true },
 ];
 
 const logit = (p) => Math.log(p / (1 - p));
@@ -42,46 +42,46 @@ const SIKLUS = {
   simpul: {
     nasabah: { nama: "Wallet nasabah", sub: "di luar exchange", lebar: [90, 165], sempit: [100, 40], jenis: "luar" },
     deposit: { nama: "Deposit address", sub: "satu per nasabah", lebar: [320, 165], sempit: [100, 205], jenis: "deposit" },
-    gas: { nama: "Pengisi gas", sub: "gas funder", lebar: [320, 45], sempit: [272, 95], jenis: "internal" },
-    kolektor: { nama: "Kolektor", sub: "consolidation wallet", lebar: [545, 165], sempit: [100, 335], jenis: "internal" },
+    gas: { nama: "Pemasok biaya gas", sub: "gas funder", lebar: [320, 45], sempit: [272, 95], jenis: "internal" },
+    kolektor: { nama: "Wallet penampung", sub: "consolidation wallet", lebar: [545, 165], sempit: [100, 335], jenis: "internal" },
     hot: { nama: "Hot wallet", sub: "berlabel publik", lebar: [690, 60], sempit: [100, 460], jenis: "label" },
   },
   panah: [
     { dari: "nasabah", ke: "deposit", teks: "USDT", langkah: 1 },
     { dari: "gas", ke: "deposit", teks: "ETH kecil", teksSempit: "ETH", langkah: 2, tipis: true },
-    { dari: "deposit", ke: "kolektor", teks: "sapuan", langkah: 3 },
-    { dari: "kolektor", ke: "hot", teks: "konsolidasi", langkah: 4 },
+    { dari: "deposit", ke: "kolektor", teks: "diteruskan", langkah: 3 },
+    { dari: "kolektor", ke: "hot", teks: "dikumpulkan", langkah: 4 },
   ],
   langkah: [
-    { judul: "Setoran", en: "deposit", teks: "Nasabah mengirim USDT ke deposit address yang dibuat exchange khusus untuknya. Karena nasabah bisa memakai beberapa wallet, pengirimnya sering beragam.", bukti: ["Banyak penyetor"], aktif: ["nasabah", "deposit"] },
-    { judul: "Pengisian gas", en: "gas top-up", teks: "Untuk memindahkan USDT, alamat itu butuh sedikit ETH sebagai biaya transaksi. Pengisi gas exchange mengirimnya, sering dengan jumlah yang persis sama setiap kali.", bukti: ["Jumlah gas khas", "Pengisi gas bersama"], aktif: ["gas", "deposit"] },
-    { judul: "Sapuan", en: "sweep", teks: "Beberapa menit sampai beberapa jam kemudian, seluruh USDT dipindahkan keluar dan saldonya kembali nol. Jeda dan jam sapuan mengikuti jadwal sistem exchange.", bukti: ["Porsi sapuan", "Gas lalu sapu", "Irama sapuan", "Jam sapuan"], aktif: ["deposit", "kolektor"] },
-    { judul: "Konsolidasi", en: "consolidation", teks: "Kolektor menampung sapuan dari ribuan deposit address, lalu meneruskannya ke hot wallet. Hot wallet inilah yang biasanya sudah berlabel di sumber terbuka.", bukti: ["Kolektor bersama"], aktif: ["kolektor", "hot"] },
+    { judul: "Setoran", en: "deposit", teks: "Nasabah mengirim USDT ke deposit address, yaitu alamat yang dibuat exchange khusus untuk akunnya. Karena nasabah bisa memakai beberapa wallet, pengirimnya sering beragam.", bukti: ["Menerima dari banyak pengirim"], aktif: ["nasabah", "deposit"] },
+    { judul: "Pengisian biaya gas", en: "gas top-up", teks: "Untuk memindahkan USDT, alamat itu butuh sedikit ETH sebagai biaya transaksi (gas fee). Wallet pemasok biaya gas milik exchange mengirimnya, sering dengan nominal yang persis sama setiap kali.", bukti: ["Nominal biaya gas yang sama", "Pemasok biaya gas yang sama"], aktif: ["gas", "deposit"] },
+    { judul: "Dana diteruskan", en: "sweep", teks: "Beberapa menit sampai beberapa jam kemudian, seluruh USDT dipindahkan keluar secara otomatis dan saldonya kembali nol. Jeda dan jamnya mengikuti jadwal sistem exchange.", bukti: ["Porsi dana yang diteruskan", "Diisi gas lalu dikosongkan", "Jeda sebelum diteruskan", "Jam dana diteruskan"], aktif: ["deposit", "kolektor"] },
+    { judul: "Dikumpulkan ke wallet utama", en: "consolidation", teks: "Wallet penampung mengumpulkan dana dari ribuan deposit address, lalu meneruskannya ke hot wallet, yaitu wallet operasional exchange yang selalu terhubung ke internet. Hot wallet inilah yang biasanya sudah berlabel di sumber terbuka.", bukti: ["Wallet penampung yang sama"], aktif: ["kolektor", "hot"] },
   ],
 };
 
 const POROS = {
-  judul: "Perluasan bertahap lewat poros",
+  judul: "Penelusuran berantai",
   vb: { lebar: [760, 300], sempit: [360, 350] },
   simpul: {
     hot: { nama: "Hot wallet", sub: "berlabel", lebar: [660, 70], sempit: [180, 40], jenis: "label" },
-    d1: { nama: "D1–D6", sub: "deposit, sudah yakin", lebar: [420, 70], sempit: [80, 170], jenis: "deposit" },
-    gf: { nama: "Pengisi gas", sub: "tanpa label", lebar: [140, 150], sempit: [80, 300], jenis: "tanya" },
-    d7: { nama: "D7–D10", sub: "deposit, belum dikenal", lebar: [420, 230], sempit: [280, 300], jenis: "tanya" },
-    col: { nama: "Kolektor", sub: "tanpa label", lebar: [660, 230], sempit: [280, 170], jenis: "tanya" },
+    d1: { nama: "D1–D6", sub: "deposit, sudah dikenali", lebar: [420, 70], sempit: [80, 170], jenis: "deposit" },
+    gf: { nama: "Pemasok biaya gas", sub: "belum berlabel", lebar: [140, 150], sempit: [80, 300], jenis: "tanya" },
+    d7: { nama: "D7–D10", sub: "deposit, belum dikenali", lebar: [420, 230], sempit: [280, 300], jenis: "tanya" },
+    col: { nama: "Wallet penampung", sub: "belum berlabel", lebar: [660, 230], sempit: [280, 170], jenis: "tanya" },
   },
   panah: [
-    { dari: "d1", ke: "hot", teks: "sapuan", langkah: 1 },
+    { dari: "d1", ke: "hot", teks: "diteruskan", langkah: 1 },
     { dari: "gf", ke: "d1", teks: "gas", langkah: 2, tipis: true },
     { dari: "gf", ke: "d7", teks: "gas", langkah: 3, tipis: true },
-    { dari: "d7", ke: "col", teks: "sapuan", langkah: 3 },
+    { dari: "d7", ke: "col", teks: "diteruskan", langkah: 3 },
     { dari: "col", ke: "hot", teks: "", langkah: 4 },
   ],
   langkah: [
-    { judul: "Titik awal", en: "seed", teks: "Hot wallet berlabel menjadi titik awal. Enam deposit address dikenali karena menyapu ke sana dan lolos penilaian multi-bukti.", bukti: ["Keyakinan sedang atau tinggi"], aktif: ["hot", "d1"], label: ["d1"] },
-    { judul: "Putaran 1: pengisi gas", en: "pivot on gas funder", teks: "Satu alamat tanpa label mengisi gas keenam deposit address itu dan tidak melayani exchange lain. Alamat ini diberi label pengisi gas exchange tersebut.", bukti: ["Minimal 3 deposit address", "Hanya satu exchange"], aktif: ["gf", "d1"], label: ["d1", "gf"] },
-    { judul: "Putaran 2: deposit baru", en: "new deposit addresses", teks: "Pengisi gas yang sama juga mengisi D7–D10. Keempatnya menyapu ke alamat tanpa label, tetapi kini punya bukti pengisi gas bersama dan gas lalu sapu, sehingga ikut dikenali.", bukti: ["Pengisi gas bersama", "Gas lalu sapu"], aktif: ["gf", "d7", "col"], label: ["d1", "gf", "d7"] },
-    { judul: "Putaran 3: kolektor", en: "pivot on collector", teks: "Alamat yang menampung sapuan D7–D10 kini terbukti melayani banyak deposit address yang yakin, jadi diberi label kolektor. Jalan data berikutnya menarik riwayat kolektor itu untuk menemukan deposit address lain.", bukti: ["Kolektor bersama", "Riwayat ditarik jalan berikutnya"], aktif: ["col", "hot"], label: ["d1", "gf", "d7", "col"] },
+    { judul: "Titik awal", en: "seed", teks: "Hot wallet berlabel menjadi titik awal. Enam deposit address dikenali karena meneruskan dananya ke sana dan lolos penilaian multi-bukti.", bukti: ["Keyakinan sedang atau tinggi"], aktif: ["hot", "d1"], label: ["d1"] },
+    { judul: "Putaran 1: pemasok gas", en: "pivot on gas funder", teks: "Satu alamat tanpa label membayari biaya gas keenam deposit address itu dan tidak melayani exchange lain. Alamat ini diberi label pemasok biaya gas exchange tersebut.", bukti: ["Minimal 3 deposit address", "Hanya satu exchange"], aktif: ["gf", "d1"], label: ["d1", "gf"] },
+    { judul: "Putaran 2: deposit baru", en: "new deposit addresses", teks: "Pemasok biaya gas yang sama juga membayari D7–D10. Keempatnya meneruskan dana ke alamat tanpa label, tetapi kini punya dua bukti baru: pemasok gas yang sama, serta pola diisi gas lalu dikosongkan. Karena itu keempatnya ikut dikenali.", bukti: ["Pemasok biaya gas yang sama", "Diisi gas lalu dikosongkan"], aktif: ["gf", "d7", "col"], label: ["d1", "gf", "d7"] },
+    { judul: "Putaran 3: wallet penampung", en: "pivot on consolidation wallet", teks: "Alamat yang menampung dana D7–D10 kini terbukti melayani banyak deposit address yang sudah dikenali, jadi diberi label wallet penampung. Pembaruan data berikutnya menarik riwayat alamat itu untuk menemukan deposit address lain.", bukti: ["Wallet penampung yang sama", "Riwayat ditarik pada pembaruan berikutnya"], aktif: ["col", "hot"], label: ["d1", "gf", "d7", "col"] },
   ],
 };
 
@@ -220,7 +220,7 @@ function gambarPeraga(figura, konf) {
   const lapis = el("div", { class: "at-lapis" }, el("i", { class: "at-nol", style: `left:${posisi(0)}` }),
     ...[["sedang", A.sedang], ["tinggi", A.tinggi]].map(([n, v]) => el("i", { class: `at-ambang a-${n}`, style: `left:${posisi(logit(v))}`, title: `ambang ${n} ${persen(v, 0)}` })));
   const baris = new Map();
-  const rows = [el("div", { class: "at-baris prior" }, el("span", { class: "at-kotak" }), el("span", { class: "at-nama" }, "Titik awal (prior)"), el("div", { class: "at-jalur" }, el("i", { class: "at-titik", style: `left:${posisi(logit(konf.prior))}` })), el("span", { class: "at-nilai" }, persen(konf.prior, 0)))];
+  const rows = [el("div", { class: "at-baris prior" }, el("span", { class: "at-kotak" }), el("span", { class: "at-nama" }, "Peluang awal (prior)"), el("div", { class: "at-jalur" }, el("i", { class: "at-titik", style: `left:${posisi(logit(konf.prior))}` })), el("span", { class: "at-nilai" }, persen(konf.prior, 0)))];
   for (const b of BUKTI) {
     const id = `pc-${b.k}`;
     const kotak = el("input", { type: "checkbox", id, onchange: (e) => { e.target.checked ? aktif.add(b.k) : aktif.delete(b.k); segar(); } });
@@ -233,7 +233,7 @@ function gambarPeraga(figura, konf) {
   const titikAkhir = el("i", { class: "at-titik akhir" });
   const nilaiAkhir = el("span", { class: "at-nilai" });
   rows.push(el("div", { class: "at-baris akhir" }, el("span", { class: "at-kotak" }), el("span", { class: "at-nama" }, "Peluang akhir (posterior)"), el("div", { class: "at-jalur" }, titikAkhir), nilaiAkhir));
-  const grafik = el("div", { class: "at-grafik" }, el("div", { class: "at-kepala" }, el("span", {}), el("span", { class: "at-nama" }, "Bukti", el("small", {}, "centang untuk memakai")), sumbu, el("span", {})), el("div", { class: "at-badan" }, lapis, ...rows));
+  const grafik = el("div", { class: "at-grafik" }, el("div", { class: "at-kepala" }, el("span", {}), el("span", { class: "at-nama" }, "Bukti", el("small", {}, "centang untuk menyertakan")), sumbu, el("span", {})), el("div", { class: "at-badan" }, lapis, ...rows));
 
   const angka = el("p", { class: "pc-angka", "aria-live": "polite" });
   const rumus = el("p", { class: "pc-rumus" });
@@ -261,10 +261,10 @@ function gambarPeraga(figura, konf) {
   };
   const pola = el("div", { class: "pc-pola" },
     el("span", {}, "Coba contoh:"),
-    ...[["Deposit address khas", ["porsi", "gas", "gas_khas", "kolektor", "irama", "jam", "pengirim"]], ["Belum pernah diisi gas", ["porsi", "kolektor", "irama", "pengirim"]], ["Wallet pribadi", ["porsi", "pengirim", "penarikan", "lain"]]].map(([n, ks]) =>
+    ...[["Deposit address pada umumnya", ["porsi", "gas", "gas_khas", "kolektor", "irama", "jam", "pengirim"]], ["Deposit address tanpa pengisian gas", ["porsi", "kolektor", "irama", "pengirim"]], ["Wallet pribadi", ["porsi", "pengirim", "penarikan", "lain"]]].map(([n, ks]) =>
       el("button", { type: "button", onclick: () => { aktif.clear(); ks.forEach((k) => aktif.add(k)); segar(); } }, n)));
   figura.replaceChildren(
-    el("div", { class: "peraga-atas" }, el("span", { class: "peraga-judul" }, "Dari bukti ke peluang"), pola),
+    el("div", { class: "peraga-atas" }, el("span", { class: "peraga-judul" }, "Menghitung peluang dari bukti"), pola),
     el("div", { class: "pc-hasil" }, angka, rumus),
     grafik,
     el("p", { class: "at-legenda" }, el("span", { class: "dukung" }, "menambah keyakinan"), el("span", { class: "tolak" }, "mengurangi keyakinan"), el("span", { class: "garis" }, "ambang terbit 85% dan tinggi 97%")),
@@ -280,11 +280,11 @@ function gambarEvaluasi(wadah, M, konf) {
     return;
   }
   const t = el("table", { class: "data" },
-    el("thead", {}, el("tr", {}, ...["Exchange", "Acuan", "Recall (leave-one-out)", "Kontrol negatif", "Salah pasang (FPR)", "Jumlah gas khas", "Kolektor"].map((h) => el("th", {}, h)))),
+    el("thead", {}, el("tr", {}, ...["Exchange", "Acuan", "Recall (leave-one-out)", "Kontrol negatif", "Salah pasang (FPR)", "Nominal gas yang sama", "Wallet penampung"].map((h) => el("th", {}, h)))),
     el("tbody", {}, ...baris.map(([e, x]) => el("tr", {}, el("td", { class: "nama" }, e), el("td", {}, bilangan(x.acuan)), el("td", {}, persen(x.recall, 1)), el("td", {}, bilangan(x.kontrol_negatif)), el("td", {}, `${bilangan(x.salah_pasang)} (${persen(x.fpr ?? 0, 2)})`), el("td", {}, bilangan(x.gas_khas)), el("td", {}, bilangan(x.kolektor))))));
   const r = M.per_keyakinan || {};
   const P = M.poros;
   wadah.replaceChildren(t, el("p", { class: "bantu" },
     `Jalan terakhir menilai ${bilangan(M.dinilai)} kandidat: ${bilangan(r.tinggi || 0)} keyakinan tinggi, ${bilangan(r.sedang || 0)} sedang, dan ${bilangan(r.rendah || 0)} rendah. Ada ${bilangan(M.baru || 0)} label baru, ${bilangan(M.naik || 0)} naik keyakinan, dan ${bilangan(M.turun || 0)} dicabut.`,
-    P ? ` Teknik poros menemukan ${bilangan(P.ditemukan)} wallet internal; ${bilangan(P.pengisi)} pengisi gas dan ${bilangan(P.kolektor)} kolektor baru diterbitkan.` : ""));
+    P ? ` Penelusuran berantai menemukan ${bilangan(P.ditemukan)} wallet internal; ${bilangan(P.pengisi)} pemasok biaya gas dan ${bilangan(P.kolektor)} wallet penampung baru diterbitkan.` : ""));
 }

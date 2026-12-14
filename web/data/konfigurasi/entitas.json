@@ -93,7 +93,11 @@
       },
       "dasar_p": "sama dengan Indodax",
       "badan": "PT Rekeningku Dotcom Indonesia",
-      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx"
+      "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
+      "cari": [
+        "Reku",
+        "Rekeningku"
+      ]
     },
     {
       "id": "pluang",
@@ -1152,7 +1156,10 @@
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia",
+      "cari": [
+        "Ajaib"
+      ]
     },
     {
       "id": "astal",
@@ -1244,7 +1251,10 @@
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia",
+      "cari": [
+        "BTSE Indonesia"
+      ]
     },
     {
       "id": "coinvest",
@@ -1263,7 +1273,10 @@
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia",
+      "cari": [
+        "Coinvest Indonesia"
+      ]
     },
     {
       "id": "coinx",
@@ -1300,7 +1313,11 @@
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia",
+      "cari": [
+        "CYRA",
+        "Cyrameta"
+      ]
     },
     {
       "id": "floq",
@@ -1337,7 +1354,11 @@
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia",
+      "cari": [
+        "MAKS Exchange",
+        "Mitra Kripto"
+      ]
     },
     {
       "id": "mobee",
@@ -1373,7 +1394,10 @@
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia",
+      "cari": [
+        "Naga Exchange"
+      ]
     },
     {
       "id": "nanovest",
@@ -1410,7 +1434,11 @@
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia",
+      "cari": [
+        "Nobi",
+        "usenobi"
+      ]
     },
     {
       "id": "osl-id",
@@ -1433,6 +1461,10 @@
       "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia",
       "alias": [
         "Koinsayang"
+      ],
+      "cari": [
+        "OSL Indonesia",
+        "Koinsayang"
       ]
     },
     {
@@ -1451,7 +1483,10 @@
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia",
+      "cari": [
+        "Samuel Kripto"
+      ]
     },
     {
       "id": "stockbit",
@@ -1469,7 +1504,10 @@
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia",
+      "cari": [
+        "Stockbit"
+      ]
     },
     {
       "id": "upbit-id",
@@ -1489,7 +1527,10 @@
         "tinggi": 0.99
       },
       "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia",
-      "cmc": "upbit-indonesia"
+      "cmc": "upbit-indonesia",
+      "cari": [
+        "Upbit Indonesia"
+      ]
     },
     {
       "id": "digitalexchange",
@@ -1543,7 +1584,11 @@
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia",
+      "cari": [
+        "GudangKripto",
+        "Gudang Kripto"
+      ]
     },
     {
       "id": "luno-id",
@@ -1561,7 +1606,10 @@
         "tengah": 0.97,
         "tinggi": 0.99
       },
-      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia"
+      "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia",
+      "cari": [
+        "Luno Indonesia"
+      ]
     },
     {
       "id": "icc",
@@ -1581,7 +1629,10 @@
         "tinggi": 0.99
       },
       "dasar_p": "menyimpan aset nasabah pedagang berizin di Indonesia",
-      "catatan": "Sejak 2023 sebagian besar aset nasabah pedagang berizin wajib disimpan di kustodian. Arus dari dan ke wallet kustodian tidak terlihat sebagai arus exchange selama wallet-nya belum berlabel."
+      "catatan": "Sejak 2023 sebagian besar aset nasabah pedagang berizin wajib disimpan di kustodian. Arus dari dan ke wallet kustodian tidak terlihat sebagai arus exchange selama wallet-nya belum berlabel.",
+      "cari": [
+        "Kustodian Koin"
+      ]
     },
     {
       "id": "tennet",
@@ -1725,5 +1776,6 @@
   "sumber_lokal_lain": [
     "https://keuangan.kontan.co.id/news/ojk-catat-kini-ada-28-pedagang-aset-keuangan-digital",
     "https://ojk.go.id/id/Fungsi-Utama/ITSK/Perizinan-ITSK-Aset-Keuangan-Digital-Aset-Kripto/Documents/Daftar%20Penyelenggara%20Perdagangan%20Aset%20Keuangan%20Digital%20Posisi%2021%20April%202026.pdf"
-  ]
+  ],
+  "catatan_cari": "Field cari: istilah pencarian nama di layanan label (Blockscout metadata, Tronscan). Tanpa field ini dipakai nama entitas. Hasil pencarian tetap harus cocok dengan pola entitas."
 }

@@ -47,6 +47,6 @@
     "min_tinggi": 10,
     "putaran_maks": 3,
     "label_per_jalan": 40,
-    "dasar": "Alamat tanpa label yang mengisi gas atau menampung sapuan dari minimal tiga deposit address satu exchange (dan tidak melayani exchange lain) diberi label wallet internal exchange itu. Keyakinan tinggi mulai sepuluh deposit address. Alamat poros diterbitkan sebagai label layanan, lalu riwayatnya ditarik pada jalan berikutnya sehingga deposit address lain yang dilayaninya ikut terlihat (perluasan bertahap)."
+    "dasar": "Alamat tanpa label yang membayari biaya gas atau menampung dana dari minimal tiga deposit address satu exchange (dan tidak melayani exchange lain) diberi label wallet internal exchange itu. Keyakinan tinggi mulai sepuluh deposit address. Alamat poros diterbitkan sebagai label layanan, lalu riwayatnya ditarik pada jalan berikutnya sehingga deposit address lain yang dilayaninya ikut terlihat (perluasan bertahap)."
   }
 }

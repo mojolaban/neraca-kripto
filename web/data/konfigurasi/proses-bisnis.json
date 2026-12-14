@@ -158,7 +158,7 @@
       "langkah": "Kajian kebijakan dan pembuktian BUT kasus per kasus. Ketentuan pelaksana untuk kehadiran ekonomi signifikan sejauh ini belum diterapkan.",
       "situs": {
         "teks": "Simulasi potensi pajak memberi gambaran skala transaksi di platform luar negeri.",
-        "tautan": "#simulasi"
+        "tautan": "pajak.html#simulasi"
       }
     },
     {
@@ -176,7 +176,7 @@
       "langkah": "Hitung ulang pungutan per masa dengan tarif yang berlaku, lalu terbitkan imbauan atau ketetapan atas selisihnya.",
       "situs": {
         "teks": "Simulasi menerapkan tarif yang berlaku untuk setiap bulan secara otomatis.",
-        "tautan": "#simulasi"
+        "tautan": "pajak.html#simulasi"
       }
     },
     {
@@ -331,7 +331,7 @@
       "langkah": "Imbauan berbasis indikasi, lalu permintaan penjelasan untuk pengguna dengan arus keluar terbesar.",
       "situs": {
         "teks": "Simulasi potensi pajak memperkirakan pajak yang hilang dari saluran ini.",
-        "tautan": "#simulasi"
+        "tautan": "pajak.html#simulasi"
       }
     },
     {
@@ -362,7 +362,7 @@
       "langkah": "Analisis kesenjangan dan penerbitan SP2DK untuk selisih material.",
       "situs": {
         "teks": "Bagian pemadanan data menjelaskan alur pencocokannya.",
-        "tautan": "#pemadanan"
+        "tautan": "pajak.html#pemadanan"
       }
     },
     {
@@ -395,7 +395,7 @@
       "langkah": "Permintaan penjelasan atas sumber dana.",
       "situs": {
         "teks": "Bagian on-ramp dan off-ramp menjelaskan jalur uang masuk dan keluar.",
-        "tautan": "#ramp"
+        "tautan": "pajak.html#ramp"
       }
     },
     {
@@ -443,7 +443,7 @@
       "langkah": "Cari exchange atau periode yang rasionya menyimpang jauh dari kebiasaan.",
       "situs": {
         "teks": "Bagian kumulasi membandingkan realisasi dengan potensi dari tahun ke tahun.",
-        "tautan": "#kumulasi"
+        "tautan": "pajak.html#kumulasi"
       }
     },
     {
@@ -658,7 +658,7 @@
       "langkah": "Penyidikan bersama PPATK dan penegak hukum lain, termasuk pemblokiran dan penyitaan.",
       "situs": {
         "teks": "Bagian mixer dan pengaburan jejak menjelaskan pola yang perlu dikenali.",
-        "tautan": "#pengaburan"
+        "tautan": "pajak.html#pengaburan"
       }
     },
     {
@@ -738,7 +738,7 @@
       "langkah": "Prioritaskan pengawasan pada arus ke yurisdiksi yang belum mempertukarkan data.",
       "situs": {
         "teks": "Bagian pemadanan data membahas cakupan CARF.",
-        "tautan": "#pemadanan"
+        "tautan": "pajak.html#pemadanan"
       }
     },
     {
@@ -910,7 +910,7 @@
       "langkah": "Pengujian pembebanan kerugian dan pengakuan penghasilan ketika dana dipulihkan.",
       "situs": {
         "teks": "Bagian mixer dan pengaburan jejak menjelaskan pola yang lazim dipakai pelaku.",
-        "tautan": "#pengaburan"
+        "tautan": "pajak.html#pengaburan"
       }
     },
     {

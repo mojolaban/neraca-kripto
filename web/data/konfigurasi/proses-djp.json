@@ -1,0 +1,1259 @@
+{
+ "catatan": "Pemetaan proses bisnis DJP dan titik masuk produk Rasi. Disusun dari peraturan dan pemberitaan resmi yang terbit sampai Desember 2026. Nama unit mengikuti PMK 124/2024 dan KEP-174/PJ/2026; pembagian tugas di tingkat subdirektorat dan seksi dapat berbeda setelah penataan organisasi selesai. Tetap periksa teks resmi sebelum dikutip dalam dokumen dinas.",
+ "diperbarui": "2026-12-14",
+ "produk": [
+  {
+   "id": "R1",
+   "nama": "Estimasi arus lintas negara",
+   "en": "cross-border flow estimate",
+   "isi": "Arus masuk dan keluar aset kripto Indonesia per tahun, dua definisi, tiga skenario.",
+   "tautan": "./#estimasi"
+  },
+  {
+   "id": "R2",
+   "nama": "Register label dan atribusi alamat",
+   "en": "address attribution register",
+   "isi": "Alamat layanan exchange, protokol, dan alamat berisiko beserta sumber, hash bukti, dan tingkat keyakinan.",
+   "tautan": "jelajah.html"
+  },
+  {
+   "id": "R3",
+   "nama": "Indikasi deposit address dan wallet internal",
+   "en": "deposit address and internal wallet indications",
+   "isi": "Hasil mesin multi-bukti dan penelusuran berantai untuk exchange lokal.",
+   "tautan": "metodologi.html#pencocokan"
+  },
+  {
+   "id": "R4",
+   "nama": "Profil arus per exchange",
+   "en": "exchange flow profile",
+   "isi": "Counterparty, negara tujuan, aset, dan pola bulanan setiap exchange lokal.",
+   "tautan": "analisis.html#jaringan"
+  },
+  {
+   "id": "R5",
+   "nama": "Paparan alamat berisiko",
+   "en": "risk exposure",
+   "isi": "Transfer dengan alamat sanksi OFAC, phishing, mixer, dan bridge.",
+   "tautan": "analisis.html#risiko"
+  },
+  {
+   "id": "R6",
+   "nama": "Valuasi harga historis",
+   "en": "historical valuation",
+   "isi": "Harga harian lintas sumber dan kurs rupiah pada tanggal transfer.",
+   "tautan": "metodologi.html#nilai"
+  },
+  {
+   "id": "R7",
+   "nama": "Berkas kasus dan konsep KKA",
+   "en": "case file and analysis working paper",
+   "isi": "Profil, jejak on-chain, skenario yang bisa diuji, sampai konsep Kertas Kerja Analisis per exchange.",
+   "tautan": "#pilih"
+  },
+  {
+   "id": "R8",
+   "nama": "Alat uji transaksi afiliasi",
+   "en": "related-party testing tools",
+   "isi": "Bunga pasar terbuka, kalkulator koreksi pinjaman, dan uji klaim pinjaman terhadap daftar transfer.",
+   "tautan": "#alat"
+  },
+  {
+   "id": "R9",
+   "nama": "Simulasi potensi dan ekualisasi",
+   "en": "tax potential and reconciliation",
+   "isi": "Potensi pajak dari nilai transaksi dan arus luar negeri, dibandingkan dengan realisasi.",
+   "tautan": "pajak.html#simulasi"
+  },
+  {
+   "id": "R10",
+   "nama": "Panduan dan materi edukasi",
+   "en": "learning materials",
+   "isi": "Konsep dasar aset kripto, ekosistem Indonesia, dan peraga interaktif.",
+   "tautan": "panduan.html"
+  }
+ ],
+ "jenjang": [
+  {
+   "id": "pusat",
+   "nama": "Kantor Pusat"
+  },
+  {
+   "id": "kanwil",
+   "nama": "Kantor Wilayah"
+  },
+  {
+   "id": "kpp",
+   "nama": "KPP"
+  },
+  {
+   "id": "luar",
+   "nama": "Pihak di luar DJP"
+  }
+ ],
+ "proses": [
+  {
+   "id": "perencanaan",
+   "nama": "Perencanaan kepatuhan berbasis risiko",
+   "en": "compliance risk management",
+   "ringkas": "Menentukan wajib pajak mana yang ditangani lebih dulu dan dengan cara apa, supaya pengawasan, pemeriksaan, penagihan, dan penegakan hukum tidak tumpang tindih.",
+   "dasar": [
+    {
+     "kode": "SE-8/PJ/2026",
+     "judul": "Pedoman Pengawasan Kepatuhan Wajib Pajak: Komite Kepatuhan, Daftar Prioritas Pengawasan, dan Daftar Prioritas Ekstensifikasi"
+    },
+    {
+     "kode": "KEP-252/PJ/2025",
+     "judul": "Rencana Strategis DJP 2025–2029: pengawasan berbasis risiko, CRM, dan pengembangan data"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Komite Kepatuhan Kantor Pusat",
+     "Direktorat Potensi, Kepatuhan, dan Penerimaan",
+     "Direktorat Data dan Informasi Perpajakan"
+    ],
+    "kanwil": [
+     "Komite Kepatuhan Kanwil",
+     "Bidang Data dan Pengawasan Potensi Perpajakan"
+    ],
+    "kpp": [
+     "Komite Kepatuhan KPP",
+     "Kepala KPP dan kepala seksi"
+    ]
+   },
+   "pic": [
+    "Sekretariat Komite Kepatuhan",
+    "Analis CRM dan data",
+    "Kepala Seksi Pengawasan"
+   ],
+   "alur": [
+    {
+     "l": "Profil risiko",
+     "d": "Data internal, data pihak ketiga, dan CRM diolah menjadi peta risiko setiap wajib pajak.",
+     "dok": [
+      "Profil risiko CRM"
+     ]
+    },
+    {
+     "l": "Daftar rekomendasi",
+     "d": "Komite Kepatuhan Kantor Pusat menyusun daftar sasaran rekomendasi lintas fungsi.",
+     "dok": [
+      "DSP4 rekomendasi"
+     ]
+    },
+    {
+     "l": "Penyesuaian",
+     "d": "Komite Kanwil dan KPP menyesuaikan daftar dengan kondisi lapangan.",
+     "dok": [
+      "Usulan penyesuaian"
+     ]
+    },
+    {
+     "l": "Penetapan",
+     "d": "Ditetapkan menjadi daftar kolaboratif: DPP, DSPP, DSPPn, DSPC, DSPPH, DSPT, dan DSPE.",
+     "dok": [
+      "DSP4 kolaboratif",
+      "DPP",
+      "DPE"
+     ]
+    },
+    {
+     "l": "Pemantauan",
+     "d": "Komite memantau dan mengevaluasi pelaksanaan; daftar dapat ditambah atau dikurangi.",
+     "dok": [
+      "Notula dan laporan evaluasi"
+     ]
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R1",
+     "c": "Memberi skala sektor: berapa nilai yang bergerak lintas negara dan seberapa cepat tumbuh, sebagai bahan bobot risiko sektor aset kripto."
+    },
+    {
+     "p": "R4",
+     "c": "Menunjukkan exchange lokal yang porsi arusnya ke exchange luar negeri tinggi atau berubah tajam setelah perubahan aturan."
+    },
+    {
+     "p": "R5",
+     "c": "Menandai entitas yang bersinggungan dengan alamat sanksi atau phishing sebagai faktor risiko tambahan."
+    },
+    {
+     "p": "R9",
+     "c": "Memperkirakan celah antara potensi dan realisasi sebagai dasar penentuan prioritas."
+    }
+   ],
+   "keluaran": [
+    "Indikator risiko sektor aset kripto untuk CRM",
+    "Usulan entitas layanan kripto (badan) untuk DSP4"
+   ],
+   "batas": [
+    "Data publik tidak memuat identitas wajib pajak orang pribadi; yang terbit hanya agregat dan alamat layanan.",
+    "Indikator dari Rasi melengkapi, bukan menggantikan, skor CRM berbasis data internal."
+   ]
+  },
+  {
+   "id": "pengawasan",
+   "nama": "Pengawasan wajib pajak terdaftar",
+   "en": "compliance monitoring",
+   "ringkas": "Meneliti kepatuhan formal dan material, meminta penjelasan atas data, lalu memutuskan apakah kasus selesai, perlu pengawasan lanjutan, atau naik ke pemeriksaan.",
+   "dasar": [
+    {
+     "kode": "PMK 111/2025",
+     "judul": "Pengawasan Kepatuhan Wajib Pajak, berlaku 1 Januari 2026"
+    },
+    {
+     "kode": "SE-8/PJ/2026",
+     "judul": "Pedoman pengawasan; mencabut antara lain SE-05/PJ/2022"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Perumus kebijakan pengawasan (Direktorat Potensi, Kepatuhan, dan Penerimaan; Direktorat Pengawasan Perpajakan menurut PMK 124/2024)"
+    ],
+    "kanwil": [
+     "Bidang Data dan Pengawasan Potensi Perpajakan"
+    ],
+    "kpp": [
+     "Seksi Pengawasan I–VI",
+     "Kepala KPP"
+    ]
+   },
+   "pic": [
+    "Account Representative (AR)",
+    "Kepala Seksi Pengawasan",
+    "Kepala KPP, yang memutuskan tindak lanjut P2DK"
+   ],
+   "alur": [
+    {
+     "l": "Penelitian",
+     "d": "AR meneliti kepatuhan formal seluruh wajib pajak dan kepatuhan material wajib pajak prioritas.",
+     "dok": [
+      "Kertas kerja penelitian"
+     ]
+    },
+    {
+     "l": "SP2DK",
+     "d": "Permintaan penjelasan atas data. Wajib pajak menanggapi paling lama 14 hari, dapat diperpanjang 7 hari.",
+     "dok": [
+      "SP2DK"
+     ],
+     "waktu": "14 + 7 hari"
+    },
+    {
+     "l": "Pembahasan dan kunjungan",
+     "d": "Bila tanggapan belum cukup, Kepala KPP dapat mengundang pembahasan; AR dapat berkunjung untuk validasi.",
+     "dok": [
+      "BAP2DK",
+      "Laporan kunjungan"
+     ]
+    },
+    {
+     "l": "LHP2DK",
+     "d": "Laporan hasil berisi simpulan dan usulan tindak lanjut.",
+     "dok": [
+      "LHP2DK"
+     ],
+     "waktu": "≤ 44 hari kerja, + 22"
+    },
+    {
+     "l": "Tindak lanjut",
+     "d": "Selesai dengan SP3 P2DK, pengawasan lanjutan, penelitian ulang, usulan pemeriksaan, atau usulan pemeriksaan bukti permulaan bila ada indikasi pidana.",
+     "dok": [
+      "SP3 P2DK",
+      "Usulan pemeriksaan",
+      "Usulan bukper"
+     ]
+    }
+   ],
+   "sistem": [
+    "Coretax modul pengawasan",
+    "Aplikasi profil berbasis web",
+    "DJP digital map",
+    "Mobile-aided tax officer assistant"
+   ],
+   "masuk": [
+    {
+     "p": "R7",
+     "c": "Untuk wajib pajak badan berupa exchange: ekualisasi PPh Pasal 22 terhadap nilai transaksi, komisi tersirat terhadap peredaran usaha, dan indikasi lain lengkap dengan hash bukti."
+    },
+    {
+     "p": "R4",
+     "c": "Arus ke exchange luar negeri yang terafiliasi atau ke kustodian grup sebagai bahan pertanyaan SP2DK."
+    },
+    {
+     "p": "R2",
+     "c": "Memeriksa klaim wajib pajak tentang kepemilikan alamat atau pihak lawan transfer."
+    },
+    {
+     "p": "R6",
+     "c": "Nilai rupiah aset kripto pada tanggal transaksi yang dipertanyakan."
+    }
+   ],
+   "keluaran": [
+    "Lampiran data SP2DK berisi indikasi, hash bukti, dan tingkat keyakinan",
+    "Bahan simpulan LHP2DK"
+   ],
+   "batas": [
+    "SP2DK atas orang pribadi memerlukan data identitas dari CARF atau IBK; Rasi tidak menyediakannya.",
+    "Indikasi on-chain bukan temuan; simpulan tetap ditentukan AR dan Kepala KPP."
+   ]
+  },
+  {
+   "id": "wilayah",
+   "nama": "Pengawasan wilayah dan ekstensifikasi",
+   "en": "territorial monitoring and registration",
+   "ringkas": "Menemukan pelaku usaha yang belum terdaftar dan memperluas basis data, termasuk lewat pengumpulan data nonlapangan seperti web scraping.",
+   "dasar": [
+    {
+     "kode": "PMK 111/2025",
+     "judul": "Pengawasan wajib pajak belum terdaftar dan pengawasan wilayah"
+    },
+    {
+     "kode": "SE-8/PJ/2026",
+     "judul": "Kegiatan pengumpulan data lapangan dan nonlapangan, Daftar Sasaran Ekstensifikasi dan Daftar Prioritas Ekstensifikasi"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Direktorat Pengawasan Perpajakan (sebelumnya Direktorat Ekstensifikasi dan Penilaian)"
+    ],
+    "kanwil": [
+     "Bidang Pendaftaran, Ekstensifikasi, dan Penilaian"
+    ],
+    "kpp": [
+     "Seksi Pengawasan",
+     "Tim pengawasan wilayah"
+    ]
+   },
+   "pic": [
+    "AR dan petugas pengumpulan data",
+    "Komite Kepatuhan, yang menetapkan DPE"
+   ],
+   "alur": [
+    {
+     "l": "Pengumpulan data",
+     "d": "Lapangan (visitasi, penyisiran, pengamatan) atau nonlapangan (penginderaan jauh, web scraping, informasi media).",
+     "dok": [
+      "Formulir pengumpulan data"
+     ]
+    },
+    {
+     "l": "Perekaman dan validasi",
+     "d": "Data direkam di sistem administrasi pengawasan dan divalidasi dengan parameter kualitas.",
+     "dok": [
+      "Data terekam"
+     ]
+    },
+    {
+     "l": "DSE ke DPE",
+     "d": "Orang atau badan yang memenuhi syarat subjektif dan objektif masuk Daftar Sasaran Ekstensifikasi, lalu diprioritaskan Komite Kepatuhan.",
+     "dok": [
+      "DSE",
+      "DPE"
+     ]
+    },
+    {
+     "l": "SP2DK belum terdaftar",
+     "d": "Permintaan penjelasan kepada calon wajib pajak; tanggapan paling lama 14 hari.",
+     "dok": [
+      "SP2DK"
+     ],
+     "waktu": "14 + 7 hari"
+    },
+    {
+     "l": "Pendaftaran",
+     "d": "Pendaftaran sukarela atau secara jabatan, lalu pengawasan sejak kewajiban timbul.",
+     "dok": [
+      "NPWP"
+     ]
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R2",
+     "c": "Daftar entitas layanan aset kripto yang beroperasi di Indonesia beserta status izin OJK, sebagai sumber sasaran badan usaha."
+    },
+    {
+     "p": "R4",
+     "c": "Exchange atau layanan luar negeri yang melayani pengguna Indonesia dalam jumlah besar, sebagai petunjuk kewajiban pemungutan atau bentuk usaha tetap."
+    },
+    {
+     "p": "R10",
+     "c": "Materi pengenalan agar petugas lapangan memahami jenis pelaku: pedagang, kustodian, penambang, penerbit token."
+    }
+   ],
+   "keluaran": [
+    "Daftar sasaran badan usaha di sektor aset kripto",
+    "Catatan metode web scraping yang dapat diulang"
+   ],
+   "batas": [
+    "Hanya sumber publik; tidak menargetkan individu.",
+    "Alamat wallet pribadi tak berlabel tidak diterbitkan."
+   ]
+  },
+  {
+   "id": "akses",
+   "nama": "Akses informasi keuangan, CARF, dan data pihak ketiga",
+   "en": "financial information access and CARF",
+   "ringkas": "Mendapatkan data identitas dan transaksi pengguna dari lembaga keuangan dan penyedia jasa aset kripto, secara otomatis maupun berdasarkan permintaan.",
+   "dasar": [
+    {
+     "kode": "UU 9/2017",
+     "judul": "Akses informasi keuangan untuk kepentingan perpajakan"
+    },
+    {
+     "kode": "PMK 108/2025",
+     "judul": "Petunjuk teknis akses informasi keuangan; mengadopsi CARF"
+    },
+    {
+     "kode": "SE-9/PJ/2026",
+     "judul": "Tata cara permintaan informasi dan/atau bukti atau keterangan (IBK), termasuk lewat Coretax"
+    },
+    {
+     "kode": "PMK 228/PMK.03/2017",
+     "judul": "Data dan informasi dari instansi, lembaga, asosiasi, dan pihak lain (ILAP)"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Direktorat Data dan Informasi Perpajakan",
+     "Direktorat Perpajakan Internasional (pertukaran CARF dan CRS)"
+    ],
+    "kanwil": [
+     "Unit pengusul permintaan IBK"
+    ],
+    "kpp": [
+     "Unit pengusul permintaan IBK"
+    ],
+    "luar": [
+     "PJAK pelapor CARF, termasuk pedagang aset keuangan digital",
+     "OJK sebagai pengawas pedagang"
+    ]
+   },
+   "pic": [
+    "Pejabat yang berwenang mengajukan permintaan IBK",
+    "Penanggung jawab pelaporan di PJAK"
+   ],
+   "alur": [
+    {
+     "l": "Identifikasi pengguna",
+     "d": "PJAK pelapor CARF menjalankan prosedur identifikasi akun mulai 1 Januari 2026.",
+     "dok": [
+      "Pernyataan diri pengguna"
+     ]
+    },
+    {
+     "l": "Laporan otomatis",
+     "d": "Laporan pertama disampaikan 2027 untuk data 2026, termasuk pengguna wajib pajak dalam negeri; laporan nihil tetap wajib.",
+     "dok": [
+      "Laporan informasi aset kripto relevan"
+     ],
+     "waktu": "2027 untuk data 2026"
+    },
+    {
+     "l": "Usulan permintaan",
+     "d": "Pejabat menyusun daftar orang pribadi atau badan yang akan dimintakan IBK, lalu meminta persetujuan.",
+     "dok": [
+      "Usulan daftar sasaran IBK"
+     ]
+    },
+    {
+     "l": "Surat perintah dan permintaan",
+     "d": "Setelah surat perintah terbit, permintaan dikirim ke lembaga keuangan atau PJAK lewat Coretax atau saluran lain.",
+     "dok": [
+      "Surat perintah",
+      "Surat permintaan IBK"
+     ]
+    },
+    {
+     "l": "Pemanfaatan",
+     "d": "IBK dipakai untuk pengawasan, pemeriksaan, penagihan, intelijen, bukper, penyidikan, dan pertukaran informasi, lalu dilaporkan hasilnya.",
+     "dok": [
+      "Laporan hasil pemanfaatan IBK"
+     ]
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R4",
+     "c": "Menunjukkan exchange lokal atau luar negeri mana yang menjadi pihak lawan transfer suatu alamat, sehingga permintaan IBK atau EOI diarahkan ke penyedia yang tepat."
+    },
+    {
+     "p": "R1",
+     "c": "Pembanding total: arus yang terlihat on-chain dapat dipakai menguji kewajaran total laporan CARF per penyedia."
+    },
+    {
+     "p": "R2",
+     "c": "Memastikan alamat yang disebut dalam laporan memang milik penyedia yang melapor."
+    }
+   ],
+   "keluaran": [
+    "Daftar sasaran permintaan IBK yang lebih tepat",
+    "Uji silang kelengkapan laporan CARF"
+   ],
+   "batas": [
+    "CARF tidak menjangkau wallet pribadi dan transfer antarwallet di luar penyedia jasa.",
+    "Permintaan IBK harus memenuhi prosedur dan persetujuan dalam SE-9/PJ/2026."
+   ]
+  },
+  {
+   "id": "pemeriksaan",
+   "nama": "Pemeriksaan untuk menguji kepatuhan",
+   "en": "tax audit",
+   "ringkas": "Menguji secara mendalam satu atau beberapa pos SPT. PMK 15/2025 membaginya menjadi pemeriksaan lengkap, terfokus, dan spesifik dengan jangka waktu yang lebih pendek.",
+   "dasar": [
+    {
+     "kode": "UU KUP Pasal 29",
+     "judul": "Kewenangan pemeriksaan"
+    },
+    {
+     "kode": "PMK 15/2025",
+     "judul": "Tata cara pemeriksaan: tipe pemeriksaan, Pembahasan Temuan Sementara, jangka waktu"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Direktorat Pemeriksaan dan Penilaian: Subdirektorat Perencanaan Pemeriksaan; Teknik dan Pengendalian Pemeriksaan; Pemeriksaan Transaksi Khusus; Kerja Sama dan Dukungan Pemeriksaan; Penilaian"
+    ],
+    "kanwil": [
+     "Bidang Pemeriksaan, Penagihan, Intelijen, dan Penyidikan"
+    ],
+    "kpp": [
+     "Seksi Pemeriksaan, Penilaian, dan Penagihan",
+     "Kelompok fungsional pemeriksa pajak"
+    ]
+   },
+   "pic": [
+    "Supervisor, ketua tim, dan anggota tim pemeriksa",
+    "Kepala unit pelaksana pemeriksaan"
+   ],
+   "alur": [
+    {
+     "l": "Usulan",
+     "d": "Dari DSPP, hasil P2DK, atau data konkret.",
+     "dok": [
+      "Usulan pemeriksaan",
+      "DSPP"
+     ]
+    },
+    {
+     "l": "SP2 dan pertemuan awal",
+     "d": "Surat pemberitahuan pemeriksaan dan penjelasan hak serta kewajiban wajib pajak.",
+     "dok": [
+      "SP2",
+      "Surat perintah pemeriksaan"
+     ]
+    },
+    {
+     "l": "Pengujian",
+     "d": "Permintaan dan peminjaman dokumen, pengujian, dan Pembahasan Temuan Sementara untuk pemeriksaan lengkap dan terfokus.",
+     "dok": [
+      "Kertas Kerja Pemeriksaan",
+      "Berita acara PTS"
+     ],
+     "waktu": "Lengkap 5 bulan, terfokus 3 bulan, spesifik 1 bulan"
+    },
+    {
+     "l": "SPHP",
+     "d": "Surat pemberitahuan hasil pemeriksaan; wajib pajak menanggapi dalam lima hari kerja.",
+     "dok": [
+      "SPHP",
+      "Tanggapan wajib pajak"
+     ],
+     "waktu": "5 hari kerja"
+    },
+    {
+     "l": "PAHP dan LHP",
+     "d": "Pembahasan akhir hasil pemeriksaan dan pelaporan, lalu penerbitan ketetapan.",
+     "dok": [
+      "Risalah PAHP",
+      "LHP",
+      "SKP"
+     ],
+     "waktu": "≤ 30 hari kerja sejak SPHP"
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R7",
+     "c": "Konsep KKA dan berkas kasus menjadi bahan perencanaan pemeriksaan dan daftar permintaan dokumen."
+    },
+    {
+     "p": "R2",
+     "c": "Register atribusi bertingkat untuk menyatakan alamat dikuasai entitas tertentu."
+    },
+    {
+     "p": "R4",
+     "c": "Arus per counterparty dan per bulan untuk menguji kewajaran omzet, komisi, dan transaksi dengan pihak luar negeri."
+    },
+    {
+     "p": "R6",
+     "c": "Nilai wajar aset kripto pada tanggal transaksi."
+    },
+    {
+     "p": "R5",
+     "c": "Paparan alamat berisiko sebagai petunjuk kerugian luar biasa atau pengalihan dana."
+    }
+   ],
+   "keluaran": [
+    "Bagian KKP untuk pengujian arus aset kripto",
+    "Daftar permintaan dokumen dan keterangan",
+    "Bahan Pembahasan Temuan Sementara"
+   ],
+   "batas": [
+    "Data publik berkedudukan sebagai data pembanding atau petunjuk; bukti utama tetap dokumen wajib pajak dan IBK.",
+    "Hash transaksi memungkinkan wajib pajak dan hakim menguji ulang sendiri."
+   ]
+  },
+  {
+   "id": "tp",
+   "nama": "Transaksi afiliasi dan transfer pricing",
+   "en": "related-party transactions",
+   "ringkas": "Menguji apakah transaksi antara exchange lokal dan grupnya di luar negeri, misalnya pinjaman stablecoin atau imbalan jasa, sesuai prinsip kewajaran.",
+   "dasar": [
+    {
+     "kode": "UU PPh Pasal 18 ayat (3)",
+     "judul": "Kewenangan menentukan kembali penghasilan dan biaya"
+    },
+    {
+     "kode": "PMK 172/2023",
+     "judul": "Prinsip kewajaran, tahapan pendahuluan, syarat pinjaman Pasal 13 ayat (4), dokumentasi"
+    },
+    {
+     "kode": "PMK 169/PMK.010/2015",
+     "judul": "Perbandingan utang dan modal"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Subdirektorat Pemeriksaan Transaksi Khusus, termasuk Seksi Transfer Pricing dan Transaksi Khusus Lainnya",
+     "Tim Ahli Ekonomi Transfer Pricing (konsep pembentukan)",
+     "Direktorat Perpajakan Internasional (MAP dan APA)"
+    ],
+    "kanwil": [
+     "Bidang Pemeriksaan, Penagihan, Intelijen, dan Penyidikan"
+    ],
+    "kpp": [
+     "Tim pemeriksa KPP Madya, Khusus, dan Wajib Pajak Besar"
+    ]
+   },
+   "pic": [
+    "Pemeriksa pajak sebagai penanggung jawab kasus",
+    "Kepala Seksi Transfer Pricing dan Transaksi Khusus Lainnya, ketua tim ahli dalam konsep"
+   ],
+   "alur": [
+    {
+     "l": "Hubungan istimewa",
+     "d": "Mengidentifikasi pemegang saham, penguasaan, dan anggota grup.",
+     "dok": [
+      "Struktur grup",
+      "Lampiran SPT"
+     ]
+    },
+    {
+     "l": "Tahapan pendahuluan",
+     "d": "Untuk pinjaman, wajib pajak membuktikan syarat dan karakteristik pinjaman sebelum kewajaran bunganya diuji.",
+     "dok": [
+      "Dokumen Lokal",
+      "Perjanjian pinjaman"
+     ]
+    },
+    {
+     "l": "Analisis kesebandingan",
+     "d": "Membandingkan syarat, fungsi, aset, dan risiko dengan transaksi independen.",
+     "dok": [
+      "Analisis kesebandingan"
+     ]
+    },
+    {
+     "l": "Metode dan rentang",
+     "d": "Memilih metode, menyusun pembanding, menentukan rentang antarkuartil, dan penyesuaian ke median.",
+     "dok": [
+      "KKP TP"
+     ]
+    },
+    {
+     "l": "Koreksi",
+     "d": "Koreksi primer dan, bila relevan, konsekuensi sekunder seperti dividen terselubung.",
+     "dok": [
+      "SPHP",
+      "LHP"
+     ]
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R8",
+     "c": "Bunga pinjam USDT dan USDC di pasar terbuka sebagai pembanding, kalkulator potensi koreksi, dan uji klaim pinjaman terhadap daftar transfer."
+    },
+    {
+     "p": "R4",
+     "c": "Arus antara wallet exchange lokal dan wallet grup di luar negeri per bulan."
+    },
+    {
+     "p": "R7",
+     "c": "Konsep KKA transfer pricing per exchange."
+    }
+   ],
+   "keluaran": [
+    "Pembanding bunga pasar yang dapat diuji ulang",
+    "Indikasi arus searah atau putar balik dalam grup"
+   ],
+   "batas": [
+    "On-chain memperlihatkan aliran, bukan isi kesepakatan.",
+    "Atribusi alamat ke anggota grup harus mencapai tingkat yang cukup sebelum dipakai."
+   ]
+  },
+  {
+   "id": "penilaian",
+   "nama": "Penilaian",
+   "en": "valuation",
+   "ringkas": "Menentukan nilai pasar aset untuk keperluan pemeriksaan, penagihan, atau pengalihan harta, termasuk aset kripto yang harganya bergerak cepat.",
+   "dasar": [
+    {
+     "kode": "PMK 15/2025",
+     "judul": "Penilaian dalam rangka pemeriksaan"
+    },
+    {
+     "kode": "PMK 23/2026",
+     "judul": "Pengurusan piutang negara: aset kripto menjadi objek sita PUPN (konteks lintas instansi)"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Subdirektorat Penilaian, Direktorat Pemeriksaan dan Penilaian"
+    ],
+    "kanwil": [
+     "Bidang Pendaftaran, Ekstensifikasi, dan Penilaian"
+    ],
+    "kpp": [
+     "Seksi Pemeriksaan, Penilaian, dan Penagihan"
+    ]
+   },
+   "pic": [
+    "Fungsional penilai pajak"
+   ],
+   "alur": [
+    {
+     "l": "Permintaan penilaian",
+     "d": "Dari pemeriksa, jurusita, atau unit lain.",
+     "dok": [
+      "Surat permintaan penilaian"
+     ]
+    },
+    {
+     "l": "Identifikasi aset",
+     "d": "Jenis token, chain, jumlah, dan tanggal penilaian.",
+     "dok": [
+      "Daftar aset"
+     ]
+    },
+    {
+     "l": "Data pasar",
+     "d": "Harga lintas bursa, kedalaman pasar, dan kurs.",
+     "dok": [
+      "Kertas kerja penilaian"
+     ]
+    },
+    {
+     "l": "Laporan",
+     "d": "Nilai pasar beserta asumsi dan keterbatasan.",
+     "dok": [
+      "Laporan penilaian"
+     ]
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R6",
+     "c": "Seri harga harian dari beberapa sumber dan kurs rupiah, lengkap dengan sumber per tanggal."
+    },
+    {
+     "p": "R2",
+     "c": "Saldo dan riwayat alamat yang sudah diatribusikan."
+    }
+   ],
+   "keluaran": [
+    "Lampiran data harga untuk laporan penilaian"
+   ],
+   "batas": [
+    "Belum ada standar baku penilaian aset kripto sitaan.",
+    "Token yang tidak likuid perlu penyesuaian kedalaman pasar."
+   ]
+  },
+  {
+   "id": "penagihan",
+   "nama": "Penagihan aktif",
+   "en": "tax collection",
+   "ringkas": "Mencairkan utang pajak yang sudah jatuh tempo lewat teguran, surat paksa, penyitaan, dan lelang.",
+   "dasar": [
+    {
+     "kode": "UU 19/1997 jo. UU 19/2000",
+     "judul": "Penagihan Pajak dengan Surat Paksa"
+    },
+    {
+     "kode": "PMK 61/PMK.03/2023",
+     "judul": "Tata cara pelaksanaan penagihan pajak"
+    },
+    {
+     "kode": "SE-10/PJ/2026",
+     "judul": "Pengelolaan benda sitaan, barang sitaan, dan jaminan aset"
+    },
+    {
+     "kode": "SE-9/PJ/2026",
+     "judul": "IBK dapat dimanfaatkan untuk penagihan dan penyitaan"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Fungsi penagihan di bawah Direktur Penegakan Hukum (dialihkan dari Direktorat Pemeriksaan dan Penagihan)"
+    ],
+    "kanwil": [
+     "Bidang Pemeriksaan, Penagihan, Intelijen, dan Penyidikan"
+    ],
+    "kpp": [
+     "Seksi Pemeriksaan, Penilaian, dan Penagihan"
+    ]
+   },
+   "pic": [
+    "Jurusita pajak",
+    "Kepala KPP sebagai pejabat yang menerbitkan surat paksa dan surat perintah penyitaan"
+   ],
+   "alur": [
+    {
+     "l": "Utang jatuh tempo",
+     "d": "STP atau SKP tidak dilunasi sampai jatuh tempo.",
+     "dok": [
+      "STP",
+      "SKP"
+     ]
+    },
+    {
+     "l": "Teguran",
+     "d": "Surat teguran kepada penanggung pajak.",
+     "dok": [
+      "Surat teguran"
+     ]
+    },
+    {
+     "l": "Surat paksa",
+     "d": "Diberitahukan oleh jurusita pajak.",
+     "dok": [
+      "Surat paksa"
+     ]
+    },
+    {
+     "l": "Blokir dan sita",
+     "d": "Pemblokiran dan penyitaan harta, didukung IBK dari lembaga keuangan dan PJAK.",
+     "dok": [
+      "SPMP",
+      "Berita acara sita"
+     ]
+    },
+    {
+     "l": "Pencairan",
+     "d": "Lelang atau pemindahbukuan untuk melunasi utang pajak.",
+     "dok": [
+      "Risalah lelang"
+     ]
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R2",
+     "c": "Bila alamat penanggung pajak sudah diketahui dari dokumen atau IBK, register menunjukkan exchange mana yang menerima asetnya, sehingga pemblokiran diminta ke penyedia yang tepat."
+    },
+    {
+     "p": "R6",
+     "c": "Nilai aset kripto pada tanggal sita dan tanggal pencairan."
+    }
+   ],
+   "keluaran": [
+    "Peta tujuan aset penanggung pajak di exchange berizin"
+   ],
+   "batas": [
+    "Aset di wallet pribadi hanya bisa dikuasai dengan kunci privat; prosedur baku sita aset kripto dalam penagihan pajak belum tersedia.",
+    "Penelusuran dimulai dari alamat yang sah diketahui, bukan dari pencarian bebas."
+   ]
+  },
+  {
+   "id": "gakum",
+   "nama": "Intelijen, bukti permulaan, dan penyidikan",
+   "en": "intelligence and criminal enforcement",
+   "ringkas": "Menangani indikasi tindak pidana perpajakan, dari pengumpulan informasi intelijen sampai penyidikan oleh PPNS.",
+   "dasar": [
+    {
+     "kode": "UU KUP Pasal 43A dan 44",
+     "judul": "Pemeriksaan bukti permulaan dan penyidikan"
+    },
+    {
+     "kode": "PER-1/PJ/2024",
+     "judul": "Ketentuan pelaksanaan pemeriksaan bukti permulaan"
+    },
+    {
+     "kode": "SE-8/PJ/2026",
+     "judul": "Indikasi pidana dalam P2DK dapat langsung diusulkan pemeriksaan bukti permulaan"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Direktorat Intelijen Perpajakan",
+     "Direktorat Penegakan Hukum, termasuk laboratorium forensik digital"
+    ],
+    "kanwil": [
+     "Bidang Pemeriksaan, Penagihan, Intelijen, dan Penyidikan"
+    ],
+    "luar": [
+     "PPATK",
+     "Kepolisian dan Kejaksaan"
+    ]
+   },
+   "pic": [
+    "Analis intelijen",
+    "Pemeriksa bukti permulaan",
+    "PPNS DJP",
+    "Tenaga forensik digital"
+   ],
+   "alur": [
+    {
+     "l": "Informasi",
+     "d": "Dari pengaduan, hasil pengawasan, pemeriksaan, atau analisis intelijen.",
+     "dok": [
+      "Laporan informasi"
+     ]
+    },
+    {
+     "l": "Analisis",
+     "d": "Informasi diolah dan diuji keterhubungannya.",
+     "dok": [
+      "Laporan analisis intelijen"
+     ]
+    },
+    {
+     "l": "Bukti permulaan",
+     "d": "Pemeriksaan terbuka atau tertutup untuk menemukan bukti awal.",
+     "dok": [
+      "Surat perintah bukper",
+      "Laporan bukper"
+     ]
+    },
+    {
+     "l": "Penyidikan",
+     "d": "PPNS mengumpulkan alat bukti dan menetapkan tersangka.",
+     "dok": [
+      "SPDP",
+      "Berkas perkara"
+     ]
+    },
+    {
+     "l": "Pemulihan",
+     "d": "Penyitaan dan pemulihan kerugian pendapatan negara.",
+     "dok": [
+      "Berita acara sita"
+     ]
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R5",
+     "c": "Transfer dengan alamat sanksi, phishing, atau mixer sebagai petunjuk awal."
+    },
+    {
+     "p": "R3",
+     "c": "Pengelompokan alamat dan penelusuran berantai untuk menemukan wallet lain milik pelaku layanan."
+    },
+    {
+     "p": "R2",
+     "c": "Hash bukti dan tingkat keyakinan setiap atribusi."
+    }
+   ],
+   "keluaran": [
+    "Petunjuk awal untuk analisis intelijen"
+   ],
+   "batas": [
+    "Hasil Rasi bukan alat bukti; alat bukti memerlukan perolehan dan pemeriksaan forensik digital yang menjaga keutuhan data.",
+    "Kerja sama dengan PPATK dan aparat penegak hukum mengikuti jalurnya sendiri."
+   ]
+  },
+  {
+   "id": "sengketa",
+   "nama": "Keberatan, banding, dan peninjauan kembali",
+   "en": "objection and appeal",
+   "ringkas": "Menyelesaikan perbedaan pendapat atas ketetapan, termasuk tentang ada tidaknya transaksi dan siapa pemilik alamat.",
+   "dasar": [
+    {
+     "kode": "UU KUP Pasal 25–27",
+     "judul": "Keberatan dan banding"
+    },
+    {
+     "kode": "UU 14/2002",
+     "judul": "Pengadilan Pajak"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Direktorat Keberatan dan Banding"
+    ],
+    "kanwil": [
+     "Bidang Keberatan dan Banding, atau Bidang Keberatan, Banding, dan Pengurangan"
+    ]
+   },
+   "pic": [
+    "Penelaah keberatan",
+    "Petugas banding yang mewakili DJP di persidangan"
+   ],
+   "alur": [
+    {
+     "l": "Keberatan",
+     "d": "Wajib pajak mengajukan keberatan atas ketetapan.",
+     "dok": [
+      "Surat keberatan"
+     ]
+    },
+    {
+     "l": "Penelitian",
+     "d": "Penelaah meneliti dasar koreksi dan bukti.",
+     "dok": [
+      "Laporan penelitian keberatan"
+     ]
+    },
+    {
+     "l": "Keputusan",
+     "d": "Keputusan keberatan diterbitkan.",
+     "dok": [
+      "Surat keputusan keberatan"
+     ]
+    },
+    {
+     "l": "Banding",
+     "d": "DJP menyusun Surat Uraian Banding dan hadir di persidangan.",
+     "dok": [
+      "Surat Uraian Banding"
+     ]
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R2",
+     "c": "Setiap atribusi disertai hash dan metode, sehingga majelis dan wajib pajak dapat memeriksa sendiri di block explorer."
+    },
+    {
+     "p": "R4",
+     "c": "Ringkasan arus yang menjadi dasar koreksi, dengan metodologi terbuka."
+    }
+   ],
+   "keluaran": [
+    "Lampiran bukti on-chain yang dapat diuji ulang"
+   ],
+   "batas": [
+    "Atribusi berkeyakinan rendah tidak layak menjadi dasar koreksi."
+   ]
+  },
+  {
+   "id": "internasional",
+   "nama": "Perpajakan internasional dan pertukaran informasi",
+   "en": "international tax and exchange of information",
+   "ringkas": "Meminta dan mempertukarkan informasi dengan yurisdiksi mitra, serta menyelesaikan sengketa transfer pricing lintas negara.",
+   "dasar": [
+    {
+     "kode": "P3B dan perjanjian pertukaran informasi",
+     "judul": "Pertukaran informasi atas permintaan, spontan, dan otomatis"
+    },
+    {
+     "kode": "PMK 108/2025",
+     "judul": "Pertukaran CARF mulai 2027"
+    },
+    {
+     "kode": "PMK 172/2023",
+     "judul": "MAP dan APA"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Direktorat Perpajakan Internasional"
+    ],
+    "luar": [
+     "Otoritas pajak yurisdiksi mitra"
+    ]
+   },
+   "pic": [
+    "Petugas pertukaran informasi",
+    "Tim MAP dan APA"
+   ],
+   "alur": [
+    {
+     "l": "Kebutuhan informasi",
+     "d": "Dari pemeriksaan, pengawasan, atau penagihan.",
+     "dok": [
+      "Usulan EOI"
+     ]
+    },
+    {
+     "l": "Permintaan",
+     "d": "Disampaikan ke otoritas yurisdiksi mitra.",
+     "dok": [
+      "Surat permintaan EOI"
+     ]
+    },
+    {
+     "l": "Pertukaran otomatis",
+     "d": "Data CARF dari yurisdiksi mitra diterima mulai 2027.",
+     "dok": [
+      "Data AEOI CARF"
+     ]
+    },
+    {
+     "l": "Pemanfaatan",
+     "d": "Diteruskan ke unit pengusul dan dipadankan.",
+     "dok": [
+      "Laporan pemanfaatan"
+     ]
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R4",
+     "c": "Negara tempat exchange counterparty beroperasi, untuk memilih yurisdiksi mitra yang paling relevan."
+    },
+    {
+     "p": "R1",
+     "c": "Skala arus ke setiap yurisdiksi sebagai dasar prioritas."
+    }
+   ],
+   "keluaran": [
+    "Prioritas yurisdiksi mitra untuk permintaan informasi"
+   ],
+   "batas": [
+    "Yurisdiksi exchange tidak sama dengan residensi pengguna."
+   ]
+  },
+  {
+   "id": "kebijakan",
+   "nama": "Kebijakan, data, teknologi, dan edukasi",
+   "en": "policy, data, technology, and outreach",
+   "ringkas": "Merumuskan aturan, membangun data dan sistem, dan mengedukasi wajib pajak, termasuk menilai dampak perubahan tarif.",
+   "dasar": [
+    {
+     "kode": "KEP-252/PJ/2025",
+     "judul": "Renstra DJP 2025–2029"
+    },
+    {
+     "kode": "PMK 124/2024 dan KEP-174/PJ/2026",
+     "judul": "Organisasi dan tata kerja"
+    },
+    {
+     "kode": "PMK 50/2025",
+     "judul": "PPh dan PPN atas transaksi aset kripto"
+    }
+   ],
+   "unit": {
+    "pusat": [
+     "Direktorat Peraturan Perpajakan I dan II",
+     "Direktorat Data dan Informasi Perpajakan",
+     "Direktorat Teknologi Informasi dan Komunikasi",
+     "Direktorat Transformasi Proses Bisnis",
+     "Direktorat Penyuluhan, Pelayanan, dan Hubungan Masyarakat"
+    ]
+   },
+   "pic": [
+    "Perumus peraturan",
+    "Pemilik proses bisnis yang mengajukan kebutuhan sistem",
+    "Penyuluh pajak"
+   ],
+   "alur": [
+    {
+     "l": "Kajian",
+     "d": "Dampak kebijakan dan kebutuhan pengaturan.",
+     "dok": [
+      "Naskah kajian"
+     ]
+    },
+    {
+     "l": "Rancangan",
+     "d": "Rancangan peraturan atau kebutuhan sistem.",
+     "dok": [
+      "Rancangan PMK atau PER",
+      "Permintaan perubahan sistem"
+     ]
+    },
+    {
+     "l": "Uji coba",
+     "d": "Prototipe atau uji terbatas sebelum diterapkan luas.",
+     "dok": [
+      "Laporan uji coba"
+     ]
+    },
+    {
+     "l": "Penerapan dan edukasi",
+     "d": "Sosialisasi kepada wajib pajak dan pegawai.",
+     "dok": [
+      "Materi edukasi"
+     ]
+    }
+   ],
+   "masuk": [
+    {
+     "p": "R1",
+     "c": "Gambaran arus sebelum dan sesudah perubahan aturan sebagai bahan kajian dampak."
+    },
+    {
+     "p": "R9",
+     "c": "Simulasi potensi menurut tarif lama dan baru."
+    },
+    {
+     "p": "R10",
+     "c": "Materi pengenalan aset kripto untuk pegawai dan wajib pajak."
+    }
+   ],
+   "keluaran": [
+    "Bahan kajian kebijakan",
+    "Prototipe terbuka sebagai rujukan kebutuhan sistem"
+   ],
+   "batas": [
+    "Rasi adalah prototipe publik; penerapan dengan data internal perlu dipasang di jaringan DJP."
+   ]
+  }
+ ],
+ "angka": [
+  {
+   "nilai": "454.377",
+   "label": "SP2DK diterbitkan sampai September 2026",
+   "sumber": "https://www.pajakonline.com/djp-terbitkan-454-377-sp2dk-hingga-september-2026/"
+  },
+  {
+   "nilai": "44 hari kerja",
+   "label": "batas penyusunan LHP2DK sejak SP2DK disampaikan",
+   "sumber": "https://news.ddtc.co.id/berita/nasional/1821353/djp-punya-waktu-44-hari-kerja-untuk-susun-lhp2dk-bisa-diperpanjang"
+  },
+  {
+   "nilai": "5 · 3 · 1 bulan",
+   "label": "jangka pengujian pemeriksaan lengkap, terfokus, dan spesifik",
+   "sumber": "https://news.ddtc.co.id/berita/nasional/1808917/pmk-152025-perkenalkan-pemeriksaan-spesifik-jangka-waktunya-singkat"
+  },
+  {
+   "nilai": "2027",
+   "label": "laporan CARF pertama, untuk data 2026",
+   "sumber": "https://news.ddtc.co.id/berita/nasional/1816351/exchanger-harus-laporkan-aset-kripto-milik-wp-dalam-negeri-ke-djp"
+  }
+ ],
+ "prinsip": [
+  {
+   "j": "Indikasi, bukan temuan",
+   "t": "Setiap keluaran Rasi berupa indikasi dengan nama heuristik dan tingkat keyakinan. Simpulan tetap di tangan pejabat yang berwenang."
+  },
+  {
+   "j": "Dapat diuji ulang",
+   "t": "Setiap indikasi menyimpan hash transaksi, sehingga siapa pun bisa memeriksanya di block explorer."
+  },
+  {
+   "j": "Data seperlunya",
+   "t": "Yang terbit hanya agregat, rasio, dan alamat layanan. Data wajib pajak diisi di jaringan internal, bukan di situs publik."
+  },
+  {
+   "j": "Rahasia jabatan",
+   "t": "Pemakaian bersama data internal tunduk pada kewajiban kerahasiaan Pasal 34 UU KUP."
+  }
+ ]
+}

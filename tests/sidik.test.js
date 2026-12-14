@@ -65,7 +65,7 @@ test("sidik: deposit address yang khas mendapat keyakinan tinggi, wallet nasabah
   const f1 = ekstrakFitur({ alamat: tanpaGas, rantai: "ethereum", transfer: depositSintetis(tanpaGas, { gasDari: null }), kelas, nilai, entitas: "exa" });
   const s1 = skorDeposit(f1, profil, konf);
   assert.ok(s1.p >= konf.ambang.sedang, `peluang ${s1.p}`);
-  assert.ok(s1.bukti.some((b) => b.heuristik.includes("kolektor")));
+  assert.ok(s1.bukti.some((b) => b.heuristik.includes("wallet penampung")));
   // deposit address khas dengan gas: tinggi
   const f2 = ekstrakFitur({ alamat: "0xdepx", rantai: "ethereum", transfer: depositSintetis("0xdepx"), kelas, nilai, entitas: "exa" });
   assert.equal(skorDeposit(f2, profil, konf).keyakinan, "tinggi");
