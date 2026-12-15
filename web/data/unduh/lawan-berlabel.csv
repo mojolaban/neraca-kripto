@@ -1,21 +1,21 @@
 kunci,nama,jenis,yurisdiksi,masuk_usd,keluar_usd
-"asing:binance","Binance","asing","GLOBAL",1400251550.61,243707142.88
+"asing:binance","Binance","asing","GLOBAL",1445070677.64,250348760.23
 "asing:bitstamp","Bitstamp","asing","LU",13952058.33,0.00
 "asing:coinbase","Coinbase","asing","US",9694574.59,0.00
-"id:reku","Reku (Rekeningku)","id","ID",0.00,5945669.48
-"asing:bitget","Bitget","asing","SC",1754173.92,2288344.59
-"asing:bitkub","Bitkub","asing","TH",2130155.70,412189.51
+"asing:bithumb","Bithumb","asing","KR",8185156.44,0.00
+"id:reku","Reku (Rekeningku)","id","ID",0.00,8028119.47
+"asing:bybit","Bybit","asing","AE",891848.71,4832991.93
+"asing:okx","OKX","asing","SC",5047408.02,2.00
+"asing:bitget","Bitget","asing","SC",1754173.92,2710949.87
+"asing:bitkub","Bitkub","asing","TH",2276291.45,1712802.17
+"asing:htx","HTX (Huobi)","asing","SC",3418401.00,0.00
+"asing:cryptocom","Crypto.com","asing","SG",2561639.40,0.00
 "protokol:phishing","phishing","protokol","—",0.00,2099548.93
-"asing:gate","Gate","asing","GLOBAL",1841558.26,0.00
-"asing:bithumb","Bithumb","asing","KR",1475012.55,0.00
-"asing:htx","HTX (Huobi)","asing","SC",1462940.39,0.00
-"asing:bybit","Bybit","asing","AE",800278.37,661759.99
+"asing:gate","Gate","asing","GLOBAL",1916988.01,0.00
 "protokol:jembatan","jembatan","protokol","—",66233.23,1352040.55
 "id:tokocrypto","Tokocrypto","id","ID",0.00,652238.80
+"asing:bitfinex","Bitfinex","asing","VG",596143.62,52.14
 "asing:kraken","Kraken","asing","US",580246.41,0.00
-"asing:bitfinex","Bitfinex","asing","VG",571262.52,40.54
-"asing:okx","OKX","asing","SC",440058.40,2.00
-"asing:kucoin","KuCoin","asing","SC",276820.67,0.00
+"asing:kucoin","KuCoin","asing","SC",305005.11,0.00
 "asing:zipmex","Zipmex (grup)","asing","TH",140010.00,0.00
-"asing:cryptocom","Crypto.com","asing","SG",124529.91,0.00
-"asing:mexc","MEXC","asing","SC",91446.75,0.00
+"asing:mexc","MEXC","asing","SC",91471.78,0.00
