@@ -287,7 +287,10 @@ export function denganCadangan(...klien) {
     for (;;) {
       try { return await daftar[i][aksi](alamat, startblock); }
       catch (e) {
-        if (!(e instanceof GalatSumber) || !ALIH.includes(e.status) || i >= daftar.length - 1) throw e;
+        if (!(e instanceof GalatSumber) || !ALIH.includes(e.status)) throw e;
+        // Semua cadangan sudah menolak: chain ini tidak dapat dipakai lagi pada jalan ini. Diteruskan
+        // sebagai "kuota" agar tahap pemanggil melewati chain itu, bukan mencatat galat per alamat.
+        if (i >= daftar.length - 1) throw daftar.length > 1 ? new GalatSumber(`Semua penyedia menolak (${e.message}).`, { status: "kuota" }) : e;
         i++;
       }
     }

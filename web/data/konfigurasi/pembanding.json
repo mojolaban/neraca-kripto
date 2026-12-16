@@ -257,6 +257,23 @@
       ]
     },
     {
+      "id": "ppatk-penipuan",
+      "nama": "Dana hasil penipuan (scam) yang dialihkan ke aset kripto",
+      "satuan": "IDR",
+      "sumber": "PPATK",
+      "catatan": "Batas bawah hasil analisis PPATK sepanjang 2025, bagian dari transaksi terkait dugaan penipuan senilai Rp22,53 triliun yang dianalisis PPATK. Tidak bisa dibandingkan langsung dengan estimasi situs ini karena tidak dirinci menurut exchange lokal atau luar negeri.",
+      "nilai": [
+        {
+          "periode": "2025",
+          "nilai": null,
+          "nilai_teks": "lebih dari Rp1 triliun",
+          "url": "https://www.fortuneidn.com/market/ppatk-ungkap-rp1-triliun-dana-scam-mengalir-ke-aset-kripto-00-4vfn9-zr64q2",
+          "url_lain": "https://investortrust.id/market/125261/ppatk-temukan-lebih-dari-rp-1-triliun-dana-hasil-penipuan-dialihkan-ke-kripto",
+          "sumber": "PPATK via Fortune Indonesia"
+        }
+      ]
+    },
+    {
       "id": "ojk-konsumen",
       "nama": "Jumlah konsumen aset kripto di pedagang berizin",
       "satuan": "orang",
@@ -309,7 +326,7 @@
           "nilai": 506928452.0,
           "url": "https://coinmarketcap.com/exchanges/indodax/",
           "sumber": "CoinMarketCap",
-          "catatan": "Jumlah wallet bersaldo di atas US$500.000 yang ditampilkan halaman Proof of Reserves CoinMarketCap saat diakses 8 Desember 2026., sekitar separuh nilai yang diumumkan pada Januari 2026."
+          "catatan": "Jumlah wallet bersaldo di atas US$500.000 yang ditampilkan halaman Proof of Reserves CoinMarketCap saat diakses 8 Desember 2026, sekitar separuh nilai yang diumumkan pada Januari 2026."
         },
         {
           "periode": "Tokocrypto, 1 Jan 2026",

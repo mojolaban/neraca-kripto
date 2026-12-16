@@ -622,9 +622,31 @@ test("EVM: Base berlapis: PRO API 402, host publik 401, Routescan tidak mendukun
   assert.equal(tok[0].contractAddress, "0xusdc");
   assert.equal(tok[0].tokenDecimal, "6");
   assert.deepEqual(await bs.base.internal("0x1"), [], "Alchemy tidak menyediakan internal transaction untuk Base");
-  // tanpa kunci Alchemy, galat terakhir (chain tidak didukung) diteruskan
+  // tanpa kunci Alchemy, semua cadangan menolak: diteruskan sebagai "kuota" agar chain dilewati
   const tanpa = klienBlockscout({ aset, kunci: "proapi_uji", ambil, pembatas: pb, pembatasRoutescan: buatPembatas({ qps: 1000, nama: "rs2" }) });
-  await assert.rejects(() => tanpa.base.txlist("0x1"), (e) => e.status === "tidak_didukung");
+  await assert.rejects(() => tanpa.base.txlist("0x1"), (e) => e.status === "kuota" && /chain not supported/.test(e.message));
+});
+
+test("EVM: Base dengan Alchemy didahulukan; jatah Alchemy habis membuat chain dilewati, bukan galat per alamat", async () => {
+  const { klienBlockscout, buatPembatas, klienEvm } = await import("../web/js/inti/sumber.js");
+  const aset = { rantai: { base: { jenis: "evm", chainid: 8453, sumber: "blockscout", blockscout: "https://base.blockscout.test", alchemy_dulu: true } } };
+  const host = [];
+  const ambil = async (u) => {
+    const h = new URL(u).hostname;
+    host.push(h);
+    if (h === "api.blockscout.com") return { ok: false, status: 402, text: async () => JSON.stringify({ message: "Featured chain 8453 requires one of the following plans: Builder" }) };
+    if (h.endsWith("blockscout.test")) return { ok: false, status: 401, text: async () => "" };
+    throw new Error("host tak terduga " + h);
+  };
+  const pb = () => buatPembatas({ qps: 1000, nama: "bs", batasDitolak: 1 });
+  // jatah Alchemy nol: pembatas langsung menolak dengan status "kuota" tanpa panggilan jaringan
+  const bs = klienBlockscout({ aset, kunci: "proapi_uji", ambil, pembatas: pb, kunciAlchemy: "alch_uji", pembatasAlchemy: buatPembatas({ qps: 1000, kuota: 0, nama: "al" }) });
+  const evm = klienEvm({ es: null, bs, aset });
+  await assert.rejects(() => evm.txlist(8453, "0x1"), (e) => e.status === "kuota");
+  assert.ok(!host.includes("api.routescan.io"), "Routescan tidak dicoba untuk chain tanpa tanda routescan");
+  const sebelum = host.length;
+  await assert.rejects(() => evm.tokentx(8453, "0x2"), (e) => e.status === "kuota");
+  assert.ok(host.length - sebelum <= 1, "panggilan berikutnya langsung ke cadangan terakhir, tidak mengulang seluruh rantai cadangan");
 });
 
 test("Alchemy: arah yang terpotong memotong gabungan di blok yang lengkap dan menandai lanjut", async () => {
