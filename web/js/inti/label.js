@@ -8,8 +8,8 @@
 
 import { normal, kunci } from "./kode.js";
 
-export const RANTAI_EVM = { 1: "ethereum", 137: "polygon", 42161: "arbitrum", 8453: "base", 10: "optimism", 56: "bsc" };
-export const DIDUKUNG = new Set(["ethereum", "polygon", "arbitrum", "base", "optimism", "bsc", "tron", "bitcoin", "evm"]);
+export const RANTAI_EVM = { 1: "ethereum", 137: "polygon", 42161: "arbitrum", 8453: "base", 10: "optimism", 56: "bsc", 43114: "avalanche" };
+export const DIDUKUNG = new Set(["ethereum", "polygon", "arbitrum", "base", "optimism", "bsc", "avalanche", "tron", "solana", "bitcoin", "evm"]);
 // "evm" = alamat berlabel pada chain EVM yang tidak ditarik (mis. BNB Chain, Base, World Chain).
 // Alamat EOA bursa umumnya sama di semua chain EVM, sehingga dipakai sebagai label
 // berkeyakinan rendah di chain EVM yang ditarik.
@@ -65,7 +65,7 @@ export function dariEthLabels(baris, cocok) {
   return out;
 }
 
-const NAMA_RANTAI_DL = { ethereum: "ethereum", polygon: "polygon", arbitrum: "arbitrum", base: "base", optimism: "optimism", op: "optimism", bsc: "bsc", tron: "tron", bitcoin: "bitcoin" };
+const NAMA_RANTAI_DL = { ethereum: "ethereum", polygon: "polygon", arbitrum: "arbitrum", base: "base", optimism: "optimism", op: "optimism", bsc: "bsc", avax: "avalanche", tron: "tron", solana: "solana", bitcoin: "bitcoin" };
 
 /**
  * Ekstrak `owners` per chain dari teks adaptor DefiLlama tanpa menjalankannya.
@@ -96,7 +96,7 @@ export function bacaBukuBitcoin(teks) {
   return buku;
 }
 
-const JARINGAN_BINANCE = { ETH: "ethereum", ERC20: "ethereum", MATIC: "polygon", POLYGON: "polygon", ARBITRUM: "arbitrum", ARB: "arbitrum", BASE: "base", OPTIMISM: "optimism", OP: "optimism", BSC: "bsc", BEP20: "bsc", BNB: "bsc", TRX: "tron", TRON: "tron", BTC: "bitcoin" };
+const JARINGAN_BINANCE = { ETH: "ethereum", ERC20: "ethereum", MATIC: "polygon", POLYGON: "polygon", ARBITRUM: "arbitrum", ARB: "arbitrum", BASE: "base", OPTIMISM: "optimism", OP: "optimism", BSC: "bsc", BEP20: "bsc", BNB: "bsc", SOL: "solana", SOLANA: "solana", AVAXC: "avalanche", AVAX: "avalanche", TRX: "tron", TRON: "tron", BTC: "bitcoin" };
 
 /** Proof of Reserves Binance: data[].{network, address} atau bentuk serupa. */
 export function dariPorBinance(json) {
@@ -106,7 +106,8 @@ export function dariPorBinance(json) {
     const rantai = JARINGAN_BINANCE[String(d.network || d.chain || "").toUpperCase()];
     const alamat = d.address || d.walletAddress;
     // Jaringan "BNB" juga dipakai untuk alamat BNB Beacon Chain (bnb1...), yang bukan alamat BNB Smart Chain.
-    if (rantai === "bsc" && !/^0x[0-9a-fA-F]{40}$/.test(String(alamat || ""))) continue;
+    if ((rantai === "bsc" || rantai === "avalanche") && !/^0x[0-9a-fA-F]{40}$/.test(String(alamat || ""))) continue;
+    if (rantai === "solana" && !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(alamat || ""))) continue;
     if (rantai && alamat) out.push({ rantai, alamat: normal(alamat), entitas: "binance", nama: "Binance PoR", sumber: "binance-por", keyakinan: "tinggi" });
   }
   return out;
@@ -208,7 +209,7 @@ export function dariDarklist(json) {
 
 // ---------------------------------------------------------------------------
 // CoinMarketCap /v1/exchange/assets: wallet Proof of Reserves yang dilaporkan exchange sendiri.
-const PLATFORM_CMC = { ethereum: "ethereum", tron: "tron", bitcoin: "bitcoin", polygon: "polygon", "polygon pos": "polygon", arbitrum: "arbitrum", "arbitrum one": "arbitrum", base: "base", optimism: "optimism", "op mainnet": "optimism", bsc: "bsc", "bnb smart chain (bep20)": "bsc", "bnb smart chain": "bsc", "bnb chain": "bsc" };
+const PLATFORM_CMC = { ethereum: "ethereum", tron: "tron", bitcoin: "bitcoin", polygon: "polygon", "polygon pos": "polygon", arbitrum: "arbitrum", "arbitrum one": "arbitrum", base: "base", optimism: "optimism", "op mainnet": "optimism", bsc: "bsc", "bnb smart chain (bep20)": "bsc", "bnb smart chain": "bsc", "bnb chain": "bsc", solana: "solana", "avalanche c-chain": "avalanche", avalanche: "avalanche" };
 export function dariCmcAssets(j, entitas) {
   const out = [];
   for (const w of j?.data || []) {
@@ -299,7 +300,7 @@ export function dariNansenLabel(j, rantai, alamat, cocok) {
 // dihimpun Blockscout dari label penjelajah dan Open Labels Initiative (OLI). Gratis, tanpa kunci.
 
 export const META_BLOCKSCOUT = "https://metadata.services.blockscout.com/api/v1/";
-export const CHAIN_META = { ethereum: 1, polygon: 137, arbitrum: 42161, optimism: 10, base: 8453, bsc: 56 };
+export const CHAIN_META = { ethereum: 1, polygon: 137, arbitrum: 42161, optimism: 10, base: 8453, bsc: 56, avalanche: 43114 };
 // Tag yang menunjuk kontrak token, akun pembuat kontrak, atau pelaku peretasan bukan wallet layanan exchange.
 const TOLAK_TAG = /token|deployer|exploit|hacker|attacker|scam|phish|fake|\bmint|minter|router|\bnft\b|airdrop|treasury|vesting/i;
 

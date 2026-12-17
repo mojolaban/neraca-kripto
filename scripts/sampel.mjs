@@ -11,6 +11,7 @@
 
 import { join } from "node:path";
 import { konfigurasi, baca, tulis, log, tenggat, argumen, kuotaHarian, laporTahap, PERINGATAN, CACHE, TERBIT } from "./umum.mjs";
+import { helius, alchemySolana } from "../web/js/inti/solana.js";
 import { etherscan, trongrid, mempool, blockchainInfo, blockcypher, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber, klienBlockscout, klienEvm } from "../web/js/inti/sumber.js";
 import { indeks } from "../web/js/inti/label.js";
 import { buatPenilai } from "../web/js/inti/nilai.js";
@@ -116,6 +117,10 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     bci: (ang.blockchain_info || arg.kuota_bci) ? blockchainInfo({ ambil, pembatas: pb.blockchain_info }) : null,
     bcy: (ang.blockcypher || arg.kuota_bcy) ? blockcypher({ ambil, pembatas: pb.blockcypher, token: env.BLOCKCYPHER_TOKEN || null }) : null,
   };
+  pb.helius = buatPembatas({ qps: Number(parameter.laju?.helius_qps || 2), kuota: kh.jatah("helius", Number(ang.helius ?? 0)), nama: "helius" });
+  pb.alchemy_solana = buatPembatas({ qps: Number(parameter.laju?.alchemy_solana_qps || 5), kuota: kh.jatah("alchemy_solana", Number(ang.alchemy_solana ?? 0)), nama: "alchemy_solana" });
+  klien.sol = helius({ kunci: env.HELIUS_API_KEY, ambil, pembatas: pb.helius });
+  klien.solAl = klien.sol ? null : alchemySolana({ kunci: env.ALCHEMY_API_KEY, ambil, pembatas: pb.alchemy_solana });
   const sudahLog = new Set();
   klien.saatBeralih = (e, ke = "blockchain.info") => { if (!sudahLog.has(ke)) { sudahLog.add(ke); log(`sampel: bitcoin beralih ke ${ke} (${e.message})`); } };
 

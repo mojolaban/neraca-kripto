@@ -246,6 +246,28 @@
         }
       }
     },
+    "avalanche": {
+      "jenis": "evm",
+      "chainid": 43114,
+      "asli": {
+        "simbol": "AVAX",
+        "desimal": 18,
+        "harga": "coingecko:avalanche-2"
+      },
+      "jelajah": "https://snowtrace.io",
+      "sumber": "routescan",
+      "catatan": "Avalanche C-Chain tidak tersedia di paket gratis Etherscan API V2 dan tidak punya instans Blockscout yang dipakai di sini. Riwayat ditarik lewat API Routescan tanpa kunci (format Etherscan), dengan jatah yang sama dengan cadangan OP Mainnet. Kontrak USDT dan USDC adalah kontrak asli penerbit di C-Chain.",
+      "token": {
+        "0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7": {
+          "simbol": "USDT",
+          "kategori": "usd"
+        },
+        "0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e": {
+          "simbol": "USDC",
+          "kategori": "usd"
+        }
+      }
+    },
     "tron": {
       "jenis": "tron",
       "asli": {
@@ -270,6 +292,27 @@
         },
         "TUpMhErZL2fhh4sVNULAbNKLokS4GjC1F4": {
           "simbol": "TUSD",
+          "kategori": "usd"
+        }
+      }
+    },
+    "solana": {
+      "jenis": "solana",
+      "asli": {
+        "simbol": "SOL",
+        "desimal": 9,
+        "harga": "coingecko:solana"
+      },
+      "jelajah": "https://solscan.io",
+      "sumber": "helius",
+      "catatan": "Solana ditarik lewat Helius Wallet API (HELIUS_API_KEY, paket Free 1 juta kredit per bulan, 100 kredit per halaman berisi sampai 100 transfer). Bila kunci itu tidak ada atau jatahnya habis, Alchemy Solana RPC (getSignaturesForAddress dan getTransaction, masing-masing 40 CU) dipakai sebagai cadangan dengan jatah kecil, sehingga riwayat dilengkapi bertahap. Alamat mint USDT dan USDC adalah mint resmi penerbit.",
+      "token": {
+        "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB": {
+          "simbol": "USDT",
+          "kategori": "usd"
+        },
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": {
+          "simbol": "USDC",
           "kategori": "usd"
         }
       }

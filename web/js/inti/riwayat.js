@@ -2,6 +2,7 @@
 // tahap B dan halaman Jelajah di peramban.
 import { GalatSumber } from "./sumber.js";
 import { dariEtherscanTx, dariEtherscanToken, dariTronTrc20, dariTronTrx, dariMempool } from "./normalisasi.js";
+import { dariTransaksiParsed } from "./solana.js";
 
 
 /** Ambil riwayat ringkas satu counterparty (paling banyak `halaman` halaman per aliran). */
@@ -31,6 +32,20 @@ export async function riwayatPihak({ rantai, alamat, aset, klien, halaman, kabar
         if (!sidik) break;
       }
     }
+  } else if (rantai === "solana") {
+    // Helius: halaman transfer berisi sampai 100 baris; cadangan Alchemy: tanda tangan lalu transaksinya.
+    if (klien.sol) {
+      let kursor = null;
+      for (let i = 0; i < halaman; i++) {
+        const h = await klien.sol.halaman(alamat, kursor);
+        out.push(...h.transfer); kabar(out.length);
+        if (!h.adaLagi || !h.kursor) break;
+        kursor = h.kursor;
+      }
+    } else if (klien.solAl) {
+      const tanda = await klien.solAl.tanda(alamat, { batas: Math.min(1000, 25 * halaman) });
+      for (const x of tanda) { out.push(...dariTransaksiParsed(alamat, await klien.solAl.transaksi(x.signature))); kabar(out.length); }
+    } else throw new GalatSumber("Tanpa kunci Helius atau Alchemy untuk Solana", { status: "tanpa-kunci" });
   } else if (rantai === "bitcoin") {
     // Esplora (mempool.space/blockstream.info) → blockchain.info → BlockCypher. Setiap cadangan
     // mengulang dari tx terbaru, jadi hasil penyedia sebelumnya dibuang agar tidak ganda.

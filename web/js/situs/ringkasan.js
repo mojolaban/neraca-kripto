@@ -4,7 +4,7 @@ import { pasang, ikon, hitungNaik, pasangSegmen, pasangTab, pasangUngkap, saatTe
 import { arusPahlawan } from "./arus.js";
 
 const SK = ["rendah", "tengah", "tinggi"];
-const NAMA_RANTAI = { ethereum: "Ethereum", polygon: "Polygon", arbitrum: "Arbitrum", base: "Base", optimism: "OP Mainnet", bsc: "BNB Chain", tron: "TRON", bitcoin: "Bitcoin" };
+const NAMA_RANTAI = { ethereum: "Ethereum", polygon: "Polygon", arbitrum: "Arbitrum", base: "Base", optimism: "OP Mainnet", bsc: "BNB Chain", avalanche: "Avalanche", tron: "TRON", solana: "Solana", bitcoin: "Bitcoin" };
 const JENIS = { asing: "Exchange luar negeri", id: "Exchange lokal", protokol: "Protokol", risiko: "Risiko" };
 const keadaan = { def: "A", mata: "idr" };
 let N = null;

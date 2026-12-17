@@ -47,14 +47,16 @@ test("base58 bolak-balik dan alamat TRON dari hex", () => {
 
 test("label: eth-labels, DefiLlama, buku bitcoin, PoR, gabung, indeks lintas rantai", () => {
   const cocok = buatPencocok(entitas);
-  const csv = bacaCsv('address,chainId,label,nameTag\n0xAA00000000000000000000000000000000000001,1,exchange,"Indodax 3"\n0xbb00000000000000000000000000000000000002,43114,exchange,Binance 14\n0xdd00000000000000000000000000000000000004,56,exchange,Binance 15\n0xcc00000000000000000000000000000000000003,1,dex,Random Token\n');
+  const csv = bacaCsv('address,chainId,label,nameTag\n0xAA00000000000000000000000000000000000001,1,exchange,"Indodax 3"\n0xbb00000000000000000000000000000000000002,250,exchange,Binance 14\n0xee00000000000000000000000000000000000005,43114,exchange,Binance 16\n0xdd00000000000000000000000000000000000004,56,exchange,Binance 15\n0xcc00000000000000000000000000000000000003,1,dex,Random Token\n');
   const el = dariEthLabels(csv, cocok);
-  assert.equal(el.length, 3);
+  assert.equal(el.length, 4);
   assert.equal(el[0].entitas, "indodax");
   assert.equal(el[1].rantai, "evm");
   assert.equal(el[1].keyakinan, "rendah");
-  assert.equal(el[2].rantai, "bsc"); // BNB Chain kini ditarik sendiri
-  assert.equal(el[2].keyakinan, "sedang");
+  const bnb = el.find((x) => x.nama === "Binance 15");
+  assert.equal(bnb.rantai, "bsc"); // BNB Chain kini ditarik sendiri
+  assert.equal(bnb.keyakinan, "sedang");
+  assert.equal(el.find((x) => x.nama === "Binance 16").rantai, "avalanche");
 
   const buku = bacaBukuBitcoin(`module.exports = {\n  indodax: [\n    "bc1qsintetis0000000000000000000000000000a",\n  ],\n}`);
   const dl = dariDefiLlama(`const config = { ethereum: { owners: ["0xAA00000000000000000000000000000000000009"] }, tron: { owners: ['TSintetisIndodaxTron11111111111111'] }, bitcoin: { owners: bitcoinAddressBook.indodax } }`, "indodax", buku);
@@ -830,4 +832,52 @@ test("BNB Chain lewat Alchemy: klien EVM memakai bnb-mainnet tanpa Etherscan", a
   assert.equal(evm.penyedia("bsc"), "alchemy:bsc");
   // tanpa kunci Alchemy, BNB Chain tidak punya klien
   assert.equal(klienBlockscout({ aset, ambil }).bsc, undefined);
+});
+
+test("Solana: transfer Helius dan transaksi jsonParsed dinormalisasi; riwayat lewat Helius", async () => {
+  const { dariHeliusTransfers, dariTransaksiParsed } = await import("../web/js/inti/solana.js");
+  const { riwayatPihak } = await import("../web/js/inti/riwayat.js");
+  const A = "SintetisExchangeSoL1111111111111111111111";
+  const h = dariHeliusTransfers(A, [
+    { signature: "s1", timestamp: 1765000000, direction: "in", counterparty: "PengirimSintetis11111111111111111111111", mint: "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", symbol: "USDT", amount: 250.5, decimals: 6 },
+    { signature: "s2", timestamp: 1765000100, direction: "out", counterparty: "PenerimaSintetis11111111111111111111111", mint: "So11111111111111111111111111111111111111112", symbol: "SOL", amount: 2, decimals: 9 },
+    { signature: "s3", timestamp: 1765000200, direction: "out", counterparty: "PenerimaSintetis11111111111111111111111", mint: "x", amount: 0 },
+  ]);
+  assert.equal(h.length, 2);
+  assert.equal(h[0].ke, A); assert.equal(h[0].aset, "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB");
+  assert.equal(h[1].dari, A); assert.equal(h[1].aset, "asli");
+  assert.ok(nilai(h[0]).usd > 250 && nilai(h[0]).usd < 251, "USDT Solana dinilai satu dolar");
+
+  const tx = {
+    slot: 1, blockTime: 1765000300, meta: { err: null, innerInstructions: [],
+      preTokenBalances: [{ accountIndex: 1, owner: A, mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", uiTokenAmount: { decimals: 6 } }, { accountIndex: 2, owner: "LawanSintetis1111111111111111111111111111", mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", uiTokenAmount: { decimals: 6 } }],
+      postTokenBalances: [] },
+    transaction: { signatures: ["sigX"], message: { accountKeys: [{ pubkey: A }, { pubkey: "AkunTokenA111111111111111111111111111111" }, { pubkey: "AkunTokenB111111111111111111111111111111" }],
+      instructions: [
+        { program: "spl-token", parsed: { type: "transferChecked", info: { source: "AkunTokenA111111111111111111111111111111", destination: "AkunTokenB111111111111111111111111111111", mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", tokenAmount: { uiAmountString: "75.25" }, authority: A } } },
+        { program: "system", parsed: { type: "transfer", info: { source: "OrangLain111111111111111111111111111111", destination: A, lamports: 1500000000 } } },
+        { program: "system", parsed: { type: "transfer", info: { source: "OrangLain111111111111111111111111111111", destination: "OrangLain222222222222222222222222222222", lamports: 1 } } },
+      ] } },
+  };
+  const p = dariTransaksiParsed(A, tx);
+  assert.equal(p.length, 2);
+  assert.equal(p[0].ke, "LawanSintetis1111111111111111111111111111"); assert.equal(p[0].jumlah, 75.25);
+  assert.equal(p[1].aset, "asli"); assert.equal(p[1].jumlah, 1.5);
+  assert.deepEqual(dariTransaksiParsed(A, { ...tx, meta: { ...tx.meta, err: { InstructionError: [] } } }), []);
+
+  let halaman = 0;
+  const klien = { sol: { halaman: async () => { halaman++; return { transfer: h, kursor: halaman < 2 ? "k2" : null, adaLagi: halaman < 2 }; } } };
+  const r = await riwayatPihak({ rantai: "solana", alamat: A, aset, klien, halaman: 3 });
+  assert.equal(r.length, 4); assert.equal(halaman, 2);
+});
+
+test("EVM: Avalanche C-Chain lewat Routescan tanpa kunci", async () => {
+  const { klienBlockscout, klienEvm, buatPembatas } = await import("../web/js/inti/sumber.js");
+  const aset = { rantai: { avalanche: { jenis: "evm", chainid: 43114, sumber: "routescan" } } };
+  const url = [];
+  const ambil = async (u) => { url.push(u); return { ok: true, status: 200, text: async () => JSON.stringify({ status: "1", message: "OK", result: [{ hash: "0xa", blockNumber: "5", from: "0x1", to: "0x2", value: "1" }] }) }; };
+  const evm = klienEvm({ es: null, bs: klienBlockscout({ aset, ambil, pembatas: () => null, pembatasRoutescan: buatPembatas({ qps: 1000, nama: "rs" }) }), aset });
+  assert.equal((await evm.tokentx(43114, "0x1"))[0].hash, "0xa");
+  assert.ok(url[0].startsWith("https://api.routescan.io/v2/network/mainnet/evm/43114/etherscan/api?"));
+  assert.equal(evm.penyedia("avalanche"), "routescan:avalanche");
 });

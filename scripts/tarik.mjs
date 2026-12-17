@@ -10,6 +10,7 @@
 import { join } from "node:path";
 import { konfigurasi, baca, tulis, log, tenggat, argumen, kuotaHarian, laporTahap, PERINGATAN, CACHE, TERBIT } from "./umum.mjs";
 import { migrasiCache, VERSI_NORMALISASI } from "./migrasi.mjs";
+import { helius, alchemySolana, dariTransaksiParsed } from "../web/js/inti/solana.js";
 import { etherscan, trongrid, mempool, blockchainInfo, blockcypher, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber, HALAMAN_BCI, klienBlockscout, klienEvm } from "../web/js/inti/sumber.js";
 import { dariEtherscanTx, dariEtherscanToken, dariTronTrc20, dariTronTrx, dariMempool } from "../web/js/inti/normalisasi.js";
 import { indeks } from "../web/js/inti/label.js";
@@ -79,6 +80,10 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   pb.routescan = buatPembatas({ qps: 1.5, kuota: kh.jatah("routescan", Number(parameter.anggaran.tarik.routescan ?? 0)), nama: "routescan" });
   const evm = klienEvm({ es, bs: klienBlockscout({ aset, ambil, pembatas: (n) => pb[`blockscout_${n}`], kunci: env.BLOCKSCOUT_API_KEY || null, pembatasRoutescan: pb.routescan, kunciAlchemy: env.ALCHEMY_API_KEY || null, pembatasAlchemy: (pb.alchemy ||= buatPembatas({ qps: Number(parameter.laju?.alchemy_qps || 5), kuota: kuotaAlchemy, nama: "alchemy" })) }), aset });
   const tg = trongrid({ kunci: kunciTg, ambil, pembatas: pb.trongrid });
+  pb.helius = buatPembatas({ qps: Number(parameter.laju?.helius_qps || 2), kuota: kh.jatah("helius", Number(parameter.anggaran.tarik?.helius ?? 0)), nama: "helius" });
+  pb.alchemy_solana = buatPembatas({ qps: Number(parameter.laju?.alchemy_solana_qps || 5), kuota: kh.jatah("alchemy_solana", Number(parameter.anggaran.tarik?.alchemy_solana ?? 0)), nama: "alchemy_solana" });
+  const solH = helius({ kunci: env.HELIUS_API_KEY, ambil, pembatas: pb.helius });
+  const solA = alchemySolana({ kunci: env.ALCHEMY_API_KEY, ambil, pembatas: pb.alchemy_solana });
   // Blockstream Explorer API berkunci (opsional, gratis 500.000 panggilan/bulan) ikut digilir bersama penyedia publik.
   const bsEnt = env.BLOCKSTREAM_CLIENT_ID && env.BLOCKSTREAM_CLIENT_SECRET
     ? [{ dasar: DASAR_BLOCKSTREAM_ENT, nama: "kunci", pembatas: buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(parameter.anggaran.tarik.blockstream_kunci || 0), nama: "blockstream_kunci" }), header: tokenBlockstream({ ambil, id: env.BLOCKSTREAM_CLIENT_ID, rahasia: env.BLOCKSTREAM_CLIENT_SECRET }) }]
@@ -169,6 +174,75 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
       if (statistik.panggilan % 200 === 0) simpan();
     }
     // jalan berikutnya melanjutkan dari stempel terakhir (inklusif, dengan penyaring 'terlihat')
+  }
+
+  // ---- Solana: Helius Wallet API (kursor dari yang terbaru) atau Alchemy RPC (tanda tangan lalu transaksi).
+  // Maju: halaman terbaru sampai stempel waktu terbaru yang tersimpan. Mundur: lanjut dari kursor atau tanda
+  // tangan terlama. Baris pada stempel waktu yang sama dengan penanda disaring lewat 'terlihat'.
+  const kunciSol = (t) => `${t.tx}|${t.dari}|${t.ke}|${t.aset}|${t.jumlah}`;
+  async function aliranSolana(s) {
+    const k = kunciAlamat("solana", s.alamat);
+    const st = ((keadaan.alamat[k] ||= { entitas: s.entitas, rantai: "solana", alamat: s.alamat, aliran: {} }).aliran.sol ||= { ts: 0, terlihat: [], kursor: null, sigTerlama: null, sigTerbaru: null, mundurSelesai: false, n: 0 });
+    const pakaiHelius = solH && !habisPenyedia.has("helius");
+    if (!pakaiHelius && (!solA || habisPenyedia.has("alchemy_solana"))) throw new GalatSumber("Solana: kunci Helius atau Alchemy tidak tersedia, atau jatahnya habis.", { status: "tanpa-kunci" });
+    const prosesBaris = (baris) => { proses(baris); st.n += baris.length; };
+    if (pakaiHelius) {
+      if (st.ts) {
+        const terlihat = new Set(st.terlihat);
+        let kursor = null, selesaiMaju = false, puncak = null;
+        while (!selesaiMaju && !habis()) {
+          const h = await solH.halaman(s.alamat, kursor);
+          statistik.panggilan++;
+          if (!kursor && h.transfer[0]) puncak = h.transfer[0];
+          const baru = [];
+          for (const t of h.transfer) {
+            if (t.waktu < st.ts) { selesaiMaju = true; break; }
+            if (t.waktu === st.ts && terlihat.has(kunciSol(t))) continue;
+            baru.push(t);
+          }
+          prosesBaris(baru);
+          if (!h.adaLagi || !h.kursor) selesaiMaju = true;
+          kursor = h.kursor;
+        }
+        if (selesaiMaju && puncak) { st.ts = puncak.waktu; st.sigTerbaru = puncak.tx; st.terlihat = []; }
+      }
+      while (!st.mundurSelesai && !habis()) {
+        const h = await solH.halaman(s.alamat, st.kursor);
+        statistik.panggilan++;
+        if (!st.ts && h.transfer[0]) { st.ts = h.transfer[0].waktu; st.sigTerbaru = h.transfer[0].tx; }
+        prosesBaris(h.transfer);
+        if (st.ts) st.terlihat = [...new Set([...st.terlihat, ...h.transfer.filter((t) => t.waktu === st.ts).map(kunciSol)])].slice(-500);
+        if (h.transfer.length) st.sigTerlama = h.transfer[h.transfer.length - 1].tx;
+        if (!h.adaLagi || !h.kursor) { st.mundurSelesai = true; break; }
+        st.kursor = h.kursor;
+        if (statistik.panggilan % 50 === 0) simpan();
+      }
+      return;
+    }
+    // Cadangan Alchemy: satu panggilan per transaksi, jadi hanya sedikit transaksi per jalan.
+    const ambilTx = async (daftar) => {
+      for (const x of daftar) {
+        if (habis()) return false;
+        prosesBaris(dariTransaksiParsed(s.alamat, await solA.transaksi(x.signature)));
+        statistik.panggilan++;
+      }
+      return true;
+    };
+    if (st.sigTerbaru) {
+      const baru = await solA.tanda(s.alamat, { sampai: st.sigTerbaru, batas: 1000 });
+      statistik.panggilan++;
+      // dari yang terlama agar penanda maju aman bila terputus
+      for (const x of baru.reverse()) { if (!(await ambilTx([x]))) return; st.sigTerbaru = x.signature; st.ts = Math.max(st.ts, Number(x.blockTime) || 0); }
+    }
+    while (!st.mundurSelesai && !habis()) {
+      const daftar = await solA.tanda(s.alamat, { sebelum: st.sigTerlama || undefined, batas: 100 });
+      statistik.panggilan++;
+      if (!st.sigTerbaru && daftar[0]) { st.sigTerbaru = daftar[0].signature; st.ts = Number(daftar[0].blockTime) || 0; }
+      if (!daftar.length) { st.mundurSelesai = true; break; }
+      for (const x of daftar) { if (!(await ambilTx([x]))) return; st.sigTerlama = x.signature; }
+      if (daftar.length < 100) { st.mundurSelesai = true; break; }
+      simpan();
+    }
   }
 
   // ---- Bitcoin: per entitas, telusuri mundur hingga transaksi pertama, lalu maju untuk transaksi baru
@@ -341,7 +415,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     for (const s of urut) {
       if (habis()) break;
       try {
-        if (EVM.includes(s.rantai) && (es || aset.rantai[s.rantai].blockscout || (aset.rantai[s.rantai].sumber === "alchemy" && env.ALCHEMY_API_KEY)) && !habisPenyedia.has(evm.penyedia(s.rantai))) {
+        if (EVM.includes(s.rantai) && (es || aset.rantai[s.rantai].blockscout || (aset.rantai[s.rantai].sumber === "alchemy" && env.ALCHEMY_API_KEY) || aset.rantai[s.rantai].sumber === "routescan") && !habisPenyedia.has(evm.penyedia(s.rantai))) {
           const r = aset.rantai[s.rantai];
           await aliranEvm(s, "txlist", evm.txlist, (rt, b) => dariEtherscanTx(rt, b, r.asli.desimal));
           // alamat cermin yang tidak pernah aktif di chain itu: jangan habiskan panggilan untuk dua aliran lain
@@ -352,6 +426,8 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
           try { await aliranEvm(s, "internal", evm.internal, (rt, b) => dariEtherscanTx(rt, b, r.asli.desimal)); }
           catch (e) { if (!(e instanceof GalatSumber) || e.status !== "belum_siap") throw e; log(`tunda internal ${s.rantai}:${s.alamat.slice(0, 8)}…: ${e.message}`); }
           await aliranEvm(s, "tokentx", evm.tokentx, dariEtherscanToken);
+        } else if (s.rantai === "solana" && (solH || solA)) {
+          await aliranSolana(s);
         } else if (s.rantai === "tron" && !habisPenyedia.has("trongrid")) {
           await aliranTron(s, "trc20", tg.trc20, dariTronTrc20);
           await aliranTron(s, "trx", tg.trx, dariTronTrx);
@@ -359,7 +435,8 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
       } catch (e) {
         if (e instanceof GalatSumber && e.status === "kuota") {
           // kuota satu penyedia habis: lewati chain penyedia itu saja, lanjutkan yang lain
-          habisPenyedia.add(EVM.includes(s.rantai) ? evm.penyedia(s.rantai) : "trongrid");
+          // Solana: Helius habis → beralih ke Alchemy pada alamat berikutnya; keduanya habis → lewati Solana.
+          habisPenyedia.add(EVM.includes(s.rantai) ? evm.penyedia(s.rantai) : s.rantai === "solana" ? (solH && !habisPenyedia.has("helius") ? "helius" : "alchemy_solana") : "trongrid");
           log(e.message);
           continue;
         }

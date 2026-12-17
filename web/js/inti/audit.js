@@ -29,14 +29,16 @@ export const PENYEDIA = {
   blockscout_arbitrum: { nama: "Blockscout (Arbitrum)", rantai: ["Arbitrum"] },
   blockscout_base: { nama: "Blockscout (Base)", rantai: ["Base"] },
   blockscout_optimism: { nama: "Blockscout (OP Mainnet)", rantai: ["OP Mainnet"] },
-  routescan: { nama: "Routescan (cadangan OP Mainnet)", rantai: ["OP Mainnet"] },
+  routescan: { nama: "Routescan (Avalanche, cadangan OP Mainnet)", rantai: ["Avalanche", "OP Mainnet"] },
+  helius: { nama: "Helius Wallet API", rantai: ["Solana"] },
+  alchemy_solana: { nama: "Alchemy Solana RPC", rantai: ["Solana"] },
   alchemy: { nama: "Alchemy (Base, BNB Chain, cadangan EVM lain)", rantai: ["Base", "BNB Chain", "Ethereum", "Polygon", "Arbitrum", "OP Mainnet"] },
   nansen: { nama: "Nansen (petunjuk label, tidak diterbitkan)", rantai: [] },
   defillama: { nama: "DefiLlama (harga)", rantai: [] },
   frankfurter: { nama: "Frankfurter, ECB (kurs)", rantai: [] },
 };
 
-const NAMA_RANTAI = { ethereum: "Ethereum", polygon: "Polygon", arbitrum: "Arbitrum", base: "Base", optimism: "OP Mainnet", tron: "TRON", bitcoin: "Bitcoin", bsc: "BNB Chain" };
+const NAMA_RANTAI = { ethereum: "Ethereum", polygon: "Polygon", arbitrum: "Arbitrum", base: "Base", optimism: "OP Mainnet", tron: "TRON", bitcoin: "Bitcoin", bsc: "BNB Chain", avalanche: "Avalanche", solana: "Solana" };
 const HARI = 864e5;
 
 /** Status langkah GitHub Actions + isi laporan → status tahap. */

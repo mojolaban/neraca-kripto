@@ -234,3 +234,30 @@ test("perluasan label: deposit address lama di berkas terbit dipindah ke cache d
   const simpan = JSON.parse(readFileSync(join(cache, "label-deposit.json"), "utf8"));
   assert.equal(simpan.label[0].alamat, dep.alamat);
 });
+
+test("tarik Solana lewat Helius: riwayat penuh lalu inkremental tanpa ganda", async () => {
+  const { cache, terbit } = siapkanDirektori();
+  const A = "IndodaxSolSintetis11111111111111111111111";
+  const L = JSON.parse(readFileSync(join(terbit, "label", "alamat.json"), "utf8"));
+  L.label.push({ rantai: "solana", alamat: A, entitas: "indodax", nama: "Indodax (sintetis)", sumber: "uji", keyakinan: "tinggi", sumber_lain: [] });
+  writeFileSync(join(terbit, "label", "alamat.json"), JSON.stringify(L));
+  const USDT = "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB";
+  const baris = (sig, ts, arah) => ({ signature: sig, timestamp: ts, direction: arah, counterparty: "LawanSintetis1111111111111111111111111111", mint: USDT, symbol: "USDT", amount: 100, decimals: 6 });
+  const panggilan = [];
+  const ambil = async (url) => {
+    panggilan.push(url);
+    const u = new URL(url);
+    if (u.hostname !== "mainnet.helius-rpc.com") return { ok: false, status: 404, text: async () => "" };
+    const isi = u.searchParams.get("cursor") === "c2"
+      ? { data: [baris("s3", 1704000000, "in")], pagination: { hasMore: false, nextCursor: null } }
+      : { data: [baris("s1", 1704200000, "in"), baris("s2", 1704100000, "out")], pagination: { hasMore: true, nextCursor: "c2" } };
+    return { ok: true, status: 200, text: async () => JSON.stringify(isi) };
+  };
+  const envS = { HELIUS_API_KEY: "kunci-uji" };
+  const r1 = await tarik({ ambil, env: envS, arg: { rantai: "solana", menit: 2 }, cache, terbit });
+  assert.equal(r1.ringkas.dicatat, 3);
+  assert.ok(r1.cakupan.find((c) => c.rantai === "solana").selesai);
+  assert.ok(panggilan.every((u) => !u.includes("kunci-uji") || u.startsWith("https://mainnet.helius-rpc.com/")));
+  const r2 = await tarik({ ambil, env: envS, arg: { rantai: "solana", menit: 2 }, cache, terbit });
+  assert.equal(r2.ringkas.dicatat, 0);
+});
