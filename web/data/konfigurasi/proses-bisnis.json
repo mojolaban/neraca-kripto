@@ -1084,7 +1084,7 @@
    "id": "K2",
    "tahap": "perencanaan",
    "kerumitan": 2,
-   "judul": "Indikator sektor aset kripto untuk mesin risiko (CRM)",
+   "judul": "Indikator risiko kripto untuk Compliance Risk Management (CRM)",
    "situasi": "CRM belum punya variabel yang menangkap risiko khas kripto, misalnya porsi arus ke exchange luar negeri atau paparan ke alamat berisiko.",
    "dasar": [
     "PMK 111/2025: pengelolaan risiko kepatuhan sebagai dasar penentuan sasaran",
@@ -1124,7 +1124,7 @@
     "UU KUP Pasal 2 ayat (4): NPWP secara jabatan",
     "PMK 111/2025 dan SE-8/PJ/2026: pengumpulan data nonlapangan, termasuk web scraping, dan alur DSE ke DPE"
    ],
-   "data": "Hasil web scraping iklan, alamat deposit yang diumumkan, dan arus on-chain alamat tersebut ke exchange lokal.",
+   "data": "Hasil web scraping iklan, deposit address yang diumumkan, dan arus on-chain alamat tersebut ke exchange lokal.",
    "langkah": "Masuk DSE, divalidasi menjadi DPE, lalu SP2DK kepada calon wajib pajak atau pendaftaran secara jabatan.",
    "situs": {
     "teks": "Cek Wallet dapat dipakai untuk melihat arus alamat yang diumumkan.",
@@ -1149,7 +1149,7 @@
    "id": "X3",
    "tahap": "ekstensifikasi",
    "kerumitan": 2,
-   "judul": "Pemengaruh dan pembuat konten yang dibayar dengan token",
+   "judul": "Influencer dan pembuat konten yang dibayar dengan token",
    "situasi": "Proyek token membayar promosi kepada pembuat konten dengan token, dan alamat penerima tercantum di unggahan publik.",
    "dasar": [
     "UU PPh Pasal 4 ayat (1): imbalan jasa dalam bentuk apa pun",

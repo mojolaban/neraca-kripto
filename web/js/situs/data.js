@@ -27,7 +27,7 @@ async function katalog(K) {
   // Alur berkas: dari mana setiap kelompok berkas datang dan ke mana ia mengalir
   const alur = el("section", { class: "alur-berkas", "aria-label": "Alur berkas data" },
     el("div", { class: "kolom-alur masukan" }, el("small", { class: "kaki-alur" }, "Masukan"), stasiun("konfigurasi", "disunting manusia, dengan rujukan"), stasiun("osint", "ditarik bulanan dan mingguan")),
-    el("div", { class: "kolom-alur mesin" }, el("small", { class: "kaki-alur" }, "Workflow harian, 02.17 WIB"),
+    el("div", { class: "kolom-alur mesin" }, el("small", { class: "kaki-alur" }, "Workflow, 02.17 dan 14.17 WIB"),
       el("ol", {}, ...["Registri label", "Harga dan kurs", "Perluasan label", "Riwayat wallet", "Sampling", "Penyusunan neraca"].map((t) => el("li", {}, t))),
       el("a", { class: "tautan-kecil", href: "audit.html" }, "Lihat audit jalan terakhir")),
     el("div", { class: "kolom-alur keluaran" }, el("small", { class: "kaki-alur" }, "Keluaran"), stasiun("hasil", "JSON lengkap dengan evidence hash"), stasiun("unduh", "CSV untuk spreadsheet")));

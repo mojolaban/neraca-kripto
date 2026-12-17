@@ -3,6 +3,7 @@ name: Perbarui data
 on:
   schedule:
     - cron: "17 19 * * *" # 02.17 WIB setiap hari
+    - cron: "17 7 * * *" # 14.17 WIB: jalan kedua memakai sisa kuota harian agar data lebih cepat lengkap
   workflow_dispatch:
     inputs:
       menit_tarik:

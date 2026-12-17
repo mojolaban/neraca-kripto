@@ -25,3 +25,10 @@ test("jadwalBerikut membaca cron harian, mingguan, dan bulanan", () => {
   assert.equal(jadwalBerikut("23 1 * * 1", kini).toISOString(), "2026-12-07T01:23:00.000Z");
   assert.equal(jadwalBerikut("41 2 5 * *", kini).toISOString(), "2026-12-05T02:41:00.000Z");
 });
+
+test("jadwalBerikut menerima daftar jam berkoma", async () => {
+  const { jadwalBerikut } = await import("../web/js/inti/segar.js");
+  const t = jadwalBerikut("17 7,19 * * *", new Date("2026-12-17T08:00:00Z"));
+  assert.equal(t.toISOString(), "2026-12-17T19:17:00.000Z");
+  assert.equal(jadwalBerikut("17 7,19 * * *", new Date("2026-12-17T20:00:00Z")).toISOString(), "2026-12-18T07:17:00.000Z");
+});

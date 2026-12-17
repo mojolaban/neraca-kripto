@@ -39,18 +39,16 @@ export function nilaiSegar(tanggal, batasHari, kini = new Date()) {
   return { status, umur, tanggal: d.toISOString() };
 }
 
-/** Jadwal berikutnya dari cron sederhana "m h dom * dow" (UTC). Mendukung angka atau "*". */
+/** Jadwal berikutnya dari cron sederhana "m h dom * dow" (UTC). Mendukung angka, daftar berkoma, atau "*". */
 export function jadwalBerikut(cron, kini = new Date()) {
   if (!cron) return null;
   const [mi, ja, tg, , hr] = cron.trim().split(/\s+/);
+  const cocok = (pola, v) => pola === "*" || pola.split(",").some((x) => Number(x) === v);
   const t = new Date(kini.getTime());
   t.setUTCSeconds(0, 0);
   for (let i = 0; i < 60 * 24 * 40; i++) {
     t.setUTCMinutes(t.getUTCMinutes() + 1);
-    if (mi !== "*" && t.getUTCMinutes() !== Number(mi)) continue;
-    if (ja !== "*" && t.getUTCHours() !== Number(ja)) continue;
-    if (tg !== "*" && t.getUTCDate() !== Number(tg)) continue;
-    if (hr !== "*" && t.getUTCDay() !== Number(hr)) continue;
+    if (!cocok(mi, t.getUTCMinutes()) || !cocok(ja, t.getUTCHours()) || !cocok(tg, t.getUTCDate()) || !cocok(hr, t.getUTCDay())) continue;
     return t;
   }
   return null;

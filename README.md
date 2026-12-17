@@ -34,7 +34,7 @@ Ada dua definisi yang dilaporkan: **A** menurut lokasi exchange dan **B** menuru
 
 1. **Secret.** Di Settings → Secrets and variables → Actions, tambahkan `ETHERSCAN_API_KEY` dan `TRONGRID_API_KEY`. Untuk Base, tambahkan juga `ALCHEMY_API_KEY` dari paket Free Alchemy. Semua penyedia memakai paket gratis, dan kunci API tidak pernah ditulis ke berkas.
 2. **Pages.** Di Settings → Pages → Build and deployment, pilih Source **GitHub Actions** (bukan *Deploy from a branch*). Alamat situs menjadi `https://<pemilik>.github.io/neraca-kripto/`. Bila Source masih *Deploy from a branch*, `index.html` di akar repo tetap mengalihkan ke `web/`, tetapi pembaruan data harian hanya terbit lewat GitHub Actions.
-3. **Jalankan** workflow *Perbarui data* dari tab Actions. Workflow ini juga terjadwal setiap hari pukul 02.17 WIB.
+3. **Jalankan** workflow *Perbarui data* dari tab Actions. Workflow ini juga terjadwal dua kali sehari, pukul 02.17 dan 14.17 WIB.
 
 Riwayat lengkap dikumpulkan bertahap. Setiap jalan melanjutkan dari titik terakhir dengan jatah panggilan di bawah kuota harian (`parameter.json` → `anggaran`). Keadaan antarjalan disimpan di cache Actions (`.cache/`, tidak diterbitkan). GitHub menghapus cache yang tidak dipakai selama 7 hari; bila cache hilang, `olah.mjs` tidak akan menimpa angka yang sudah terbit dengan hasil yang cakupannya lebih kecil.
 

@@ -2321,7 +2321,7 @@ ul.katalog-teknik{list-style:none;margin:0;padding:0;display:grid;grid-template-
 .pt-legenda span{display:inline-flex;align-items:center;gap:6px}.pt-legenda i{width:8px;height:8px;border-radius:50%;background:var(--w)}
 .katalog-teknik li.disorot{box-shadow:0 0 0 3px var(--bintang),0 10px 24px -14px rgba(11,27,46,.5)}
 .peraga-pilih.kasus b{font-family:var(--ui)}
-@media (max-width:640px){.peta-teknik{grid-template-columns:40px 1fr}.pt-kepala{display:none}.pt-sel:nth-of-type(odd)::before{content:"publik";font-size:10px}}
+@media (max-width:640px){.peta-teknik{grid-template-columns:34px minmax(0,1fr);padding:10px}.pt-kepala,.pt-sudut{display:none}.pt-baris{grid-row:span 2}.pt-sel{grid-column:2;min-height:0}.pt-sel::before{flex:1 1 100%;font-size:11px;font-weight:700;color:var(--tinta-3)}.pt-baris+.pt-sel::before{content:"Dari data publik"}.pt-baris+.pt-sel+.pt-sel::before{content:"Butuh dasar hukum"}}
 .pilih-skenario button:nth-child(n+5){border-style:dashed}
 
 /* Rujukan teknis di bawah peraga Panduan */
@@ -3287,3 +3287,22 @@ section.kilat,.tl-alat.kilat{animation:kilat-kartu 1.4s var(--lentur)}
 .tl-subnav.dalam-bilah a{padding:5px 11px;font-size:13px}
 .tl-subnav.lompat a[hidden]{display:none}
 section.bagian[id]{scroll-margin-top:128px}
+/* perbaikan tumpang tindih di layar kecil */
+.tl-subnav.dalam-bilah .wadah{flex-wrap:nowrap;overflow-x:auto}
+@media (max-width:860px){
+  /* bilah filter dan navigasi bagian terlalu tinggi bila menempel di ponsel; biarkan ikut tergulir */
+  .bilah-saring{position:static}
+  .bilah-saring .keping{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+  .bilah-saring .keping::-webkit-scrollbar{display:none}
+  .bilah-saring .keping>*{flex:0 0 auto}
+}
+@media (max-width:560px){
+  .kepala-div,.baris-div{grid-template-columns:84px minmax(0,1fr) minmax(0,1fr) max-content;gap:8px}
+  .baris-div{padding-right:4px}
+  .neto{font-size:12.5px;white-space:nowrap}
+}
+@media (max-width:640px){
+  .at-kepala{height:auto;min-height:40px;padding:6px 0}
+  .at-kepala .at-nama small{display:none}
+}
+@media (max-width:640px){#ke-atas{right:14px;bottom:14px;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--putih) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}}

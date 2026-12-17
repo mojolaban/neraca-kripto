@@ -412,12 +412,18 @@ export function pasang({ halaman }) {
   // bilah kemajuan baca di bawah kepala situs, hanya untuk halaman panjang
   const kemajuan = el("div", { class: "kemajuan-baca", "aria-hidden": "true" }, el("i"));
   h.append(kemajuan);
-  let tunda = false;
+  let tunda = false, yLalu = 0, waktuDiam = 0;
   const gulir = () => {
     tunda = false;
     const y = scrollY;
     h.classList.toggle("tergulir", y > 24);
-    keAtas.classList.toggle("tampil", y > 900);
+    // Tombol ke atas muncul saat pembaca menggulir naik atau berhenti sejenak, supaya tidak menutupi
+    // teks di sisi kanan selama membaca ke bawah.
+    const naik = y < yLalu - 4;
+    yLalu = y;
+    keAtas.classList.toggle("tampil", y > 900 && (naik || keAtas.matches(":hover")));
+    clearTimeout(waktuDiam);
+    if (y > 900) waktuDiam = setTimeout(() => keAtas.classList.add("tampil"), 1400);
     const tinggi = document.documentElement.scrollHeight - innerHeight;
     const panjang = tinggi > innerHeight * 2.5;
     kemajuan.classList.toggle("tampil", panjang && y > 24);

@@ -377,13 +377,20 @@ function gambarPeriode() {
     if (d.keluar > 0) batang.append(svg("rect", { class: "bk", x: x(i) - w / 2, y: nol, width: w, height: Math.max(0.5, y(-d.keluar) - nol), rx: Math.min(2, w / 3), style: `--d:${i * 6}ms` }));
   });
   s.append(batang);
-  s.append(svg("text", { class: "label-arah", x: W - kanan - 4, y: atas + 12, "text-anchor": "end" }, "Masuk"), svg("text", { class: "label-arah", x: W - kanan - 4, y: H - bawah - 6, "text-anchor": "end" }, "Keluar"));
   const peristiwa = D.periode.peristiwa.filter((p) => p.tanggal.slice(0, 7) >= bulan[0] && p.tanggal.slice(0, 7) <= bulan[n - 1]);
+  // Penanda yang berdekatan disusun bertingkat agar nomornya tidak saling menutupi.
+  const ujungBaris = [];
+  let barisMaks = 0;
   peristiwa.forEach((p, i) => {
     const xx = xb(p.tanggal.slice(0, 7));
+    let r = 0;
+    while (ujungBaris[r] != null && xx - ujungBaris[r] < 18) r++;
+    ujungBaris[r] = xx; barisMaks = Math.max(barisMaks, r);
+    const cy = atas + 2 + r * 19;
     s.append(svg("line", { class: `penanda ${p.jenis}`, x1: xx, x2: xx, y1: atas, y2: H - bawah }),
-      svg("g", { class: `pin ${p.jenis}` }, svg("circle", { cx: xx, cy: atas + 2, r: 8 }), svg("text", { x: xx, y: atas + 6, "text-anchor": "middle" }, String(i + 1))));
+      svg("g", { class: `pin ${p.jenis}` }, svg("circle", { cx: xx, cy, r: 8 }), svg("text", { x: xx, y: cy + 4, "text-anchor": "middle" }, String(i + 1))));
   });
+  s.append(svg("text", { class: "label-arah", x: kiri + 6, y: atas + 30 + barisMaks * 19, "text-anchor": "start" }, "Masuk"), svg("text", { class: "label-arah", x: W - kanan - 4, y: H - bawah - 6, "text-anchor": "end" }, "Keluar"));
   const sorot = svg("rect", { class: "sorot-bulan", y: atas, height: H - atas - bawah, width: lb, rx: 2 });
   const tangkap = svg("rect", { x: kiri, y: atas, width: W - kiri - kanan, height: H - atas - bawah, fill: "transparent", tabindex: 0, "aria-label": "Arahkan kursor atau gunakan tombol panah untuk melihat nilai setiap bulan" });
   s.append(sorot, tangkap);

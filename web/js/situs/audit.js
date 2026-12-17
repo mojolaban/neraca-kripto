@@ -106,6 +106,6 @@ pasang({ halaman: "audit" });
 ambilJson("data/audit.json").then(tampil).catch(() => {
   $("isi-audit").replaceChildren(el("section", { class: "bagian" }, el("div", { class: "panel isi" },
     el("h3", {}, "Audit belum tersedia"),
-    el("p", {}, "Audit pertama ditulis oleh jalan pembaruan data berikutnya. Jalan terjadwal dimulai setiap hari pukul 02.17 WIB."),
+    el("p", {}, "Audit pertama ditulis oleh jalan pembaruan data berikutnya. Jalan terjadwal dimulai setiap hari pukul 02.17 dan 14.17 WIB."),
     el("p", {}, el("a", { href: "metodologi.html#pembaruan" }, "Baca jadwal dan urutan pembaruan")))));
 });
