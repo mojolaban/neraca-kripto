@@ -306,6 +306,22 @@
       ]
     },
     {
+      "id": "ojk-derivatif",
+      "nama": "Nilai transaksi derivatif aset keuangan digital per bulan di pedagang berizin",
+      "satuan": "IDR",
+      "sumber": "OJK, konferensi pers RDK bulanan (dikutip media)",
+      "catatan": "Kontrak derivatif (mis. futures) diperdagangkan di pembukuan exchange dan tidak memindahkan aset di blockchain, sehingga tidak tercermin dalam arus on-chain situs ini. Angka ini menunjukkan sebagian aktivitas yang memang di luar jangkauan data on-chain.",
+      "nilai": [
+        {
+          "periode": "Okt 2026",
+          "nilai": 4580000000000,
+          "catatan": "Turun 21,13% dari September 2026 (Rp5,8 T).",
+          "url": "https://investasi.kontan.co.id/news/ojk-transaksi-aset-kripto-turun-1352-pada-oktober-2026",
+          "url_lain": "https://katadata.co.id/finansial/keuangan/6b17c81a0c4e7/transaksi-aset-kripto-di-indonesia-turun-13-52-ojk-ungkap-penyebabnya"
+        }
+      ]
+    },
+    {
       "id": "por-lokal",
       "nama": "Proof of Reserves exchange lokal yang diumumkan (aset nasabah di wallet publik)",
       "satuan": "USD",
