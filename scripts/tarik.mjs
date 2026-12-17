@@ -52,7 +52,10 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     const daftar = l.rantai === "evm" ? EVM : l.rantai === "ethereum" ? ["ethereum", ...CERMIN] : [l.rantai];
     for (const r of daftar) {
       if (!aset.rantai[r] || (pilihRantai && !pilihRantai.has(r))) continue;
-      sasaran.push({ rantai: r, alamat: l.alamat, entitas: l.entitas, keyakinan: l.rantai === "evm" || r !== l.rantai ? "rendah" : l.keyakinan, cermin: l.rantai !== "evm" && r !== l.rantai });
+      // Wallet hasil penelusuran berantai belum terverifikasi sumber publik: riwayatnya dibatasi agar
+      // salah atribusi (mis. router atau penerima izin massal) tidak membanjiri agregat.
+      const batasTransfer = String(l.sumber || "").startsWith("heuristik:poros") ? Number(parameter.anggaran.tarik.maks_transfer_poros || 0) || null : null;
+      sasaran.push({ rantai: r, alamat: l.alamat, entitas: l.entitas, keyakinan: l.rantai === "evm" || r !== l.rantai ? "rendah" : l.keyakinan, cermin: l.rantai !== "evm" && r !== l.rantai, batasTransfer });
     }
   }
   const unik = [...new Map(sasaran.map((s) => [kunciAlamat(s.rantai, s.alamat), s])).values()];
@@ -122,6 +125,11 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
         st.terlihat = akhir === st.blok ? [...new Set([...st.terlihat, ...diBlokAkhir])] : diBlokAkhir;
         st.blok = akhir;
       }
+      if (s.batasTransfer && st.n >= s.batasTransfer) {
+        st.selesai = true; st.dibatasi = true;
+        log(`${s.rantai} ${s.alamat.slice(0, 8)}…: riwayat wallet hasil penelusuran berantai melewati ${s.batasTransfer} transfer; penarikan dihentikan untuk diperiksa.`);
+        break;
+      }
       if (baris.length < 10000 && !baris.lanjut) { st.selesai = true; break; }
       if (baru.length === 0) { st.blok += 1; st.terlihat = []; } // satu blok berisi >10.000 baris: lompati (dicatat)
     }
@@ -147,6 +155,11 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
         const diAkhir = data.filter((d) => Number(d.block_timestamp) === akhir).map(kunciBaris);
         st.terlihat = akhir === st.ts ? [...new Set([...st.terlihat, ...diAkhir])] : diAkhir;
         st.ts = akhir;
+      }
+      if (s.batasTransfer && st.n >= s.batasTransfer) {
+        st.selesai = true; st.dibatasi = true;
+        log(`${s.rantai} ${s.alamat.slice(0, 8)}…: riwayat wallet hasil penelusuran berantai melewati ${s.batasTransfer} transfer; penarikan dihentikan untuk diperiksa.`);
+        break;
       }
       sidik = j?.meta?.fingerprint;
       if (!sidik || !data.length) { st.selesai = true; break; }

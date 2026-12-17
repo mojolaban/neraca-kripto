@@ -101,7 +101,9 @@
       "menit_bitcoin": 35,
       "blockscout": 3000,
       "routescan": 5000,
-      "alchemy": 4000
+      "alchemy": 4000,
+      "maks_transfer_poros": 50000,
+      "catatan_maks_transfer_poros": "Wallet yang dilabeli lewat penelusuran berantai (heuristik:poros-*) ditarik paling banyak 50.000 transfer per aliran. Wallet layanan exchange lokal yang sudah dikenal umumnya jauh di bawah angka ini per tahun; alamat yang melewatinya dihentikan dan dicatat di audit agar diperiksa."
     },
     "sampel": {
       "etherscan": 12000,
