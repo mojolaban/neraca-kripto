@@ -219,7 +219,9 @@
       "alamat_per_rantai": 400,
       "periksa_ulang_hari": 30,
       "dasar": "Counterparty tanpa label terbesar dari wallet exchange lokal diperiksa berkelompok (40 alamat per panggilan) ke endpoint metadata Blockscout. Tag yang cocok dengan registri entitas menjadi label; alamat yang sudah diperiksa tidak diulang sebelum 30 hari."
-    }
+    },
+    "porsi_waktu_penelusuran": 0.65,
+    "catatan_porsi_waktu": "Bagian waktu perluasan untuk penelusuran on-chain (input bersama, wallet internal, deposit address). Sisanya dicadangkan untuk sumber label publik (Tronscan dan metadata Blockscout) yang murah tetapi paling sering menemukan wallet exchange lokal baru; pada jalan 16 Desember 2026 tahap itu nyaris tidak sempat berjalan karena waktu habis."
   },
   "cermin_evm": {
     "dasar": "Alamat EVM yang sama dikendalikan kunci privat yang sama di semua chain EVM. Wallet exchange lokal yang berlabel di Ethereum juga ditarik riwayatnya di chain berikut, dengan keyakinan rendah. Alamat yang tidak pernah aktif di chain itu tidak dihitung.",

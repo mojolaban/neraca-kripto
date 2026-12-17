@@ -44,6 +44,9 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const kelas = buatKlasifikasi(entitas, indeks(semuaLabel));
   const A = parameter.anggaran.perluas || {};
   const habis = tenggat(Number(arg.menit || A.menit || 15));
+  // Tahap penelusuran (1–2b) memakai paling banyak 65% waktu, supaya tahap label publik yang murah
+  // (Tronscan, metadata Blockscout) selalu sempat berjalan dan exchange lokal baru bisa dikenali.
+  const habisAwal = tenggat(Number(arg.menit || A.menit || 15) * Number(P?.porsi_waktu_penelusuran ?? 0.65));
 
   const kh = kuotaHarian(cache, parameter.anggaran.batas_harian);
   const pb = {
@@ -67,7 +70,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const kluster = baca(join(cache, "btc-kluster.json.gz"), {});
   const milik = new Map(semuaLabel.filter((l) => l.rantai === "bitcoin" && idEnt.has(l.entitas)).map((l) => [l.alamat, l.entitas]));
   for (const [alamat, e] of milik) {
-    if (habis()) break;
+    if (habisAwal()) break;
     let setelah;
     try {
       for (let i = 0; i < (P.halaman_btc ?? 4); i++) {
@@ -109,7 +112,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     }
     const p0 = simpanN.posisi || 0;
     for (let i = 0; i < Math.min(giliran.length, N.pemegang_per_jalan ?? 4); i++) {
-      if (habis() || pb.nansen.diblokir || !cukup(5)) break;
+      if (habisAwal() || pb.nansen.diblokir || !cukup(5)) break;
       const g = giliran[(p0 + i) % giliran.length];
       try {
         L.panggilan++;
@@ -131,7 +134,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     }
     kand.sort((a, b) => b.v - a.v);
     for (const k of kand.slice(0, N.label_per_jalan ?? 40)) {
-      if (habis() || pb.nansen.diblokir || !cukup(10)) break;
+      if (habisAwal() || pb.nansen.diblokir || !cukup(10)) break;
       try {
         L.panggilan++;
         const l = dariNansenLabel(await ns.label(k.alamat, RANTAI_NANSEN[k.rantai]), k.rantai, k.alamat, cocok);
@@ -161,7 +164,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
       .filter((k, i, xs) => xs.findIndex((y) => y.alamat === k.alamat) === i)
       .filter((k) => idEnt.has(k.entitas) && !sudahDiuji.has(`${rantai}:${k.alamat}`) && !diuji[`${rantai}:${k.alamat}`]);
     for (const k of kandidat) {
-      if (habis()) break;
+      if (habisAwal()) break;
       if (rantai !== "tron" && !esAsli && !aset.rantai[rantai].blockscout) break;
       try {
         const transfer = await riwayatPihak({ rantai, alamat: k.alamat, aset, klien: { es, tg }, halaman: 1 });
@@ -198,7 +201,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
       const kandidat = pilihDeposit(pihak, { perEntitas: D.kandidat_per_entitas ?? 60, minUsd: D.min_usd_masuk ?? 2_000, rasioBalik: D.rasio_balik_maks ?? 0.02 })
         .filter((k) => idEnt.has(k.entitas) && !fiturDep[`${rantai}:${k.alamat}`] && ((!sudahDep.has(`${rantai}:${k.alamat}`) && diuji[`dep:${rantai}:${k.alamat}`] === undefined) || isiUlang-- > 0));
       for (const k of kandidat) {
-        if (habis() || diujiRun >= (D.maks_uji_per_jalan ?? 400)) break;
+        if (habisAwal() || diujiRun >= (D.maks_uji_per_jalan ?? 400)) break;
         if (rantai !== "tron" && !esAsli && !aset.rantai[rantai].blockscout) break;
         try {
           diujiRun++;
@@ -230,7 +233,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     let acuanBaru = 0;
     const maksAcuan = Number(D.acuan_label_per_jalan ?? 60);
     for (const l of semuaLabel) {
-      if (acuanBaru >= maksAcuan || habis()) break;
+      if (acuanBaru >= maksAcuan || habisAwal()) break;
       if (l.peran !== "deposit" || !idEnt.has(l.entitas) || !CHAIN_META[l.rantai]) continue;
       const kunci = `${l.rantai}:${l.alamat}`;
       if (fiturDep[kunci]) { acuanDep.add(kunci); continue; }
