@@ -12,6 +12,7 @@ export const TAHAP = [
   { id: "tarik", nama: "Riwayat wallet exchange lokal", peran: "Menarik transfer baru setiap wallet exchange lokal yang dikenal." },
   { id: "sampel", nama: "Sampling counterparty", peran: "Memeriksa sampel counterparty tanpa label untuk menaksir porsinya." },
   { id: "olah", nama: "Penyusunan neraca", peran: "Menghitung estimasi dari seluruh transfer yang tercatat." },
+  { id: "gerbang", nama: "Gerbang mutu", peran: "Memeriksa kewajaran angka sebelum terbit; hasil yang tidak wajar ditahan." },
 ];
 
 export const PENYEDIA = {
@@ -60,6 +61,7 @@ function ringkasTahap(id, lap) {
     case "tarik": return h.transfer != null ? `${h.transfer.toLocaleString("id-ID")} transfer baru dari ${h.alamat_sasaran} wallet; ${h.alamat_selesai} wallet riwayatnya sudah lengkap` : "";
     case "sampel": return h.baru != null ? `${h.baru.toLocaleString("id-ID")} counterparty baru diperiksa, ${h.tersimpan.toLocaleString("id-ID")} tersimpan${(h.rantai_dilewati || []).length ? `; dilewati: ${h.rantai_dilewati.map((r) => NAMA_RANTAI[r] || r).join(", ")}` : ""}` : "";
     case "olah": return h.disusun === false ? `Neraca tidak disusun ulang: ${h.alasan}` : h.transfer_dicatat != null ? `${h.transfer_dicatat.toLocaleString("id-ID")} transfer dihitung (${h.tambah >= 0 ? "+" : ""}${(h.tambah || 0).toLocaleString("id-ID")})` : "";
+    case "gerbang": return h.lolos == null ? "" : h.lolos ? `Lolos${(h.temuan || []).length ? `, ${h.temuan.length} catatan ringan` : ""}` : `Ditahan: ${(h.temuan || []).filter((x) => x.tingkat === "berat").length} temuan berat; terbitan sebelumnya dipertahankan`;
     default: return "";
   }
 }
@@ -120,6 +122,8 @@ export function susunAudit({ laporan = {}, langkah = {}, kuota = null, batas = {
     const nama = sp.rantai_dilewati.map((r) => NAMA_RANTAI[r] || r).join(" dan ");
     tambah("sedang", `Sampling counterparty untuk ${nama} dilewati.`, `Porsi counterparty tanpa label di ${nama} tetap memakai sampel dari jalan sebelumnya, sehingga standard error untuk chain itu tidak menyusut pada jalan ini. Rentang estimasi tidak bergeser karena hal ini, tetapi juga tidak menyempit.`, "Sampling dilanjutkan otomatis saat kuota penyedia pulih.");
   }
+  const gb = laporan.gerbang?.hasil;
+  if (gb && gb.lolos === false) tambah("tinggi", "Gerbang mutu menahan hasil jalan ini.", `Angka di situs masih terbitan sebelumnya. Temuan: ${(gb.temuan || []).filter((x) => x.tingkat === "berat").slice(0, 2).map((x) => x.teks).join(" ")}`, "Penyebab dicari dari log jalan; issue pantau dibuka otomatis.");
   if (laporan.olah?.hasil?.disusun === false) tambah("tinggi", "Neraca tidak disusun ulang.", `Angka di situs masih hasil jalan sebelumnya. Alasan: ${laporan.olah.hasil.alasan}.`, "Pemeriksa harus melihat log jalan; olah menolak menimpa hasil dengan cakupan yang lebih kecil.");
   for (const p of penyedia) {
     const rasio = p.panggilan ? p.gagal / p.panggilan : 0;

@@ -231,5 +231,15 @@
     "dasar_trongrid": "Pada jalan 13 Desember 2026, 687 panggilan TronGrid masih dijawab 429 pada laju 4 per detik (sesudah diulang, tidak ada yang gagal). Dokumentasi TronGrid tidak menyebut angka QPS pasti (developers.tron.network/reference/rate-limits), jadi laju diturunkan ke 3 per detik agar jeda ulang tidak memakan waktu jalan.",
     "alchemy_qps": 5,
     "dasar_alchemy": "Paket Free Alchemy: 30 juta compute unit per bulan; alchemy_getAssetTransfers 150 CU per panggilan, jadi sekitar 200 ribu panggilan per bulan atau 6.000 per hari dibagi ke tahap A, B, dan perluasan (alchemy.com/docs/reference/pricing-plans, dibaca 14 Desember 2026). Laju 5 per detik jauh di bawah batas throughput paket Free."
+  },
+  "gerbang_mutu": {
+    "dasar": "Gerbang mutu dijalankan setelah penyusunan neraca dan sebelum data terbit. Temuan berat menahan hasil jalan itu: neraca, arus, sampel, dan unduhan dikembalikan ke terbitan sebelumnya, jalan ditandai gagal, dan issue pantau dibuka. Batas dipilih jauh di atas nilai tertinggi yang pernah teramati (arus bruto tahunan sekitar US$7 miliar) agar hanya salah tafsir data yang tertahan, bukan pertumbuhan wajar.",
+    "batas_usd_tahunan": 1000000000000.0,
+    "batas_usd_bulanan": 200000000000.0,
+    "batas_usd_per_baris_arus": 50000000000.0,
+    "rasio_naik_maks": 3,
+    "rasio_turun_min": 0.4,
+    "abaikan_di_bawah_usd": 10000000.0,
+    "rasio_transfer_naik_maks": 2.5
   }
 }

@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: perbarui-data
@@ -106,6 +107,12 @@ jobs:
         id: olah
         run: node scripts/olah.mjs ${{ inputs.paksa == 'true' && '--paksa' || '' }}
 
+      - name: Gerbang mutu sebelum terbit
+        id: gerbang
+        if: steps.olah.outcome == 'success'
+        continue-on-error: true
+        run: node scripts/gerbang.mjs
+
       - name: "Audit jalan: sumber, panggilan berhasil dan gagal, dampak"
         if: always()
         env:
@@ -115,6 +122,7 @@ jobs:
           LANGKAH_TARIK: ${{ steps.tarik.outcome }}
           LANGKAH_SAMPEL: ${{ steps.sampel.outcome }}
           LANGKAH_OLAH: ${{ steps.olah.outcome }}
+          LANGKAH_GERBANG: ${{ steps.gerbang.outcome }}
         run: node scripts/audit.mjs
 
       - name: Ringkasan kuota harian
@@ -153,13 +161,23 @@ jobs:
             [ -n "$ok" ] || { echo "::error::Data gagal didorong setelah 3 percobaan."; exit 1; }
           fi
 
+      - name: Buka issue pantau bila gerbang mutu menahan hasil
+        if: steps.gerbang.outcome == 'failure' && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          judul="Gerbang mutu menahan data $(date -u +%Y-%m-%d)"
+          isi=$(node -e 'const l=JSON.parse(require("fs").readFileSync(".cache/laporan/gerbang.json","utf8"));console.log(["Hasil jalan ${{ github.run_id }} ditahan; situs tetap memakai terbitan sebelumnya.","",...(l.hasil.temuan||[]).map(t=>`- ${t.tingkat}: ${t.teks}`),"","Log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"].join("\n"))' 2>/dev/null || echo "Lihat log jalan ${{ github.run_id }}.")
+          gh label create pantau --color FBCA04 2>/dev/null || true
+          gh issue create --title "$judul" --label pantau --body "$isi" || echo "::warning::Issue gagal dibuat."
+
       - name: Tandai jalan gagal bila ada tahap yang gagal
         # tahap data diberi continue-on-error agar tahap berikutnya tetap jalan dengan data terakhir;
         # langkah ini memastikan kegagalan tetap terlihat (dan memicu notifikasi) di GitHub Actions.
         if: always() && !cancelled()
         run: |
           gagal=""
-          for t in "label:${{ steps.label.outcome }}" "harga:${{ steps.harga.outcome }}" "tarik:${{ steps.tarik.outcome }}" "sampel:${{ steps.sampel.outcome }}" "olah:${{ steps.olah.outcome }}"; do
+          for t in "label:${{ steps.label.outcome }}" "harga:${{ steps.harga.outcome }}" "tarik:${{ steps.tarik.outcome }}" "sampel:${{ steps.sampel.outcome }}" "olah:${{ steps.olah.outcome }}" "gerbang:${{ steps.gerbang.outcome }}"; do
             [ "${t#*:}" = "failure" ] && gagal="$gagal ${t%%:*}"
           done
           if [ -n "$gagal" ]; then echo "::error::Tahap gagal:$gagal. Lihat web/data/audit.json atau halaman Audit data."; exit 1; fi
