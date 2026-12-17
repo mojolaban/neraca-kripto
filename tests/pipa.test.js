@@ -261,3 +261,33 @@ test("tarik Solana lewat Helius: riwayat penuh lalu inkremental tanpa ganda", as
   const r2 = await tarik({ ambil, env: envS, arg: { rantai: "solana", menit: 2 }, cache, terbit });
   assert.equal(r2.ringkas.dicatat, 0);
 });
+
+test("tarik chain lain: Stellar dan Litecoin bersamaan, inkremental tanpa ganda, txid UTXO tidak terhitung dua kali", async () => {
+  const { cache, terbit } = siapkanDirektori();
+  const XLM = "G" + "NDODAXSINTETIS".padEnd(55, "A");
+  const LAWAN = "G" + "LAWANSINTETIS".padEnd(55, "B");
+  const LTC1 = "ltc1qindodaxsatu", LTC2 = "ltc1qindodaxdua";
+  const L = JSON.parse(readFileSync(join(terbit, "label", "alamat.json"), "utf8"));
+  for (const [rantai, alamat] of [["stellar", XLM], ["litecoin", LTC1], ["litecoin", LTC2]]) L.label.push({ rantai, alamat, entitas: "indodax", nama: "Indodax (sintetis)", sumber: "uji", keyakinan: "tinggi", sumber_lain: [] });
+  writeFileSync(join(terbit, "label", "alamat.json"), JSON.stringify(L));
+  const USDC = "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN";
+  let rek = [1, 2, 3].map((i) => ({ paging_token: `p${i}`, transaction_successful: true, type: "payment", created_at: `2024-01-0${i}T00:00:00Z`, transaction_hash: `hx${i}`, from: LAWAN, to: XLM, asset_type: "credit_alphanum4", asset_code: "USDC", asset_issuer: USDC, amount: "100" }));
+  // satu transaksi Litecoin yang memakai input dari kedua wallet Indodax: tampil di riwayat keduanya
+  const ltx = { txid: "lt1", status: { confirmed: true, block_time: 1704067200, block_height: 5 }, vin: [LTC1, LTC2].map((a) => ({ prevout: { scriptpubkey_address: a, value: 5e8 } })), vout: [{ scriptpubkey_address: "ltc1qluar", value: 9e8 }] };
+  const ambil = async (url) => {
+    const u = new URL(url);
+    if (u.hostname === "horizon.stellar.org") {
+      const k = u.searchParams.get("cursor");
+      const i = k ? rek.findIndex((r) => r.paging_token === k) + 1 : 0;
+      return { ok: true, status: 200, text: async () => JSON.stringify({ _embedded: { records: rek.slice(i, i + 200) } }) };
+    }
+    if (u.hostname === "litecoinspace.org") return { ok: true, status: 200, text: async () => JSON.stringify(u.pathname.endsWith("/chain") ? [ltx] : []) };
+    return { ok: false, status: 404, text: async () => "" };
+  };
+  const r1 = await tarik({ ambil, env: {}, arg: { rantai: "stellar,litecoin", menit: 2, qps: 1000 }, cache, terbit });
+  assert.equal(r1.ringkas.dicatat, 4, "3 pembayaran Stellar dan 1 transaksi Litecoin");
+  assert.ok(r1.cakupan.filter((c) => ["stellar", "litecoin"].includes(c.rantai)).every((c) => c.selesai));
+  rek = [...rek, { ...rek[0], paging_token: "p4", transaction_hash: "hx4" }];
+  const r2 = await tarik({ ambil, env: {}, arg: { rantai: "stellar,litecoin", menit: 2, qps: 1000 }, cache, terbit });
+  assert.equal(r2.ringkas.dicatat, 1, "hanya pembayaran baru");
+});

@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { konfigurasi, baca, tulis, log, tenggat, argumen, kuotaHarian, laporTahap, PERINGATAN, CACHE, TERBIT } from "./umum.mjs";
 import { migrasiCache, VERSI_NORMALISASI } from "./migrasi.mjs";
 import { helius, alchemySolana, dariTransaksiParsed } from "../web/js/inti/solana.js";
+import { klienRantaiLain } from "../web/js/inti/rantailain.js";
 import { etherscan, trongrid, mempool, blockchainInfo, blockcypher, tokenBlockstream, DASAR_BLOCKSTREAM_ENT, buatPembatas, GalatSumber, HALAMAN_BCI, klienBlockscout, klienEvm } from "../web/js/inti/sumber.js";
 import { dariEtherscanTx, dariEtherscanToken, dariTronTrc20, dariTronTrx, dariMempool } from "../web/js/inti/normalisasi.js";
 import { indeks } from "../web/js/inti/label.js";
@@ -35,6 +36,9 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const pihak = {};
   for (const r of Object.keys(aset.rantai)) pihak[r] = new Map(Object.entries(baca(join(cache, `pihak-${r}.json.gz`), {})));
   const btcTerlihat = baca(join(cache, "btc-terlihat.json.gz"), {});
+  // txid yang sudah tercatat per entitas di chain UTXO lain (Litecoin, Cardano), agar transaksi yang
+  // melibatkan beberapa wallet satu exchange tidak dihitung dua kali
+  const utxoTerlihat = baca(join(cache, "utxo-terlihat.json.gz"), {});
 
   const cari = indeks(label);
   const kelas = buatKlasifikasi(entitas, cari);
@@ -84,6 +88,8 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   pb.alchemy_solana = buatPembatas({ qps: Number(parameter.laju?.alchemy_solana_qps || 5), kuota: kh.jatah("alchemy_solana", Number(parameter.anggaran.tarik?.alchemy_solana ?? 0)), nama: "alchemy_solana" });
   const solH = helius({ kunci: env.HELIUS_API_KEY, ambil, pembatas: pb.helius });
   const solA = alchemySolana({ kunci: env.ALCHEMY_API_KEY, ambil, pembatas: pb.alchemy_solana });
+  // Litecoin, Stellar, XRP Ledger, Algorand, Cardano: penyedia publik tanpa kunci
+  const lain = klienRantaiLain({ aset, ambil, pembatas: (n) => (pb[n] ||= buatPembatas({ qps: Number(arg.qps || parameter.laju?.[`${n}_qps`] || 1), kuota: kh.jatah(n, Number(parameter.anggaran.tarik?.[n] ?? 0)), nama: n })) });
   // Blockstream Explorer API berkunci (opsional, gratis 500.000 panggilan/bulan) ikut digilir bersama penyedia publik.
   const bsEnt = env.BLOCKSTREAM_CLIENT_ID && env.BLOCKSTREAM_CLIENT_SECRET
     ? [{ dasar: DASAR_BLOCKSTREAM_ENT, nama: "kunci", pembatas: buatPembatas({ qps: Number(arg.qps || 2), kuota: Number(parameter.anggaran.tarik.blockstream_kunci || 0), nama: "blockstream_kunci" }), header: tokenBlockstream({ ambil, id: env.BLOCKSTREAM_CLIENT_ID, rahasia: env.BLOCKSTREAM_CLIENT_SECRET }) }]
@@ -104,6 +110,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     tulis(join(cache, "agregat.json"), ag);
     for (const [r, m] of Object.entries(pihak)) tulis(join(cache, `pihak-${r}.json.gz`), Object.fromEntries(m));
     tulis(join(cache, "btc-terlihat.json.gz"), btcTerlihat);
+    tulis(join(cache, "utxo-terlihat.json.gz"), utxoTerlihat);
   };
   const proses = (transfer) => {
     for (const t of transfer) {
@@ -242,6 +249,37 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
       for (const x of daftar) { if (!(await ambilTx([x]))) return; st.sigTerlama = x.signature; }
       if (daftar.length < 100) { st.mundurSelesai = true; break; }
       simpan();
+    }
+  }
+
+  // ---- Chain lain (rantailain.js): satu aliran per alamat dengan keadaan milik klien penyedia.
+  // Untuk chain UTXO, transaksi dinilai bersih terhadap semua wallet entitas itu di chain yang sama.
+  const milikUtxo = {};
+  for (const s of unik) if (lain[s.rantai]?.utxo) (milikUtxo[`${s.rantai}|${s.entitas}`] ||= new Set()).add(s.alamat);
+  async function aliranLain(s) {
+    const kl = lain[s.rantai];
+    const k = kunciAlamat(s.rantai, s.alamat);
+    const st = ((keadaan.alamat[k] ||= { entitas: s.entitas, rantai: s.rantai, alamat: s.alamat, aliran: {} }).aliran.utama ||= { n: 0, selesai: false });
+    const kg = `${s.rantai}|${s.entitas}`;
+    const sudah = kl.utxo ? new Set(utxoTerlihat[kg] || []) : null;
+    try {
+      while (!habis()) {
+        const h = await kl.langkah(s.alamat, st, { milik: milikUtxo[kg] });
+        statistik.panggilan++;
+        let tr = h.transfer;
+        if (sudah) { tr = tr.filter((x) => !sudah.has(x.tx)); tr.forEach((x) => sudah.add(x.tx)); }
+        proses(tr);
+        st.n += tr.length;
+        if (s.batasTransfer && st.n >= s.batasTransfer) {
+          st.selesai = true; st.dibatasi = true;
+          log(`${s.rantai} ${s.alamat.slice(0, 8)}…: riwayat wallet hasil penelusuran berantai melewati ${s.batasTransfer} transfer; penarikan dihentikan untuk diperiksa.`);
+          break;
+        }
+        if (h.tuntas) { st.selesai = true; break; }
+        if (statistik.panggilan % 50 === 0) { if (sudah) utxoTerlihat[kg] = [...sudah]; simpan(); }
+      }
+    } finally {
+      if (sudah) utxoTerlihat[kg] = [...sudah];
     }
   }
 
@@ -412,6 +450,29 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
       }
       habis = habisTotal;
     }
+    // Chain lain (Litecoin, Stellar, XRP Ledger, Algorand, Cardano) dengan jatah waktu sendiri. Setiap chain
+    // dilayani penyedia berbeda, jadi chain-chain itu dikerjakan bersamaan; alamat dalam satu chain berurutan.
+    const rantaiLain = [...new Set(urut.filter((s) => lain[s.rantai]).map((s) => s.rantai))];
+    if (rantaiLain.length) {
+      const habisLain = tenggat(Math.min(menitTotal, Number(arg.menit_lain || parameter.anggaran.tarik.menit_lain || menitTotal)));
+      habis = () => habisTotal() || habisLain();
+      await Promise.all(rantaiLain.map(async (r) => {
+        for (const s of urut.filter((x) => x.rantai === r)) {
+          if (habis() || habisPenyedia.has(lain[r].penyedia)) break;
+          const k = kunciAlamat(s.rantai, s.alamat);
+          try {
+            await aliranLain(s);
+            if (keadaan.alamat[k]?.galat) delete keadaan.alamat[k].galat;
+          } catch (e) {
+            if (e instanceof GalatSumber && e.status === "kuota") { habisPenyedia.add(lain[r].penyedia); log(e.message); break; }
+            log(`lewati ${s.rantai}:${s.alamat}:`, e.message);
+            (keadaan.alamat[k] ||= {}).galat = e.message;
+          }
+          simpan();
+        }
+      }));
+      habis = habisTotal;
+    }
     for (const s of urut) {
       if (habis()) break;
       try {
@@ -426,6 +487,8 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
           try { await aliranEvm(s, "internal", evm.internal, (rt, b) => dariEtherscanTx(rt, b, r.asli.desimal)); }
           catch (e) { if (!(e instanceof GalatSumber) || e.status !== "belum_siap") throw e; log(`tunda internal ${s.rantai}:${s.alamat.slice(0, 8)}…: ${e.message}`); }
           await aliranEvm(s, "tokentx", evm.tokentx, dariEtherscanToken);
+        } else if (lain[s.rantai]) {
+          continue; // sudah dikerjakan pada fase chain lain di atas
         } else if (s.rantai === "solana" && (solH || solA)) {
           await aliranSolana(s);
         } else if (s.rantai === "tron" && !habisPenyedia.has("trongrid")) {
@@ -436,7 +499,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
         if (e instanceof GalatSumber && e.status === "kuota") {
           // kuota satu penyedia habis: lewati chain penyedia itu saja, lanjutkan yang lain
           // Solana: Helius habis → beralih ke Alchemy pada alamat berikutnya; keduanya habis → lewati Solana.
-          habisPenyedia.add(EVM.includes(s.rantai) ? evm.penyedia(s.rantai) : s.rantai === "solana" ? (solH && !habisPenyedia.has("helius") ? "helius" : "alchemy_solana") : "trongrid");
+          habisPenyedia.add(EVM.includes(s.rantai) ? evm.penyedia(s.rantai) : lain[s.rantai] ? lain[s.rantai].penyedia : s.rantai === "solana" ? (solH && !habisPenyedia.has("helius") ? "helius" : "alchemy_solana") : "trongrid");
           log(e.message);
           continue;
         }

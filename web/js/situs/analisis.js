@@ -9,7 +9,7 @@ import { ujiKesesuaian, ujiPasangan, spearman, kekuatan, perubahanLog } from "..
 
 const $ = (id) => document.getElementById(id);
 const kurangiGerak = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const NAMA_RANTAI = { ethereum: "Ethereum", polygon: "Polygon", arbitrum: "Arbitrum", base: "Base", optimism: "OP Mainnet", bsc: "BNB Chain", avalanche: "Avalanche", tron: "TRON", solana: "Solana", bitcoin: "Bitcoin" };
+const NAMA_RANTAI = { ethereum: "Ethereum", polygon: "Polygon", arbitrum: "Arbitrum", base: "Base", optimism: "OP Mainnet", bsc: "BNB Chain", avalanche: "Avalanche", tron: "TRON", solana: "Solana", bitcoin: "Bitcoin", litecoin: "Litecoin", stellar: "Stellar", xrpl: "XRP Ledger", algorand: "Algorand", cardano: "Cardano" };
 const NEGARA = {
   GLOBAL: "Global", SC: "Seychelles", AE: "Uni Emirat Arab", SG: "Singapura", US: "Amerika Serikat", KR: "Korea Selatan",
   TH: "Thailand", GB: "Inggris", VG: "British Virgin Islands", LU: "Luksemburg", IN: "India", HK: "Hong Kong", ID: "Indonesia", "?": "Tidak diketahui",

@@ -105,7 +105,13 @@
       "maks_transfer_poros": 50000,
       "catatan_maks_transfer_poros": "Wallet yang dilabeli lewat penelusuran berantai (heuristik:poros-*) ditarik paling banyak 50.000 transfer per aliran. Wallet layanan exchange lokal yang sudah dikenal umumnya jauh di bawah angka ini per tahun; alamat yang melewatinya dihentikan dan dicatat di audit agar diperiksa.",
       "helius": 120,
-      "alchemy_solana": 1500
+      "alchemy_solana": 1500,
+      "menit_lain": 30,
+      "litecoinspace": 900,
+      "horizon": 1400,
+      "xrpl": 3000,
+      "algonode": 800,
+      "koios": 2000
     },
     "sampel": {
       "etherscan": 12000,
@@ -119,7 +125,12 @@
       "routescan": 2500,
       "alchemy": 1200,
       "helius": 30,
-      "alchemy_solana": 300
+      "alchemy_solana": 300,
+      "litecoinspace": 200,
+      "horizon": 300,
+      "xrpl": 300,
+      "algonode": 150,
+      "koios": 400
     },
     "perluas": {
       "etherscan": 2500,
@@ -140,7 +151,13 @@
       "routescan": 9000,
       "alchemy": 6000,
       "helius": 320,
-      "alchemy_solana": 4000
+      "alchemy_solana": 4000,
+      "litecoinspace": 2500,
+      "horizon": 8000,
+      "xrpl": 8000,
+      "algonode": 2000,
+      "koios": 4500,
+      "dasar_rantai_lain": "Penyedia publik tanpa kunci untuk chain lain (dibaca 17 Desember 2026): Horizon SDF 3.600 permintaan per jam per IP; Koios tingkat Public 5.000 permintaan per hari dan 100 per 10 detik; Nodely Free 256.000 NWU atau 2 GB per hari, pencarian riwayat 10 NWU per panggilan dan skrip tanpa Origin 5 NWU per detik; xrplcluster.com dan litecoinspace.org tidak menerbitkan angka, jadi dipakai dengan laju rendah. Plafon Nodely ditetapkan dari batas 2 GB karena satu halaman 500 transaksi berukuran sekitar 0,5 MB."
     },
     "dasar_solana": "Helius Free: 1 juta kredit per bulan dan 100 kredit per permintaan Wallet API, jadi sekitar 330 permintaan per hari (helius.dev/docs/billing/plans dan billing/credits, dibaca 17 Desember 2026). Alchemy Solana: getSignaturesForAddress dan getTransaction masing-masing 40 CU (alchemy.com/docs/reference/compute-unit-costs); jatah 4.000 panggilan per hari setara 160 ribu CU, di luar jatah alchemy_getAssetTransfers."
   },
@@ -245,7 +262,13 @@
     "alchemy_qps": 5,
     "dasar_alchemy": "Paket Free Alchemy: 30 juta compute unit per bulan; alchemy_getAssetTransfers 150 CU per panggilan, jadi sekitar 200 ribu panggilan per bulan atau 6.000 per hari dibagi ke tahap A, B, dan perluasan (alchemy.com/docs/reference/pricing-plans, dibaca 14 Desember 2026). Laju 5 per detik jauh di bawah batas throughput paket Free.",
     "helius_qps": 2,
-    "alchemy_solana_qps": 5
+    "alchemy_solana_qps": 5,
+    "litecoinspace_qps": 0.5,
+    "horizon_qps": 0.8,
+    "xrpl_qps": 2,
+    "algonode_qps": 0.45,
+    "koios_qps": 2,
+    "dasar_rantai_lain": "Laju per penyedia chain lain dijaga di bawah batas yang diterbitkan: Horizon 1 per detik (3.600 per jam), Nodely 0,5 per detik untuk panggilan 10 NWU, Koios 10 per detik. Fase chain lain mendapat jatah 30 menit per jalan dan semua chain dikerjakan bersamaan."
   },
   "gerbang_mutu": {
     "dasar": "Gerbang mutu dijalankan setelah penyusunan neraca dan sebelum data terbit. Temuan berat menahan hasil jalan itu: neraca, arus, sampel, dan unduhan dikembalikan ke terbitan sebelumnya, jalan ditandai gagal, dan issue pantau dibuka. Batas dipilih jauh di atas nilai tertinggi yang pernah teramati (arus bruto tahunan sekitar US$7 miliar) agar hanya salah tafsir data yang tertahan, bukan pertumbuhan wajar.",

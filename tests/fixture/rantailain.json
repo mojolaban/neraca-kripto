@@ -1,0 +1,238 @@
+{
+ "horizon": [
+  {
+   "id": "1",
+   "paging_token": "p1",
+   "transaction_successful": true,
+   "type": "create_account",
+   "created_at": "2024-01-01T00:00:00Z",
+   "transaction_hash": "h1",
+   "funder": "GLAWANSINTETISBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+   "account": "GINDODAXSINTETISAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "starting_balance": "10.0000000"
+  },
+  {
+   "id": "2",
+   "paging_token": "p2",
+   "transaction_successful": true,
+   "type": "payment",
+   "created_at": "2024-01-02T00:00:00Z",
+   "transaction_hash": "h2",
+   "from": "GLAWANSINTETISBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+   "to": "GINDODAXSINTETISAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "asset_type": "credit_alphanum4",
+   "asset_code": "USDC",
+   "asset_issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+   "amount": "250.0000000"
+  },
+  {
+   "id": "3",
+   "paging_token": "p3",
+   "transaction_successful": false,
+   "type": "payment",
+   "created_at": "2024-01-03T00:00:00Z",
+   "transaction_hash": "h3",
+   "from": "GINDODAXSINTETISAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "to": "GLAWANSINTETISBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+   "asset_type": "native",
+   "amount": "5.0000000"
+  },
+  {
+   "id": "4",
+   "paging_token": "p4",
+   "transaction_successful": true,
+   "type": "account_merge",
+   "created_at": "2024-01-04T00:00:00Z",
+   "transaction_hash": "h4",
+   "account": "GLAWANSINTETISBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+   "into": "GINDODAXSINTETISAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  {
+   "id": "5",
+   "paging_token": "p5",
+   "transaction_successful": true,
+   "type": "path_payment_strict_send",
+   "created_at": "2024-01-05T00:00:00Z",
+   "transaction_hash": "h5",
+   "from": "GINDODAXSINTETISAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "to": "GLAWANSINTETISBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+   "asset_type": "native",
+   "amount": "7.5000000"
+  }
+ ],
+ "stellar_indodax": "GINDODAXSINTETISAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+ "stellar_lawan": "GLAWANSINTETISBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+ "xrpl": [
+  {
+   "meta": {
+    "TransactionResult": "tesSUCCESS",
+    "delivered_amount": "25000000"
+   },
+   "tx": {
+    "TransactionType": "Payment",
+    "Account": "rLawanSintetis1111111111111111",
+    "Destination": "rIndodaxSintetis11111111111111",
+    "Amount": "30000000",
+    "date": 757382400,
+    "hash": "X1",
+    "ledger_index": 90000000
+   },
+   "validated": true
+  },
+  {
+   "meta": {
+    "TransactionResult": "tesSUCCESS",
+    "delivered_amount": {
+     "currency": "524C555344000000000000000000000000000000",
+     "issuer": "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+     "value": "1000"
+    }
+   },
+   "tx_json": {
+    "TransactionType": "Payment",
+    "Account": "rIndodaxSintetis11111111111111",
+    "Destination": "rLawanSintetis1111111111111111",
+    "date": 757382500,
+    "ledger_index": 90000001
+   },
+   "hash": "X2",
+   "validated": true
+  },
+  {
+   "meta": {
+    "TransactionResult": "tecPATH_DRY"
+   },
+   "tx": {
+    "TransactionType": "Payment",
+    "Account": "rA",
+    "Destination": "rB",
+    "Amount": "1",
+    "date": 1,
+    "hash": "X3"
+   }
+  },
+  {
+   "meta": {
+    "TransactionResult": "tesSUCCESS"
+   },
+   "tx": {
+    "TransactionType": "OfferCreate",
+    "Account": "rA",
+    "date": 1,
+    "hash": "X4"
+   }
+  }
+ ],
+ "algorand": [
+  {
+   "id": "A1",
+   "confirmed-round": 100,
+   "round-time": 1704067200,
+   "tx-type": "pay",
+   "sender": "S",
+   "payment-transaction": {
+    "amount": 2500000,
+    "receiver": "R",
+    "close-amount": 1000000,
+    "close-remainder-to": "C"
+   }
+  },
+  {
+   "id": "A2",
+   "confirmed-round": 99,
+   "round-time": 1704067100,
+   "tx-type": "axfer",
+   "sender": "S",
+   "asset-transfer-transaction": {
+    "asset-id": 31566704,
+    "amount": 5000000,
+    "receiver": "R"
+   }
+  },
+  {
+   "id": "A3",
+   "confirmed-round": 98,
+   "round-time": 1704067000,
+   "tx-type": "axfer",
+   "sender": "S",
+   "asset-transfer-transaction": {
+    "asset-id": 999,
+    "amount": 5,
+    "receiver": "R"
+   }
+  },
+  {
+   "id": "A4",
+   "confirmed-round": 97,
+   "round-time": 1704066900,
+   "tx-type": "appl",
+   "sender": "S",
+   "inner-txns": [
+    {
+     "tx-type": "pay",
+     "sender": "APP",
+     "payment-transaction": {
+      "amount": 1000000,
+      "receiver": "R"
+     }
+    }
+   ]
+  }
+ ],
+ "koios": [
+  {
+   "tx_hash": "K1",
+   "block_height": 10,
+   "tx_timestamp": 1704067200,
+   "inputs": [
+    {
+     "payment_addr": {
+      "bech32": "addr1lawan"
+     },
+     "value": "5000000"
+    }
+   ],
+   "outputs": [
+    {
+     "payment_addr": {
+      "bech32": "addr1indodax"
+     },
+     "value": "4800000"
+    },
+    {
+     "payment_addr": {
+      "bech32": "addr1lawan"
+     },
+     "value": "30000"
+    }
+   ]
+  },
+  {
+   "tx_hash": "K2",
+   "block_height": 11,
+   "tx_timestamp": 1704067300,
+   "inputs": [
+    {
+     "payment_addr": {
+      "bech32": "addr1indodax"
+     },
+     "value": "4800000"
+    }
+   ],
+   "outputs": [
+    {
+     "payment_addr": {
+      "bech32": "addr1tujuan"
+     },
+     "value": "3000000"
+    },
+    {
+     "payment_addr": {
+      "bech32": "addr1indodax2"
+     },
+     "value": "1700000"
+    }
+   ]
+  }
+ ]
+}

@@ -69,7 +69,7 @@ export function dariTronTrx(json) {
  * - arus masuk bersih: counterparty = alamat input pertama yang bukan milik entitas;
  * - arus keluar bersih: counterparty = output terbesar yang bukan milik entitas.
  */
-export function dariMempool(txs, milik) {
+export function dariMempool(txs, milik, rantai = "bitcoin", desimal = 8) {
   const punya = (a) => milik.has(a);
   const out = [];
   for (const t of txs || []) {
@@ -84,9 +84,9 @@ export function dariMempool(txs, milik) {
     if (bersih > 0) lawan = (t.vin || []).map((i) => i.prevout?.scriptpubkey_address).find((a) => a && !punya(a));
     else lawan = (t.vout || []).filter((v) => v.scriptpubkey_address && !punya(v.scriptpubkey_address)).sort((a, b) => b.value - a.value)[0]?.scriptpubkey_address;
     out.push({
-      rantai: "bitcoin", tx: t.txid, waktu: t.status.block_time, blok: t.status.block_height,
+      rantai, tx: t.txid, waktu: t.status.block_time, blok: t.status.block_height,
       dari: bersih > 0 ? lawan || "tak-diketahui" : entitas, ke: bersih > 0 ? entitas : lawan || "tak-diketahui",
-      aset: "asli", jumlah: Math.abs(bersih) / 1e8,
+      aset: "asli", jumlah: Math.abs(bersih) / 10 ** desimal,
     });
   }
   return out;

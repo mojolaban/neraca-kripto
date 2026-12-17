@@ -46,6 +46,10 @@ export async function riwayatPihak({ rantai, alamat, aset, klien, halaman, kabar
       const tanda = await klien.solAl.tanda(alamat, { batas: Math.min(1000, 25 * halaman) });
       for (const x of tanda) { out.push(...dariTransaksiParsed(alamat, await klien.solAl.transaksi(x.signature))); kabar(out.length); }
     } else throw new GalatSumber("Tanpa kunci Helius atau Alchemy untuk Solana", { status: "tanpa-kunci" });
+  } else if (klien.lain?.[rantai]) {
+    // Litecoin, Stellar, XRP Ledger, Algorand, Cardano (rantailain.js)
+    out.push(...await klien.lain[rantai].riwayat(alamat, halaman));
+    kabar(out.length);
   } else if (rantai === "bitcoin") {
     // Esplora (mempool.space/blockstream.info) → blockchain.info → BlockCypher. Setiap cadangan
     // mengulang dari tx terbaru, jadi hasil penyedia sebelumnya dibuang agar tidak ganda.
@@ -90,6 +94,8 @@ export async function riwayatPihak({ rantai, alamat, aset, klien, halaman, kabar
         klien.saatBeralih?.(e, tangga[i + 1][0]);
       }
     }
+  } else if (aset?.rantai?.[rantai]) {
+    throw new GalatSumber(`Penyedia riwayat ${rantai} tidak tersedia`, { status: "tanpa-kunci" });
   }
   return out;
 }

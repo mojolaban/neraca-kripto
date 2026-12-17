@@ -327,6 +327,87 @@
       "jelajah": "https://mempool.space",
       "sumber": "mempool",
       "token": {}
+    },
+    "litecoin": {
+      "jenis": "utxo",
+      "asli": {
+        "simbol": "LTC",
+        "desimal": 8,
+        "harga": "coingecko:litecoin"
+      },
+      "jelajah": "https://litecoinspace.org",
+      "sumber": "litecoinspace",
+      "token": {},
+      "catatan": "Riwayat ditarik lewat API Esplora litecoinspace.org tanpa kunci, dengan cara yang sama seperti Bitcoin: setiap transaksi dinilai bersih terhadap semua wallet exchange yang sama di Litecoin."
+    },
+    "stellar": {
+      "jenis": "akun",
+      "asli": {
+        "simbol": "XLM",
+        "desimal": 7,
+        "harga": "coingecko:stellar"
+      },
+      "jelajah": "https://stellar.expert/explorer/public",
+      "sumber": "horizon",
+      "token": {
+        "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN": {
+          "simbol": "USDC",
+          "kategori": "usd"
+        }
+      },
+      "catatan": "Riwayat pembayaran ditarik lewat Horizon publik Stellar Development Foundation (horizon.stellar.org) tanpa kunci; batas bawaannya 3.600 permintaan per jam per IP. Aset dikenali dari kode dan akun penerbitnya; USDC memakai penerbit resmi Circle."
+    },
+    "xrpl": {
+      "jenis": "akun",
+      "asli": {
+        "simbol": "XRP",
+        "desimal": 6,
+        "harga": "coingecko:ripple"
+      },
+      "jelajah": "https://xrpscan.com",
+      "sumber": "xrpl",
+      "token": {
+        "524C555344000000000000000000000000000000:rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De": {
+          "simbol": "RLUSD",
+          "kategori": "usd"
+        }
+      },
+      "catatan": "Riwayat transaksi Payment ditarik lewat klaster publik riwayat penuh xrplcluster.com (InFTF) tanpa kunci. Jumlah yang dicatat adalah delivered_amount, yaitu jumlah yang benar-benar diterima. RLUSD dikenali dari akun penerbit Ripple yang tercatat di XRPSCAN."
+    },
+    "algorand": {
+      "jenis": "akun",
+      "asli": {
+        "simbol": "ALGO",
+        "desimal": 6,
+        "harga": "coingecko:algorand"
+      },
+      "jelajah": "https://allo.info",
+      "sumber": "algonode",
+      "token": {
+        "31566704": {
+          "simbol": "USDC",
+          "kategori": "usd",
+          "desimal": 6
+        },
+        "312769": {
+          "simbol": "USDT",
+          "kategori": "usd",
+          "desimal": 6
+        }
+      },
+      "catatan": "Riwayat ditarik lewat indexer publik Nodely (mainnet-idx.algonode.cloud) tanpa kunci. Paket Free: 256.000 NWU atau 2 GB per hari; pencarian riwayat dihitung 10 NWU per panggilan. Token ASA dikenali dari ID asetnya."
+    },
+    "cardano": {
+      "jenis": "utxo",
+      "asli": {
+        "simbol": "ADA",
+        "desimal": 6,
+        "harga": "coingecko:cardano"
+      },
+      "jelajah": "https://cardanoscan.io",
+      "sumber": "koios",
+      "token": {},
+      "catatan": "Riwayat ditarik lewat Koios tingkat Public tanpa kunci (5.000 permintaan per hari, badan permintaan paling besar 1 KB). Yang dinilai baru ADA; token native Cardano belum dihitung."
     }
   },
   "batas_wajar_usd": 10000000000,

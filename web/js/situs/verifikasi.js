@@ -12,7 +12,7 @@ import { el, bilangan } from "./umum.js";
 
 const BLOCKSCOUT = { ethereum: "eth.blockscout.com", polygon: "polygon.blockscout.com", arbitrum: "arbitrum.blockscout.com", base: "base.blockscout.com", optimism: "optimism.blockscout.com" };
 const CHAINID = { ethereum: 1, polygon: 137, arbitrum: 42161, base: 8453, optimism: 10 };
-const KOIN = { ethereum: "ETH", polygon: "POL", arbitrum: "ETH", base: "ETH", optimism: "ETH", bsc: "BNB", avalanche: "AVAX", solana: "SOL", tron: "TRX", bitcoin: "BTC" };
+const KOIN = { ethereum: "ETH", polygon: "POL", arbitrum: "ETH", base: "ETH", optimism: "ETH", bsc: "BNB", avalanche: "AVAX", solana: "SOL", tron: "TRX", bitcoin: "BTC", litecoin: "LTC", stellar: "XLM", xrpl: "XRP", algorand: "ALGO", cardano: "ADA" };
 
 export const PENJELAJAH = {
   ethereum: (a) => [["Etherscan", `https://etherscan.io/address/${a}`], ["Blockscout", `https://eth.blockscout.com/address/${a}`], ["Arkham", `https://intel.arkm.com/explorer/address/${a}`], ["OKLink", `https://www.oklink.com/eth/address/${a}`], ["Breadcrumbs", `https://www.breadcrumbs.app/reports/${a}`]],

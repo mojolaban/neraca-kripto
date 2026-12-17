@@ -9,7 +9,16 @@
 import { normal, kunci } from "./kode.js";
 
 export const RANTAI_EVM = { 1: "ethereum", 137: "polygon", 42161: "arbitrum", 8453: "base", 10: "optimism", 56: "bsc", 43114: "avalanche" };
-export const DIDUKUNG = new Set(["ethereum", "polygon", "arbitrum", "base", "optimism", "bsc", "avalanche", "tron", "solana", "bitcoin", "evm"]);
+export const DIDUKUNG = new Set(["ethereum", "polygon", "arbitrum", "base", "optimism", "bsc", "avalanche", "tron", "solana", "bitcoin", "litecoin", "stellar", "xrpl", "algorand", "cardano", "evm"]);
+
+/** Pola alamat chain non-EVM yang ditarik lewat rantailain.js; label berformat salah dibuang saat digabung. */
+export const POLA_ALAMAT = {
+  litecoin: /^(ltc1[02-9ac-hj-np-z]{11,71}|[LM3][1-9A-HJ-NP-Za-km-z]{25,34})$/,
+  stellar: /^G[A-Z2-7]{55}$/,
+  xrpl: /^r[1-9A-HJ-NP-Za-km-z]{24,34}$/,
+  algorand: /^[A-Z2-7]{58}$/,
+  cardano: /^(addr1[02-9ac-hj-np-z]{50,}|Ddz[1-9A-HJ-NP-Za-km-z]{50,}|Ae2[1-9A-HJ-NP-Za-km-z]{40,})$/,
+};
 // "evm" = alamat berlabel pada chain EVM yang tidak ditarik (mis. BNB Chain, Base, World Chain).
 // Alamat EOA bursa umumnya sama di semua chain EVM, sehingga dipakai sebagai label
 // berkeyakinan rendah di chain EVM yang ditarik.
@@ -65,7 +74,7 @@ export function dariEthLabels(baris, cocok) {
   return out;
 }
 
-const NAMA_RANTAI_DL = { ethereum: "ethereum", polygon: "polygon", arbitrum: "arbitrum", base: "base", optimism: "optimism", op: "optimism", bsc: "bsc", avax: "avalanche", tron: "tron", solana: "solana", bitcoin: "bitcoin" };
+const NAMA_RANTAI_DL = { ethereum: "ethereum", polygon: "polygon", arbitrum: "arbitrum", base: "base", optimism: "optimism", op: "optimism", bsc: "bsc", avax: "avalanche", tron: "tron", solana: "solana", bitcoin: "bitcoin", litecoin: "litecoin", stellar: "stellar", ripple: "xrpl", xrpl: "xrpl", algorand: "algorand", cardano: "cardano" };
 
 /**
  * Ekstrak `owners` per chain dari teks adaptor DefiLlama tanpa menjalankannya.
@@ -96,7 +105,7 @@ export function bacaBukuBitcoin(teks) {
   return buku;
 }
 
-const JARINGAN_BINANCE = { ETH: "ethereum", ERC20: "ethereum", MATIC: "polygon", POLYGON: "polygon", ARBITRUM: "arbitrum", ARB: "arbitrum", BASE: "base", OPTIMISM: "optimism", OP: "optimism", BSC: "bsc", BEP20: "bsc", BNB: "bsc", SOL: "solana", SOLANA: "solana", AVAXC: "avalanche", AVAX: "avalanche", TRX: "tron", TRON: "tron", BTC: "bitcoin" };
+const JARINGAN_BINANCE = { ETH: "ethereum", ERC20: "ethereum", MATIC: "polygon", POLYGON: "polygon", ARBITRUM: "arbitrum", ARB: "arbitrum", BASE: "base", OPTIMISM: "optimism", OP: "optimism", BSC: "bsc", BEP20: "bsc", BNB: "bsc", SOL: "solana", SOLANA: "solana", AVAXC: "avalanche", AVAX: "avalanche", TRX: "tron", TRON: "tron", BTC: "bitcoin", LTC: "litecoin", XLM: "stellar", XRP: "xrpl", ALGO: "algorand", ADA: "cardano" };
 
 /** Proof of Reserves Binance: data[].{network, address} atau bentuk serupa. */
 export function dariPorBinance(json) {
@@ -108,6 +117,7 @@ export function dariPorBinance(json) {
     // Jaringan "BNB" juga dipakai untuk alamat BNB Beacon Chain (bnb1...), yang bukan alamat BNB Smart Chain.
     if ((rantai === "bsc" || rantai === "avalanche") && !/^0x[0-9a-fA-F]{40}$/.test(String(alamat || ""))) continue;
     if (rantai === "solana" && !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(alamat || ""))) continue;
+    if (POLA_ALAMAT[rantai] && !POLA_ALAMAT[rantai].test(String(alamat || ""))) continue;
     if (rantai && alamat) out.push({ rantai, alamat: normal(alamat), entitas: "binance", nama: "Binance PoR", sumber: "binance-por", keyakinan: "tinggi" });
   }
   return out;
@@ -132,6 +142,7 @@ export function gabung(...kumpulan) {
   const peta = new Map();
   for (const l of kumpulan.flat()) {
     if (!DIDUKUNG.has(l.rantai) || !l.alamat) continue;
+    if (POLA_ALAMAT[l.rantai] && !POLA_ALAMAT[l.rantai].test(l.alamat)) continue;
     const k = kunci(l.rantai, l.alamat);
     const lama = peta.get(k);
     const skor = (x) => (URUT_KEYAKINAN[x.keyakinan] || 0) * 10 + (x.sumber === "manual" ? 5 : 0) + (x.entitas ? 1 : 0);
@@ -209,13 +220,14 @@ export function dariDarklist(json) {
 
 // ---------------------------------------------------------------------------
 // CoinMarketCap /v1/exchange/assets: wallet Proof of Reserves yang dilaporkan exchange sendiri.
-const PLATFORM_CMC = { ethereum: "ethereum", tron: "tron", bitcoin: "bitcoin", polygon: "polygon", "polygon pos": "polygon", arbitrum: "arbitrum", "arbitrum one": "arbitrum", base: "base", optimism: "optimism", "op mainnet": "optimism", bsc: "bsc", "bnb smart chain (bep20)": "bsc", "bnb smart chain": "bsc", "bnb chain": "bsc", solana: "solana", "avalanche c-chain": "avalanche", avalanche: "avalanche" };
+const PLATFORM_CMC = { ethereum: "ethereum", tron: "tron", bitcoin: "bitcoin", polygon: "polygon", "polygon pos": "polygon", arbitrum: "arbitrum", "arbitrum one": "arbitrum", base: "base", optimism: "optimism", "op mainnet": "optimism", bsc: "bsc", "bnb smart chain (bep20)": "bsc", "bnb smart chain": "bsc", "bnb chain": "bsc", solana: "solana", "avalanche c-chain": "avalanche", avalanche: "avalanche", litecoin: "litecoin", stellar: "stellar", "xrp ledger": "xrpl", xrp: "xrpl", ripple: "xrpl", algorand: "algorand", cardano: "cardano" };
 export function dariCmcAssets(j, entitas) {
   const out = [];
   for (const w of j?.data || []) {
     const p = String(w.platform?.name || "").toLowerCase();
     const rantai = PLATFORM_CMC[p];
     if (!rantai || !w.wallet_address) continue;
+    if (POLA_ALAMAT[rantai] && !POLA_ALAMAT[rantai].test(w.wallet_address)) continue;
     out.push({ rantai, alamat: normal(w.wallet_address), entitas, nama: `${entitas} PoR`, sumber: "cmc-por", keyakinan: "tinggi" });
   }
   return [...new Map(out.map((x) => [x.rantai + x.alamat, x])).values()];
@@ -374,6 +386,22 @@ export function dariTronscanCari(j, cocok) {
     const c = cocok(nama);
     if (!c) continue;
     out.push({ rantai: "tron", alamat: x.address, ...c, nama, peran: peranTag(nama), sumber: "tronscan-tag", keyakinan: x.address_tag ? "tinggi" : "sedang" });
+  }
+  return out;
+}
+
+/**
+ * XRPSCAN "well-known accounts" (api.xrpscan.com/api/v1/names/well-known, lisensi CC BY-NC-SA 4.0):
+ * nama akun XRP Ledger milik exchange dan layanan. Nama atau domain dicocokkan ke registri entitas.
+ * Akun bertanda verified dinilai tinggi; selebihnya sedang karena berasal dari kiriman komunitas.
+ */
+export function dariXrpscan(daftar, cocok) {
+  const out = [];
+  for (const x of Array.isArray(daftar) ? daftar : []) {
+    if (!x?.account || !POLA_ALAMAT.xrpl.test(x.account)) continue;
+    const m = cocok(x.name) || cocok(String(x.domain || "").replace(/^www\./, ""));
+    if (!m) continue;
+    out.push({ rantai: "xrpl", alamat: x.account, ...m, nama: `${x.name}${x.desc ? ` ${x.desc}` : ""}`, sumber: "xrpscan", keyakinan: x.verified ? "tinggi" : "sedang" });
   }
   return out;
 }

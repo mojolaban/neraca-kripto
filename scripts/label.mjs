@@ -8,7 +8,7 @@
 import { join } from "node:path";
 import { readFileSync, existsSync } from "node:fs";
 import { konfigurasi, baca, tulis, log, ambilTeks, argumen, laporTahap, PERINGATAN, CACHE, TERBIT, KONF } from "./umum.mjs";
-import { bacaCsv, buatPencocok, dariEthLabels, dariDefiLlama, bacaBukuBitcoin, dariPorBinance, dariManual, gabung, dariEtherscanLabels, dariDaftarSanksi, dariDarklist, dariCmcAssets, dariSpellbook, pilihContoh, META_BLOCKSCOUT, CHAIN_META, pilihTagBlockscout, labelDariTagBlockscout } from "../web/js/inti/label.js";
+import { bacaCsv, buatPencocok, dariEthLabels, dariDefiLlama, bacaBukuBitcoin, dariPorBinance, dariManual, gabung, dariEtherscanLabels, dariDaftarSanksi, dariDarklist, dariCmcAssets, dariSpellbook, pilihContoh, META_BLOCKSCOUT, CHAIN_META, pilihTagBlockscout, labelDariTagBlockscout, dariXrpscan } from "../web/js/inti/label.js";
 
 const arg = argumen();
 const lokal = typeof arg.lokal === "string" ? arg.lokal : null;
@@ -68,6 +68,14 @@ async function main() {
     const l = dariPorBinance(await r.json());
     hasil.push(l); laporan["binance-por"] = l.length;
   } catch (e) { log("PoR Binance gagal:", e.message); laporan["binance-por"] = `gagal: ${e.message}`; }
+
+  // XRPSCAN well-known accounts: nama akun XRP Ledger (lisensi CC BY-NC-SA 4.0, dipakai nonkomersial dengan atribusi)
+  try {
+    const r = await fetch("https://api.xrpscan.com/api/v1/names/well-known", { headers: { accept: "application/json", "user-agent": "neraca-kripto/1.0" } });
+    if (!r.ok) throw new Error(String(r.status));
+    const l = dariXrpscan(await r.json(), cocok);
+    hasil.push(l); laporan.xrpscan = l.length;
+  } catch (e) { log("XRPSCAN gagal:", e.message); laporan.xrpscan = `gagal: ${e.message}`; }
 
   // etherscan-labels: snapshot label Etherscan, Polygonscan, Arbiscan
   for (const [folder, rantai] of [["etherscan", "ethereum"], ["polygonscan", "polygon"], ["arbiscan", "arbitrum"], ["optimism", "optimism"]]) {

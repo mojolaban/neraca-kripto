@@ -156,7 +156,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const labelInternal = [];
   const sudahDiuji = new Set(lamaTurunan.filter((l) => l.sumber === "heuristik:dompet-internal").map((l) => `${l.rantai}:${l.alamat}`));
   const diuji = baca(join(cache, "perluas-diuji.json"), {});
-  for (const rantai of Object.keys(aset.rantai).filter((r) => r !== "bitcoin")) {
+  for (const rantai of Object.keys(aset.rantai).filter((r) => aset.rantai[r].jenis === "evm" || r === "tron")) {
     const pihak = new Map(Object.entries(baca(join(cache, `pihak-${rantai}.json.gz`), {})));
     const dariPihak = pilihKandidat(pihak, { perEntitas: P.kandidat_per_entitas ?? 12, minUsd: P.min_usd ?? 50_000 });
     // petunjuk Nansen didahulukan; diuji dengan bukti on-chain yang sama seperti kandidat lain
@@ -196,7 +196,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     // kandidat yang sudah pernah diuji sebelum mesin multi-bukti ada: riwayatnya ditarik ulang sedikit
     // demi sedikit agar fiturnya ikut tersimpan
     let isiUlang = Number(D.isi_ulang_fitur ?? 150);
-    for (const rantai of Object.keys(aset.rantai).filter((r) => r !== "bitcoin")) {
+    for (const rantai of Object.keys(aset.rantai).filter((r) => aset.rantai[r].jenis === "evm" || r === "tron")) {
       const pihak = new Map(Object.entries(baca(join(cache, `pihak-${rantai}.json.gz`), {})));
       const kandidat = pilihDeposit(pihak, { perEntitas: D.kandidat_per_entitas ?? 60, minUsd: D.min_usd_masuk ?? 2_000, rasioBalik: D.rasio_balik_maks ?? 0.02 })
         .filter((k) => idEnt.has(k.entitas) && !fiturDep[`${rantai}:${k.alamat}`] && ((!sudahDep.has(`${rantai}:${k.alamat}`) && diuji[`dep:${rantai}:${k.alamat}`] === undefined) || isiUlang-- > 0));
