@@ -51,6 +51,8 @@ export function buatPenilai({ aset, harga, kurs }) {
       }
     }
     if (usd == null || !Number.isFinite(usd)) return null;
+    // Pengaman: satu transfer di atas batas wajar hampir pasti salah tafsir (mis. nilai izin maksimum).
+    if (aset.batas_wajar_usd && usd > aset.batas_wajar_usd) return null;
     return { usd, idr: k ? usd * k : null, tanggal: tgl };
   };
 }

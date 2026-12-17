@@ -47,6 +47,14 @@
     "min_tinggi": 10,
     "putaran_maks": 3,
     "label_per_jalan": 40,
-    "dasar": "Alamat tanpa label yang membayari biaya gas atau menampung dana dari minimal tiga deposit address satu exchange (dan tidak melayani exchange lain) diberi label wallet internal exchange itu. Keyakinan tinggi mulai sepuluh deposit address. Alamat poros diterbitkan sebagai label layanan, lalu riwayatnya ditarik pada jalan berikutnya sehingga deposit address lain yang dilayaninya ikut terlihat (perluasan bertahap)."
+    "dasar": "Alamat tanpa label yang membayari biaya gas atau menampung dana dari minimal tiga deposit address satu exchange (dan tidak melayani exchange lain) diberi label wallet internal exchange itu. Keyakinan tinggi mulai sepuluh deposit address. Alamat poros diterbitkan sebagai label layanan, lalu riwayatnya ditarik pada jalan berikutnya sehingga deposit address lain yang dilayaninya ikut terlihat (perluasan bertahap).",
+    "kecualikan": [
+      {
+        "rantai": "tron",
+        "alamat": "TGZHZ4fzKfvyKDt77d2KBRJEJARZBPdpuL",
+        "alasan": "Dijadikan wallet penampung Indodax pada 16 Desember 2026 karena bukti yang ternyata berupa peristiwa Approval, bukan perpindahan dana. Riwayatnya berisi ribuan izin bernilai maksimum yang menggelembungkan arus TRON."
+      }
+    ],
+    "catatan_kecualikan": "Alamat di daftar ini tidak pernah diterbitkan sebagai label poros, termasuk dari label turunan jalan sebelumnya."
   }
 }

@@ -35,7 +35,9 @@ export function dariEtherscanToken(rantai, baris) {
 }
 
 export function dariTronTrc20(json) {
-  return (json?.data || []).map((d) => ({
+  // TronGrid ikut mengembalikan peristiwa Approval (izin pakai, sering bernilai maksimum uint256).
+  // Itu bukan perpindahan dana, jadi hanya peristiwa Transfer yang dipakai.
+  return (json?.data || []).filter((d) => !d.type || d.type === "Transfer").map((d) => ({
     rantai: "tron", tx: d.transaction_id, waktu: Math.floor(Number(d.block_timestamp) / 1000), blok: null,
     dari: d.from, ke: d.to, aset: d.token_info?.address, simbol: d.token_info?.symbol,
     jumlah: angka(d.value, Number(d.token_info?.decimals ?? 6)),

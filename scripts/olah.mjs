@@ -7,7 +7,7 @@
 import { join } from "node:path";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { konfigurasi, baca, tulis, log, argumen, laporTahap, CACHE, TERBIT } from "./umum.mjs";
-import { VERSI_NORMALISASI } from "./migrasi.mjs";
+import { VERSI_NORMALISASI, VERSI_TERBIT_SAH } from "./migrasi.mjs";
 import { hitungNeraca, seriBulanan, lawanTerbesar, ringkasAgregat } from "../web/js/inti/model.js";
 import { sha256, bitaKeHex } from "../web/js/inti/kode.js";
 import { KOLOM, barisDariAgregat, jaringan, metrikJaringan, perYurisdiksi, perPeriode, kategoriAset, konsentrasiTahunan, paparanRisiko } from "../web/js/inti/analisis.js";
@@ -123,7 +123,7 @@ export function jalankan({ arg = {}, cache = CACHE, terbit = TERBIT, kini = new 
   // Pengaman: jangan menimpa hasil terbit dengan hasil berbasis cakupan lebih kecil (mis. cache hilang).
   const lamaN = lama?.cakupan?.transfer_dicatat || 0;
   // Terbitan sebelum perbaikan desimal (normalisasi < 2) tidak dijadikan patokan karena nilainya keliru.
-  const lamaSah = (lama?.normalisasi || 1) >= VERSI_NORMALISASI;
+  const lamaSah = (lama?.normalisasi || 1) >= VERSI_TERBIT_SAH;
   if (lamaSah && lamaN > 0 && ag.transfer < lamaN * 0.9 && !arg.paksa) {
     log(`olah: agregat baru (${ag.transfer}) jauh lebih kecil dari terbitan (${lamaN}); dibatalkan. Pakai --paksa untuk menimpa.`);
     laporTahap(cache, "olah", { mulai: mulaiOlah, hasil: { disusun: false, alasan: "agregat baru lebih kecil dari terbitan", transfer_baru: ag.transfer, transfer_terbit: lamaN } });

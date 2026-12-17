@@ -170,7 +170,9 @@ async function main() {
   }
 
   // Label turunan heuristik on-chain dari jalan sebelumnya (scripts/perluas.mjs) dipertahankan.
-  const turunan = baca(join(TERBIT, "label", "turunan.json"), { label: [] }).label || [];
+  // Alamat yang dikecualikan dari penelusuran berantai (deteksi.json poros.kecualikan) dibuang dari turunan lama.
+  const kecuali = new Set((baca(join(TERBIT, "konfigurasi", "deteksi.json"), {}).poros?.kecualikan || []).map((x) => `${x.rantai}:${x.alamat}`));
+  const turunan = (baca(join(TERBIT, "label", "turunan.json"), { label: [] }).label || []).filter((l) => !kecuali.has(`${l.rantai}:${l.alamat}`));
   if (turunan.length) { hasil.push(turunan); laporan.turunan = turunan.length; }
 
   let semua = gabung(...hasil);

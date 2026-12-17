@@ -32,5 +32,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web
-      - id: deployment
+      # Layanan artefak kadang belum menampilkan artefak yang baru diunggah ("Found 0 artifact(s)").
+      # Percobaan pertama boleh gagal; setelah jeda singkat, penerbitan diulang sekali.
+      - id: percobaan1
+        continue-on-error: true
         uses: actions/deploy-pages@v5
+      - if: steps.percobaan1.outcome == 'failure'
+        run: sleep 45
+      - id: percobaan2
+        if: steps.percobaan1.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+      - id: deployment
+        run: echo "page_url=${{ steps.percobaan1.outputs.page_url || steps.percobaan2.outputs.page_url }}" >> "$GITHUB_OUTPUT"

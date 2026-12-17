@@ -89,6 +89,16 @@ test("normalisasi TRON dan Bitcoin", () => {
   const hexA = tronKeHex("TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t");
   const trx = dariTronTrx({ data: [{ txID: "x", block_timestamp: 1709262000000, ret: [{ contractRet: "SUCCESS" }], raw_data: { contract: [{ type: "TransferContract", parameter: { value: { owner_address: hexA, to_address: hexA, amount: 2_500_000 } } }] } }] });
   assert.equal(trx[0].jumlah, 2.5);
+  // Peristiwa Approval (izin pakai bernilai maksimum) bukan transfer dan dibuang.
+  const izin = dariTronTrc20({ data: [
+    { transaction_id: "a1", block_timestamp: 1709262000000, from: "TPengirimSintetis", to: "TPenerimaIzinSintetis", type: "Approval",
+      value: "115792089237316195423570985008687907853269984665640564039457584007913129639935", token_info: { address: "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t", symbol: "USDT", decimals: 6 } },
+    { transaction_id: "a2", block_timestamp: 1709262000000, from: "TPengirimSintetis", to: "TPenerimaSintetis", type: "Transfer",
+      value: "1000000", token_info: { address: "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t", symbol: "USDT", decimals: 6 } }] });
+  assert.equal(izin.length, 1);
+  assert.equal(izin[0].tx, "a2");
+  // Pengaman nilai: transfer di atas batas wajar tidak dinilai.
+  assert.equal(nilai({ rantai: "tron", aset: "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t", jumlah: 1e56, waktu: 1709262000 }), null);
   assert.equal(trx[0].dari, "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t");
 
   const b = dariMempool(fx("mempool"), new Set(["bc1qentitas", "bc1qentitas2"]));

@@ -247,5 +247,7 @@
       "sumber": "mempool",
       "token": {}
     }
-  }
+  },
+  "batas_wajar_usd": 10000000000,
+  "catatan_batas_wajar": "Satu transfer bernilai di atas US$10 miliar dianggap salah tafsir dan tidak dinilai. Transfer terbesar yang wajar di wallet exchange lokal jauh di bawah angka ini; batas ini menahan nilai seperti izin maksimum uint256 yang ikut terbaca sebagai transfer."
 }

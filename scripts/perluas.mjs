@@ -251,6 +251,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   // Profil tiap exchange (jumlah gas khas, kolektor, irama dan jam sapuan) dipelajari dari deposit
   // address yang lolos dengan bukti gas; kandidat lain dinilai terhadap profil itu.
   const labelPoros = [];
+  const KECUALI = new Set((deteksi?.poros?.kecualikan || []).map((x) => `${x.rantai}:${x.alamat}`));
   laporan.multi_bukti = deteksi ? { dinilai: 0, per_keyakinan: {}, naik: 0, baru: 0, turun: 0, evaluasi: {} } : "tanpa konfigurasi";
   if (deteksi && Object.keys(fiturDep).length) {
     const { hasil, evaluasi, poros } = nilaiSemua(fiturDep, acuanDep, deteksi);
@@ -261,7 +262,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     // deposit address lain yang dilayaninya ikut menjadi kandidat (perluasan bertahap).
     const maksPoros = deteksi.poros?.label_per_jalan ?? 40;
     const sudahBerlabel = new Set(semuaLabel.map((l) => `${l.rantai}:${l.alamat}`));
-    const porosBaru = (poros || []).filter((l) => !sudahBerlabel.has(`${l.rantai}:${l.alamat}`)).sort((x, y) => y.n - x.n).slice(0, maksPoros);
+    const porosBaru = (poros || []).filter((l) => !sudahBerlabel.has(`${l.rantai}:${l.alamat}`) && !KECUALI.has(`${l.rantai}:${l.alamat}`)).sort((x, y) => y.n - x.n).slice(0, maksPoros);
     for (const l of porosBaru) labelPoros.push({
       rantai: l.rantai, alamat: l.alamat, entitas: l.entitas,
       nama: `${l.entitas} (${l.peran === "pengisi" ? "pemasok biaya gas" : "wallet penampung"})`,
@@ -423,7 +424,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   }
   for (const x of Object.values(laporan.deposit_porsi_nilai)) { x.porsi = x.masuk_usd ? Number((x.dari_deposit_usd / x.masuk_usd).toFixed(4)) : 0; x.masuk_usd = Math.round(x.masuk_usd); x.dari_deposit_usd = Math.round(x.dari_deposit_usd); }
   laporan.deposit_keyakinan = { sedang: deposit.filter((l) => l.keyakinan === "sedang").length, rendah: deposit.filter((l) => l.keyakinan === "rendah").length };
-  const turunan = gabung(lamaTurunan, labelBtc, labelInternal, labelTronscan, labelPoros, labelMeta).filter((l) => (l.sumber?.startsWith("heuristik:") && l.sumber !== DEP) || l.sumber === "tronscan-tag" || l.sumber?.startsWith("blockscout-metadata"));
+  const turunan = gabung(lamaTurunan, labelBtc, labelInternal, labelTronscan, labelPoros, labelMeta).filter((l) => !KECUALI.has(`${l.rantai}:${l.alamat}`)).filter((l) => (l.sumber?.startsWith("heuristik:") && l.sumber !== DEP) || l.sumber === "tronscan-tag" || l.sumber?.startsWith("blockscout-metadata"));
   laporan.jumlah = turunan.length;
   laporan.per_entitas = {};
   for (const l of turunan) laporan.per_entitas[l.entitas] = (laporan.per_entitas[l.entitas] || 0) + 1;
