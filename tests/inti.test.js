@@ -47,19 +47,22 @@ test("base58 bolak-balik dan alamat TRON dari hex", () => {
 
 test("label: eth-labels, DefiLlama, buku bitcoin, PoR, gabung, indeks lintas rantai", () => {
   const cocok = buatPencocok(entitas);
-  const csv = bacaCsv('address,chainId,label,nameTag\n0xAA00000000000000000000000000000000000001,1,exchange,"Indodax 3"\n0xbb00000000000000000000000000000000000002,56,exchange,Binance 14\n0xcc00000000000000000000000000000000000003,1,dex,Random Token\n');
+  const csv = bacaCsv('address,chainId,label,nameTag\n0xAA00000000000000000000000000000000000001,1,exchange,"Indodax 3"\n0xbb00000000000000000000000000000000000002,43114,exchange,Binance 14\n0xdd00000000000000000000000000000000000004,56,exchange,Binance 15\n0xcc00000000000000000000000000000000000003,1,dex,Random Token\n');
   const el = dariEthLabels(csv, cocok);
-  assert.equal(el.length, 2);
+  assert.equal(el.length, 3);
   assert.equal(el[0].entitas, "indodax");
   assert.equal(el[1].rantai, "evm");
   assert.equal(el[1].keyakinan, "rendah");
+  assert.equal(el[2].rantai, "bsc"); // BNB Chain kini ditarik sendiri
+  assert.equal(el[2].keyakinan, "sedang");
 
   const buku = bacaBukuBitcoin(`module.exports = {\n  indodax: [\n    "bc1qsintetis0000000000000000000000000000a",\n  ],\n}`);
   const dl = dariDefiLlama(`const config = { ethereum: { owners: ["0xAA00000000000000000000000000000000000009"] }, tron: { owners: ['TSintetisIndodaxTron11111111111111'] }, bitcoin: { owners: bitcoinAddressBook.indodax } }`, "indodax", buku);
   assert.deepEqual(dl.map((x) => x.rantai).sort(), ["bitcoin", "ethereum", "tron"]);
 
-  const por = dariPorBinance({ data: [{ network: "ETH", address: "0xbb00000000000000000000000000000000000002" }, { network: "SOL", address: "x" }] });
-  assert.equal(por.length, 1);
+  const por = dariPorBinance({ data: [{ network: "ETH", address: "0xbb00000000000000000000000000000000000002" }, { network: "SOL", address: "x" }, { network: "BNB", address: "bnb1sintetisbeacon" }, { network: "BSC", address: "0xdd00000000000000000000000000000000000004" }] });
+  assert.equal(por.length, 2);
+  assert.equal(por[1].rantai, "bsc");
   const g = gabung(el, por);
   const bb = g.find((x) => x.alamat === "0xbb00000000000000000000000000000000000002" && x.rantai === "ethereum");
   assert.equal(bb.keyakinan, "tinggi");
@@ -806,4 +809,25 @@ test("label: tag Blockscout dipilih menurut entitas, tag token dan peretas dibua
   assert.deepEqual(m.map((x) => [x.alamat.slice(-2), x.entitas, x.rantai]), [["bb", "exb", "base"]]);
   const tr = dariTronscanCari({ address: [{ address: "TXWUpJMWYjqGMzeUzC794uxnXRTp666666", name: "", address_tag: "Exa Hot Wallet" }, { address: "salah", address_tag: "Exa" }] }, cocok);
   assert.deepEqual(tr.map((x) => [x.entitas, x.peran, x.keyakinan]), [["exa", "hot", "tinggi"]]);
+});
+
+test("BNB Chain lewat Alchemy: klien EVM memakai bnb-mainnet tanpa Etherscan", async () => {
+  const { klienBlockscout, klienEvm } = await import("../web/js/inti/sumber.js");
+  const url = [];
+  const ambil = async (u, o) => {
+    url.push(u);
+    const p = JSON.parse(o.body).params[0];
+    const transfers = p.toAddress ? [{ hash: "0xh1", blockNum: "0x10", from: "0xaa", to: p.toAddress, category: "erc20", asset: "USDT", uniqueId: "0xh1:log:1", rawContract: { address: "0x55d398326f99059ff775485246999027b3197955", value: "0x0de0b6b3a7640000", decimal: "0x12" }, metadata: { blockTimestamp: "2026-12-01T00:00:00Z" } }] : [];
+    return { status: 200, json: async () => ({ result: { transfers } }) };
+  };
+  const bs = klienBlockscout({ aset, ambil, kunciAlchemy: "kunci-sintetis" });
+  assert.ok(bs.bsc, "klien BNB Chain tersedia");
+  const evm = klienEvm({ es: { tokentx: async () => { throw new Error("Etherscan tidak boleh dipakai untuk BNB Chain"); } }, bs, aset });
+  const b = await evm.tokentx(56, "0x00000000000000000000000000000000000000b5", 0);
+  assert.equal(b.length, 1);
+  assert.equal(b[0].contractAddress, "0x55d398326f99059ff775485246999027b3197955");
+  assert.ok(url.every((u) => u.startsWith("https://bnb-mainnet.g.alchemy.com/")));
+  assert.equal(evm.penyedia("bsc"), "alchemy:bsc");
+  // tanpa kunci Alchemy, BNB Chain tidak punya klien
+  assert.equal(klienBlockscout({ aset, ambil }).bsc, undefined);
 });

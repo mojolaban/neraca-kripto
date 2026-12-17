@@ -308,8 +308,9 @@ export function denganCadangan(...klien) {
 // toAddress. Dipakai untuk chain yang tidak tersedia gratis di Etherscan dan Blockscout (Base),
 // dan sebagai cadangan terakhir chain EVM lain. Hasilnya dibentuk ulang seperti baris Etherscan.
 
-export const JARINGAN_ALCHEMY = { ethereum: "eth-mainnet", polygon: "polygon-mainnet", arbitrum: "arb-mainnet", optimism: "opt-mainnet", base: "base-mainnet" };
-const INTERNAL_ALCHEMY = new Set(["ethereum", "polygon"]);
+export const JARINGAN_ALCHEMY = { ethereum: "eth-mainnet", polygon: "polygon-mainnet", arbitrum: "arb-mainnet", optimism: "opt-mainnet", base: "base-mainnet", bsc: "bnb-mainnet" };
+// BNB Chain: dokumentasi alchemy_getAssetTransfers mencantumkan BNB Smart Chain Mainnet di antara chain dengan data transfer internal.
+const INTERNAL_ALCHEMY = new Set(["ethereum", "polygon", "bsc"]);
 
 function hexKeDesimal(h) { try { return BigInt(h || "0x0").toString(); } catch { return "0"; } }
 
@@ -382,18 +383,18 @@ export function alchemy({ rantai, kunci, ambil = fetch, pembatas, maks = 10000, 
  * routescan), lalu Alchemy (bila ALCHEMY_API_KEY tersedia).
  */
 export function klienBlockscout({ aset, ambil = fetch, pembatas, kunci = null, pembatasRoutescan = null, kunciAlchemy = null, pembatasAlchemy = null }) {
-  return Object.fromEntries(Object.entries(aset.rantai).filter(([, r]) => r.jenis === "evm" && r.blockscout)
+  return Object.fromEntries(Object.entries(aset.rantai).filter(([, r]) => r.jenis === "evm" && (r.blockscout || r.sumber === "alchemy"))
     .map(([nama, r]) => {
       const pb = typeof pembatas === "function" ? pembatas(nama) : pembatas;
-      const bs = { ...blockscout({ dasar: r.blockscout, ambil, pembatas: pb, kunci, chainid: r.chainid }), nama: kunci ? "blockscout_pro" : "blockscout" };
-      const publik = kunci ? { ...blockscout({ dasar: r.blockscout, ambil, pembatas: pb }), nama: "blockscout" } : null;
+      const bs = r.blockscout ? { ...blockscout({ dasar: r.blockscout, ambil, pembatas: pb, kunci, chainid: r.chainid }), nama: kunci ? "blockscout_pro" : "blockscout" } : null;
+      const publik = r.blockscout && kunci ? { ...blockscout({ dasar: r.blockscout, ambil, pembatas: pb }), nama: "blockscout" } : null;
       const rs = r.routescan ? { ...routescan({ chainid: r.chainid, ambil, pembatas: typeof pembatasRoutescan === "function" ? pembatasRoutescan(nama) : pembatasRoutescan }), nama: "routescan" } : null;
       const al = alchemy({ rantai: nama, kunci: kunciAlchemy, ambil, pembatas: typeof pembatasAlchemy === "function" ? pembatasAlchemy(nama) : pembatasAlchemy });
       // Base: Blockscout PRO menjawab 402 dan Routescan tidak mendukungnya, jadi Alchemy didahulukan setelah host publik.
       const urutan = r.alchemy_dulu ? [al, bs, publik, rs] : [bs, publik, rs, al];
       const daftar = urutan.filter(Boolean);
-      return [nama, daftar.length === 1 ? daftar[0] : denganCadangan(...daftar)];
-    }));
+      return [nama, daftar.length === 0 ? null : daftar.length === 1 ? daftar[0] : denganCadangan(...daftar)];
+    }).filter(([, k]) => k));
 }
 
 /**
@@ -408,8 +409,8 @@ export function klienEvm({ es = null, bs = {}, aset }) {
   const jalankan = (aksi) => async (chainid, alamat, startblock = 0) => {
     const c = perChain[chainid];
     const cadangan = c ? bs[c.nama] : null;
-    if (c?.r.sumber === "blockscout") {
-      if (!cadangan) throw new GalatSumber(`Blockscout untuk ${c.nama} tidak tersedia.`, { status: "tanpa-kunci" });
+    if (c?.r.sumber === "blockscout" || c?.r.sumber === "alchemy") {
+      if (!cadangan) throw new GalatSumber(`${c.r.sumber === "alchemy" ? "Alchemy (ALCHEMY_API_KEY)" : "Blockscout"} untuk ${c.nama} tidak tersedia.`, { status: "tanpa-kunci" });
       return cadangan[aksi](alamat, startblock);
     }
     if (es && !esHabis) {
@@ -425,7 +426,7 @@ export function klienEvm({ es = null, bs = {}, aset }) {
   return {
     txlist: jalankan("txlist"), internal: jalankan("internal"), tokentx: jalankan("tokentx"),
     /** Penyedia yang melayani chain ini sekarang; dipakai untuk mengelompokkan kuota. */
-    penyedia: (rantai) => (aset.rantai[rantai]?.sumber === "blockscout" || esHabis || !es ? `blockscout:${rantai}` : "etherscan"),
+    penyedia: (rantai) => (aset.rantai[rantai]?.sumber === "alchemy" ? `alchemy:${rantai}` : aset.rantai[rantai]?.sumber === "blockscout" || esHabis || !es ? `blockscout:${rantai}` : "etherscan"),
   };
 }
 

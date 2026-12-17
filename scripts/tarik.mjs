@@ -52,6 +52,8 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     const daftar = l.rantai === "evm" ? EVM : l.rantai === "ethereum" ? ["ethereum", ...CERMIN] : [l.rantai];
     for (const r of daftar) {
       if (!aset.rantai[r] || (pilihRantai && !pilihRantai.has(r))) continue;
+      // alamat kontrak token yang dinilai (mis. BIDR di BNB Chain) bukan wallet exchange di chain itu
+      if (aset.rantai[r].token?.[String(l.alamat).toLowerCase()]) continue;
       // Wallet hasil penelusuran berantai belum terverifikasi sumber publik: riwayatnya dibatasi agar
       // salah atribusi (mis. router atau penerima izin massal) tidak membanjiri agregat.
       const batasTransfer = String(l.sumber || "").startsWith("heuristik:poros") ? Number(parameter.anggaran.tarik.maks_transfer_poros || 0) || null : null;
@@ -339,7 +341,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     for (const s of urut) {
       if (habis()) break;
       try {
-        if (EVM.includes(s.rantai) && (es || aset.rantai[s.rantai].blockscout) && !habisPenyedia.has(evm.penyedia(s.rantai))) {
+        if (EVM.includes(s.rantai) && (es || aset.rantai[s.rantai].blockscout || (aset.rantai[s.rantai].sumber === "alchemy" && env.ALCHEMY_API_KEY)) && !habisPenyedia.has(evm.penyedia(s.rantai))) {
           const r = aset.rantai[s.rantai];
           await aliranEvm(s, "txlist", evm.txlist, (rt, b) => dariEtherscanTx(rt, b, r.asli.desimal));
           // alamat cermin yang tidak pernah aktif di chain itu: jangan habiskan panggilan untuk dua aliran lain

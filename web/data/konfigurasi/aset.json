@@ -208,6 +208,44 @@
       },
       "routescan": true
     },
+    "bsc": {
+      "jenis": "evm",
+      "chainid": 56,
+      "asli": {
+        "simbol": "BNB",
+        "desimal": 18,
+        "harga": "coingecko:binancecoin"
+      },
+      "jelajah": "https://bscscan.com",
+      "sumber": "alchemy",
+      "catatan": "BNB Chain tidak tersedia di paket gratis Etherscan API V2 sejak akhir 2025 dan tidak punya instans Blockscout. Riwayat ditarik lewat alchemy_getAssetTransfers jaringan bnb-mainnet dengan ALCHEMY_API_KEY (paket Free, kuota dibagi dengan chain lain). Tanpa kunci itu, BNB Chain dilewati. Kontrak token dicocokkan dengan BscScan pada 17 Desember 2026; token tiruan bernama sama tidak dinilai.",
+      "token": {
+        "0x55d398326f99059ff775485246999027b3197955": {
+          "simbol": "USDT",
+          "kategori": "usd"
+        },
+        "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d": {
+          "simbol": "USDC",
+          "kategori": "usd"
+        },
+        "0xc5f0f7b66764f6ec8c8dff7ba683102295e16409": {
+          "simbol": "FDUSD",
+          "kategori": "usd"
+        },
+        "0x1af3f329e8be154074d8769d1ffa4ee058b1dbc3": {
+          "simbol": "DAI",
+          "kategori": "usd"
+        },
+        "0x66207e39bb77e6b99aab56795c7c340c08520d83": {
+          "simbol": "IDRT",
+          "kategori": "idr"
+        },
+        "0x9a2f5556e9a637e8fbce886d8e3cf8b316a1d8a2": {
+          "simbol": "BIDR",
+          "kategori": "idr"
+        }
+      }
+    },
     "tron": {
       "jenis": "tron",
       "asli": {

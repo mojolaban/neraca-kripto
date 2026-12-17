@@ -30,7 +30,7 @@ export const PENYEDIA = {
   blockscout_base: { nama: "Blockscout (Base)", rantai: ["Base"] },
   blockscout_optimism: { nama: "Blockscout (OP Mainnet)", rantai: ["OP Mainnet"] },
   routescan: { nama: "Routescan (cadangan OP Mainnet)", rantai: ["OP Mainnet"] },
-  alchemy: { nama: "Alchemy (Base, cadangan EVM lain)", rantai: ["Base", "Ethereum", "Polygon", "Arbitrum", "OP Mainnet"] },
+  alchemy: { nama: "Alchemy (Base, BNB Chain, cadangan EVM lain)", rantai: ["Base", "BNB Chain", "Ethereum", "Polygon", "Arbitrum", "OP Mainnet"] },
   nansen: { nama: "Nansen (petunjuk label, tidak diterbitkan)", rantai: [] },
   defillama: { nama: "DefiLlama (harga)", rantai: [] },
   frankfurter: { nama: "Frankfurter, ECB (kurs)", rantai: [] },

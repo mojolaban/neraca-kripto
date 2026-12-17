@@ -227,7 +227,8 @@
     "dasar": "Alamat EVM yang sama dikendalikan kunci privat yang sama di semua chain EVM. Wallet exchange lokal yang berlabel di Ethereum juga ditarik riwayatnya di chain berikut, dengan keyakinan rendah. Alamat yang tidak pernah aktif di chain itu tidak dihitung.",
     "rantai": [
       "base",
-      "optimism"
+      "optimism",
+      "bsc"
     ]
   },
   "laju": {
