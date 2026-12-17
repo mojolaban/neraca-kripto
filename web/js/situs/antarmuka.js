@@ -586,7 +586,12 @@ function pasangLompat(halaman) {
   const tautan = daftar.map(([id, nama], i) => el("a", { href: `#${id}`, "data-ke": id }, el("i", {}, String(i + 1)), nama));
   const nav = el("nav", { class: "tl-subnav lompat", "aria-label": "Bagian halaman" }, el("div", { class: "wadah" }, ...tautan));
   const bilah = document.querySelector(".bilah-saring");
-  if (bilah) { nav.classList.add("dalam-bilah"); bilah.append(nav); } else pahlawan.after(nav);
+  // Kartu ringkasan (.strip) sengaja naik menumpuk ke bagian pahlawan; navigasi diletakkan sesudahnya
+  // agar tidak menutupi angka di kartu itu.
+  const strip = document.querySelector(".strip");
+  if (bilah) { nav.classList.add("dalam-bilah"); bilah.append(nav); }
+  else if (strip && strip.previousElementSibling === pahlawan) strip.after(nav);
+  else pahlawan.after(nav);
   const segarkan = () => tautan.forEach((a) => { const s = document.getElementById(a.dataset.ke); a.hidden = !s || s.hidden; });
   segarkan(); setTimeout(segarkan, 2500); setTimeout(segarkan, 6000);
   if (!("IntersectionObserver" in window)) return;
