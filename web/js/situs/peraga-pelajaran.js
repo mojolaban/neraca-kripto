@@ -1,6 +1,6 @@
 // Peraga pelajaran: sejarah, cara kerja blockchain, kategori token, teknologi inti (Panduan);
 // alur model, sampling, dan zona waktu (Metodologi); alur proses bisnis (Pajak).
-import { el, bilangan, dolar, persen, ambilJson } from "./umum.js";
+import { el, bilangan, dolar, persen, ambilJson, buatTip } from "./umum.js";
 import { tambahanPph } from "../inti/hitung-pajak.js";
 import { sha256, bitaKeHex } from "../inti/kode.js";
 import { WARNA, kurangi, panggung, bingkai, pemutar, bezier, lembut, bulatan, partikel, tulis, kotak } from "./peraga-mesin.js";
@@ -451,21 +451,30 @@ export function teknologi(figura) {
     const f = (c, st = 0.5) => (kurangi() ? st : (S.jam % c) / c);
     if (S.id === "kunci") {
       const tahap = [["Private key", "rahasia", WARNA.merah], ["Public key", "boleh dibagikan", WARNA.kuning], ["Alamat", "seperti nomor rekening", WARNA.fiat]];
+      // Lebar kotak dan celah panah dihitung dari lebar kanvas supaya teks muat dan panah berhenti di tepi kotak.
+      const tepi = 24 * k, celah = Math.max(96 * k, 70), bw = Math.min(250 * k, (W - 2 * tepi - 2 * celah) / 3), bh = Math.max(64, 92 * k), y = H * 0.44;
+      const xs = [0, 1, 2].map((i) => tepi + bw / 2 + i * (bw + celah) + (W - 2 * tepi - 3 * bw - 2 * celah) / 2);
       tahap.forEach(([n, sub, w], i) => {
-        const x = (170 + i * 330) * k, y = H / 2;
-        kotak(ctx, x - 120 * k, y - 46 * k, 240 * k, 92 * k, 14 * k, "rgba(255,255,255,.04)", w);
-        lbl(n, x, y - 12 * k, { warna: WARNA.teks, tebal: 700 }); lbl(sub, x, y + 14 * k);
+        const x = xs[i];
+        kotak(ctx, x - bw / 2, y - bh / 2, bw, bh, 14 * k, "rgba(255,255,255,.04)", w);
+        lbl(n, x, y - bh * 0.14, { warna: WARNA.teks, tebal: 700, maks: bw - 20 }); lbl(sub, x, y + bh * 0.16, { ukuran: Math.max(11, 14 * k), maks: bw - 20 });
         if (i < 2) {
-          const x1 = x + 125 * k, x2 = x + 205 * k;
-          ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
-          ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.moveTo(x2 + 8, y); ctx.lineTo(x2 - 2, y - 6); ctx.lineTo(x2 - 2, y + 6); ctx.fill();
-          partikel(ctx, { x: x1 + (x2 - x1) * f(1.6), y }, w, 1, 3);
-          lbl(i ? "hash" : "kurva eliptik", (x1 + x2) / 2, y - 18 * k, { ukuran: Math.max(9, 11 * k) });
+          const x1 = x + bw / 2 + 10, x2 = xs[i + 1] - bw / 2 - 10;
+          ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2 - 9, y); ctx.stroke();
+          ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.beginPath(); ctx.moveTo(x2, y); ctx.lineTo(x2 - 10, y - 6); ctx.lineTo(x2 - 10, y + 6); ctx.closePath(); ctx.fill();
+          partikel(ctx, { x: x1 + (x2 - 12 - x1) * f(1.6), y }, w, 1, 3);
+          lbl(i ? "hash" : "kurva eliptik", (x1 + x2) / 2, y - 16, { ukuran: Math.max(10, 12 * k), maks: x2 - x1 });
         }
       });
-      ctx.save(); ctx.setLineDash([4, 6]); ctx.strokeStyle = "rgba(255,90,110,.5)";
-      ctx.beginPath(); ctx.moveTo(830 * k, H / 2 + 60 * k); ctx.quadraticCurveTo(500 * k, H - 20, 170 * k, H / 2 + 60 * k); ctx.stroke(); ctx.restore();
-      lbl("Tidak bisa dihitung balik", 500 * k, H - 30 * k, { warna: WARNA.merah });
+      const yb = y + bh / 2 + 14;
+      ctx.save(); ctx.setLineDash([4, 6]); ctx.strokeStyle = "rgba(255,90,110,.55)"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(xs[2], yb); ctx.quadraticCurveTo(W / 2, H - 34 * k - 26, xs[0], yb); ctx.stroke();
+      // tanda silang di puncak lengkung: arah balik tertutup
+      const cx = W / 2, cy = yb * 0.25 + (H - 34 * k - 26) * 0.5 + yb * 0.25;
+      ctx.setLineDash([]); bulatan(ctx, cx, cy, 9, "#2A1520", "rgba(255,90,110,.8)", 1.4);
+      ctx.strokeStyle = "rgba(255,120,135,.95)"; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(cx - 4, cy - 4); ctx.lineTo(cx + 4, cy + 4); ctx.moveTo(cx + 4, cy - 4); ctx.lineTo(cx - 4, cy + 4); ctx.stroke();
+      ctx.restore();
+      lbl("Tidak bisa dihitung balik", W / 2, H - 22 * Math.max(k, 0.8), { warna: WARNA.merah, tebal: 700 });
     } else if (S.id === "pow") {
       const n = 4, target = 0.85;
       if (!kurangi()) S.nonce += Math.floor(dt * 9000);
@@ -564,8 +573,9 @@ export function alurModel(figura, N) {
   ];
   const kanvas = el("canvas", { class: "peraga-kanvas", role: "img", "aria-label": "Diagram aliran dari transfer teramati ke estimasi lintas negara" });
   const ket = el("p", { class: "peraga-ringkas" }, `Nilai kumulatif skenario tengah dalam dolar AS, dari ${N.tahunan[0].tahun} sampai ${N.tahunan.at(-1).tahun}, dibaca langsung dari neraca.json. Arahkan kursor ke sebuah pita untuk melihat nilainya.`);
-  const tip = el("div", { class: "peraga-tip", hidden: true });
-  isi.append(ket, el("div", { class: "peraga-layar" }, kanvas, tip));
+  const layar = el("div", { class: "peraga-layar" }, kanvas);
+  isi.append(ket, layar);
+  const tip = buatTip(layar, { label: "Dari transfer teramati ke estimasi" });
   const total = kol[0][0].v || 1;
   let letak = {}, pita = [];
   const S = { sorot: null, sisa: aliran.map(() => Math.random()), p: [] };
@@ -573,10 +583,10 @@ export function alurModel(figura, N) {
     const r = kanvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     const h = pita.find((p) => x >= p.x0 && x <= p.x1 && Math.abs(y - (p.y0 + (p.y1 - p.y0) * ((x - p.x0) / (p.x1 - p.x0 || 1)))) < Math.max(6, p.tebal / 2));
     S.sorot = h ? h.i : null;
-    if (h) { tip.hidden = false; tip.style.left = `${x + 12}px`; tip.style.top = `${y + 12}px`; tip.replaceChildren(el("b", {}, `${aliran[h.i][0] === "bruto" ? "Semua transfer" : kol.flat().find((c) => c.id === aliran[h.i][0]).n} → ${kol.flat().find((c) => c.id === aliran[h.i][1]).n}`), el("span", {}, `${dolar(aliran[h.i][2])} (${persen(aliran[h.i][2] / total, 1)})`), aliran[h.i][3] ? el("small", {}, aliran[h.i][3]) : null); }
-    else tip.hidden = true;
+    if (h) tip.tampil([el("b", {}, `${aliran[h.i][0] === "bruto" ? "Semua transfer" : kol.flat().find((c) => c.id === aliran[h.i][0]).n} → ${kol.flat().find((c) => c.id === aliran[h.i][1]).n}`), el("span", {}, `${dolar(aliran[h.i][2])} (${persen(aliran[h.i][2] / total, 1)})`), aliran[h.i][3] ? el("small", {}, aliran[h.i][3]) : null], x, y);
+    else tip.sembunyi();
   });
-  kanvas.addEventListener("pointerleave", () => { S.sorot = null; tip.hidden = true; });
+  kanvas.addEventListener("pointerleave", () => { S.sorot = null; tip.sembunyi(); });
   panggung(kanvas, (s, dt) => {
     const { ctx, W, H, k } = s;
     ctx.clearRect(0, 0, W, H);

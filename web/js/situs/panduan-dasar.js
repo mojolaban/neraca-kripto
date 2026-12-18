@@ -660,11 +660,11 @@ export function peragaPencatatan(figura) {
       const dompetA = { x: W * 0.12, y: H * 0.46 };
       bulatan(ctx, dompetA.x, dompetA.y, 18 * kk, "#0E2238", WARNA.kripto, 2);
       tulis(ctx, "Wallet Andi", dompetA.x, dompetA.y + 32 * kk, { ukuran: kecil, warna: WARNA.teks });
-      const pang = cair({ x: dompetA.x + 20 * kk, y: dompetA.y }, { x: k0.x - 150 * kk, y: k0.y }, Math.min(1, f * 2));
-      kotak(ctx, pang.x - 46 * kk, pang.y - 11 * kk, 92 * kk, 22 * kk, 5, WARNA.kripto); tulis(ctx, "transfer(Budi,100)", pang.x, pang.y, { ukuran: Math.max(8.5, 9.5 * k), tebal: 700, warna: "#0B1B2E" });
+      const pang = cair({ x: dompetA.x + 70 * kk, y: dompetA.y }, { x: k0.x - 150 * kk - 54 * kk, y: k0.y }, Math.min(1, f * 2));
+      kotak(ctx, pang.x - 46 * kk, pang.y - 11 * kk, 92 * kk, 22 * kk, 5, WARNA.kripto); tulis(ctx, "transfer(Budi,100)", pang.x, pang.y, { ukuran: Math.max(8.5, 9.5 * k), tebal: 700, warna: "#0B1B2E", maks: 84 * kk });
       if (f > 0.7) {
-        const e = cair({ x: k0.x + 150 * kk, y: k0.y }, { x: W * 0.88, y: k0.y }, Math.min(1, (f - 0.7) / 0.3));
-        kotak(ctx, e.x - 50 * kk, e.y - 12 * kk, 100 * kk, 24 * kk, 6, WARNA.kuning); tulis(ctx, "event Transfer", e.x, e.y, { ukuran: Math.max(9, 10 * k), tebal: 800, warna: "#0B1B2E" });
+        const e = cair({ x: k0.x + 150 * kk + 58 * kk, y: k0.y }, { x: Math.max(k0.x + 150 * kk + 58 * kk, W - 60 * kk), y: k0.y }, Math.min(1, (f - 0.7) / 0.3));
+        kotak(ctx, e.x - 50 * kk, e.y - 12 * kk, 100 * kk, 24 * kk, 6, WARNA.kuning); tulis(ctx, "event Transfer", e.x, e.y, { ukuran: Math.max(9, 10 * k), tebal: 800, warna: "#0B1B2E", maks: 90 * kk });
       }
       tulis(ctx, "Token tidak berpindah wallet; angka di kontrak yang berubah", W / 2, H * 0.94, { ukuran: u, tebal: 700, warna: WARNA.kuning });
     } else {

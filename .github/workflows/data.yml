@@ -15,6 +15,9 @@ on:
       hanya_olah:
         description: Hanya susun ulang neraca dari keadaan tersimpan, tanpa menarik data baru (true/false)
         default: "false"
+      kunci_pulih:
+        description: Kunci cache tertentu untuk dipulihkan (mis. keadaan-50176484376); kosongkan untuk memakai yang terbaru
+        default: ""
 
 permissions:
   contents: write
@@ -44,8 +47,11 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .cache
-          key: keadaan-${{ github.run_id }}
+          key: ${{ inputs.kunci_pulih != '' && inputs.kunci_pulih || format('keadaan-{0}', github.run_id) }}
           restore-keys: keadaan-
+
+      - name: Catat keadaan awal cache
+        run: node scripts/sehat-cache.mjs --awal
 
       - name: Registri label
         id: label
@@ -136,8 +142,15 @@ jobs:
             { echo "### Pemakaian kuota penyedia hari ini (UTC)"; echo '```json'; cat .cache/kuota-harian.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      - name: Periksa keadaan sebelum disimpan
+        id: sehat
+        if: always() && !cancelled()
+        run: node scripts/sehat-cache.mjs
+
+      # Jalan yang dibatalkan, atau yang keadaannya menyusut tanpa migrasi, tidak menyimpan cache,
+      # supaya jalan berikutnya tetap mulai dari keadaan utuh terakhir.
       - name: Simpan keadaan untuk jalan berikutnya
-        if: always()
+        if: always() && !cancelled() && steps.sehat.outputs.ok == 'true'
         uses: actions/cache/save@v4
         with:
           path: .cache

@@ -131,7 +131,16 @@ export function susunAudit({ laporan = {}, langkah = {}, kuota = null, batas = {
   }
   const gb = laporan.gerbang?.hasil;
   if (gb && gb.lolos === false) tambah("tinggi", "Gerbang mutu menahan hasil jalan ini.", `Angka di situs masih terbitan sebelumnya. Temuan: ${(gb.temuan || []).filter((x) => x.tingkat === "berat").slice(0, 2).map((x) => x.teks).join(" ")}`, "Penyebab dicari dari log jalan; issue pantau dibuka otomatis.");
-  if (laporan.olah?.hasil?.disusun === false) tambah("tinggi", "Neraca tidak disusun ulang.", `Angka di situs masih hasil jalan sebelumnya. Alasan: ${laporan.olah.hasil.alasan}.`, "Pemeriksa harus melihat log jalan; olah menolak menimpa hasil dengan cakupan yang lebih kecil.");
+  const ol = laporan.olah?.hasil;
+  if (ol?.disusun === false) {
+    if (ol.transfer_baru != null && ol.transfer_terbit) {
+      // cakupan turun: biasanya penarikan ulang sesudah migrasi; tampilkan kemajuannya
+      const maju = Math.min(1, ol.transfer_baru / ol.transfer_terbit);
+      tambah("sedang", `Neraca belum disusun ulang; data kerja baru ${Math.round(maju * 100)}% dari cakupan terbit.`,
+        `Angka di situs masih terbitan sebelumnya (${ol.transfer_terbit.toLocaleString("id-ID")} transfer). Data kerja jalan ini baru ${ol.transfer_baru.toLocaleString("id-ID")} transfer, sehingga neraca baru akan lebih kecil dari yang sebenarnya bila diterbitkan sekarang.`,
+        "Penarikan berlanjut setiap jalan; neraca disusun ulang otomatis begitu cakupan mencapai 90% dari terbitan.");
+    } else tambah("tinggi", "Neraca tidak disusun ulang.", `Angka di situs masih hasil jalan sebelumnya. Alasan: ${ol.alasan}.`, "Pemeriksa harus melihat log jalan.");
+  }
   for (const p of penyedia) {
     const rasio = p.panggilan ? p.gagal / p.panggilan : 0;
     // penyedia lain untuk chain yang sama yang tetap berhasil: data chain itu tidak terhenti

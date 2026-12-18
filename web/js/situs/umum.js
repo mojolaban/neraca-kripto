@@ -83,9 +83,23 @@ export async function ambilJson(url) {
 }
 
 /** Tooltip bersama untuk satu wadah grafik. */
-export function buatTip(wadah) {
+// Tooltip grafik memakai perilaku yang sama dengan kartu istilah: muncul saat ditunjuk,
+// bisa disematkan dengan klik (lalu digeser dan diatur transparansinya), ditutup dengan × atau Esc.
+const halusPenunjuk = typeof matchMedia !== "undefined" && matchMedia("(pointer:fine)").matches;
+export function buatTip(wadah, { label } = {}) {
   const tip = el("div", { class: "tip", role: "status", "aria-live": "polite" });
   wadah.append(tip);
+  const petunjuk = () => el("div", { class: "tip-petunjuk" }, halusPenunjuk ? "Klik untuk menyematkan" : "Ketuk lagi untuk menyematkan");
+  let ketukTerakhir = 0;
+  wadah.addEventListener("click", (e) => {
+    if (!tip.classList.contains("tampil") || e.target.closest("button,a,input,select,textarea,label,summary,[role=tab]")) return;
+    // di layar sentuh, ketukan pertama menampilkan tooltip; ketukan kedua di tempat yang sama menyematkannya
+    if (!halusPenunjuk && Date.now() - ketukTerakhir > 1600) { ketukTerakhir = Date.now(); return; }
+    const judul = tip.querySelector(".judul")?.textContent?.trim();
+    // judul tooltip menjadi label pegangan kartu, jadi tidak diulang di isinya
+    const isi = [...tip.childNodes].filter((n) => !n.classList?.contains("tip-petunjuk") && !(judul && n.classList?.contains("judul"))).map((n) => n.cloneNode(true));
+    import("./sematan.js").then((m) => m.sematkan({ label: label || judul || wadah.closest("figure,section")?.querySelector("h2,h3,figcaption,.peraga-judul")?.textContent?.trim()?.slice(0, 60) || "Detail grafik", isi, dari: tip.getBoundingClientRect(), kelas: "tip-grafik" }));
+  });
   // Tooltip diletakkan di samping penunjuk, bukan di atasnya, supaya batang atau titik
   // yang sedang ditunjuk tetap terlihat. Bila ruang di kanan tidak cukup, pindah ke kiri.
   const letak = (x, y) => {
@@ -104,7 +118,7 @@ export function buatTip(wadah) {
     elemen: tip,
     tampil(isi, x, y) {
       if (!tip.isConnected) wadah.append(tip);
-      tip.replaceChildren(...isi.filter((x) => x != null && x !== false && x !== ""));
+      tip.replaceChildren(...isi.filter((x) => x != null && x !== false && x !== ""), petunjuk());
       tip.classList.add("tampil");
       letak(x, y);
     },

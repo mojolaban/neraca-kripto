@@ -254,8 +254,15 @@ export function siklusToken(figura) {
         tulis(ctx, nama, W * 0.02, y - 28 * kk, { ukuran: Math.max(12, 15 * k), tebal: 800, rata: "left", warna: WARNA.teks });
         tulis(ctx, sub, W * 0.02 + 40 * kk, y - 28 * kk, { ukuran: Math.max(10, 11.5 * k), rata: "left" });
         const f = siklus(3.2 + i * 0.3);
-        if (f < 0.5) koin(ctx, ...Object.values(gerak({ x: a.x + 20, y }, { x: b.x - 65 * kk, y }, f * 2, 10)), 7 * kk, WARNA.fiat, "$");
-        else koin(ctx, ...Object.values(gerak({ x: b.x - 65 * kk, y: y + 6 }, { x: a.x + 20, y: y + 6 }, (f - 0.5) * 2, -10)), 7 * kk, WARNA.kuning, "T");
+        // dengan perantara, koin berhenti di tepi kotak perantara lalu keluar dari sisi seberangnya
+        const ruas = (x0, x1, yy, u, lk) => {
+          if (!perantara) return gerak({ x: x0, y: yy }, { x: x1, y: yy }, u, lk);
+          const ma = m.x - 62 * kk, mb = m.x + 62 * kk, kiriKe = x1 > x0;
+          const [p0, p1, q0, q1] = kiriKe ? [x0, ma, mb, x1] : [x0, mb, ma, x1];
+          return u < 0.5 ? gerak({ x: p0, y: yy }, { x: p1, y: yy }, u * 2, lk / 2) : gerak({ x: q0, y: yy }, { x: q1, y: yy }, (u - 0.5) * 2, lk / 2);
+        };
+        if (f < 0.5) koin(ctx, ...Object.values(ruas(a.x + 30 * kk, b.x - 76 * kk, y, f * 2, 10)), 7 * kk, WARNA.fiat, "$");
+        else koin(ctx, ...Object.values(ruas(b.x - 76 * kk, a.x + 30 * kk, y + 6, (f - 0.5) * 2, -10)), 7 * kk, WARNA.kuning, "T");
       });
     } else if (S.id === "airdrop") {
       const c = { x: W / 2, y: H * 0.18 };
@@ -313,9 +320,9 @@ export function siklusToken(figura) {
       kontrak(ctx, kust.x, kust.y, 120 * kk, 64 * kk, "Kustodian", k, WARNA.kuning);
       wallet(ctx, kanan.x, kanan.y, 22 * kk, "Wallet ETH", k, WARNA.kripto);
       const f = siklus(5);
-      if (f < 0.4) koin(ctx, ...Object.values(gerak(kiri, kust, f / 0.4, 25)), 11 * kk, WARNA.kuning, "₿");
+      if (f < 0.4) koin(ctx, ...Object.values(gerak(kiri, { x: kust.x - 74 * kk, y: kust.y }, f / 0.4, 25)), 11 * kk, WARNA.kuning, "₿");
       else if (f < 0.55) { koin(ctx, kust.x, kust.y + 46 * kk, 10 * kk, WARNA.kuning, "₿"); tulis(ctx, "BTC dikunci", kust.x, kust.y + 70 * kk, { ukuran: Math.max(10, 11.5 * k) }); }
-      else { koin(ctx, kust.x, kust.y + 46 * kk, 10 * kk, WARNA.kuning, "₿"); koin(ctx, ...Object.values(gerak(kust, kanan, (f - 0.55) / 0.45, 25)), 11 * kk, WARNA.kripto, "W"); tulis(ctx, "WBTC dicetak 1:1", W * 0.65, H * 0.3, { ukuran: Math.max(10, 11.5 * k), warna: WARNA.kripto }); }
+      else { koin(ctx, kust.x, kust.y + 46 * kk, 10 * kk, WARNA.kuning, "₿"); koin(ctx, ...Object.values(gerak({ x: kust.x + 74 * kk, y: kust.y }, { x: kanan.x - 36 * kk, y: kanan.y }, (f - 0.55) / 0.45, 25)), 11 * kk, WARNA.kripto, "W"); tulis(ctx, "WBTC dicetak 1:1", W * 0.65, H * 0.3, { ukuran: Math.max(10, 11.5 * k), warna: WARNA.kripto }); }
     } else if (S.id === "fork") {
       const f = siklus(6), n = 14, bw = Math.min(46 * kk, (W - 60) / (n + 1)), y0 = H * 0.5, pecah = 6;
       const tampak = Math.floor(f * (n + 2));

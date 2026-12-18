@@ -34,18 +34,28 @@ export async function riwayatPihak({ rantai, alamat, aset, klien, halaman, kabar
     }
   } else if (rantai === "solana") {
     // Helius: halaman transfer berisi sampai 100 baris; cadangan Alchemy: tanda tangan lalu transaksinya.
-    if (klien.sol) {
-      let kursor = null;
-      for (let i = 0; i < halaman; i++) {
-        const h = await klien.sol.halaman(alamat, kursor);
-        out.push(...h.transfer); kabar(out.length);
-        if (!h.adaLagi || !h.kursor) break;
-        kursor = h.kursor;
-      }
-    } else if (klien.solAl) {
+    const lewatAlchemy = async () => {
       const tanda = await klien.solAl.tanda(alamat, { batas: Math.min(1000, 25 * halaman) });
       for (const x of tanda) { out.push(...dariTransaksiParsed(alamat, await klien.solAl.transaksi(x.signature))); kabar(out.length); }
-    } else throw new GalatSumber("Tanpa kunci Helius atau Alchemy untuk Solana", { status: "tanpa-kunci" });
+    };
+    if (klien.sol) {
+      try {
+        let kursor = null;
+        for (let i = 0; i < halaman; i++) {
+          const h = await klien.sol.halaman(alamat, kursor);
+          out.push(...h.transfer); kabar(out.length);
+          if (!h.adaLagi || !h.kursor) break;
+          kursor = h.kursor;
+        }
+      } catch (e) {
+        // jatah Helius habis atau penyedia menolak: ulang dari awal lewat Alchemy agar tidak ganda
+        if (!klien.solAl || !(e?.status === "kuota" || e?.status === "tak-terjangkau" || e?.dapatDiulang)) throw e;
+        out.length = 0;
+        klien.saatBeralih?.(e, "Alchemy Solana");
+        await lewatAlchemy();
+      }
+    } else if (klien.solAl) await lewatAlchemy();
+    else throw new GalatSumber("Tanpa kunci Helius atau Alchemy untuk Solana", { status: "tanpa-kunci" });
   } else if (klien.lain?.[rantai]) {
     // Litecoin, Stellar, XRP Ledger, Algorand, Cardano (rantailain.js)
     out.push(...await klien.lain[rantai].riwayat(alamat, halaman));

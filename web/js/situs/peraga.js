@@ -345,7 +345,8 @@ export function peragaPengaburan(figura) {
       let ukuran = Math.max(10, 12 * k);
       ctx.font = `600 ${ukuran}px Jakarta, system-ui`;
       let w = ctx.measureText(t).width;
-      if (w > W - 12) { ukuran = Math.max(8, (ukuran * (W - 12)) / w); w = W - 12; }
+      const batas = o.maks ? Math.min(o.maks, W - 12) : W - 12;
+      if (w > batas) { ukuran = Math.max(7.5, (ukuran * batas) / w); w = batas; }
       const rata = o.rata || "center", kananMaks = y < 54 ? W - 60 : W - 6;
       let kiri = rata === "center" ? x - w / 2 : rata === "right" ? x - w : x;
       if (kiri + w > kananMaks) kiri = kananMaks - w;
@@ -447,14 +448,15 @@ export function peragaPengaburan(figura) {
       for (let i = 0; i < 26; i++) { const a = i * 2.4 + S.jam * 0.3, r = (30 + (i % 5) * 14) * k; bulatan(ctx, awan.x + Math.cos(a) * r * 1.9, awan.y + Math.sin(a) * r * 0.8, (22 + (i % 4) * 6) * k, "rgba(255,90,110,.045)"); }
       lbl("Blockchain Monero", awan.x, awan.y - 8, { warna: WARNA.teks }); lbl(sempit ? "isi transaksi tersembunyi" : "pengirim, penerima, nilai: tersembunyi", awan.x, awan.y + 12);
       const ex1 = sempit ? { x: W * 0.24, y: H * 0.16 } : { x: 110 * k, y: H / 2 }, ex2 = sempit ? { x: W * 0.76, y: H * 0.76 } : { x: 890 * k, y: H / 2 }, ew = Math.max(144 * k, 112);
-      kotak(ctx, ex1.x - ew / 2, ex1.y - 28 * k - 6, ew, 56 * k + 12, 10, "rgba(76,155,255,.12)", "rgba(76,155,255,.6)");
-      kotak(ctx, ex2.x - ew / 2, ex2.y - 28 * k - 6, ew, 56 * k + 12, 10, "rgba(228,106,46,.12)", "rgba(228,106,46,.6)");
-      lbl("Exchange A", ex1.x, ex1.y - 8, { warna: WARNA.teks }); lbl("BTC → XMR, KYC", ex1.x, ex1.y + 11);
-      lbl("Exchange B", ex2.x, ex2.y - 8, { warna: WARNA.teks }); lbl("XMR → USDT, KYC", ex2.x, ex2.y + 11);
+      const eh = Math.max(56 * k + 12, 50);
+      kotak(ctx, ex1.x - ew / 2, ex1.y - eh / 2, ew, eh, 10, "rgba(76,155,255,.12)", "rgba(76,155,255,.6)");
+      kotak(ctx, ex2.x - ew / 2, ex2.y - eh / 2, ew, eh, 10, "rgba(228,106,46,.12)", "rgba(228,106,46,.6)");
+      lbl("Exchange A", ex1.x, ex1.y - 8, { warna: WARNA.teks }); lbl("BTC → XMR, KYC", ex1.x, ex1.y + 11, { maks: ew - 14 });
+      lbl("Exchange B", ex2.x, ex2.y - 8, { warna: WARNA.teks }); lbl("XMR → USDT, KYC", ex2.x, ex2.y + 11, { maks: ew - 14 });
       const t = f(4.5, 0.2);
       if (sempit) {
-        if (t < 0.3) partikel(ctx, { x: ex1.x + (awan.x - 40 - ex1.x) * (t / 0.3), y: ex1.y + 28 * k + 6 + (awan.y - 24 - ex1.y - 28 * k - 6) * (t / 0.3) }, WARNA.kuning, 1, 4);
-        else if (t > 0.7) partikel(ctx, { x: awan.x + 40 + (ex2.x - awan.x - 40) * ((t - 0.7) / 0.3), y: awan.y + 24 + (ex2.y - 28 * k - 6 - awan.y - 24) * ((t - 0.7) / 0.3) }, WARNA.fiat, 1, 4);
+        if (t < 0.3) partikel(ctx, { x: ex1.x + (awan.x - 40 - ex1.x) * (t / 0.3), y: ex1.y + eh / 2 + (awan.y - 24 - ex1.y - eh / 2) * (t / 0.3) }, WARNA.kuning, 1, 4);
+        else if (t > 0.7) partikel(ctx, { x: awan.x + 40 + (ex2.x - awan.x - 40) * ((t - 0.7) / 0.3), y: awan.y + 24 + (ex2.y - eh / 2 - awan.y - 24) * ((t - 0.7) / 0.3) }, WARNA.fiat, 1, 4);
       } else if (t < 0.3) partikel(ctx, { x: ex1.x + 72 * k + (awan.x - 200 * k - ex1.x - 72 * k) * (t / 0.3), y: awan.y }, WARNA.kuning, 1, 4);
       else if (t > 0.7) partikel(ctx, { x: awan.x + 200 * k + (ex2.x - 72 * k - awan.x - 200 * k) * ((t - 0.7) / 0.3), y: awan.y }, WARNA.fiat, 1, 4);
       lbl(sempit ? "Data bisa diminta di kedua exchange" : "Titik yang bisa diminta datanya: exchange di kedua ujung", sempit ? W * 0.3 : W / 2, H - 14);

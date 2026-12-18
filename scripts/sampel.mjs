@@ -121,7 +121,8 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   pb.helius = buatPembatas({ qps: Number(parameter.laju?.helius_qps || 2), kuota: kh.jatah("helius", Number(ang.helius ?? 0)), nama: "helius" });
   pb.alchemy_solana = buatPembatas({ qps: Number(parameter.laju?.alchemy_solana_qps || 5), kuota: kh.jatah("alchemy_solana", Number(ang.alchemy_solana ?? 0)), nama: "alchemy_solana" });
   klien.sol = helius({ kunci: env.HELIUS_API_KEY, ambil, pembatas: pb.helius });
-  klien.solAl = klien.sol ? null : alchemySolana({ kunci: env.ALCHEMY_API_KEY, ambil, pembatas: pb.alchemy_solana });
+  // Alchemy Solana tetap disiapkan sebagai cadangan saat jatah Helius habis pada jalan ini
+  klien.solAl = alchemySolana({ kunci: env.ALCHEMY_API_KEY, ambil, pembatas: pb.alchemy_solana });
   klien.lain = klienRantaiLain({ aset, ambil, pembatas: (n) => (pb[n] ||= buatPembatas({ qps: Number(arg.qps || parameter.laju?.[`${n}_qps`] || 1), kuota: kh.jatah(n, Number(ang[n] ?? 0)), nama: n })) });
   const sudahLog = new Set();
   klien.saatBeralih = (e, ke = "blockchain.info") => { if (!sudahLog.has(ke)) { sudahLog.add(ke); log(`sampel: bitcoin beralih ke ${ke} (${e.message})`); } };

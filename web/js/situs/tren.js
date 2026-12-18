@@ -153,11 +153,12 @@ export function grafikRezim(wadah, { bulan, seri, rezim = [], mode = "tumpuk", r
   // label akhir
   if (labelAkhir && !sempit) {
     const akhir = tumpuk.map((t) => ({ nama: t.nama, warna: t.warna, tengah: (t.atas[n - 1] + t.bawah[n - 1]) / 2, nilai: t.atas[n - 1] - t.bawah[n - 1] }));
-    let terakhir = Infinity;
-    akhir.forEach((a) => {
-      let yy = y(a.tengah);
-      if (terakhir - yy < 30) yy = terakhir - 30;
-      terakhir = yy;
+    // label ujung disusun dari bawah ke atas dengan jarak tetap, lalu digeser naik bila melewati dasar grafik
+    const JARAK = 34, dasarY = H - bawah - 14;
+    const posY = []; let terakhir = Infinity;
+    akhir.forEach((a) => { let yy = Math.min(y(a.tengah), dasarY); if (terakhir - yy < JARAK) yy = terakhir - JARAK; posY.push(yy); terakhir = yy; });
+    akhir.forEach((a, i) => {
+      const yy = posY[i];
       s.append(svg("text", { class: "label-akhir", x: W - kanan + 10, y: yy - 2 }, a.nama), svg("text", { class: "nilai-akhir", x: W - kanan + 10, y: yy + 13, style: `fill:${a.warna}` }, mode === "porsi" ? persen(a.nilai, 0) : format(a.nilai)));
     });
   }

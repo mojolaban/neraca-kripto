@@ -1,3 +1,4 @@
+import { penggeserAlpha, pasangGeser } from "./sematan.js";
 // Kamus istilah untuk pembaca pemula: blockchain, statistik, perpajakan, dan proses bisnis DJP.
 // Dipakai dua cara:
 //  1. Kotak "Penjelasan istilah": <details class="istilah" data-istilah="prior,log-odds"></details>
@@ -124,10 +125,6 @@ const TAUTAN = {
   carf: ["CARF dan pertukaran data", "pajak.html"], blockchain: ["Panduan dasar", "panduan.html"], wallet: ["Panduan dasar", "panduan.html"], "smart-contract": ["Mesin kontrak token", "panduan.html#peraga-kontrak"],
   defi: ["Panduan dasar", "panduan.html"], mixer: ["Teknik pengaburan jejak", "pajak.html#peraga-kabur"], bridge: ["Teknik pengaburan jejak", "pajak.html#peraga-kabur"],
 };
-const KUNCI_ALPHA = "rasi-tip-alpha";
-const bacaAlpha = () => { try { const v = Number(localStorage.getItem(KUNCI_ALPHA)); return v >= 0.35 && v <= 1 ? v : 0.92; } catch { return 0.92; } };
-const aturAlpha = (v) => { document.documentElement.style.setProperty("--tip-alpha", String(v)); try { localStorage.setItem(KUNCI_ALPHA, String(v)); } catch {} };
-if (typeof document !== "undefined") document.documentElement.style.setProperty("--tip-alpha", String(bacaAlpha()));
 
 /** Istilah lain yang disebut di dalam definisi sebuah istilah (untuk tombol "istilah terkait"). */
 function terkait(id) {
@@ -146,8 +143,6 @@ function isiKartu(kartu, id, { dipin = false } = {}) {
   const kepala = el("div", { class: "ti-kepala" }, el("b", {}, x.t), x.en ? el("i", {}, x.en) : null);
   const tutup = el("button", { type: "button", class: "ti-tutup", "aria-label": "Tutup" }, "×");
   const sematkan = el("button", { type: "button", class: "ti-alat", title: "Sematkan: kartu tetap mengambang dan bisa digeser" }, "📌 Sematkan");
-  const alpha = el("input", { type: "range", min: "35", max: "100", step: "5", value: String(Math.round(bacaAlpha() * 100)), "aria-label": "Kepekatan latar kartu", title: "Kepekatan latar: geser ke kiri supaya teks di belakangnya tetap terbaca" });
-  alpha.addEventListener("input", () => aturAlpha(Number(alpha.value) / 100));
   const rel = terkait(id);
   const tautan = TAUTAN[id] && !(TAUTAN[id][1].startsWith(location.pathname.split("/").pop() || "index.html") && !TAUTAN[id][1].includes("#"))
     ? el("a", { class: "ti-tautan", href: TAUTAN[id][1] }, `${TAUTAN[id][0]} →`) : null;
@@ -161,7 +156,7 @@ function isiKartu(kartu, id, { dipin = false } = {}) {
       return b;
     })) : null,
     tautan,
-    el("div", { class: "ti-bawah" }, dipin ? null : sematkan, el("label", { class: "ti-alpha" }, el("span", {}, "Latar"), alpha))].filter(Boolean));
+    el("div", { class: "ti-bawah" }, dipin ? null : sematkan, penggeserAlpha())].filter(Boolean));
   sematkan.addEventListener("click", (e) => { e.stopPropagation(); pin(id); });
   tutup.addEventListener("click", (e) => { e.stopPropagation(); kartu.remove(); });
 }
@@ -218,19 +213,7 @@ function pin(id) {
   k.style.left = `${Math.max(12, Math.min(innerWidth - 352, (r?.left ?? innerWidth - 360) + n * 16))}px`;
   k.style.top = `${Math.max(76, Math.min(innerHeight - 220, (r?.top ?? 90) + n * 16))}px`;
   sembunyi();
-  let ax = 0, ay = 0, geser = false;
-  k.addEventListener("pointerdown", (e) => {
-    if (!e.target.closest(".ti-pegangan") || e.target.closest("button")) return;
-    geser = true; ax = e.clientX - k.offsetLeft; ay = e.clientY - k.offsetTop; k.setPointerCapture(e.pointerId); k.classList.add("digeser");
-  });
-  k.addEventListener("pointermove", (e) => {
-    if (!geser) return;
-    k.style.left = `${Math.max(0, Math.min(innerWidth - 60, e.clientX - ax))}px`;
-    k.style.top = `${Math.max(0, Math.min(innerHeight - 40, e.clientY - ay))}px`;
-  });
-  k.addEventListener("pointerup", () => { geser = false; k.classList.remove("digeser"); });
-  k.addEventListener("click", (e) => e.stopPropagation());
-  k.addEventListener("keydown", (e) => { if (e.key === "Escape") k.remove(); });
+  pasangGeser(k);
   k.querySelector(".ti-tutup")?.focus({ preventScroll: true });
 }
 
