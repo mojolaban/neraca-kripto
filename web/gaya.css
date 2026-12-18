@@ -3418,3 +3418,29 @@ figure:not(.peraga) .peraga-penuh.mengambang{background:rgba(255,255,255,.85);co
 /* layar penuh: isi diperbesar agar memenuhi layar (lihat pasangPasLayar) */
 .peraga.penuh-pas>:not(.peraga-atas):not(.peraga-penuh){zoom:var(--pp,1)}
 .peraga:fullscreen,.peraga.layar-penuh{justify-content:flex-start}
+
+/* ---------- lapisan hidup grafik (hidup-grafik.js) ---------- */
+.hidup-batang{transition:opacity .25s var(--lentur),filter .25s var(--lentur)}
+.hidup-batang:hover{filter:brightness(1.08) saturate(1.1)}
+.hidup-batangan:has(.hidup-batang:hover) .hidup-batang:not(:hover),
+.grafik svg:has(g.kolom:hover) g.kolom:not(:hover) .hidup-batang,
+.grafik svg:has(g.batang-lag:hover) g.batang-lag:not(:hover) rect{opacity:.5}
+.hidup-main.hidup-batangan .hidup-batang:not(.sudah-tumbuh){transform-box:fill-box;animation:hg-batang .75s var(--lentur) both;animation-delay:calc(var(--i,0) * 22ms)}
+.hidup-main.hidup-batangan .hidup-batang.tegak:not(.sudah-tumbuh){transform-origin:center;--sx:1;--sy:.15}
+.hidup-main.hidup-batangan .hidup-batang.datar:not(.sudah-tumbuh){transform-origin:left center;--sx:.05;--sy:1}
+@keyframes hg-batang{from{opacity:0;transform:scale(var(--sx,1),var(--sy,.15))}to{opacity:1;transform:none}}
+.hidup-garis{transition:filter .3s}
+.grafik svg:hover .hidup-garis{filter:drop-shadow(0 2px 5px rgba(11,27,46,.22))}
+.hidup-main .hidup-garis{stroke-dasharray:1 1;animation:hg-garis 1.6s var(--lentur) both}
+@keyframes hg-garis{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.hidup-main.hidup-sapu{animation:hg-sapu 1.3s var(--lentur) both}
+@keyframes hg-sapu{from{clip-path:inset(-20px 100% -40px -40px)}to{clip-path:inset(-20px -40px -40px -40px)}}
+/* grafik HTML: kilau halus dan gerak masuk */
+.grafik .seg,.grafik .bk,.grafik .bm,.grafik .sel-kal.tampil{background-image:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 70%)!important}
+.grafik .sel-kal{transition:transform .2s var(--lentur),box-shadow .2s var(--lentur)}
+.grafik .sel-kal:hover{transform:scale(1.12);box-shadow:0 6px 16px -6px rgba(11,27,46,.45);z-index:2;position:relative}
+.hidup-main .seg,.hidup-main .bk,.hidup-main .bm{transform-origin:left center;animation:hg-html .8s var(--lentur) both}
+.hidup-main .sel-kal{animation:hg-sel .5s var(--lentur) both}
+@keyframes hg-html{from{transform:scaleX(.02);opacity:.2}to{transform:none;opacity:1}}
+@keyframes hg-sel{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.hidup-main .hidup-garis,.hidup-main.hidup-sapu,.hidup-main .hidup-batang,.hidup-main .seg,.hidup-main .bk,.hidup-main .bm,.hidup-main .sel-kal{animation:none!important}}

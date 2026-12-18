@@ -430,6 +430,7 @@ function pasangPenuhSemua() {
 export function pasang({ halaman }) {
   pasangPenghitung();
   pasangPenuhSemua();
+  import("./hidup-grafik.js").then((m) => m.pasangHidupGrafik()).catch(() => {});
   requestAnimationFrame(() => pasangMuncul());
   document.querySelectorAll(".pahlawan").forEach(latarBintang);
   import("./singkatan.js").then((m) => { m.pasangSingkatan(); setTimeout(() => m.pasangSingkatan(), 2500); setTimeout(() => m.pasangSingkatan(), 7000); }).catch(() => {});
