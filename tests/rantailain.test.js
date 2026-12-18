@@ -176,3 +176,28 @@ test("label: XRPSCAN dicocokkan ke registri, PoR dan format alamat chain baru di
   const g = gabung([{ rantai: "algorand", alamat: "pendek", entitas: "indodax", sumber: "uji", keyakinan: "tinggi" }]);
   assert.equal(g.length, 0, "alamat Algorand berformat salah dibuang");
 });
+
+test("XRPL: pesan batas unit ditunggu lalu diulang", async () => {
+  const { aturTidur } = await import("../web/js/inti/rantailain.js");
+  const tunggu = [];
+  aturTidur(async (ms) => { tunggu.push(ms); });
+  let n = 0;
+  const ambil = async () => (++n === 1
+    ? jawab({ result: { status: "error", error: "slowDown", error_message: "rate limit: units quota (2000 per 10s) exhausted, retry in ~9334ms" } })
+    : jawab({ result: { status: "success", transactions: [FX.xrpl[0]], ledger_index_max: 5 } }));
+  const h = await xrpl({ ambil, pembatas: pb() }).langkah("r", {});
+  assert.equal(h.transfer.length, 1);
+  assert.deepEqual(tunggu, [9834]);
+  aturTidur((ms) => new Promise((r) => setTimeout(r, ms)));
+});
+
+test("heuristik kepemilikan: input bersama Litecoin dan kredensial stake Cardano", async () => {
+  const { rekanStakeKoios } = await import("../web/js/inti/rantailain.js");
+  const milik = new Set(["ltc1qmilik"]);
+  const tx = { txid: "c1", status: { confirmed: true, block_time: 1, block_height: 1 }, vin: [{ prevout: { scriptpubkey_address: "ltc1qmilik", value: 5 } }, { prevout: { scriptpubkey_address: "ltc1qrekan", value: 5 } }], vout: [{ scriptpubkey_address: "ltc1qluar", value: 9 }] };
+  const e = esplora({ ambil: async () => jawab([tx]), pembatas: pb() });
+  const h = await e.langkah("ltc1qmilik", {}, { milik });
+  assert.deepEqual(h.rekan, [{ alamat: "ltc1qrekan", tx: "c1", jenis: "input-bersama" }]);
+  const r = rekanStakeKoios([{ tx_hash: "K9", inputs: [{ payment_addr: { bech32: "addr1qmilik" }, stake_addr: "stake1x" }], outputs: [{ payment_addr: { bech32: "addr1qbaru" }, stake_addr: "stake1x" }, { payment_addr: { bech32: "addr1zskrip" }, stake_addr: "stake1x" }, { payment_addr: { bech32: "addr1qlain" }, stake_addr: "stake1y" }] }], new Set(["addr1qmilik"]));
+  assert.deepEqual(r.map((x) => x.alamat), ["addr1qbaru"], "alamat skrip dan stake lain tidak ikut");
+});

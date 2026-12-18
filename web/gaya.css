@@ -3306,3 +3306,12 @@ section.bagian[id]{scroll-margin-top:128px}
   .at-kepala .at-nama small{display:none}
 }
 @media (max-width:640px){#ke-atas{right:14px;bottom:14px;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--putih) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}}
+
+/* aturan wallet grup (porsi pengguna Indonesia) */
+.tambah-grup{display:block;font-size:11px;font-weight:600;color:var(--banding);margin-top:2px;white-space:nowrap}
+.catatan-grup{margin:6px 0 0;font-size:12.5px;color:var(--tinta-2);border-left:3px solid var(--banding);padding-left:8px}
+.aturan-grup{margin-top:22px;padding:18px 20px;border-radius:14px;background:var(--sorot);border:1px solid var(--garis)}
+.aturan-grup h4{margin:0 0 6px;font-size:15px}
+.aturan-grup>p{margin:0 0 12px;font-size:13.5px;line-height:1.6;max-width:80ch}
+.tabel-grup td.kecil{font-size:12px;line-height:1.5;min-width:260px}
+.tabel-grup td.kecil a{font-size:11px}

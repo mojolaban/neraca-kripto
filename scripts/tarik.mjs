@@ -39,6 +39,9 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   // txid yang sudah tercatat per entitas di chain UTXO lain (Litecoin, Cardano), agar transaksi yang
   // melibatkan beberapa wallet satu exchange tidak dihitung dua kali
   const utxoTerlihat = baca(join(cache, "utxo-terlihat.json.gz"), {});
+  // alamat yang terbukti satu pemilik dengan wallet exchange lokal (input bersama, kredensial stake sama);
+  // diubah menjadi label turunan pada tahap perluas jalan berikutnya
+  const klusterUtxo = baca(join(cache, "utxo-kluster.json.gz"), {});
 
   const cari = indeks(label);
   const kelas = buatKlasifikasi(entitas, cari);
@@ -111,6 +114,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     for (const [r, m] of Object.entries(pihak)) tulis(join(cache, `pihak-${r}.json.gz`), Object.fromEntries(m));
     tulis(join(cache, "btc-terlihat.json.gz"), btcTerlihat);
     tulis(join(cache, "utxo-terlihat.json.gz"), utxoTerlihat);
+    tulis(join(cache, "utxo-kluster.json.gz"), klusterUtxo);
   };
   const proses = (transfer) => {
     for (const t of transfer) {
@@ -270,6 +274,10 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
         if (sudah) { tr = tr.filter((x) => !sudah.has(x.tx)); tr.forEach((x) => sudah.add(x.tx)); }
         proses(tr);
         st.n += tr.length;
+        if (idEnt.has(s.entitas)) for (const r of h.rekan || []) {
+          const kel = (((klusterUtxo[`${s.rantai}|${r.jenis}`] ||= {})[s.entitas] ||= {})[r.alamat] ||= []);
+          if (!kel.includes(r.tx) && kel.length < 5) kel.push(r.tx);
+        }
         if (s.batasTransfer && st.n >= s.batasTransfer) {
           st.selesai = true; st.dibatasi = true;
           log(`${s.rantai} ${s.alamat.slice(0, 8)}…: riwayat wallet hasil penelusuran berantai melewati ${s.batasTransfer} transfer; penarikan dihentikan untuk diperiksa.`);

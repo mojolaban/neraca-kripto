@@ -2,6 +2,7 @@
 import { rupiah, dolar, sumbu, bilangan, persen, tanggal, el, svg, yakin, ambilJson, buatTip, barisTip } from "./umum.js";
 import { pasang, ikon, hitungNaik, pasangSegmen, pasangTab, pasangUngkap, saatTerlihat, salin, muat, statusData, REPO } from "./antarmuka.js";
 import { arusPahlawan } from "./arus.js";
+import { pIdEfektif } from "../inti/model.js";
 
 const SK = ["rendah", "tengah", "tinggi"];
 const NAMA_RANTAI = { ethereum: "Ethereum", polygon: "Polygon", arbitrum: "Arbitrum", base: "Base", optimism: "OP Mainnet", bsc: "BNB Chain", avalanche: "Avalanche", tron: "TRON", solana: "Solana", bitcoin: "Bitcoin", litecoin: "Litecoin", stellar: "Stellar", xrpl: "XRP Ledger", algorand: "Algorand", cardano: "Cardano" };
@@ -492,6 +493,15 @@ function buktiPid(l) {
     el("p", {}, "Panjang batang memakai skala akar agar negara kecil tetap terlihat. ", el("a", { href: b.url, rel: "noopener" }, `${b.sumber}, ${b.periode}`)));
 }
 
+const tahunKini = new Date().getFullYear();
+/** Kalimat singkat untuk exchange grup yang punya exchange lokal anggota grup. */
+function catatanGrup(l) {
+  const c = (l.cabang_lokal || []).filter((x) => !x.tercakup_p && x.porsi);
+  if (!c.length) return null;
+  const nama = new Map((K.entitas?.entitas || []).map((e) => [e.id, e.nama]));
+  return el("p", { class: "catatan-grup" }, `Termasuk ${[...new Set(c.map((x) => nama.get(x.id) || x.id))].join(", ")}, exchange lokal yang berbagi wallet dengan grup ini (lihat aturan wallet grup di bawah tabel).`);
+}
+
 function gambarAsumsi() {
   const P = K.parameter || N.parameter;
   const SKN = P.skenario || {};
@@ -505,7 +515,25 @@ function gambarAsumsi() {
   $("tabel-asumsi").replaceChildren(
     el("caption", {}, "Nilai di setiap skenario. Makin besar porsi pengguna Indonesia, makin kecil arus yang dihitung lintas negara. Karena itu skenario rendah memakai porsi terbesar."),
     kepala("Exchange", ["Dasar"]),
-    el("tbody", {}, ent.map((l) => el("tr", {}, selNamaExchange(l), ...SK.map((s) => el("td", { class: "ka" }, persen(l.p_id?.[kebalikan[s]], 1))), el("td", { class: "kecil" }, l.dasar_p || "", buktiPid(l))))));
+    el("tbody", {}, ent.map((l) => el("tr", {}, selNamaExchange(l), ...SK.map((s) => {
+      const dasar = l.p_id?.[kebalikan[s]], efektif = pIdEfektif(l, tahunKini, kebalikan[s]);
+      return el("td", { class: "ka" }, persen(efektif, 1), efektif - (dasar || 0) > 1e-9 ? el("small", { class: "tambah-grup", title: "Termasuk tambahan dari exchange lokal yang mungkin berbagi wallet dengan grup ini" }, `+${persen(efektif - dasar, 1)} grup`) : null);
+    }), el("td", { class: "kecil" }, l.dasar_p || "", catatanGrup(l), buktiPid(l))))));
+  const AG = K.entitas?.aturan_grup;
+  if (AG) {
+    const nama = new Map((K.entitas.entitas || []).map((e) => [e.id, e.nama]));
+    const pasangan = (K.entitas.entitas || []).flatMap((g) => (g.cabang_lokal || []).map((c) => ({ g, c })));
+    const ARTI = { terbukti: "Berbagi wallet terbukti", mungkin: "Mungkin berbagi wallet", terpisah: "Wallet terpisah" };
+    $("aturan-grup")?.replaceChildren(el("h4", {}, AG.judul), el("p", {}, AG.teks),
+      el("div", { class: "gulir" }, el("table", { class: "data tabel-grup" },
+        el("thead", {}, el("tr", {}, el("th", {}, "Exchange lokal"), el("th", {}, "Grup"), el("th", {}, "Status wallet"), el("th", {}, "Sudah terhitung di porsi grup?"), el("th", { class: "ka" }, "Tambahan porsi"), el("th", {}, "Dasar"))),
+        el("tbody", {}, ...pasangan.map(({ g, c }) => el("tr", {},
+          el("td", { class: "nama" }, nama.get(c.id) || c.id), el("td", {}, g.nama),
+          el("td", {}, el("span", { class: "lencana-yakin", "data-y": c.kustodi === "terbukti" ? "tinggi" : c.kustodi === "mungkin" ? "sedang" : "rendah" }, ARTI[c.kustodi] || c.kustodi)),
+          el("td", {}, c.tercakup_p ? "Ya" : "Belum"),
+          el("td", { class: "ka" }, c.tercakup_p || !c.porsi ? "–" : c.kustodi === "terbukti" ? `${persen(c.porsi.rendah, 2)}–${persen(c.porsi.tinggi, 1)}${c.sejak ? `, sejak ${c.sejak}` : ""}` : `${persen(c.porsi.tinggi, 1)}, skenario porsi tertinggi${c.sejak ? `, ${c.sejak}${c.sampai ? `–${c.sampai}` : ""}` : ""}`),
+          el("td", { class: "kecil" }, c.dasar, ...(c.sumber || []).map((u, i) => [" ", el("a", { href: u, rel: "noopener" }, `[${i + 1}]`)]).flat())))))));
+  }
   const mp = K.entitas?.metode_p_id;
   const legenda = el("dl", { class: "legenda-bukti" },
     el("dt", {}, "Label di bawah nama exchange"), el("dd", {}, "Baris pertama adalah tingkat keyakinan angka porsinya, baris kedua jenis bukti yang dipakai."),

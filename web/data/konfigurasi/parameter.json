@@ -141,7 +141,10 @@
       "tronscan": 300,
       "nansen": 120,
       "routescan": 500,
-      "alchemy": 500
+      "alchemy": 500,
+      "horizon": 120,
+      "xrpl": 120,
+      "algonode": 80
     },
     "batas_harian": {
       "dasar": "Plafon pemakaian per hari UTC untuk semua tahap dan semua jalan pada hari itu, dicatat di .cache/kuota-harian.json. Diletakkan di bawah kuota paket gratis agar jalan manual pada hari yang sama tidak menghabiskan kuota: Etherscan 100.000/hari; TronGrid tidak lagi menerbitkan angka (konsol akun menunjukkan sekitar 100.000/hari); blockchain.info sekitar 300/hari. Routescan tanpa kunci sekitar 10.000/hari (routescan.io/documentation, dibaca 6 Desember 2026), dipakai untuk Avalanche C-Chain dan sebagai cadangan OP Mainnet bila Blockscout menolak.",
@@ -265,10 +268,10 @@
     "alchemy_solana_qps": 5,
     "litecoinspace_qps": 0.5,
     "horizon_qps": 0.8,
-    "xrpl_qps": 2,
+    "xrpl_qps": 0.7,
     "algonode_qps": 0.45,
     "koios_qps": 2,
-    "dasar_rantai_lain": "Laju per penyedia chain lain dijaga di bawah batas yang diterbitkan: Horizon 1 per detik (3.600 per jam), Nodely 0,5 per detik untuk panggilan 10 NWU, Koios 10 per detik. Fase chain lain mendapat jatah 30 menit per jalan dan semua chain dikerjakan bersamaan."
+    "dasar_rantai_lain": "Laju per penyedia chain lain dijaga di bawah batas yang diterbitkan: Horizon 1 per detik (3.600 per jam), Nodely 0,5 per detik untuk panggilan 10 NWU, Koios 10 per detik. Fase chain lain mendapat jatah 30 menit per jalan dan semua chain dikerjakan bersamaan. xrplcluster.com membatasi 2.000 unit per 10 detik (pesan galatnya, 17 Desember 2026); account_tx dibaca 100 transaksi per panggilan dan laju 0,7 per detik, dan bila tetap kena batas, penarikan menunggu sesuai lama yang disebut di pesan itu."
   },
   "gerbang_mutu": {
     "dasar": "Gerbang mutu dijalankan setelah penyusunan neraca dan sebelum data terbit. Temuan berat menahan hasil jalan itu: neraca, arus, sampel, dan unduhan dikembalikan ke terbitan sebelumnya, jalan ditandai gagal, dan issue pantau dibuka. Batas dipilih jauh di atas nilai tertinggi yang pernah teramati (arus bruto tahunan sekitar US$7 miliar) agar hanya salah tafsir data yang tertahan, bukan pertumbuhan wajar.",

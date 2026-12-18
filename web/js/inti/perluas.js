@@ -51,7 +51,7 @@ export function inputBersama(txs, milik, kluster = {}) {
 }
 
 /** Ubah kluster input bersama menjadi label. Alamat yang muncul di kluster dua entitas berbeda dibuang. */
-export function labelDariKluster(kluster, { minTx = 1 } = {}) {
+export function labelDariKluster(kluster, { minTx = 1, rantai = "bitcoin", sumber = "heuristik:input-bersama", heuristik = "input bersama (common-input-ownership)", akhiran = "input bersama", keyakinan = "sedang" } = {}) {
   const pemilik = new Map();
   for (const [e, kel] of Object.entries(kluster || {})) {
     for (const a of Object.keys(kel)) pemilik.set(a, pemilik.has(a) && pemilik.get(a) !== e ? null : e);
@@ -61,8 +61,8 @@ export function labelDariKluster(kluster, { minTx = 1 } = {}) {
     for (const [a, txids] of Object.entries(kel)) {
       if (pemilik.get(a) !== e || txids.length < minTx) continue;
       out.push({
-        rantai: "bitcoin", alamat: a, entitas: e, nama: `${e} (input bersama)`, sumber: "heuristik:input-bersama",
-        keyakinan: "sedang", heuristik: "input bersama (common-input-ownership)", bukti: txids.slice(0, 3),
+        rantai, alamat: a, entitas: e, nama: `${e} (${akhiran})`, sumber,
+        keyakinan, heuristik, bukti: txids.slice(0, 3),
       });
     }
   }

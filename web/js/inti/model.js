@@ -63,6 +63,24 @@ function rasio(sampel, prior, parameter) {
  * @param konfigurasi entitas.json
  * @param parameter   parameter.json
  */
+/**
+ * Porsi pengguna Indonesia sebuah layanan asing pada satu tahun, setelah aturan wallet grup
+ * (entitas.json aturan_grup): exchange lokal yang mungkin atau terbukti berbagi wallet dengan grupnya
+ * dan penggunanya belum terhitung dalam porsi grup menambah porsi itu. Status 'mungkin' hanya
+ * menambah skenario porsi tertinggi.
+ */
+export function pIdEfektif(e, tahun, s) {
+  let p = e?.p_id?.[s] ?? 0;
+  for (const c of e?.cabang_lokal || []) {
+    if (c.tercakup_p || !c.porsi) continue;
+    if (c.sejak && Number(tahun) < Number(c.sejak)) continue;
+    if (c.sampai && Number(tahun) > Number(c.sampai)) continue;
+    if (c.kustodi === "terbukti") p += c.porsi[s] ?? 0;
+    else if (c.kustodi === "mungkin" && s === "tinggi") p += c.porsi.tinggi ?? 0;
+  }
+  return Math.min(1, p);
+}
+
 export function hitungNeraca({ ag, taksiran = {}, konfigurasi, parameter }) {
   const ent = new Map(konfigurasi.entitas.map((e) => [e.id, e]));
   const ring = ringkasAgregat(ag);
@@ -88,7 +106,7 @@ export function hitungNeraca({ ag, taksiran = {}, konfigurasi, parameter }) {
           for (const s of SK) {
             A.masuk[s] += v.masuk; A.keluar[s] += v.keluar;
             keAsing.masuk[s] += v.masuk; keAsing.keluar[s] += v.keluar;
-            const p = e?.p_id?.[kebalikan[s]] ?? 0; // lintas batas rendah ⇢ porsi pengguna Indonesia tinggi
+            const p = pIdEfektif(e, th, kebalikan[s]); // lintas batas rendah ⇢ porsi pengguna Indonesia tinggi
             B.masuk[s] += v.masuk * (1 - p); B.keluar[s] += v.keluar * (1 - p);
           }
         } else if (k.startsWith("id:")) {
@@ -102,7 +120,7 @@ export function hitungNeraca({ ag, taksiran = {}, konfigurasi, parameter }) {
             if (!U) continue;
             const r = rasio(taksiran[`${th}|${rantai}|${arah}`], parameter.rasio_prior[arah], parameter);
             sumber.add(r.sumber); nSampel += r.n;
-            const pAsingRata = rataPAsing(kelasMap, ent);
+            const pAsingRata = rataPAsing(kelasMap, ent, th);
             for (const s of SK) {
               const geser = s === "rendah" ? -Z : s === "tinggi" ? Z : 0;
               const rAsing = Math.max(0, r.asing.r + geser * r.asing.se);
@@ -143,7 +161,7 @@ export function hitungNeraca({ ag, taksiran = {}, konfigurasi, parameter }) {
 }
 
 /** Rata-rata tertimbang porsi pengguna Indonesia pada layanan asing yang terlihat tahun itu. */
-function rataPAsing(kelasMap, ent) {
+function rataPAsing(kelasMap, ent, tahun) {
   const out = { rendah: 0, tengah: 0, tinggi: 0 };
   let tot = 0;
   for (const [k, v] of Object.entries(kelasMap)) {
@@ -151,7 +169,7 @@ function rataPAsing(kelasMap, ent) {
     const e = ent.get(k.slice(6));
     const w = v.masuk + v.keluar;
     tot += w;
-    for (const s of SK) out[s] += w * (e?.p_id?.[s] ?? 0);
+    for (const s of SK) out[s] += w * pIdEfektif(e, tahun, s);
   }
   for (const s of SK) out[s] = tot ? out[s] / tot : 0.02;
   return out;

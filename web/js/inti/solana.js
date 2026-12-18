@@ -121,7 +121,7 @@ export function alchemySolana({ kunci, ambil = fetch, pembatas, percobaan = 4 })
       return (h || []).filter((x) => !x.err);
     },
     async transaksi(tanda) {
-      return rpc("getTransaction", [tanda, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "finalized" }]);
+      return rpc("getTransaction", [tanda, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "finalized" }]);
     },
   };
 }

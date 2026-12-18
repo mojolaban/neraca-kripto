@@ -881,3 +881,24 @@ test("EVM: Avalanche C-Chain lewat Routescan tanpa kunci", async () => {
   assert.ok(url[0].startsWith("https://api.routescan.io/v2/network/mainnet/evm/43114/etherscan/api?"));
   assert.equal(evm.penyedia("avalanche"), "routescan:avalanche");
 });
+
+test("aturan wallet grup: porsi efektif menambah exchange lokal yang belum terhitung", async () => {
+  const { pIdEfektif } = await import("../web/js/inti/model.js");
+  const g = { p_id: { rendah: 0.01, tengah: 0.02, tinggi: 0.04 }, cabang_lokal: [
+    { id: "lokal", kustodi: "mungkin", sejak: 2020, tercakup_p: false, porsi: { rendah: 0.002, tengah: 0.006, tinggi: 0.02 } },
+    { id: "sub", kustodi: "terbukti", tercakup_p: true, porsi: { rendah: 1, tengah: 1, tinggi: 1 } },
+  ] };
+  assert.equal(pIdEfektif(g, 2025, "tengah"), 0.02, "status mungkin tidak menggeser nilai tengah");
+  assert.ok(Math.abs(pIdEfektif(g, 2025, "tinggi") - 0.06) < 1e-12, "status mungkin menambah skenario porsi tertinggi");
+  assert.equal(pIdEfektif(g, 2019, "tinggi"), 0.04, "sebelum tahun mulai tidak ditambah");
+  g.cabang_lokal[0].kustodi = "terbukti";
+  assert.ok(Math.abs(pIdEfektif(g, 2025, "rendah") - 0.012) < 1e-12);
+  const E = JSON.parse(readFileSync(new URL("../web/data/konfigurasi/entitas.json", import.meta.url)));
+  for (const e of E.entitas) for (const c of e.cabang_lokal || []) {
+    const lokal = E.entitas.find((x) => x.id === c.id);
+    assert.ok(lokal, `exchange lokal ${c.id} ada di registri`);
+    assert.equal(lokal.kustodi?.grup, e.id, `${c.id} menunjuk grup ${e.id} dan sebaliknya`);
+    assert.ok(["terbukti", "mungkin", "terpisah"].includes(c.kustodi));
+    assert.ok(c.dasar, "setiap pasangan punya dasar");
+  }
+});

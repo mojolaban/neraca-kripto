@@ -17,8 +17,11 @@
 
 import { GalatSumber, panggil } from "./sumber.js";
 import { dariMempool } from "./normalisasi.js";
+import { miripCoinjoin } from "./perluas.js";
 
-const tidur = (ms) => new Promise((r) => setTimeout(r, ms));
+let tidur = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Untuk tes: ganti fungsi tunggu. */
+export function aturTidur(f) { tidur = f; }
 const EPOK_RIPPLE = 946684800;
 
 /** POST berbadan JSON dengan percobaan ulang yang sama dengan panggil(). */
@@ -123,6 +126,25 @@ export function dariAlgorand(txs, token = {}) {
   return out;
 }
 
+/**
+ * Kredensial stake yang sama: alamat Cardano berbasis kunci (addr1q…) membawa kredensial pembayaran dan
+ * kredensial stake. Alamat lain yang memakai kredensial stake yang sama dengan wallet milik entitas
+ * hampir selalu berasal dari wallet yang sama. Alamat skrip (kontrak, DEX) tidak ikut dinilai.
+ */
+export function rekanStakeKoios(txs, milik) {
+  const stakeMilik = new Set();
+  const semua = (t) => [...(t.inputs || []), ...(t.outputs || [])];
+  for (const t of txs || []) for (const o of semua(t)) if (milik.has(o.payment_addr?.bech32) && o.stake_addr) stakeMilik.add(o.stake_addr);
+  const out = [];
+  if (!stakeMilik.size) return out;
+  for (const t of txs || []) for (const o of semua(t)) {
+    const a = o.payment_addr?.bech32;
+    if (!a || milik.has(a) || !o.stake_addr || !stakeMilik.has(o.stake_addr) || !/^addr1q/.test(a)) continue;
+    out.push({ alamat: a, tx: t.tx_hash, jenis: "stake-sama" });
+  }
+  return out;
+}
+
 /** Koios tx_info → satu transfer bersih per transaksi relatif terhadap himpunan alamat milik (ADA saja). */
 export function dariKoios(txs, milik) {
   const punya = (a) => milik.has(a);
@@ -155,6 +177,19 @@ export function dariKoios(txs, milik) {
 export function esplora({ ambil = fetch, pembatas, dasar = "https://litecoinspace.org/api", rantai = "litecoin", desimal = 8 }) {
   const txs = (alamat, setelah) => panggil(ambil, `${dasar}/address/${alamat}/txs/chain${setelah ? `/${setelah}` : ""}`, { pembatas });
   const ubah = (daftar, milik) => dariMempool(daftar, milik, rantai, desimal);
+  // Input bersama (common-input-ownership): alamat lain yang dibelanjakan dalam transaksi yang sama
+  // dengan wallet milik entitas dikendalikan pemilik yang sama, kecuali transaksi yang mirip CoinJoin.
+  const rekanDari = (daftar, milik) => {
+    const out = [];
+    for (const t of daftar) {
+      if (t.status && t.status.confirmed === false) continue;
+      if (miripCoinjoin(t)) continue;
+      const masukan = [...new Set((t.vin || []).map((i) => i.prevout?.scriptpubkey_address).filter(Boolean))];
+      if (!masukan.some((a) => milik.has(a))) continue;
+      for (const a of masukan) if (!milik.has(a)) out.push({ alamat: a, tx: t.txid, jenis: "input-bersama" });
+    }
+    return out;
+  };
   return {
     nama: "esplora",
     async langkah(alamat, st, { milik = new Set([alamat]) } = {}) {
@@ -163,7 +198,7 @@ export function esplora({ ambil = fetch, pembatas, dasar = "https://litecoinspac
         if (!st.terbaru && d[0]) st.terbaru = d[0].txid;
         if (d.length) st.terlama = d[d.length - 1].txid;
         if (d.length < 25) st.mundurSelesai = true;
-        return { transfer: ubah(d, milik), tuntas: st.mundurSelesai };
+        return { transfer: ubah(d, milik), rekan: rekanDari(d, milik), tuntas: st.mundurSelesai };
       }
       const m = (st.maju ||= { setelah: null, puncak: null });
       const d = await txs(alamat, m.setelah);
@@ -173,7 +208,7 @@ export function esplora({ ambil = fetch, pembatas, dasar = "https://litecoinspac
       for (const t of d) { if (t.txid === st.terbaru) { ketemu = true; break; } baru.push(t); }
       if (ketemu) { if (m.puncak) st.terbaru = m.puncak; st.maju = null; }
       else m.setelah = d[d.length - 1].txid;
-      return { transfer: ubah(baru, milik), tuntas: ketemu };
+      return { transfer: ubah(baru, milik), rekan: rekanDari(baru, milik), tuntas: ketemu };
     },
     async riwayat(alamat, halaman) {
       const out = [], st = {};
@@ -218,11 +253,21 @@ export function horizon({ ambil = fetch, pembatas, dasar = "https://horizon.stel
 }
 
 /** XRP Ledger JSON-RPC (klaster riwayat penuh). Maju dari ledger tertua dengan marker. */
-export function xrpl({ ambil = fetch, pembatas, dasar = "https://xrplcluster.com/", batas = 200 }) {
+export function xrpl({ ambil = fetch, pembatas, dasar = "https://xrplcluster.com/", batas = 100 }) {
   const accountTx = async (p) => {
-    const j = await kirim(ambil, dasar, { method: "account_tx", params: [p] }, { pembatas, nama: "XRPL" });
-    const r = j?.result || {};
-    if (r.status === "error") {
+    let j, r;
+    // xrplcluster.com membatasi "units" per 10 detik dan menyebut lama tunggu di pesannya
+    for (let i = 0; ; i++) {
+      j = await kirim(ambil, dasar, { method: "account_tx", params: [p] }, { pembatas, nama: "XRPL" });
+      r = j?.result || {};
+      const pesan = String(r.error_message || r.error || j?.error || "");
+      if (r.status !== "error" && !/rate limit/i.test(pesan)) break;
+      if (!/rate limit|slowDown|tooBusy/i.test(pesan) || i >= 6) break;
+      const ms = Number((pesan.match(/retry in ~?(\d+)\s*ms/i) || [])[1]) || 10000;
+      pembatas?.ulangi?.(429);
+      await tidur(Math.min(ms + 500, 30000));
+    }
+    if (r.status === "error" || (!r.transactions && /rate limit/i.test(String(j?.error || "")))) {
       if (r.error === "actNotFound") return { transactions: [], kosong: true };
       throw new GalatSumber(`XRPL: ${r.error_message || r.error}`, { status: r.error === "slowDown" ? 429 : r.error, dapatDiulang: r.error === "slowDown" || r.error === "tooBusy" });
     }
@@ -337,7 +382,7 @@ export function koios({ ambil = fetch, pembatas, dasar = "https://api.koios.rest
       const diMaks = ambilan.filter((x) => x[1] === maks).map((x) => x[0]);
       st.terlihat = maks === st.tinggi ? [...new Set([...st.terlihat, ...diMaks])] : diMaks;
       st.tinggi = maks;
-      return { transfer: dariKoios(tx, milik), tuntas: !st.antrian.length && !st.daftarPenuh };
+      return { transfer: dariKoios(tx, milik), rekan: rekanStakeKoios(tx, milik), tuntas: !st.antrian.length && !st.daftarPenuh };
     },
     async riwayat(alamat, halaman) {
       const r = await daftar(alamat, 0, "desc", Math.min(200, 50 * halaman));

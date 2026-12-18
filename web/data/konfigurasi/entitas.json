@@ -1,6 +1,6 @@
 {
   "catatan": "Registri entitas. yurisdiksi memakai kode ISO negara tempat layanan diatur, atau 'GLOBAL' bila tidak jelas. p_id = peluang bahwa nilai yang melewati entitas ini milik penduduk Indonesia, dalam tiga skenario. Untuk pedagang berizin OJK angkanya mendekati 1 karena nasabah wajib KYC di Indonesia. Untuk bursa global angkanya adalah pangsa pengguna Indonesia (metode pembagian lalu lintas web ala Chainalysis); nilai di sini ASUMSI AWAL dan wajib diganti dengan data lalu lintas web berlisensi (mis. Similarweb) atau data CARF ketika tersedia. pola = ekspresi reguler untuk mencocokkan label publik (nameTag/label eth-labels, nama berkas adaptor DefiLlama).",
-  "diperbarui": "2026-12-11",
+  "diperbarui": "2026-12-18",
   "entitas": [
     {
       "id": "indodax",
@@ -45,13 +45,22 @@
         "tinggi": 0.99
       },
       "dasar_p": "sama dengan Indodax",
-      "catatan": "Sejak 2023 kustodi memakai wallet Binance; aliran sesudahnya tercampur dengan wallet Binance dan tidak dapat dipisahkan dari data publik.",
       "badan": "PT Aset Digital Berkat",
       "sumber_izin": "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Whitelist-Penyelenggara-Perdagangan-Aset-Keuangan-Digital-dan-Aset-Kripto-Berizin.aspx",
       "cmc": "tokocrypto",
       "sumber_label": [
         "https://www.tokocrypto.com/en/proof-of-reserves"
-      ]
+      ],
+      "kustodi": {
+        "grup": "binance",
+        "status": "terbukti",
+        "uraian": "Sejak Juni 2020 platform Tokocrypto berjalan di Binance Cloud, infrastruktur Binance untuk exchange mitra. Saat meluncurkan proof of reserves (12 Mei 2023) perusahaan menyatakan aset nasabah disimpan lewat layanan wallet Binance, dan sejak September 2024 penyimpanan dinginnya memakai Qualified Wallet Ceffu, lini kustodi grup Binance. Jadi berbagi wallet terbukti sejak 2023 dan mungkin sejak 2020. Label tetap hanya diberikan pada alamat yang disebut Tokocrypto oleh sumbernya; arus nasabah yang lewat wallet Binance tercatat sebagai arus dengan Binance, lalu bagian nasabah Tokocrypto dikeluarkan dari arus lintas negara lewat porsi pengguna Indonesia Binance.",
+        "sumber": [
+          "https://www.liputan6.com/tekno/read/4278198/Tokopedia-20-diklaim-lebih-aman-dan-kaya-fitur",
+          "https://voi.id/en/amp/279511",
+          "https://www.ceffu.com/blog/tokocrypto-ceffu-strengthen-regulatory-compliance"
+        ]
+      }
     },
     {
       "id": "pintu",
@@ -231,7 +240,15 @@
         "aturan": "tanpa-data",
         "keyakinan": "rendah"
       },
-      "cmc": "luno"
+      "cmc": "luno",
+      "cabang_lokal": [
+        {
+          "id": "luno-id",
+          "kustodi": "mungkin",
+          "tercakup_p": true,
+          "dasar": "Porsi Luno tidak berasal dari data kunjungan, melainkan rentang asumsi 1–10% yang sejak awal disusun untuk grup yang pernah melayani Indonesia. Rentang itu sudah menampung nasabah Luno Indonesia."
+        }
+      ]
     },
     {
       "id": "btse",
@@ -252,7 +269,15 @@
         "aturan": "tanpa-data",
         "keyakinan": "rendah"
       },
-      "cmc": "btse"
+      "cmc": "btse",
+      "cabang_lokal": [
+        {
+          "id": "btse-id",
+          "kustodi": "mungkin",
+          "tercakup_p": true,
+          "dasar": "Porsi BTSE berupa rentang asumsi 0,5–5% tanpa data kunjungan per negara; rentang itu dianggap sudah menampung nasabah BTSE Indonesia."
+        }
+      ]
     },
     {
       "id": "binance",
@@ -304,7 +329,47 @@
         "aturan": "batas-global",
         "keyakinan": "rendah"
       },
-      "cmc": "binance"
+      "cmc": "binance",
+      "cabang_lokal": [
+        {
+          "id": "tokocrypto",
+          "kustodi": "mungkin",
+          "sejak": 2020,
+          "tercakup_p": false,
+          "porsi": {
+            "rendah": 0.0022,
+            "tengah": 0.0065,
+            "tinggi": 0.019
+          },
+          "dasar": "Ukuran Tokocrypto relatif terhadap Binance. Batas bawah dari cadangan yang diumumkan: Tokocrypto US$345,4 juta (1 Januari 2026) dibanding Binance US$155,64 miliar (Januari 2026, CoinMarketCap), sekitar 0,22%. Batas atas dari kunjungan situs menurut Semrush: tokocrypto.com 0,71–1,05 juta per bulan dibanding binance.com 55,5–59,1 juta, paling tinggi sekitar 1,9%. Nilai tengah rata-rata geometrik keduanya. tokocrypto.com domain terpisah, jadi pengunjungnya tidak masuk porsi Indonesia binance.com.",
+          "sumber": [
+            "https://www.investortrust.id/market/91037/tokocrypto-perkuat-kepercayaan-pengguna-lewat-proof-of-reserves-por-aset-terverifikasi-tembus-rp-5-81-triliun",
+            "https://cryptonews.com/news/binance-leads-january-exchange-reserves-ranking-with-155-6b-in-holdings/",
+            "https://cw.semrush.com/website/tokocrypto.com/overview",
+            "https://www.semrush.com/website/binance.com/overview/"
+          ],
+          "sampai": 2022
+        },
+        {
+          "id": "tokocrypto",
+          "kustodi": "terbukti",
+          "sejak": 2023,
+          "tercakup_p": false,
+          "porsi": {
+            "rendah": 0.0022,
+            "tengah": 0.0065,
+            "tinggi": 0.019
+          },
+          "dasar": "Ukuran Tokocrypto relatif terhadap Binance. Batas bawah dari cadangan yang diumumkan: Tokocrypto US$345,4 juta (1 Januari 2026) dibanding Binance US$155,64 miliar (Januari 2026, CoinMarketCap), sekitar 0,22%. Batas atas dari kunjungan situs menurut Semrush: tokocrypto.com 0,71–1,05 juta per bulan dibanding binance.com 55,5–59,1 juta, paling tinggi sekitar 1,9%. Nilai tengah rata-rata geometrik keduanya. tokocrypto.com domain terpisah, jadi pengunjungnya tidak masuk porsi Indonesia binance.com.",
+          "sumber": [
+            "https://www.investortrust.id/market/91037/tokocrypto-perkuat-kepercayaan-pengguna-lewat-proof-of-reserves-por-aset-terverifikasi-tembus-rp-5-81-triliun",
+            "https://cryptonews.com/news/binance-leads-january-exchange-reserves-ranking-with-155-6b-in-holdings/",
+            "https://cw.semrush.com/website/tokocrypto.com/overview",
+            "https://www.semrush.com/website/binance.com/overview/",
+            "https://voi.id/en/amp/279511"
+          ]
+        }
+      ]
     },
     {
       "id": "okx",
@@ -992,7 +1057,18 @@
         "aturan": "teramati",
         "keyakinan": "sedang"
       },
-      "cmc": "upbit"
+      "cmc": "upbit",
+      "cabang_lokal": [
+        {
+          "id": "upbit-id",
+          "kustodi": "mungkin",
+          "tercakup_p": true,
+          "dasar": "Situs Upbit Indonesia adalah id.upbit.com, subdomain upbit.com, sehingga pengunjungnya sudah masuk porsi Indonesia upbit.com (0,56%) yang dipakai di sini. Tidak ada tambahan.",
+          "sumber": [
+            "https://beincrypto.com/exchanges/upbit_indonesia"
+          ]
+        }
+      ]
     },
     {
       "id": "bithumb",
@@ -1138,7 +1214,15 @@
         "aturan": "tanpa-data",
         "keyakinan": "rendah"
       },
-      "cmc": "osl"
+      "cmc": "osl",
+      "cabang_lokal": [
+        {
+          "id": "osl-id",
+          "kustodi": "mungkin",
+          "tercakup_p": true,
+          "dasar": "Porsi OSL berupa rentang asumsi tanpa data kunjungan per negara. Bila wallet OSL Indonesia tergabung dengan grup, ukurannya belum dapat diukur dari data terbuka; hal ini dicatat sebagai keterbatasan, bukan ditambahkan ke porsi."
+        }
+      ]
     },
     {
       "id": "ajaib",
@@ -1254,7 +1338,12 @@
       "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia",
       "cari": [
         "BTSE Indonesia"
-      ]
+      ],
+      "kustodi": {
+        "grup": "btse",
+        "status": "mungkin",
+        "uraian": "BTSE Indonesia memakai merek grup BTSE. Pemisahan wallet tidak diumumkan."
+      }
     },
     {
       "id": "coinvest",
@@ -1465,7 +1554,12 @@
       "cari": [
         "OSL Indonesia",
         "Koinsayang"
-      ]
+      ],
+      "kustodi": {
+        "grup": "osl",
+        "status": "mungkin",
+        "uraian": "OSL Indonesia (dulu Koinsayang) diakuisisi grup OSL. Pemisahan wallet tidak diumumkan."
+      }
     },
     {
       "id": "samuel",
@@ -1530,7 +1624,16 @@
       "cmc": "upbit-indonesia",
       "cari": [
         "Upbit Indonesia"
-      ]
+      ],
+      "kustodi": {
+        "grup": "upbit",
+        "status": "mungkin",
+        "uraian": "Upbit Indonesia berada di bawah Upbit APAC (Singapura), bukan Dunamu Korea, dan berizin OJK sejak Maret 2025. Infrastruktur wallet-nya tidak diumumkan. Label berdomain upbit.com dan nama 'UPbit' tetap milik Upbit Korea.",
+        "sumber": [
+          "https://www.asiae.co.kr/en/article/2021072814440403703",
+          "https://ojk.go.id/en/berita-dan-kegiatan/pengumuman/Pages/PT-Upbit-Exchange-Indonesia-Business-License.aspx"
+        ]
+      }
     },
     {
       "id": "digitalexchange",
@@ -1609,7 +1712,12 @@
       "dasar_p": "sama dengan Indodax: nasabah wajib KYC di Indonesia",
       "cari": [
         "Luno Indonesia"
-      ]
+      ],
+      "kustodi": {
+        "grup": "luno",
+        "status": "mungkin",
+        "uraian": "Luno beroperasi di Indonesia sejak sebelum izin OJK 2026 dengan platform grup. Pemisahan wallet antara Luno Indonesia dan Luno global tidak diumumkan."
+      }
     },
     {
       "id": "icc",
@@ -1777,5 +1885,10 @@
     "https://keuangan.kontan.co.id/news/ojk-catat-kini-ada-28-pedagang-aset-keuangan-digital",
     "https://ojk.go.id/id/Fungsi-Utama/ITSK/Perizinan-ITSK-Aset-Keuangan-Digital-Aset-Kripto/Documents/Daftar%20Penyelenggara%20Perdagangan%20Aset%20Keuangan%20Digital%20Posisi%2021%20April%202026.pdf"
   ],
-  "catatan_cari": "Field cari: istilah pencarian nama di layanan label (Blockscout metadata, Tronscan). Tanpa field ini dipakai nama entitas. Hasil pencarian tetap harus cocok dengan pola entitas."
+  "catatan_cari": "Field cari: istilah pencarian nama di layanan label (Blockscout metadata, Tronscan). Tanpa field ini dipakai nama entitas. Hasil pencarian tetap harus cocok dengan pola entitas.",
+  "aturan_grup": {
+    "judul": "Aturan wallet grup: exchange lokal yang bagian dari grup luar negeri",
+    "teks": "Satu aturan dipakai untuk semua pasangan. (1) Label diberikan ke entitas yang disebut sumbernya secara eksplisit, lewat nama atau domain. Label bernama 'Binance' atau berdomain upbit.com tetap milik grupnya, label 'Tokocrypto' atau 'Upbit Indonesia' milik exchange lokalnya. (2) Untuk setiap pasangan dinilai dua hal: apakah exchange lokal berbagi infrastruktur wallet dengan grup (terbukti, mungkin, atau terpisah), dan apakah pengguna exchange lokal sudah terhitung dalam porsi pengguna Indonesia grup (misalnya karena situsnya subdomain situs grup). (3) Bila berbagi wallet terbukti dan belum terhitung, ukuran relatif exchange lokal ditambahkan ke porsi pengguna Indonesia grup pada ketiga skenario. Bila baru mungkin, tambahan itu hanya dipakai pada skenario dengan porsi Indonesia tertinggi, sehingga rentang estimasi melebar tanpa menggeser nilai tengah. Bila sudah terhitung atau terbukti terpisah, tidak ada tambahan.",
+    "diperbarui": "2026-12-18"
+  }
 }

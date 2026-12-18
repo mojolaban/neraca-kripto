@@ -20,6 +20,7 @@ import { indeks, gabung } from "../web/js/inti/label.js";
 import { buatPenilai } from "../web/js/inti/nilai.js";
 import { buatKlasifikasi } from "../web/js/inti/agregat.js";
 import { riwayatPihak } from "../web/js/inti/riwayat.js";
+import { klienRantaiLain } from "../web/js/inti/rantailain.js";
 import { inputBersama, labelDariKluster, ujiDompetInternal, pilihKandidat, pilihDeposit, ujiDeposit, dariTronscanTag } from "../web/js/inti/perluas.js";
 import { ekstrakFitur, nilaiSemua } from "../web/js/inti/sidik.js";
 import { buatPencocok, dariNansenPemegang, dariNansenLabel, RANTAI_NANSEN, META_BLOCKSCOUT, CHAIN_META, dariMetadataBlockscout, dariTronscanCari } from "../web/js/inti/label.js";
@@ -61,6 +62,8 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   pb.routescan = buatPembatas({ qps: 1.5, kuota: kh.jatah("routescan", Number(parameter.anggaran.perluas.routescan ?? 0)), nama: "routescan" });
   const es = klienEvm({ es: esAsli, bs: klienBlockscout({ aset, ambil, pembatas: (n) => pb[`blockscout_${n}`], kunci: env.BLOCKSCOUT_API_KEY || null, pembatasRoutescan: pb.routescan, kunciAlchemy: env.ALCHEMY_API_KEY || null, pembatasAlchemy: (pb.alchemy ||= buatPembatas({ qps: Number(parameter.laju?.alchemy_qps || 5), kuota: kuotaAlchemy, nama: "alchemy" })) }), aset });
   const tg = trongrid({ kunci: env.TRONGRID_API_KEY, ambil, pembatas: pb.trongrid });
+  // Stellar, XRP Ledger, Algorand: penyedia publik tanpa kunci, jatah kecil khusus perluasan
+  const lain = klienRantaiLain({ aset, ambil, pembatas: (n) => (pb[n] ||= buatPembatas({ qps: Number(parameter.laju?.[`${n}_qps`] || 1), kuota: kh.jatah(n, Number(A[n] ?? 0)), nama: n })) });
   const bsEnt = env.BLOCKSTREAM_CLIENT_ID && env.BLOCKSTREAM_CLIENT_SECRET
     ? [{ dasar: DASAR_BLOCKSTREAM_ENT, nama: "kunci", pembatas: buatPembatas({ qps: 2, kuota: 300, nama: "blockstream_kunci" }), header: tokenBlockstream({ ambil, id: env.BLOCKSTREAM_CLIENT_ID, rahasia: env.BLOCKSTREAM_CLIENT_SECRET }) }]
     : [];
@@ -87,6 +90,21 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   }
   tulis(join(cache, "btc-kluster.json.gz"), kluster);
   const labelBtc = labelDariKluster(kluster, { minTx: P.min_tx_input_bersama ?? 1 }).filter((l) => idEnt.has(l.entitas));
+  // ---- 1a. Chain UTXO lain (Litecoin input bersama, Cardano kredensial stake sama). Bukti dikumpulkan
+  // tahap tarik dari transaksi yang sudah dibaca, jadi tidak ada panggilan API tambahan di sini.
+  const klusterUtxo = baca(join(cache, "utxo-kluster.json.gz"), {});
+  const JENIS_KLUSTER = {
+    "input-bersama": { sumber: "heuristik:input-bersama", heuristik: "input bersama (common-input-ownership)", akhiran: "input bersama" },
+    "stake-sama": { sumber: "heuristik:stake-sama", heuristik: "kredensial stake Cardano yang sama dengan wallet exchange", akhiran: "kredensial stake sama" },
+  };
+  laporan.utxo_lain = {};
+  for (const [kunci, kel] of Object.entries(klusterUtxo)) {
+    const [rantai, jenis] = kunci.split("|");
+    if (!aset.rantai[rantai] || !JENIS_KLUSTER[jenis]) continue;
+    const l = labelDariKluster(kel, { minTx: P.min_tx_input_bersama ?? 1, rantai, ...JENIS_KLUSTER[jenis] }).filter((x) => idEnt.has(x.entitas));
+    labelBtc.push(...l);
+    laporan.utxo_lain[kunci] = l.length;
+  }
 
   // ---- 1b. Nansen (butuh NANSEN_API_KEY). Pedoman redistribusi Nansen melarang label alamatnya
   // diterbitkan, jadi label Nansen hanya disimpan di cache dan dipakai sebagai PETUNJUK: alamat yang
@@ -152,11 +170,12 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const terdaftar = new Set(semuaLabel.map((l) => `${l.rantai}:${l.alamat}`));
   const petunjukN = (N.petunjuk_uji_ulang === false ? [] : simpanN.label || []).filter((l) => !l.deposit && idEnt.has(l.entitas) && !terdaftar.has(`${l.rantai}:${l.alamat}`));
 
-  // ---- 2. EVM dan TRON: wallet internal dari kandidat counterparty bernilai terbesar
+  // ---- 2. EVM, TRON, dan chain berbasis akun lain (Stellar, XRP Ledger, Algorand): wallet internal
+  // dari kandidat counterparty bernilai terbesar
   const labelInternal = [];
   const sudahDiuji = new Set(lamaTurunan.filter((l) => l.sumber === "heuristik:dompet-internal").map((l) => `${l.rantai}:${l.alamat}`));
   const diuji = baca(join(cache, "perluas-diuji.json"), {});
-  for (const rantai of Object.keys(aset.rantai).filter((r) => aset.rantai[r].jenis === "evm" || r === "tron")) {
+  for (const rantai of Object.keys(aset.rantai).filter((r) => aset.rantai[r].jenis === "evm" || r === "tron" || (aset.rantai[r].jenis === "akun" && lain[r]))) {
     const pihak = new Map(Object.entries(baca(join(cache, `pihak-${rantai}.json.gz`), {})));
     const dariPihak = pilihKandidat(pihak, { perEntitas: P.kandidat_per_entitas ?? 12, minUsd: P.min_usd ?? 50_000 });
     // petunjuk Nansen didahulukan; diuji dengan bukti on-chain yang sama seperti kandidat lain
@@ -165,9 +184,9 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
       .filter((k) => idEnt.has(k.entitas) && !sudahDiuji.has(`${rantai}:${k.alamat}`) && !diuji[`${rantai}:${k.alamat}`]);
     for (const k of kandidat) {
       if (habisAwal()) break;
-      if (rantai !== "tron" && !esAsli && !aset.rantai[rantai].blockscout) break;
+      if (rantai !== "tron" && !lain[rantai] && !esAsli && !aset.rantai[rantai].blockscout) break;
       try {
-        const transfer = await riwayatPihak({ rantai, alamat: k.alamat, aset, klien: { es, tg }, halaman: 1 });
+        const transfer = await riwayatPihak({ rantai, alamat: k.alamat, aset, klien: { es, tg, lain }, halaman: 1 });
         const hasil = ujiDompetInternal({ alamat: k.alamat, transfer, kelas, nilai, ambang: P.ambang_porsi ?? 0.85, minUsd: P.min_usd ?? 50_000, minN: P.min_transfer ?? 4 });
         diuji[`${rantai}:${k.alamat}`] = hasil ? hasil.entitas : 0;
         if (hasil && idEnt.has(hasil.entitas)) {
