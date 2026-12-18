@@ -373,10 +373,28 @@ function pasangPenghitung() {
  * supaya seluruh isinya terlihat tanpa menggulir. Peraga berkanvas mengatur tingginya sendiri.
  */
 function pasangPasLayar() {
+  // Layar penuh: isi peraga diperbesar (paling besar 1,5×) atau diperkecil (paling kecil 0,7×) sampai
+  // tingginya mengisi layar, supaya peraga yang pendek tidak hanya memakai separuh atas layar.
+  const pasPenuh = (f) => {
+    const atas = f.querySelector(":scope > .peraga-atas");
+    const z = Number(f.style.getPropertyValue("--pp")) || 1;
+    let isi = 0;
+    for (const c of f.children) if (c !== atas && !c.classList.contains("peraga-penuh")) isi += c.getBoundingClientRect().height + 8;
+    const alami = isi / z;
+    const ruang = innerHeight - (atas?.getBoundingClientRect().height || 0) - 56;
+    if (!(alami > 40)) return;
+    const baru = Math.max(0.7, Math.min(1.5, ruang / alami));
+    if (Math.abs(baru - z) < 0.03) return;
+    f.style.setProperty("--pp", baru.toFixed(3)); f.classList.add("penuh-pas");
+    dispatchEvent(new Event("resize"));
+  };
   const ukur = () => {
     const desktop = innerWidth >= 900;
     for (const f of document.querySelectorAll("figure.peraga, .peraga")) {
-      if (f.querySelector("canvas") || f.classList.contains("layar-penuh") || document.fullscreenElement === f) { f.style.removeProperty("--pas"); f.classList.remove("pas-layar"); continue; }
+      const dlmPenuh = f.classList.contains("layar-penuh") || document.fullscreenElement === f;
+      if (dlmPenuh && desktop) { f.style.removeProperty("--pas"); f.classList.remove("pas-layar"); pasPenuh(f); continue; }
+      if (f.classList.contains("penuh-pas")) { f.style.removeProperty("--pp"); f.classList.remove("penuh-pas"); }
+      if (f.querySelector("canvas") || dlmPenuh) { f.style.removeProperty("--pas"); f.classList.remove("pas-layar"); continue; }
       const z = Number(f.style.getPropertyValue("--pas")) || 1;
       const alami = f.getBoundingClientRect().height / z;
       const ruang = innerHeight - 92;
@@ -389,13 +407,29 @@ function pasangPasLayar() {
   let t;
   const jadwal = () => { clearTimeout(t); t = setTimeout(ukur, 250); };
   addEventListener("resize", jadwal);
-  document.addEventListener("fullscreenchange", jadwal);
+  document.addEventListener("fullscreenchange", () => { jadwal(); setTimeout(ukur, 900); });
+  document.addEventListener("click", (e) => { if (e.target.closest?.(".peraga-penuh")) { setTimeout(ukur, 450); setTimeout(ukur, 1200); } });
   setTimeout(ukur, 1500); setTimeout(ukur, 4000);
   document.addEventListener("click", (e) => { if (e.target.closest?.(".peraga")) jadwal(); });
 }
 
+/** Semua figura animasi mendapat tombol layar penuh, termasuk yang digambar tanpa bingkai peraga. */
+function pasangPenuhSemua() {
+  const PILIH = "figure.peraga, .fig-penuh";
+  let tunda = 0;
+  const periksa = () => {
+    tunda = 0;
+    const daftar = [...document.querySelectorAll(PILIH)].filter((f) => !f.dataset.penuhSiap && f.childElementCount);
+    if (!daftar.length) return;
+    import("./peraga-mesin.js").then((m) => daftar.forEach((f) => { try { m.tambahPenuh(f); } catch (e) { console.error(e); } })).catch(() => {});
+  };
+  new MutationObserver(() => { if (!tunda) tunda = setTimeout(periksa, 400); }).observe(document.body, { childList: true, subtree: true });
+  setTimeout(periksa, 800);
+}
+
 export function pasang({ halaman }) {
   pasangPenghitung();
+  pasangPenuhSemua();
   requestAnimationFrame(() => pasangMuncul());
   document.querySelectorAll(".pahlawan").forEach(latarBintang);
   import("./singkatan.js").then((m) => { m.pasangSingkatan(); setTimeout(() => m.pasangSingkatan(), 2500); setTimeout(() => m.pasangSingkatan(), 7000); }).catch(() => {});

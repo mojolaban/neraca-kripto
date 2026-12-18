@@ -390,9 +390,35 @@ function gambarSebab(R) {
     ["Kelengkapan riwayat", total ? `Riwayat transaksi sudah lengkap untuk ${bilangan(selesai)} dari ${bilangan(total)} wallet berlabel (${persen(selesai / total, 0)}). Sisanya ditarik bertahap setiap hari.` : "Riwayat transaksi masih ditarik bertahap setiap hari."],
     ["Saluran di luar exchange lokal", "Transaksi P2P, pembelian dengan kartu, dan jual beli langsung di exchange luar negeri tidak pernah lewat wallet exchange lokal, jadi tidak tertangkap metode ini. Saluran ini dihitung terpisah di halaman Pajak lewat pendekatan pangsa platform."],
   ];
-  $("sebab-selisih").replaceChildren(...butir.map(([j, t]) => el("li", {}, el("b", {}, j), el("p", {}, t))),
-    el("li", { class: "solusi" }, el("b", {}, "Yang dilakukan"), el("p", {}, "Estimasi sekarang diskalakan ke seluruh pasar berdasarkan porsi volume exchange yang tercakup, lengkap dengan rentang dan tingkat keyakinannya. Cara paling ampuh untuk menutup selisih ini adalah meminta daftar wallet dari OJK, exchange, dan kustodian, atau menambahkannya lewat formulir usulan label.")));
+  // Visual kecil per sebab: angka yang mendasari kalimatnya, supaya besar-kecilnya langsung terbaca.
+  const rasioKonsep = r ? r.G / (r.V * (r.m?.tengah || 1)) : null;
+  const meter = (nilai, label, warna) => nilai == null ? null : el("div", { class: "sebab-meter", style: `--p:${Math.max(0.02, Math.min(1, nilai))};--w:${warna}` },
+    el("span", { class: "sebab-meter-isi" }), el("small", {}, label));
+  const titik = (ada, semua) => el("div", { class: "sebab-titik", role: "img", "aria-label": `${ada} dari ${semua}` },
+    ...Array.from({ length: semua }, (_, i) => el("i", { class: i < ada ? "ada" : null, style: `--i:${i}` })));
+  const CHAIN_BARU = ["BNB Chain", "Avalanche", "Solana", "Litecoin", "Stellar", "XRP Ledger", "Algorand", "Cardano"];
+  const CHAIN_BELUM = ["Dogecoin", "Sui", "EOS", "Linea"];
+  const visual = [
+    { ikon: "timbang", warna: "var(--masuk)", sifat: "Sifat data", v: meter(rasioKonsep, rasioKonsep == null ? "" : `on-chain ${persenKecil(rasioKonsep)} dari nilai transaksi`, "var(--masuk)") },
+    { ikon: "gedung", warna: "var(--lokal)", sifat: "Cakupan", v: titik(berlabel.length, lokal.length || 28) },
+    { ikon: "rantai", warna: "var(--banding)", sifat: "Cakupan", v: el("div", { class: "sebab-chip" }, ...CHAIN_BARU.map((c) => el("span", { class: "baru", title: "Ditarik sejak 17 Desember 2026" }, c)), ...CHAIN_BELUM.map((c) => el("span", { class: "belum", title: "Belum ditarik" }, c))) },
+    { ikon: "jam", warna: "var(--keluar)", sifat: "Cakupan", v: total ? meter(selesai / total, `${persen(selesai / total, 0)} wallet lengkap`, "var(--keluar)") : null },
+    { ikon: "jaringan", warna: "var(--tinta-2)", sifat: "Sifat data", v: el("div", { class: "sebab-chip" }, ...["P2P", "Kartu", "Exchange luar negeri langsung"].map((c) => el("span", { class: "luar" }, c))) },
+  ];
+  $("sebab-selisih").replaceChildren(...butir.map(([j, t], i) => el("li", { style: `--warna:${visual[i].warna};--i:${i}` },
+      el("div", { class: "sebab-kepala" }, el("span", { class: "sebab-ikon" }, ikon(visual[i].ikon, 20)), el("span", { class: "sebab-no" }, `0${i + 1}`), el("span", { class: "sebab-jenis" }, visual[i].sifat)),
+      el("b", {}, j), visual[i].v, el("p", {}, t))),
+    el("li", { class: "solusi" }, el("span", { class: "sebab-ikon" }, ikon("centang", 22)), el("div", {}, el("b", {}, "Yang dilakukan"), el("p", {}, "Estimasi sekarang diskalakan ke seluruh pasar berdasarkan porsi volume exchange yang tercakup, lengkap dengan rentang dan tingkat keyakinannya. Cara paling ampuh untuk menutup selisih ini adalah meminta daftar wallet dari OJK, exchange, dan kustodian, atau menambahkannya lewat formulir usulan label."))));
 }
+
+const KELOMPOK_BANDING = {
+  "chainalysis-diterima": "riset", "chainalysis-peringkat": "riset",
+  "ojk-konsumen": "ojk", "ojk-derivatif": "ojk",
+  "ppatk-judol": "hukum", "ppatk-penipuan": "hukum",
+  "por-lokal": "por",
+};
+const NAMA_KELOMPOK = { semua: "Semua", riset: "Riset on-chain", ojk: "Statistik OJK", por: "Proof of Reserves", hukum: "PPATK" };
+let saringBanding = "semua";
 
 function gambarBandingLain() {
   const tahun = new Map(N.tahunan.map((t) => [t.tahun, t]));
@@ -404,7 +430,7 @@ function gambarBandingLain() {
     if (sr.satuan === "peringkat") {
       // Satu kartu: peringkat terakhir, riwayatnya, dan catatan metodologi.
       if (v !== sr.nilai.at(-1)) continue;
-      kartu.push(el("li", { class: "kb-peringkat" },
+      kartu.push(el("li", { class: "kb-peringkat", "data-k": KELOMPOK_BANDING[sr.id] || "riset" },
         el("div", { class: "kb-kepala" }, el("span", { class: "kb-periode" }, v.periode), el("a", { href: v.url, rel: "noopener" }, v.sumber || sr.sumber)),
         el("b", { class: "kb-nilai" }, `ke-${v.nilai}${v.dari ? ` dari ${v.dari} negara` : ""}`),
         el("p", {}, sr.nama),
@@ -432,14 +458,30 @@ function gambarBandingLain() {
       : sr.satuan === "USD" ? (keadaan.mata === "idr" ? (kurs ? rupiah(v.nilai * kurs) : asli) : asli)
       : (keadaan.mata === "idr" ? asli : kurs ? dolar(v.nilai / kurs) : asli);
     const dikonversi = v.nilai != null && kurs && ((sr.satuan === "USD" && keadaan.mata === "idr") || (sr.satuan === "IDR" && keadaan.mata === "usd"));
-    kartu.push(el("li", {},
+    kartu.push(el("li", { "data-k": KELOMPOK_BANDING[sr.id] || "riset" },
       el("div", { class: "kb-kepala" }, el("span", { class: "kb-periode" }, v.periode), el("a", { href: v.url, rel: "noopener" }, v.sumber || sr.sumber)),
       el("b", { class: "kb-nilai" }, nilaiTampil),
       dikonversi ? el("small", { class: "kb-asli" }, v.kurs ? `nilai asli ${asli}, ${v.catatan_kurs || `kurs Rp${bilangan(Math.round(kurs))} per dolar`}` : `nilai asli ${asli}, kurs rata-rata Rp${bilangan(Math.round(kurs))} per dolar`) : null,
       el("p", {}, sr.nama),
       ketEst ? el("p", { class: "kb-banding" }, ketEst) : sr.id === "ppatk-judol" ? el("p", { class: "kb-banding" }, "Tidak bisa dibandingkan langsung dengan estimasi situs ini karena juga mencakup kripto yang dibeli di dalam negeri.") : sr.id === "ojk-konsumen" ? el("p", { class: "kb-banding" }, "Dipakai sebagai salah satu dasar asumsi residensi wallet tanpa label.") : v.catatan && sr.satuan === "peringkat" ? el("p", { class: "kb-banding" }, `${v.catatan} ${sr.catatan}`) : sr.satuan === "peringkat" ? null : sr.catatan ? el("p", { class: "kb-banding" }, sr.catatan) : null));
   }
-  $("tabel-banding-lain").replaceChildren(...kartu);
+  const daftar = $("tabel-banding-lain");
+  daftar.replaceChildren(...kartu);
+  const terap = () => kartu.forEach((k, i) => {
+    const tampil = saringBanding === "semua" || k.dataset.k === saringBanding;
+    k.hidden = !tampil;
+    if (tampil) { k.style.setProperty("--i", String(i)); k.classList.remove("muncul-kartu"); void k.offsetWidth; k.classList.add("muncul-kartu"); }
+  });
+  const seg = $("saring-banding");
+  if (seg && !seg.dataset.siap) {
+    seg.dataset.siap = "1";
+    const ada = new Set(kartu.map((k) => k.dataset.k));
+    seg.replaceChildren(...Object.entries(NAMA_KELOMPOK).filter(([k]) => k === "semua" || ada.has(k)).map(([k, n]) =>
+      el("button", { type: "button", "data-k": k, "aria-pressed": String(k === saringBanding) }, n,
+        k === "semua" ? null : el("small", { class: "jumlah-k" }, String(kartu.filter((x) => x.dataset.k === k).length)))));
+    pasangSegmen(seg, (b) => { saringBanding = b.dataset.k; gambarBandingLain(); });
+  }
+  terap();
 }
 
 // ---------------------------------------------------------------------------

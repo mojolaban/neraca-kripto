@@ -28,19 +28,26 @@ function gambarIkhtisar(D, P) {
   if (prinsip) prinsip.replaceChildren(...D.prinsip.map((x) => el("li", {}, el("b", {}, x.j), el("span", {}, x.t))));
   if (!wadah) return;
   const kolom = (judul, sub, item, kelas) => el("div", { class: `rn-kolom ${kelas}` }, el("p", { class: "rn-judul" }, judul, el("small", {}, sub)), el("ul", {}, ...item));
-  const iS = SUMBER.map((s) => el("li", { class: "rn-simpul s", "data-id": s.id, "data-tautan": s.tautan, role: "link", tabindex: "0", title: "Klik untuk membuka sumbernya di Metodologi." }, el("b", {}, s.nama), el("small", {}, s.isi)));
-  const iR = D.produk.map((p) => el("li", { class: "rn-simpul r", "data-id": p.id, "data-tautan": p.tautan, role: "link", tabindex: "0", title: `${p.isi} Klik untuk membuka.` }, el("em", {}, p.id), el("b", {}, p.nama), el("span", { class: "rn-buka", "aria-hidden": "true" }, "↗")));
-  const iP = D.proses.map((x, i) => el("li", { class: "rn-simpul p", "data-id": x.id, tabindex: "0" }, el("em", {}, String(i + 1).padStart(2, "0")), el("b", {}, x.nama)));
-  const kanvas = svg("svg", { class: "rn-garis", "aria-hidden": "true" });
-  const ket = el("p", { class: "rn-ket", "aria-live": "polite" }, "Arahkan kursor atau ketuk salah satu kotak untuk melihat jalurnya.");
-  wadah.replaceChildren(
-    el("div", { class: "peraga-atas" }, el("span", { class: "peraga-judul" }, "Dari data terbuka ke proses bisnis"), el("span", { class: "rn-legenda" }, el("i", { class: "s" }), "sumber", el("i", { class: "r" }), "produk Rasi", el("i", { class: "p" }), "proses DJP")),
-    el("div", { class: "rn-tata" }, kanvas, kolom("Sumber data", "data source", iS, "k-s"), kolom("Produk Rasi", "output", iR, "k-r"), kolom("Proses bisnis DJP", "business process", iP, "k-p")),
-    ket);
   // sisi: sumber→produk dan produk→proses
   const sisi = [];
   for (const s of SUMBER) for (const r of s.ke) sisi.push([s.id, r]);
   for (const x of D.proses) for (const m of x.masuk) sisi.push([m.p, x.id]);
+  const masuk = (id) => sisi.filter(([, z]) => z === id).length, keluar = (id) => sisi.filter(([a]) => a === id).length;
+  const derajat = (teks) => el("span", { class: "rn-derajat", "aria-hidden": "true" }, teks);
+  const iS = SUMBER.map((s, i) => el("li", { class: "rn-simpul s", "data-id": s.id, "data-tautan": s.tautan, role: "link", tabindex: "0", style: `--d:${i * 90}`, title: "Klik untuk membuka sumbernya di Metodologi." }, el("b", {}, s.nama), el("small", {}, s.isi), derajat(`→ ${keluar(s.id)} produk`)));
+  const iR = D.produk.map((p, i) => el("li", { class: "rn-simpul r", "data-id": p.id, "data-tautan": p.tautan, role: "link", tabindex: "0", style: `--d:${300 + i * 60}`, title: `${p.isi} Klik untuk membuka.` }, el("em", {}, p.id), el("b", {}, p.nama), derajat(`${masuk(p.id)}→${keluar(p.id)}`), el("span", { class: "rn-buka", "aria-hidden": "true" }, "↗")));
+  const iP = D.proses.map((x, i) => el("li", { class: "rn-simpul p", "data-id": x.id, tabindex: "0", style: `--d:${700 + i * 45}` }, el("em", {}, String(i + 1).padStart(2, "0")), el("b", {}, x.nama), derajat(`← ${masuk(x.id)}`)));
+  const kanvas = svg("svg", { class: "rn-garis", "aria-hidden": "true" });
+  const KET_AWAL = "Arahkan kursor atau ketuk salah satu kotak untuk melihat jalurnya, atau putar tur untuk melihat jalur satu per satu.";
+  const ket = el("p", { class: "rn-ket", "aria-live": "polite" }, KET_AWAL);
+  const bTur = el("button", { type: "button", class: "rn-tur", "aria-pressed": "false" }, el("span", { class: "rn-tur-ikon", "aria-hidden": "true" }, "▶"), el("span", {}, "Putar tur"));
+  const ringkas = el("ul", { class: "rn-ringkas", "aria-label": "Ringkasan diagram" },
+    ...[[SUMBER.length, "sumber data terbuka"], [D.produk.length, "produk Rasi"], [D.proses.length, "proses bisnis DJP"], [sisi.length, "jalur keterkaitan"]].map(([n, t]) => el("li", {}, el("b", { "data-n": n }, "0"), el("span", {}, t))));
+  wadah.replaceChildren(
+    el("div", { class: "peraga-atas" }, el("span", { class: "peraga-judul" }, "Dari data terbuka ke proses bisnis"), el("span", { class: "rn-legenda" }, el("i", { class: "s" }), "sumber", el("i", { class: "r" }), "produk Rasi", el("i", { class: "p" }), "proses DJP"), bTur),
+    ringkas,
+    el("div", { class: "rn-tata" }, kanvas, kolom("Sumber data", "data source", iS, "k-s"), kolom("Produk Rasi", "output", iR, "k-r"), kolom("Proses bisnis DJP", "business process", iP, "k-p")),
+    ket);
   const garis = new Map();
   const simpul = (id) => wadah.querySelector(`.rn-simpul[data-id="${id}"]`);
   const gambarGaris = () => {
@@ -55,9 +62,14 @@ function gambarIkhtisar(D, P) {
       if (!A || !Z) continue;
       const x1 = A.right - b.left, y1 = A.top + A.height / 2 - b.top, x2 = Z.left - b.left, y2 = Z.top + Z.height / 2 - b.top;
       const c = (x2 - x1) * 0.5;
-      const p = svg("path", { d: `M${x1} ${y1} C${x1 + c} ${y1} ${x2 - c} ${y2} ${x2} ${y2}`, class: "rn-sisi" });
-      kanvas.append(p);
+      const d = `M${x1} ${y1} C${x1 + c} ${y1} ${x2 - c} ${y2} ${x2} ${y2}`;
+      const kelas = a.startsWith("S") ? "rn-sisi tahap-1" : "rn-sisi tahap-2";
+      const p = svg("path", { d, class: kelas });
+      // lapisan aliran: garis putus-putus yang bergerak searah data
+      const alir = svg("path", { d, class: `rn-alir ${a.startsWith("S") ? "tahap-1" : "tahap-2"}` });
+      kanvas.append(p, alir);
       garis.set(`${a}>${z}`, p);
+      garis.set(`${a}>${z}#alir`, alir);
     }
   };
   // menyorot jalur: hulu dan hilir dari simpul yang dipilih
@@ -68,27 +80,54 @@ function gambarIkhtisar(D, P) {
     hulu(id); hilir(id);
     wadah.classList.add("menyorot");
     wadah.querySelectorAll(".rn-simpul").forEach((s) => s.classList.toggle("nyala", aktif.has(s.dataset.id)));
-    for (const [k, p] of garis) { const [a, z] = k.split(">"); p.classList.toggle("nyala", aktif.has(a) && aktif.has(z)); }
+    for (const [k, p] of garis) { const [a, z] = k.replace("#alir", "").split(">"); p.classList.toggle("nyala", aktif.has(a) && aktif.has(z)); }
     const x = D.proses.find((q) => q.id === id), r = P.get(id), s = SUMBER.find((q) => q.id === id);
-    ket.textContent = x ? `${x.nama}: ${x.masuk.length} produk Rasi menjadi titik masuk. Klik untuk membuka rinciannya.` : r ? `${r.id} ${r.nama}: ${r.isi} Klik untuk membuka.` : s ? `${s.nama}: ${s.isi} Klik untuk membuka sumbernya.` : "";
+    ket.textContent = x ? `${x.nama}: ${x.masuk.length} produk Rasi menjadi titik masuk. Klik untuk membuka rinciannya.` : r ? `${r.id} ${r.nama}: ${r.isi} Klik untuk membuka.` : s ? `${s.nama}: ${s.isi}. Klik untuk membuka sumbernya.` : "";
   };
-  const lepas = () => { wadah.classList.remove("menyorot"); wadah.querySelectorAll(".nyala").forEach((n) => n.classList.remove("nyala")); ket.textContent = "Arahkan kursor atau ketuk salah satu kotak untuk melihat jalurnya."; };
+  const lepas = () => { if (tur.jalan) return; wadah.classList.remove("menyorot"); wadah.querySelectorAll(".nyala").forEach((n) => n.classList.remove("nyala")); ket.textContent = KET_AWAL; };
+  // Tur: setiap sumber, lalu setiap produk, disorot bergiliran beserta seluruh jalur hulu dan hilirnya.
+  const urutTur = [...SUMBER.map((s) => s.id), ...D.produk.map((p) => p.id)];
+  const tur = { jalan: false, i: 0, t: 0 };
+  const langkahTur = () => {
+    if (!tur.jalan) return;
+    sorot(urutTur[tur.i % urutTur.length]);
+    wadah.querySelectorAll(".rn-simpul.fokus-tur").forEach((n) => n.classList.remove("fokus-tur"));
+    wadah.querySelector(`.rn-simpul[data-id="${urutTur[tur.i % urutTur.length]}"]`)?.classList.add("fokus-tur");
+    tur.i++;
+    tur.t = setTimeout(langkahTur, 2600);
+  };
+  const setTur = (ya) => {
+    tur.jalan = ya; clearTimeout(tur.t);
+    bTur.setAttribute("aria-pressed", String(ya));
+    bTur.replaceChildren(el("span", { class: "rn-tur-ikon", "aria-hidden": "true" }, ya ? "❚❚" : "▶"), el("span", {}, ya ? "Hentikan tur" : "Putar tur"));
+    if (ya) langkahTur(); else { wadah.querySelectorAll(".fokus-tur").forEach((n) => n.classList.remove("fokus-tur")); lepas(); }
+  };
+  bTur.addEventListener("click", () => setTur(!tur.jalan));
   wadah.querySelectorAll(".rn-simpul").forEach((s) => {
-    s.addEventListener("mouseenter", () => sorot(s.dataset.id));
-    s.addEventListener("focus", () => sorot(s.dataset.id));
+    s.addEventListener("mouseenter", () => { if (tur.jalan) setTur(false); sorot(s.dataset.id); });
+    s.addEventListener("focus", () => { if (tur.jalan) setTur(false); sorot(s.dataset.id); });
     s.addEventListener("mouseleave", lepas);
     s.addEventListener("blur", lepas);
     const buka = () => (s.classList.contains("p") ? bukaProses(s.dataset.id) : bukaTautan(s.dataset.tautan));
     s.addEventListener("click", buka);
     s.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); buka(); } });
   });
+  const hitungRingkas = () => ringkas.querySelectorAll("b[data-n]").forEach((b) => {
+    const n = Number(b.dataset.n);
+    if (kurangiGerak()) { b.textContent = String(n); return; }
+    const t0 = performance.now();
+    const f = (t) => { const p = Math.min(1, (t - t0) / 900); b.textContent = String(Math.round(n * (1 - (1 - p) ** 3))); if (p < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  });
+  if (kurangiGerak() || !("IntersectionObserver" in window)) hitungRingkas();
   requestAnimationFrame(gambarGaris);
   let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(gambarGaris, 150); });
+  if ("ResizeObserver" in window) new ResizeObserver(() => { clearTimeout(t); t = setTimeout(gambarGaris, 80); }).observe(wadah.querySelector(".rn-tata"));
   document.fonts?.ready?.then(gambarGaris);
   // gerak masuk sekali saat terlihat
   if (!kurangiGerak() && "IntersectionObserver" in window) {
     wadah.classList.add("rn-siap");
-    const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { io.disconnect(); wadah.classList.add("rn-masuk"); } }, { threshold: 0, rootMargin: "0px 0px -20% 0px" });
+    const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { io.disconnect(); wadah.classList.add("rn-masuk"); hitungRingkas(); } }, { threshold: 0, rootMargin: "0px 0px -20% 0px" });
     io.observe(wadah);
   }
 }
@@ -333,8 +372,8 @@ function gambarZoom(D, S) {
     { j: `${D.proses.length} proses bisnis DJP`, s: "seluruh siklus kepatuhan", ke: "#proses-djp" },
     { j: "Pemeriksaan", s: `proses ${no("pemeriksaan")}, ${nPem} tahap dari usulan sampai LHP`, ke: "pd-pemeriksaan" },
     { j: "Transaksi afiliasi dan transfer pricing", s: `proses ${no("tp")}, ${nTp} skenario kripto`, ke: "pd-tp" },
-    { j: "Tiga exchange dengan grup luar negeri", s: "Tokocrypto, Indodax, dan Reku", ke: "#pilih" },
-    { j: "Delapan langkah per berkas", s: "profil, jejak on-chain, skenario, pembanding, data internal, metode, potensi", ke: "#jalur" },
+    { j: "Tiga berkas exchange", s: "Tokocrypto (anak usaha grup Binance), Indodax, dan Reku sebagai pembanding lokal", ke: "#pilih" },
+    { j: "Delapan langkah per berkas", s: "profil, jejak on-chain, skenario, pembanding, data internal, metode, potensi, KKA", ke: "#jalur" },
     { j: "Konsep Kertas Kerja Analisis", s: "keluaran paling mikro, siap dilengkapi data internal", ke: "#l-kka" },
   ];
   const daftar = el("ol", { class: "zm-tangga" }, ...tingkat.map((t, i) => el("li", { style: `--i:${i};--w:${100 - i * 11}%` },

@@ -22,9 +22,11 @@ export function panggung(kanvas, gambar, { rasio = 0.52, tinggiMaya = 520, figur
   let jejak = "";
   const ukur = () => {
     const r = kanvas.parentElement.getBoundingClientRect();
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    // dalam layar penuh yang diperbesar (zoom CSS), resolusi kanvas ikut dinaikkan agar tetap tajam
+    const zoomPenuh = Number((figura || kanvas.closest(".peraga"))?.style.getPropertyValue("--pp")) || 1;
+    const dpr = Math.min(3, (devicePixelRatio || 1) * zoomPenuh);
     const p = figura && penuh(figura);
-    const kunci = `${Math.round(r.width)}|${p}|${innerHeight}|${innerWidth < 760}|${dpr}`;
+    const kunci = `${Math.round(r.width)}|${p}|${innerHeight}|${innerWidth < 760}|${dpr}|${zoomPenuh}`;
     if (kunci === jejak) return;
     jejak = kunci;
     // geser ke samping hanya di layar kecil; di desktop kanvas mengikuti kolomnya
@@ -33,7 +35,7 @@ export function panggung(kanvas, gambar, { rasio = 0.52, tinggiMaya = 520, figur
     kanvas.style.width = sempit ? `${lebarMin}px` : "";
     kanvas.parentElement.classList.toggle("gulir-x", sempit);
     let h = s.W * (typeof rasio === "function" ? rasio(sempit ? r.width : s.W, p) : rasio);
-    if (p) h = Math.min(h, Math.max(280, innerHeight - (figura.querySelector(".peraga-atas")?.offsetHeight || 0) - 150));
+    if (p) h = Math.min(h, Math.max(240, (innerHeight - (figura.querySelector(".peraga-atas")?.offsetHeight || 0) - 150) / zoomPenuh));
     // Di desktop seluruh peraga harus muat satu layar: tinggi kanvas dikurangi bila bagian lain sudah memakan ruang.
     const fig = figura || kanvas.closest(".peraga");
     if (!p && fig && innerWidth >= 900) {
@@ -77,10 +79,26 @@ export function panggung(kanvas, gambar, { rasio = 0.52, tinggiMaya = 520, figur
 
 /** Bingkai peraga: judul kecil, tombol layar penuh, dan wadah isi. */
 export function bingkai(figura, { judul }) {
-  const tombol = el("button", { type: "button", class: "peraga-penuh", "aria-label": "Tampilkan layar penuh", title: "Layar penuh (F)" }, ikonPenuh(false), el("span", {}, "Layar penuh"));
+  const tombol = tombolPenuh();
   const atas = el("div", { class: "peraga-atas" }, el("span", { class: "peraga-judul" }, judul), tombol);
   const isi = el("div", { class: "peraga-isi" });
   figura.replaceChildren(atas, isi);
+  aturPenuh(figura, tombol);
+  return isi;
+}
+
+/** Tombol layar penuh baku. */
+export function tombolPenuh() {
+  return el("button", { type: "button", class: "peraga-penuh", "aria-label": "Tampilkan layar penuh", title: "Layar penuh (F)" }, ikonPenuh(false), el("span", {}, "Layar penuh"));
+}
+
+/**
+ * Pasang perilaku layar penuh pada sebuah figura: API Fullscreen bila ada, cadangan CSS bila ditolak
+ * (misalnya di iPhone), tombol F untuk beralih, Escape untuk keluar. Aman dipanggil sekali per figura.
+ */
+export function aturPenuh(figura, tombol) {
+  if (figura.dataset.penuhSiap) return;
+  figura.dataset.penuhSiap = "1";
   figura.tabIndex = -1;
   const set = (ya) => {
     tombol.replaceChildren(ikonPenuh(ya), el("span", {}, ya ? "Keluar" : "Layar penuh"));
@@ -97,12 +115,24 @@ export function bingkai(figura, { judul }) {
     figura.focus({ preventScroll: true });
     dispatchEvent(new Event("resize"));
   });
-  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && !figura.classList.contains("layar-penuh")) set(false); });
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && !figura.classList.contains("layar-penuh")) set(false); dispatchEvent(new Event("resize")); });
   figura.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && figura.classList.contains("layar-penuh")) { figura.classList.remove("layar-penuh"); document.body.classList.remove("ada-layar-penuh"); set(false); dispatchEvent(new Event("resize")); }
-    if ((e.key === "f" || e.key === "F") && !e.target.matches("input,textarea")) tombol.click();
+    if ((e.key === "f" || e.key === "F") && !e.target.matches("input,textarea,select")) tombol.click();
   });
-  return isi;
+}
+
+/**
+ * Tambahkan tombol layar penuh ke figura yang dibangun tanpa bingkai(): masuk ke .peraga-atas bila ada,
+ * selain itu sebagai tombol mengambang di pojok kanan atas.
+ */
+export function tambahPenuh(figura) {
+  if (!figura || figura.dataset.penuhSiap || figura.querySelector(":scope > .peraga-atas .peraga-penuh, :scope > .peraga-penuh")) return;
+  const tombol = tombolPenuh();
+  const atas = figura.querySelector(":scope > .peraga-atas");
+  if (atas) atas.append(tombol);
+  else { tombol.classList.add("mengambang"); figura.classList.add("ada-penuh-mengambang"); figura.prepend(tombol); }
+  aturPenuh(figura, tombol);
 }
 
 function ikonPenuh(keluar) {
