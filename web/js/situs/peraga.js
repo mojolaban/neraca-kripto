@@ -21,7 +21,7 @@ const SIMPUL = {
   p2p: { x: 315, y: 455, nama: "P2P dan OTC", sub: "antarpengguna", sisi: "id", label: "bawah",
     jejak: "Mutasi bank di satu sisi dan transfer on-chain di sisi lain. Identitas lawan transaksi sering tidak tercatat.",
     pajak: "Tidak ada pemungut. Penjual wajib menghitung dan melaporkan sendiri." },
-  dex: { x: 565, y: 95, nama: "DEX dan DeFi", sub: "smart contract", sisi: "batas", label: "atas",
+  dex: { x: 565, y: 95, nama: "DEX dan DeFi", sub: "smart contract", sisi: "batas", label: "atas", labelKecil: "bawah",
     jejak: "Setiap swap, setoran likuiditas, dan staking tercatat di blockchain, tetapi tanpa KYC.",
     pajak: "Tidak ada pemungut. Keuntungan swap dan imbal hasil adalah penghasilan yang harus dilaporkan sendiri." },
   wallet: { x: 565, y: 225, nama: "Wallet pribadi", sub: "self-custody", sisi: "batas", label: "kanan",
@@ -160,7 +160,7 @@ export function petaRamp(figura) {
   let pg;
   const pm = pemutar({ jumlah: 0, ubah: (i) => { S.i = i; S.p = 0; tulisKartu(); pg?.gambarUlang(); }, onJeda: (j) => { if (!j) S.p = 0; } });
   isi.append(el("div", { class: "peraga-pilihan" }, tingkatEl, ruteEl), ringkasEl,
-    el("div", { class: "peraga-badan" }, el("div", { class: "peraga-layar" }, kanvas, legenda), el("div", { class: "peraga-samping" }, pm.akar, kartuEl, infoEl)));
+    el("div", { class: "peraga-badan peta-lebar" }, el("div", { class: "peraga-layar" }, kanvas, legenda), el("div", { class: "peraga-samping" }, pm.akar, kartuEl, infoEl)));
   pm.pasangKunci(figura);
 
   const titikSisi = (x, t, k, ky) => {
@@ -233,11 +233,15 @@ export function petaRamp(figura) {
     ctx.setLineDash([]);
     const gerak = !kurangi();
     if (!rute) {
-      if (gerak) for (const x of SISI) { S.sisa[x.id] += dt * 0.75; while (S.sisa[x.id] >= 1) { S.sisa[x.id] -= 1; S.ambien.push({ x, t: 0, v: 0.2 + Math.random() * 0.1 }); } }
+      if (gerak) for (const x of SISI) { S.sisa[x.id] += dt * 0.32; while (S.sisa[x.id] >= 1) { S.sisa[x.id] -= 1; S.ambien.push({ x, t: 0, v: 0.16 + Math.random() * 0.08 }); } }
       if (!gerak && !S.ambien.length) for (const x of SISI) for (let i = 1; i < 3; i++) S.ambien.push({ x, t: i / 3, v: 0 });
       for (const p of S.ambien) p.t += dt * p.v;
       S.ambien = S.ambien.filter((p) => p.t < 1);
-      for (const p of S.ambien) partikel(ctx, titikSisi(p.x, p.t, k, ky), p.x.jenis === "fiat" ? WARNA.fiat : WARNA.kripto, Math.min(1, Math.sin(Math.PI * p.t) * 1.6));
+      // jejak pendek di belakang setiap partikel supaya arah aliran terbaca
+      for (const p of S.ambien) {
+        const w = p.x.jenis === "fiat" ? WARNA.fiat : WARNA.kripto, a = Math.min(1, Math.sin(Math.PI * p.t) * 1.4);
+        for (let j = 0; j < 4; j++) partikel(ctx, titikSisi(p.x, Math.max(0, p.t - j * 0.018), k, ky), w, a * (1 - j / 4) * 0.85, Math.max(1.2, 2.8 - j * 0.45));
+      }
     } else if (kini) {
       const durasi = 2.4 / pm.S.cepat, jeda = 1.8 / pm.S.cepat;
       if (gerak && pm.S.jalan) { S.p += dt; if (S.p > durasi + jeda) pm.maju(); }
@@ -251,20 +255,28 @@ export function petaRamp(figura) {
         for (let j = 0; j < 6; j++) { const a = s.t * 2 + (j * Math.PI) / 3; partikel(ctx, { x: n.x * k + Math.cos(a) * r, y: n.y * ky + Math.sin(a) * r }, WARNA.kripto, 0.8, 2.2); }
       }
     }
-    const f1 = Math.max(10.5, 13.5 * k), f2 = Math.max(9, 11 * k);
+    const f1 = Math.max(11, 14.5 * k), f2 = Math.max(9.5, 11.5 * k);
     for (const [id, n] of Object.entries(SIMPUL)) {
       const x = n.x * k, y = n.y * ky, r = Math.max(7, 12 * k);
       const dipakai = !rute || rute.langkah.some((l) => (l.s || l.n).split("-").includes(id));
       ctx.globalAlpha = dipakai ? 1 : 0.3;
       if (S.fokus === id) bulatan(ctx, x, y, r + 9, "rgba(76,155,255,.22)");
       bulatan(ctx, x, y, r, n.sisi === "ln" ? "#3A2518" : n.sisi === "batas" ? "#1F2C3D" : "#12304F", "rgba(255,255,255,.6)");
-      const pos = kecil && n.label === "kanan" ? "bawah" : n.label;
-      let [lx, ly, rata] = pos === "kiri" ? [x - r + 2, y - r - f1 - 6, "left"] : pos === "kanan" ? [x + r + 8, y - 6, "left"] : pos === "bawah" ? [x, y + r + f1 * 0.9, "center"] : [x, y - r - f1 - 6, "center"];
+      const pos = kecil && n.labelKecil ? n.labelKecil : kecil && n.label === "kanan" ? "bawah" : n.label;
+      // label "atas"/"kiri": nama dan keterangan sepenuhnya di atas lingkaran (keterangan tidak lagi menimpa simpul)
+      let [lx, ly, rata] = pos === "kiri" ? [x - r + 2, y - r - f2 * 1.25 - f1 * 0.7 - 6, "left"] : pos === "kanan" ? [x + r + 10, y - 6, "left"] : pos === "bawah" ? [x, y + r + f1 * 0.95, "center"] : [x, y - r - f2 * 1.25 - f1 * 0.7 - 6, "center"];
       // jaga label tetap di dalam kanvas (di layar sempit label di tepi sempat terpotong)
       ctx.font = `700 ${f1}px Jakarta, system-ui`;
       const lb = Math.max(ctx.measureText(kecil && n.namaKecil ? n.namaKecil : n.nama).width, (ctx.font = `500 ${f2}px Jakarta, system-ui`, ctx.measureText(kecil && n.subKecil ? n.subKecil : n.sub).width));
       if (rata === "center") lx = Math.min(Math.max(lx, lb / 2 + 4), W - lb / 2 - 4);
       else lx = Math.min(Math.max(lx, 4), W - lb - 4);
+      // latar tipis di belakang label supaya garis yang lewat tidak memotong teks
+      {
+        const x0 = rata === "center" ? lx - lb / 2 : lx, tg = f1 * 0.62 + f2 * 1.25 + 8;
+        ctx.save(); ctx.fillStyle = "rgba(11,27,46,.78)"; ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(x0 - 5, ly - f1 * 0.72, lb + 10, tg, 5) : ctx.rect(x0 - 5, ly - f1 * 0.72, lb + 10, tg);
+        ctx.fill(); ctx.restore();
+      }
       tulis(ctx, kecil && n.namaKecil ? n.namaKecil : n.nama, lx, ly, { ukuran: f1, tebal: 700, warna: WARNA.teks, rata });
       tulis(ctx, kecil && n.subKecil ? n.subKecil : n.sub, lx, ly + f1 * 0.62 + f2 * 0.62, { ukuran: f2, tebal: 500, rata });
       ctx.globalAlpha = 1;

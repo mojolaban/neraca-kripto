@@ -37,6 +37,17 @@ export function sumbu(x, mata) {
 
 export const bilangan = (x) => (x == null ? "–" : x.toLocaleString("id-ID"));
 export const persen = (x, d = 0) => (x == null || !Number.isFinite(x) ? "–" : `${fmtDes(x * 100, d)}%`);
+/**
+ * Persen porsi yang tidak menyesatkan: porsi yang belum genap tidak dibulatkan menjadi 100%, dan
+ * porsi di atas nol tidak dibulatkan menjadi 0%; keduanya lalu ditulis dengan satu desimal.
+ */
+export function persenPorsi(x, d = 0) {
+  if (x == null || !Number.isFinite(x)) return "–";
+  const k = 10 ** d;
+  if (x < 1 && Math.round(x * 100 * k) / k >= 100) { const r = Math.round(x * 1000) / 1000; return persen(r >= 1 ? Math.floor(x * 1000) / 1000 : r, 1); }
+  if (x > 0 && Math.round(x * 100 * k) / k <= 0) { const r = Math.round(x * 1000) / 1000; return persen(r <= 0 ? Math.ceil(x * 1000) / 1000 : r, 1); }
+  return persen(x, d);
+}
 export const tanggal = (iso) => (iso ? new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "–");
 
 /** el("td", {class: "ka"}, "teks", anak...) */
@@ -75,17 +86,25 @@ export async function ambilJson(url) {
 export function buatTip(wadah) {
   const tip = el("div", { class: "tip", role: "status", "aria-live": "polite" });
   wadah.append(tip);
+  // Tooltip diletakkan di samping penunjuk, bukan di atasnya, supaya batang atau titik
+  // yang sedang ditunjuk tetap terlihat. Bila ruang di kanan tidak cukup, pindah ke kiri.
   const letak = (x, y) => {
-    const lebar = wadah.clientWidth;
-    const w = tip.offsetWidth;
-    tip.style.left = `${Math.min(Math.max(0, x - w / 2), Math.max(0, lebar - w))}px`;
-    tip.style.top = `${Math.max(0, y - tip.offsetHeight - 12)}px`;
+    const lebar = wadah.clientWidth, tinggi = wadah.clientHeight || 0;
+    const w = tip.offsetWidth, h = tip.offsetHeight, jarak = 18;
+    let kiri = x + jarak;
+    if (kiri + w > lebar) kiri = x - jarak - w;
+    if (kiri < 0) kiri = Math.min(Math.max(0, x - w / 2), Math.max(0, lebar - w));
+    let atas = y - h / 2;
+    if (tinggi) atas = Math.min(atas, tinggi - h);
+    tip.style.left = `${kiri}px`;
+    tip.style.top = `${Math.max(0, atas)}px`;
+    tip.classList.toggle("di-kiri", kiri < x);
   };
   return {
     elemen: tip,
     tampil(isi, x, y) {
       if (!tip.isConnected) wadah.append(tip);
-      tip.replaceChildren(...isi);
+      tip.replaceChildren(...isi.filter((x) => x != null && x !== false && x !== ""));
       tip.classList.add("tampil");
       letak(x, y);
     },

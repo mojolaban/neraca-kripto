@@ -47,7 +47,7 @@
     </nav>
 
     <div class="prosa">
-      <section id="pertanyaan">
+      <section id="pertanyaan" data-istilah-wajib="blockchain,on-chain,off-chain,counterparty,atribusi,estimasi">
         <h2>Apa yang diukur</h2>
         <p>Pertanyaan pokok situs ini sederhana: sejak transaksi on-chain pertama yang bisa ditemukan sampai hari ini, berapa nilai kripto yang masuk ke Indonesia dari luar negeri, dan berapa yang keluar?</p>
         <p>Yang diukur adalah <strong>arus</strong>, yaitu nilai transfer pada tanggal transfer itu terjadi, bukan saldo. Hanya transfer yang tercatat di blockchain yang dapat diamati. Jual beli di order book exchange tidak pernah tercatat di blockchain, jadi tidak ikut terhitung. Padahal transaksi seperti itulah penyumbang terbesar nilai transaksi yang dilaporkan OJK. Singkatnya, angka on-chain dan nilai transaksi OJK mengukur dua hal yang berbeda.</p>
@@ -55,10 +55,9 @@
         <figure class="peraga" id="peraga-arus" aria-label="Peraga perbedaan transaksi order book dan transfer on-chain"></figure>
         <div class="sorotan"><p>Blockchain tidak menyimpan informasi kewarganegaraan atau domisili siapa pun. Karena itu, setiap atribusi ke Indonesia adalah <strong>indikasi</strong> yang disusun dari label alamat, pola perilaku, dan sejumlah asumsi yang seluruhnya dibuka untuk umum.</p></div>
       
-        <details class="istilah" data-istilah="blockchain,on-chain,off-chain,counterparty,atribusi,estimasi"><summary>Penjelasan istilah</summary></details>
       </section>
 
-      <section id="arus-saldo">
+      <section id="arus-saldo" data-istilah-wajib="on-chain,off-chain,exchange,stablecoin">
         <h2>Arus, saldo, dan nilai transaksi</h2>
         <p>Tiga ukuran ini sering tertukar, padahal masing-masing berkaitan dengan pajak yang berbeda. Situs ini hanya mengukur yang pertama. Dua lainnya hanya bisa didekati, dan setiap pendekatan membawa asumsi.</p>
         <div class="tiga-ukuran">
@@ -102,10 +101,9 @@
           </tbody>
         </table></div>
       
-        <details class="istilah" data-istilah="on-chain,off-chain,exchange,stablecoin"><summary>Penjelasan istilah</summary></details>
       </section>
 
-      <section id="definisi">
+      <section id="definisi" data-istilah-wajib="atribusi,self-custody,counterparty,zona-waktu">
         <h2>Dua definisi lintas negara</h2>
         <p>Literatur mengenal dua cara menentukan arus lintas negara, dan hasilnya bisa berbeda jauh. Situs ini menampilkan keduanya supaya pembaca bisa membandingkan sendiri.</p>
         <ul class="banding-definisi">
@@ -115,10 +113,9 @@
         <figure class="peraga" id="peraga-definisi" aria-label="Peraga perbandingan definisi A dan B"></figure>
         <p>Nilai definisi A selalu sama dengan atau lebih besar dari definisi B. Selisihnya menggambarkan berapa banyak dana di exchange luar negeri yang kemungkinan masih milik penduduk Indonesia. Angka ini penting bagi pengawasan kepatuhan pajak, seperti diuraikan di halaman <a href="pajak.html">Potensi pajak</a>.</p>
       
-        <details class="istilah" data-istilah="atribusi,self-custody,counterparty,zona-waktu"><summary>Penjelasan istilah</summary></details>
       </section>
 
-      <section id="lapisan">
+      <section id="lapisan" data-istilah-wajib="hot-wallet,cold-wallet,deposit-address,label,heuristik,clustering,proksi">
         <h2>Model berlapis</h2>
         <p>Setiap lapisan model menangani satu jenis ketidakpastian. Lapisan terbawah sepenuhnya berisi data yang teramati, dan makin ke atas makin bergantung pada model.</p>
         <ol class="lapisan">
@@ -138,10 +135,9 @@ B(t,r,d) = Σ_exchange B_exchange × (1 − p_ID,exchange)
 Domestik = arus antar-exchange lokal + U × [ R_exchange,ID + R_pribadi,ID ]</div>
         <p>Arus dengan protokol (bridge, DeFi, dan mixer) serta dengan alamat berisiko tidak memiliki negara yang jelas, sehingga dilaporkan secara terpisah. Pilihan ini disengaja supaya estimasinya menjadi batas bawah, sebab sebagian dana yang lewat bridge atau DeFi pada akhirnya tetap sampai ke luar negeri.</p>
       
-        <details class="istilah" data-istilah="hot-wallet,cold-wallet,deposit-address,label,heuristik,clustering,proksi"><summary>Penjelasan istilah</summary></details>
       </section>
 
-      <section id="pencocokan">
+      <section id="pencocokan" data-istilah-wajib="deposit-address,gas,sweep,konsolidasi,prior,log-odds,llr,sigmoid,posterior,jensen-shannon,loo,recall,fpr">
         <h2>Mengenali deposit address dari banyak bukti</h2>
         <p class="sub-en">Multi-evidence wallet matching</p>
         <p>Estimasi arus hanya sebaik daftar wallet exchange yang dikenali. Label terbuka mencakup sebagian kecil wallet exchange lokal, terutama hot wallet. Yang paling banyak justru deposit address: alamat unik yang dibuat exchange untuk setiap nasabah. Alamat ini tidak pernah diberi label publik, tetapi perilakunya khas, sehingga bisa dikenali dari jejak on-chain.</p>
@@ -168,7 +164,6 @@ Domestik = arus antar-exchange lokal + U × [ R_exchange,ID + R_pribadi,ID ]</di
         <p>Bukti-bukti itu digabungkan dengan aturan Bayes <i>(Bayes’ rule)</i>, yaitu cara memperbarui keyakinan setiap kali ada bukti baru. Agar mudah dijumlahkan, peluang ditulis dalam bentuk log-odds. Setiap bukti punya bobot: positif bila bukti itu lebih sering muncul pada deposit address, negatif bila lebih sering muncul pada wallet pribadi. Titik awalnya prior, lalu setiap bukti menggeser posisi ke kanan atau ke kiri. Posisi akhir diubah kembali menjadi peluang. Label diterbitkan bila peluangnya minimal 85% (keyakinan sedang) atau 97% (tinggi). Kandidat di bawah itu disimpan dan dinilai ulang setiap hari, karena profil exchange makin lengkap seiring bertambahnya deposit address yang dikenali. Label lama juga bisa dicabut bila bukti penolaknya lebih kuat.</p>
         <p>Centang atau hapus centang bukti di bawah ini. Setiap batang menunjukkan seberapa jauh satu bukti menggeser keyakinan.</p>
         <figure class="peraga" id="peraga-pencocokan" aria-label="Peraga penggabungan bukti menjadi peluang dalam bentuk grafik air terjun"></figure>
-        <details class="istilah" data-istilah="deposit-address,gas,sweep,konsolidasi,prior,log-odds,llr,sigmoid,posterior,jensen-shannon,loo,recall,fpr"><summary>Penjelasan istilah</summary></details>
 
         <h3>Penelusuran berantai</h3>
         <p>Pemasok biaya gas dan wallet penampung sering belum berlabel, padahal keduanya wallet internal exchange. Mesin ini mencarinya dengan penelusuran berantai. Dalam investigasi on-chain, teknik ini disebut pivoting atau snowball expansion: setiap alamat yang baru dikenali dipakai sebagai titik pijak untuk menemukan alamat berikutnya. Alamat tanpa label yang membayari biaya gas atau menampung dana dari minimal tiga deposit address yang sudah dikenali, dan tidak melayani exchange lain, diberi label wallet internal exchange itu. Penilaian lalu diulang dengan label baru tersebut, sampai tidak ada poros baru (paling banyak tiga putaran). Riwayat alamat-alamat itu juga ditarik pada pembaruan data berikutnya, sehingga deposit address lain yang dilayaninya ikut terlihat. Karena label ini belum dikonfirmasi sumber publik, ada tiga pengaman: hanya perpindahan dana yang dihitung sebagai bukti (izin pakai token atau Approval tidak), riwayat setiap wallet poros ditarik paling banyak 50.000 transfer per aliran sebelum diperiksa, dan alamat yang terbukti keliru dimasukkan ke daftar pengecualian di <a href="data/konfigurasi/deteksi.json">deteksi.json</a>.</p>
@@ -179,7 +174,7 @@ Domestik = arus antar-exchange lokal + U × [ R_exchange,ID + R_pribadi,ID ]</di
         <div id="evaluasi-pencocokan" class="gulir"><p class="bantu">Memuat hasil uji silang…</p></div>
       </section>
 
-      <section id="sampel">
+      <section id="sampel" data-istilah-wajib="sampling,strata,bobot,estimator,standard-error,selang-kepercayaan">
         <h2>Sampling dan estimator</h2>
         <p>Untuk setiap kombinasi tahun, chain, dan arah, seluruh counterparty tanpa label dijadikan sampling frame dengan bobot sesuai nilai arusnya. Sampel kemudian diambil dari dua strata.</p>
         <ul>
@@ -193,10 +188,9 @@ R̂_k = T̂_k / T̂
 SE(R̂_k) = √[ N² (1 − m/N) s²_d / m ] / T̂,   d_i = y_ik − R̂_k y_i</div>
         <p>Bila kuota API habis sebelum semua sampel selesai diperiksa, hanya unit acak di urutan awal undian yang dipakai, sehingga sampelnya tetap acak. Peluang terpilih setiap unit lalu dihitung ulang. Tahun yang belum memiliki sampel menggunakan rasio prior dari <a href="data/konfigurasi/parameter.json">parameter.json</a> dan secara otomatis diberi tingkat keyakinan rendah.</p>
       
-        <details class="istilah" data-istilah="sampling,strata,bobot,estimator,standard-error,selang-kepercayaan"><summary>Penjelasan istilah</summary></details>
       </section>
 
-      <section id="zona">
+      <section id="zona" data-istilah-wajib="zona-waktu,prior,posterior,median">
         <h2>Inferensi zona waktu</h2>
         <p>Orang biasanya bertransaksi mengikuti ritme harian: sepi saat dini hari, lalu ramai dari sore sampai malam. Histogram jam UTC dari transaksi yang dikirim sebuah wallet dibandingkan dengan kurva aktivitas acuan yang digeser ke setiap zona waktu. Pola aktivitas per jam telah digunakan sebagai quasi-identifier pengguna dalam riset deanonimisasi Ethereum (Béres dkk., 2021). Pola waktu transaksi juga menjadi salah satu fitur yang digunakan Reuter (IMF WP/25/141) untuk memetakan arus stablecoin antarnegara.</p>
         <div class="rumus" tabindex="0">P(ID | jam) = π L_ID / ( π L_ID + (1 − π) L_lain )
@@ -206,10 +200,9 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
         <figure class="peraga" id="peraga-zona" aria-label="Peraga inferensi zona waktu"></figure>
         <p>Kurva acuan dikalibrasi menggunakan data, yaitu jam setoran pengguna ke deposit address exchange lokal yang ditemukan pada lapisan L2, dengan anggapan bahwa pengguna tersebut berada di zona WIB. Kalibrasi baru digunakan setelah terkumpul sedikitnya 500 timestamp. Perlu diingat, zona UTC+7 dan UTC+8 juga mencakup Thailand, Vietnam, Malaysia, Singapura, Filipina, dan Tiongkok. Jadi bukti zona waktu hanya menggeser peluang, tidak pernah memastikan domisili seseorang.</p>
       
-        <details class="istilah" data-istilah="zona-waktu,prior,posterior,median"><summary>Penjelasan istilah</summary></details>
       </section>
 
-      <section id="nilai">
+      <section id="nilai" data-istilah-wajib="stablecoin,median,proksi">
         <h2>Valuasi</h2>
         <p>Blockchain mencatat jumlah token, bukan nilainya. Agar bisa dijumlahkan dan dibandingkan, setiap transfer dinilai dalam dolar AS pada tanggal terjadinya, lalu dikonversi ke rupiah. Aturannya sebagai berikut.</p>
         <ul class="kisi-ikon dua">
@@ -220,10 +213,9 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
         </ul>
         <figure class="peraga" id="peraga-valuasi" aria-label="Peraga pencarian harga dan konversi nilai"></figure>
       
-        <details class="istilah" data-istilah="stablecoin,median,proksi"><summary>Penjelasan istilah</summary></details>
       </section>
 
-      <section id="sumber">
+      <section id="sumber" data-istilah-wajib="explorer,label,por,hash,ilap">
         <h2>Sumber data dan OSINT</h2>
         <p>Sumber data situs ini terbagi menjadi empat kelompok menurut perannya. Hanya dua kelompok pertama yang menentukan angka estimasi secara langsung. Kelompok ketiga mengisi asumsi model, sedangkan kelompok keempat dipakai untuk memeriksa apakah hasilnya masuk akal.</p>
         <ol class="peta-sumber">
@@ -308,10 +300,9 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
           </tbody>
         </table></div>
       
-        <details class="istilah" data-istilah="explorer,label,por,hash,ilap"><summary>Penjelasan istilah</summary></details>
       </section>
 
-      <section id="analisis">
+      <section id="analisis" data-istilah-wajib="hhi,clustering,bridge,mixer,defi,smart-contract">
         <h2>Analisis lanjutan</h2>
         <p>Halaman <a href="analisis.html">Analisis</a> dihitung langsung di browser dari berkas <code>arus.json</code>, yaitu agregat bulanan menurut exchange lokal, chain, dan counterparty. Berkas ini tidak memuat alamat individual.</p>
         <ul class="kisi-ikon dua">
@@ -326,10 +317,9 @@ L_lain = Σ_z w'_z Π_h a(h + z)^(λ n_h),   λ = min(1, 30/n)</div>
         <figure class="peraga" id="peraga-hhi" aria-label="Peraga penghitungan HHI"></figure>
         <div class="sorotan waspada"><p>Perbandingan antarperiode hanya menggambarkan. Perubahan arus setelah sebuah aturan berlaku bisa saja dipicu harga pasar, perubahan cakupan data, atau peristiwa global. Untuk membuktikan sebab-akibat diperlukan desain penelitian tersendiri, misalnya difference-in-differences dengan kelompok pembanding.</p></div>
       
-        <details class="istilah" data-istilah="hhi,clustering,bridge,mixer,defi,smart-contract"><summary>Penjelasan istilah</summary></details>
       </section>
 
-      <section id="metode-pajak">
+      <section id="metode-pajak" data-istilah-wajib="pph-22,ppn,potensi-pajak,tarif-efektif,daluwarsa,kka">
         <h2>Simulasi pajak, daluwarsa, dan alat bantu</h2>
         <p>Bagian ini menjelaskan hitungan yang dipakai di halaman <a href="pajak.html">Potensi pajak</a> dan <a href="analisis.html">Analisis</a> di luar model arus. Semua asumsinya tersimpan di <a href="data/konfigurasi/pajak.json">pajak.json</a> dan <a href="data/konfigurasi/pembanding.json">pembanding.json</a>, bukan di kode.</p>
         <h3>Simulasi potensi pajak platform luar negeri</h3>
@@ -354,10 +344,9 @@ Pajak_t    = Nilai_t × porsi_jual × tarif PPh_t  (+ PPN atas pembelian pada re
         <h3>Materi peraga dan studi kasus</h3>
         <p>Peta jalur uang, teknik pengaburan jejak, skenario proses bisnis DJP, studi kasus deanonimisasi, dan materi web gelap disusun dari sumber terbit: putusan dan siaran pers otoritas, laporan PPATK, serta laporan perusahaan analitik blockchain seperti Chainalysis, TRM Labs, dan Elliptic. Angka dari laporan perusahaan swasta adalah taksiran metodologi masing-masing dan dikutip apa adanya. Semua contoh bersifat ilustratif; tidak ada alamat pribadi tak berlabel atau data wajib pajak yang dipakai.</p>
       
-        <details class="istilah" data-istilah="pph-22,ppn,potensi-pajak,tarif-efektif,daluwarsa,kka"><summary>Penjelasan istilah</summary></details>
       </section>
 
-      <section id="rentang">
+      <section id="rentang" data-istilah-wajib="skenario,selang-kepercayaan,standard-error,proksi">
         <h2>Rentang dan keyakinan</h2>
         <p>Setiap tahun memiliki tiga skenario. Skenario rendah menghasilkan arus lintas negara yang paling kecil. Pada skenario ini, peluang domisili Indonesia dan porsi pengguna Indonesia di exchange luar negeri diatur pada nilai tertinggi, kemudian rasio sampel dikurangi 1,645 standard error. Skenario tinggi berlaku sebaliknya. Rentang ini sudah memperhitungkan galat sampling dan ketidakpastian asumsi, tetapi belum memperhitungkan kemungkinan label yang keliru.</p>
         <figure class="peraga" id="peraga-rentang" aria-label="Peraga sumber rentang skenario"></figure>
@@ -368,7 +357,6 @@ Pajak_t    = Nilai_t × porsi_jual × tarif PPh_t  (+ PPN atas pembelian pada re
           <li class="rendah"><span class="meter-yakin" aria-hidden="true"><i></i><i></i><i></i></span><strong>Rendah</strong><p>Rasio berasal dari prior.</p></li>
         </ul>
       
-        <details class="istilah" data-istilah="skenario,selang-kepercayaan,standard-error,proksi"><summary>Penjelasan istilah</summary></details>
       </section>
 
       <section id="batas">

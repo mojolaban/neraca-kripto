@@ -98,7 +98,7 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const POLA = new RegExp(`(?<![\\p{L}\\p{N}-])(${ALIAS.map(([k]) => esc(k)).join("|")})(?![\\p{L}\\p{N}-])`, "giu");
 const cari = new Map(ALIAS.map(([k, id]) => [k.toLowerCase(), id]));
 
-const LEWATI = "script,style,code,pre,button,svg,canvas,textarea,input,select,abbr,h1,h2,h3,h4,title,nav,summary,table,label,option,legend,a,.peraga,header,footer,.istilah,.istilah-tip,[data-tanpa-istilah],figure,dt";
+const LEWATI = "script,style,code,pre,button,svg,canvas,textarea,input,select,abbr,h1,h2,h3,h4,title,nav,summary,thead,label,option,legend,a,.peraga,header,footer,.istilah,.istilah-tip,[data-tanpa-istilah],figure,dt";
 
 function el(tag, atr = {}, ...anak) {
   const e = document.createElement(tag);
@@ -107,38 +107,96 @@ function el(tag, atr = {}, ...anak) {
   return e;
 }
 
-/** Isi semua kotak <details class="istilah" data-istilah="..."> dari kamus. */
-export function isiKotakIstilah(akar = document) {
-  for (const d of akar.querySelectorAll("details.istilah[data-istilah]")) {
-    if (d.dataset.terisi) continue;
-    const id = d.dataset.istilah.split(",").map((s) => s.trim()).filter((s) => ISTILAH[s]);
-    if (!id.length) continue;
-    d.dataset.terisi = "1";
-    if (!d.querySelector("summary")) d.prepend(el("summary", {}, "Penjelasan istilah"));
-    d.append(el("dl", {}, ...id.flatMap((k) => {
-      const x = ISTILAH[k];
-      return [el("dt", { id: `istilah-${k}` }, x.t, x.en ? el("i", {}, ` (${x.en})`) : null), el("dd", {}, x.d)];
-    })));
-  }
+// Halaman tempat sebuah istilah dibahas lebih panjang. Kunci = id istilah, nilai = [teks tautan, URL].
+const TAUTAN = {
+  prior: ["Cara bukti dijumlahkan", "metodologi.html#pencocokan"], posterior: ["Cara bukti dijumlahkan", "metodologi.html#pencocokan"],
+  "log-odds": ["Cara bukti dijumlahkan", "metodologi.html#pencocokan"], llr: ["Cara bukti dijumlahkan", "metodologi.html#pencocokan"],
+  sigmoid: ["Cara bukti dijumlahkan", "metodologi.html#pencocokan"], "jensen-shannon": ["Pencocokan multi-bukti", "metodologi.html#pencocokan"],
+  recall: ["Evaluasi pencocokan", "metodologi.html#evaluasi-pencocokan"], fpr: ["Evaluasi pencocokan", "metodologi.html#evaluasi-pencocokan"], loo: ["Evaluasi pencocokan", "metodologi.html#evaluasi-pencocokan"],
+  sampling: ["Sampling counterparty", "metodologi.html#sampel"], strata: ["Sampling counterparty", "metodologi.html#sampel"], bobot: ["Sampling counterparty", "metodologi.html#sampel"],
+  estimator: ["Sampling counterparty", "metodologi.html#sampel"], "standard-error": ["Sampling counterparty", "metodologi.html#sampel"], "selang-kepercayaan": ["Rentang skenario", "metodologi.html#rentang"],
+  "zona-waktu": ["Inferensi zona waktu", "metodologi.html#zona"], skenario: ["Rentang skenario", "metodologi.html#rentang"], hhi: ["Konsentrasi counterparty", "metodologi.html#analisis"],
+  "deposit-address": ["Siklus deposit address", "metodologi.html#pencocokan"], sweep: ["Siklus deposit address", "metodologi.html#pencocokan"], konsolidasi: ["Penelusuran berantai", "metodologi.html#pencocokan"],
+  label: ["Sumber label", "metodologi.html#sumber"], atribusi: ["Lapisan atribusi", "metodologi.html#lapisan"], proksi: ["Lapisan atribusi", "metodologi.html#lapisan"],
+  "on-chain": ["Apa yang tercatat di blockchain", "metodologi.html#arus-saldo"], "off-chain": ["Apa yang tercatat di blockchain", "metodologi.html#arus-saldo"],
+  "pph-22": ["Ketentuan pajak kripto", "pajak.html"], ppn: ["Ketentuan pajak kripto", "pajak.html"], "tarif-efektif": ["Realisasi penerimaan", "pajak.html#penerimaan"],
+  realisasi: ["Realisasi penerimaan", "pajak.html#penerimaan"], "potensi-pajak": ["Metode potensi pajak", "metodologi.html#metode-pajak"], "tax-gap": ["Metode potensi pajak", "metodologi.html#metode-pajak"],
+  carf: ["CARF dan pertukaran data", "pajak.html"], blockchain: ["Panduan dasar", "panduan.html"], wallet: ["Panduan dasar", "panduan.html"], "smart-contract": ["Mesin kontrak token", "panduan.html#peraga-kontrak"],
+  defi: ["Panduan dasar", "panduan.html"], mixer: ["Teknik pengaburan jejak", "pajak.html#peraga-kabur"], bridge: ["Teknik pengaburan jejak", "pajak.html#peraga-kabur"],
+};
+const KUNCI_ALPHA = "rasi-tip-alpha";
+const bacaAlpha = () => { try { const v = Number(localStorage.getItem(KUNCI_ALPHA)); return v >= 0.35 && v <= 1 ? v : 0.92; } catch { return 0.92; } };
+const aturAlpha = (v) => { document.documentElement.style.setProperty("--tip-alpha", String(v)); try { localStorage.setItem(KUNCI_ALPHA, String(v)); } catch {} };
+if (typeof document !== "undefined") document.documentElement.style.setProperty("--tip-alpha", String(bacaAlpha()));
+
+/** Istilah lain yang disebut di dalam definisi sebuah istilah (untuk tombol "istilah terkait"). */
+function terkait(id) {
+  const x = ISTILAH[id], out = new Set();
+  POLA.lastIndex = 0;
+  for (const m of x.d.matchAll(POLA)) { const k = cari.get(m[1].toLowerCase()); if (k && k !== id) out.add(k); }
+  for (const k of x.terkait || []) if (ISTILAH[k]) out.add(k);
+  return [...out].slice(0, 5);
 }
 
-let tip = null, sasaran = null;
-function tunjuk(e) {
-  const t = e.currentTarget, x = ISTILAH[t.dataset.istilah];
+/** Isi kartu istilah: judul, padanan, definisi, istilah terkait, tautan, dan alat (sematkan, transparansi). */
+function isiKartu(kartu, id, { dipin = false } = {}) {
+  const x = ISTILAH[id];
   if (!x) return;
-  tip ||= document.body.appendChild(el("div", { class: "tip-istilah", role: "tooltip", id: "tip-istilah" }));
-  tip.replaceChildren(el("b", {}, x.t), x.en ? el("i", {}, ` ${x.en}`) : null, el("p", {}, x.d));
-  tip.hidden = false;
+  kartu.dataset.istilah = id;
+  const kepala = el("div", { class: "ti-kepala" }, el("b", {}, x.t), x.en ? el("i", {}, x.en) : null);
+  const tutup = el("button", { type: "button", class: "ti-tutup", "aria-label": "Tutup" }, "×");
+  const sematkan = el("button", { type: "button", class: "ti-alat", title: "Sematkan: kartu tetap mengambang dan bisa digeser" }, "📌 Sematkan");
+  const alpha = el("input", { type: "range", min: "35", max: "100", step: "5", value: String(Math.round(bacaAlpha() * 100)), "aria-label": "Kepekatan latar kartu", title: "Kepekatan latar: geser ke kiri supaya teks di belakangnya tetap terbaca" });
+  alpha.addEventListener("input", () => aturAlpha(Number(alpha.value) / 100));
+  const rel = terkait(id);
+  const tautan = TAUTAN[id] && !(TAUTAN[id][1].startsWith(location.pathname.split("/").pop() || "index.html") && !TAUTAN[id][1].includes("#"))
+    ? el("a", { class: "ti-tautan", href: TAUTAN[id][1] }, `${TAUTAN[id][0]} →`) : null;
+  kartu.replaceChildren(...[
+    dipin ? el("div", { class: "ti-pegangan", title: "Geser kartu" }, el("span", {}, "Istilah"), tutup) : null,
+    kepala,
+    el("p", {}, x.d),
+    rel.length ? el("div", { class: "ti-terkait" }, el("small", {}, "Terkait"), ...rel.map((k) => {
+      const b = el("button", { type: "button", class: "ti-chip" }, ISTILAH[k].t);
+      b.addEventListener("click", (e) => { e.stopPropagation(); isiKartu(kartu, k, { dipin }); if (!dipin) letakkan(kartu, sasaran); });
+      return b;
+    })) : null,
+    tautan,
+    el("div", { class: "ti-bawah" }, dipin ? null : sematkan, el("label", { class: "ti-alpha" }, el("span", {}, "Latar"), alpha))].filter(Boolean));
+  sematkan.addEventListener("click", (e) => { e.stopPropagation(); pin(id); });
+  tutup.addEventListener("click", (e) => { e.stopPropagation(); kartu.remove(); });
+}
+
+let tip = null, sasaran = null, tTampil = 0, tSembunyi = 0;
+function letakkan(kartu, t) {
+  if (!t?.isConnected) return;
+  const r = t.getBoundingClientRect(), w = Math.min(340, innerWidth - 24);
+  kartu.style.width = `${w}px`;
+  const kiri = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2));
+  kartu.style.left = `${kiri + scrollX}px`;
+  const tinggi = kartu.offsetHeight;
+  const atas = r.top - tinggi - 10 > 70 ? r.top - tinggi - 10 : r.bottom + 10;
+  kartu.style.top = `${atas + scrollY}px`;
+  kartu.classList.toggle("bawah", atas > r.top);
+}
+function siapkanTip() {
+  if (tip) return tip;
+  tip = document.body.appendChild(el("div", { class: "tip-istilah", role: "tooltip", id: "tip-istilah" }));
+  tip.addEventListener("mouseenter", () => clearTimeout(tSembunyi));
+  tip.addEventListener("mouseleave", () => jadwalSembunyi());
+  tip.addEventListener("click", (e) => e.stopPropagation());
+  tip.addEventListener("focusout", (e) => { if (!tip.contains(e.relatedTarget)) jadwalSembunyi(); });
+  return tip;
+}
+function tunjuk(t) {
+  clearTimeout(tSembunyi);
+  const id = t.dataset.istilah;
+  if (!ISTILAH[id]) return;
+  siapkanTip();
+  if (sasaran === t && tip.classList.contains("tampak")) return;
+  isiKartu(tip, id);
   sasaran = t;
   t.setAttribute("aria-describedby", "tip-istilah");
-  const r = t.getBoundingClientRect(), w = Math.min(320, window.innerWidth - 24);
-  tip.style.width = `${w}px`;
-  const kiri = Math.max(12, Math.min(window.innerWidth - w - 12, r.left + r.width / 2 - w / 2));
-  tip.style.left = `${kiri + window.scrollX}px`;
-  const tinggi = tip.offsetHeight;
-  const atas = r.top - tinggi - 10 > 70 ? r.top - tinggi - 10 : r.bottom + 10;
-  tip.style.top = `${atas + window.scrollY}px`;
-  tip.classList.toggle("bawah", atas > r.top);
+  letakkan(tip, t);
   requestAnimationFrame(() => tip.classList.add("tampak"));
 }
 function sembunyi() {
@@ -146,6 +204,55 @@ function sembunyi() {
   tip.classList.remove("tampak");
   sasaran?.removeAttribute("aria-describedby");
   sasaran = null;
+}
+const jadwalSembunyi = () => { clearTimeout(tTampil); clearTimeout(tSembunyi); tSembunyi = setTimeout(sembunyi, 320); };
+
+/** Kartu yang disematkan: tetap di layar saat menggulir, bisa digeser, ditutup dengan ×. */
+function pin(id) {
+  const k = el("div", { class: "tip-istilah dipin tampak", role: "dialog", "aria-label": `Istilah: ${ISTILAH[id].t}` });
+  document.body.append(k);
+  isiKartu(k, id, { dipin: true });
+  const r = tip?.getBoundingClientRect();
+  const n = document.querySelectorAll(".tip-istilah.dipin").length - 1;
+  k.style.width = `${Math.min(340, innerWidth - 24)}px`;
+  k.style.left = `${Math.max(12, Math.min(innerWidth - 352, (r?.left ?? innerWidth - 360) + n * 16))}px`;
+  k.style.top = `${Math.max(76, Math.min(innerHeight - 220, (r?.top ?? 90) + n * 16))}px`;
+  sembunyi();
+  let ax = 0, ay = 0, geser = false;
+  k.addEventListener("pointerdown", (e) => {
+    if (!e.target.closest(".ti-pegangan") || e.target.closest("button")) return;
+    geser = true; ax = e.clientX - k.offsetLeft; ay = e.clientY - k.offsetTop; k.setPointerCapture(e.pointerId); k.classList.add("digeser");
+  });
+  k.addEventListener("pointermove", (e) => {
+    if (!geser) return;
+    k.style.left = `${Math.max(0, Math.min(innerWidth - 60, e.clientX - ax))}px`;
+    k.style.top = `${Math.max(0, Math.min(innerHeight - 40, e.clientY - ay))}px`;
+  });
+  k.addEventListener("pointerup", () => { geser = false; k.classList.remove("digeser"); });
+  k.addEventListener("click", (e) => e.stopPropagation());
+  k.addEventListener("keydown", (e) => { if (e.key === "Escape") k.remove(); });
+  k.querySelector(".ti-tutup")?.focus({ preventScroll: true });
+}
+
+/** Pasang perilaku hover, fokus, dan ketuk pada satu penanda istilah. */
+function pasangPenanda(s) {
+  if (s.dataset.siap) return;
+  s.dataset.siap = "1";
+  s.addEventListener("mouseenter", () => { clearTimeout(tSembunyi); clearTimeout(tTampil); tTampil = setTimeout(() => tunjuk(s), 140); });
+  s.addEventListener("mouseleave", () => { clearTimeout(tTampil); jadwalSembunyi(); });
+  s.addEventListener("focus", () => tunjuk(s));
+  s.addEventListener("blur", (e) => { if (!tip?.contains(e.relatedTarget)) jadwalSembunyi(); });
+  s.addEventListener("click", (e) => { e.stopPropagation(); sasaran === s && tip?.classList.contains("tampak") ? sembunyi() : tunjuk(s); });
+  s.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); pin(s.dataset.istilah); } });
+}
+
+/** Kotak lama <details class="istilah"> tidak lagi dipakai; istilahnya dipindah ke teks bagian itu. */
+export function isiKotakIstilah(akar = document) {
+  for (const d of akar.querySelectorAll("details.istilah[data-istilah]")) {
+    const sec = d.closest("section") || d.parentElement;
+    if (sec) sec.dataset.istilahWajib = [sec.dataset.istilahWajib, d.dataset.istilah].filter(Boolean).join(",");
+    d.remove();
+  }
 }
 
 /** Tandai kemunculan pertama istilah di setiap bagian (<section> atau <main>). Aman dipanggil berulang. */
@@ -157,13 +264,15 @@ export function pasangIstilah(akar = document.querySelector("main") || document.
   const sudahHalaman = new Set([...akar.querySelectorAll(".istilah-tip")].map((x) => x.dataset.istilah).filter((k) => ISTILAH[k]?.umum));
   for (const b of daftar) {
     const sudah = new Set([...b.querySelectorAll(".istilah-tip")].map((x) => x.dataset.istilah));
+    // istilah yang dulu dijelaskan di kotak "Penjelasan istilah" bagian ini wajib ditandai di teksnya
+    const wajib = new Set((b.dataset.istilahWajib || "").split(",").map((x) => x.trim()).filter((x) => ISTILAH[x] && !sudah.has(x)));
     const jalan = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
     const simpul = [];
     for (let n = jalan.nextNode(); n; n = jalan.nextNode()) {
       const p = n.parentElement;
       if (!p || p.closest(LEWATI) || p.closest("section") !== b) continue;
-      const blok = p.closest("p, li, dd, blockquote");
-      if (!blok || (blok.textContent || "").trim().length < 50) continue;
+      const blok = p.closest("p, li, dd, blockquote, figcaption, td");
+      if (!blok || ((blok.textContent || "").trim().length < 50 && !wajib.size)) continue;
       POLA.lastIndex = 0;
       if (POLA.test(n.nodeValue)) simpul.push(n);
     }
@@ -174,13 +283,14 @@ export function pasangIstilah(akar = document.querySelector("main") || document.
       POLA.lastIndex = 0;
       for (const m of teks.matchAll(POLA)) {
         const id = cari.get(m[1].toLowerCase());
-        if (!id || sudah.has(id) || (ISTILAH[id].umum && sudahHalaman.has(id))) continue;
+        if (!id || sudah.has(id) || (ISTILAH[id].umum && sudahHalaman.has(id) && !wajib.has(id))) continue;
+        // blok pendek (sel tabel, keterangan) hanya dipakai untuk istilah wajib
+        const blokN = n.parentElement?.closest("p, li, dd, blockquote, figcaption, td");
+        if ((blokN?.textContent || "").trim().length < 50 && !wajib.has(id)) continue;
         sudah.add(id); if (ISTILAH[id].umum) sudahHalaman.add(id);
         frag.append(teks.slice(akhir, m.index));
-        const s = el("span", { class: "istilah-tip", tabindex: "0", "data-istilah": id }, m[1]);
-        s.addEventListener("mouseenter", tunjuk); s.addEventListener("focus", tunjuk);
-        s.addEventListener("mouseleave", sembunyi); s.addEventListener("blur", sembunyi);
-        s.addEventListener("click", (e) => { e.stopPropagation(); sasaran === s ? sembunyi() : tunjuk(e); });
+        const s = el("span", { class: "istilah-tip", tabindex: "0", role: "button", "aria-haspopup": "dialog", "data-istilah": id }, m[1]);
+        pasangPenanda(s);
         frag.append(s);
         akhir = m.index + m[1].length;
         ubah = true;
@@ -189,11 +299,47 @@ export function pasangIstilah(akar = document.querySelector("main") || document.
       frag.append(teks.slice(akhir));
       n.replaceWith(frag);
     }
+    barisIstilah(b);
   }
+}
+
+/**
+ * Istilah wajib yang tidak muncul di teks bagian (misalnya hanya ada di judul, tabel, atau peraga)
+ * ditampilkan sebagai deretan kecil di bawah judul bagian, dengan kartu hover yang sama.
+ */
+function barisIstilah(b) {
+  const wajib = (b.dataset.istilahWajib || "").split(",").map((x) => x.trim()).filter((x) => ISTILAH[x]);
+  if (!wajib.length) return;
+  const ada = new Set([...b.querySelectorAll(".istilah-tip:not(.ti-sisa)")].map((x) => x.dataset.istilah));
+  const sisa = [...new Set(wajib.filter((x) => !ada.has(x)))];
+  let baris = b.querySelector(":scope .istilah-baris");
+  if (!sisa.length) { baris?.remove(); return; }
+  if (baris && baris.dataset.isi === sisa.join(",")) return;
+  baris?.remove();
+  baris = el("p", { class: "istilah-baris", "data-isi": sisa.join(",") }, el("span", {}, "Istilah di bagian ini"),
+    ...sisa.map((k) => { const s = el("span", { class: "istilah-tip ti-sisa", tabindex: "0", role: "button", "aria-haspopup": "dialog", "data-istilah": k }, ISTILAH[k].t); pasangPenanda(s); return s; }));
+  const kepala = b.querySelector(":scope > .kepala-bagian, :scope .kepala-bagian, :scope > header") || b.querySelector("h2, h3")?.parentElement;
+  const judul = b.querySelector("h2, h3");
+  if (kepala && kepala !== b) kepala.append(baris);
+  else if (judul) judul.after(baris);
+  else b.prepend(baris);
 }
 
 if (typeof document !== "undefined") {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") sembunyi(); });
-  document.addEventListener("click", () => sembunyi());
-  window.addEventListener("scroll", () => sembunyi(), { passive: true });
+  document.addEventListener("click", (e) => { if (!e.target.closest?.(".tip-istilah")) sembunyi(); });
+  window.addEventListener("scroll", () => { if (tip?.classList.contains("tampak") && !tip.matches(":hover")) sembunyi(); }, { passive: true });
+  // singkatan (<abbr title>) memakai kartu yang sama: kepanjangan tampil sebagai kartu ringkas
+  document.addEventListener("mouseover", (e) => {
+    const a = e.target.closest?.("abbr[title], abbr[data-panjang]");
+    if (!a) return;
+    if (a.title) { a.dataset.panjang = a.title; a.removeAttribute("title"); a.tabIndex = 0; }
+    clearTimeout(tSembunyi); clearTimeout(tTampil);
+    tTampil = setTimeout(() => {
+      siapkanTip();
+      tip.replaceChildren(el("div", { class: "ti-kepala" }, el("b", {}, a.textContent), el("i", {}, "singkatan")), el("p", {}, a.dataset.panjang));
+      sasaran = a; letakkan(tip, a); requestAnimationFrame(() => tip.classList.add("tampak"));
+    }, 140);
+    a.addEventListener("mouseleave", () => { clearTimeout(tTampil); jadwalSembunyi(); }, { once: true });
+  });
 }

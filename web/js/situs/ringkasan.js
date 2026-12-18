@@ -1,5 +1,5 @@
 // Halaman ringkasan: membaca data/neraca.json dan menggambar seluruh bagian.
-import { rupiah, dolar, sumbu, bilangan, persen, tanggal, el, svg, yakin, ambilJson, buatTip, barisTip } from "./umum.js";
+import { rupiah, dolar, sumbu, bilangan, persen, persenPorsi, tanggal, el, svg, yakin, ambilJson, buatTip, barisTip } from "./umum.js";
 import { pasang, ikon, hitungNaik, pasangSegmen, pasangTab, pasangUngkap, saatTerlihat, salin, muat, statusData, REPO } from "./antarmuka.js";
 import { arusPahlawan } from "./arus.js";
 import { pIdEfektif } from "../inti/model.js";
@@ -34,7 +34,7 @@ function gambarStrip() {
   const d = N.cakupan.dompet_id || [];
   const total = d.reduce((a, x) => a + x.alamat, 0), selesai = d.reduce((a, x) => a + x.selesai, 0);
   const p = total ? selesai / total : 0;
-  hitungNaik($k("cakupan"), p, (x) => persen(x, 0));
+  hitungNaik($k("cakupan"), p, (x) => persenPorsi(x, 0));
   $k("cakupan-sub").textContent = `${bilangan(selesai)} dari ${bilangan(total)} wallet, ${bilangan(N.cakupan.transfer_dicatat)} transfer`;
   $k("cakupan-pita").replaceChildren(el("b", { style: `background:var(--hijau);opacity:1;left:0;width:${p * 100}%` }));
 }
@@ -387,7 +387,7 @@ function gambarSebab(R) {
     ["Beda konsep", `Nilai transaksi OJK menghitung setiap jual beli di order book, termasuk perdagangan berulang dengan dana yang sama. Hanya setoran dan penarikan yang tercatat di blockchain. ${r ? `Pada ${r.tahun}, arus on-chain teramati hanya ${persenKecil(r.G / (r.V * (r.m?.tengah || 1)))} dari nilai transaksi exchange yang tercakup.` : ""} Bagian ini bukan kekurangan data, melainkan sifat datanya.`],
     ["Cakupan exchange", `Baru ${berlabel.length} dari ${lokal.length || 28} exchange berizin yang wallet-nya memiliki label publik. Tokocrypto menyimpan aset di wallet Binance sejak 2023, sementara aset nasabah exchange lain semakin banyak dititipkan di kustodian (ICC dan Arganis, sebelumnya juga Tennet sampai izinnya dicabut pada Maret 2026) yang wallet-nya belum berlabel.`],
     ["Cakupan chain", chain?.teks || "Situs ini belum menarik data BNB Chain, Solana, XRP Ledger, dan Dogecoin, padahal exchange lokal juga memakai chain tersebut."],
-    ["Kelengkapan riwayat", total ? `Riwayat transaksi sudah lengkap untuk ${bilangan(selesai)} dari ${bilangan(total)} wallet berlabel (${persen(selesai / total, 0)}). Sisanya ditarik bertahap setiap hari.` : "Riwayat transaksi masih ditarik bertahap setiap hari."],
+    ["Kelengkapan riwayat", total ? `Riwayat transaksi sudah lengkap untuk ${bilangan(selesai)} dari ${bilangan(total)} wallet berlabel (${persenPorsi(selesai / total, 0)}). Sisanya ditarik bertahap setiap hari.` : "Riwayat transaksi masih ditarik bertahap setiap hari."],
     ["Saluran di luar exchange lokal", "Transaksi P2P, pembelian dengan kartu, dan jual beli langsung di exchange luar negeri tidak pernah lewat wallet exchange lokal, jadi tidak tertangkap metode ini. Saluran ini dihitung terpisah di halaman Pajak lewat pendekatan pangsa platform."],
   ];
   // Visual kecil per sebab: angka yang mendasari kalimatnya, supaya besar-kecilnya langsung terbaca.
@@ -402,7 +402,7 @@ function gambarSebab(R) {
     { ikon: "timbang", warna: "var(--masuk)", sifat: "Sifat data", v: meter(rasioKonsep, rasioKonsep == null ? "" : `on-chain ${persenKecil(rasioKonsep)} dari nilai transaksi`, "var(--masuk)") },
     { ikon: "gedung", warna: "var(--lokal)", sifat: "Cakupan", v: titik(berlabel.length, lokal.length || 28) },
     { ikon: "rantai", warna: "var(--banding)", sifat: "Cakupan", v: el("div", { class: "sebab-chip" }, ...CHAIN_BARU.map((c) => el("span", { class: "baru", title: "Ditarik sejak 17 Desember 2026" }, c)), ...CHAIN_BELUM.map((c) => el("span", { class: "belum", title: "Belum ditarik" }, c))) },
-    { ikon: "jam", warna: "var(--keluar)", sifat: "Cakupan", v: total ? meter(selesai / total, `${persen(selesai / total, 0)} wallet lengkap`, "var(--keluar)") : null },
+    { ikon: "jam", warna: "var(--keluar)", sifat: "Cakupan", v: total ? meter(selesai / total, `${persenPorsi(selesai / total, 0)} wallet lengkap`, "var(--keluar)") : null },
     { ikon: "jaringan", warna: "var(--tinta-2)", sifat: "Sifat data", v: el("div", { class: "sebab-chip" }, ...["P2P", "Kartu", "Exchange luar negeri langsung"].map((c) => el("span", { class: "luar" }, c))) },
   ];
   $("sebab-selisih").replaceChildren(...butir.map(([j, t], i) => el("li", { style: `--warna:${visual[i].warna};--i:${i}` },
@@ -730,7 +730,7 @@ async function mulai() {
     const total = d.reduce((a, x) => a + x.alamat, 0), selesai = d.reduce((a, x) => a + x.selesai, 0);
     if (total && selesai / total < 0.9) {
       const p = el("div", { class: "sorotan waspada ungkap", role: "note", style: "margin:0 0 24px" },
-        el("p", {}, el("strong", {}, "Estimasi sementara. "), `Riwayat transaksi baru terkumpul lengkap untuk ${bilangan(selesai)} dari ${bilangan(total)} wallet exchange lokal yang diketahui (${persen(selesai / total, 0)}). Jadi, angka di halaman ini masih batas bawah dan belum mencerminkan seluruh arus. Cakupannya bertambah setiap kali data diperbarui.`));
+        el("p", {}, el("strong", {}, "Estimasi sementara. "), `Riwayat transaksi baru terkumpul lengkap untuk ${bilangan(selesai)} dari ${bilangan(total)} wallet exchange lokal yang diketahui (${persenPorsi(selesai / total, 0)}). Jadi, angka di halaman ini masih batas bawah dan belum mencerminkan seluruh arus. Cakupannya bertambah setiap kali data diperbarui.`));
       $("panel-grafik").before(p);
     }
     gambarTahunan(); gambarBulanan(); gambarTabelTahunan(); gambarAsal(); gambarLawan(); gambarCakupan(); gambarCakupanLokal();

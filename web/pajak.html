@@ -45,7 +45,7 @@
     </nav>
 
     <div class="prosa lebar">
-      <section id="konteks">
+      <section id="konteks" data-istilah-wajib="pemungut,pph-22,self-custody,carf">
         <h2>Mengapa arus lintas negara penting</h2>
         <p>Sejak Mei 2022, pajak kripto dipungut di tempat transaksi terjadi. Exchange lokal berizin memotong pajak setiap kali nasabahnya menjual kripto, lalu menyetorkannya ke kas negara. Cara ini berjalan baik selama transaksinya di dalam negeri. Begitu dana pindah ke exchange luar negeri, pemungutan bergantung pada mau tidaknya platform asing memungut pajak, atau pada kesadaran wajib pajak menyetor sendiri.</p>
         <p>Karena itu, dana yang mengalir dari exchange lokal ke exchange luar negeri menjadi petunjuk awal adanya transaksi yang mungkin lolos dari pemungutan dalam negeri. Situs ini mengukur arus tersebut dari blockchain publik, sehingga besarnya bisa diperkirakan walaupun transaksi di luar negeri tidak bisa dilihat langsung.</p>
@@ -55,17 +55,15 @@
           <div class="kartu-angka"><div class="nama">Pertukaran data CARF pertama</div><div class="nilai">2027</div><div class="sub">mencakup data tahun 2026</div></div>
         </div>
       
-        <details class="istilah" data-istilah="pemungut,pph-22,self-custody,carf"><summary>Penjelasan istilah</summary></details>
       </section>
 
-      <section id="ketentuan">
+      <section id="ketentuan" data-istilah-wajib="pph-22,ppn,pemungut,pakd">
         <h2>Ketentuan dari masa ke masa</h2>
         <p>Aturan pajak kripto di Indonesia sudah beberapa kali berubah. Setiap perubahan menggeser besarnya pajak yang dipungut di dalam negeri, sekaligus selisih beban pajak antara bertransaksi di exchange lokal dan di platform luar negeri.</p>
         <ol class="rezim" id="daftar-rezim"></ol>
         <div class="gulir"><table class="data" id="tabel-tarif"></table></div>
         <p class="bantu">Pada ketentuan umum, tarif PPh dikenakan atas keuntungan dan tarif PPN atas dasar pengenaan pajak, jadi angkanya tidak bisa dibandingkan langsung dengan tarif final sesudahnya. Sejak Mei 2022, PPh dikenakan kepada penjual atas nilai penjualan, dan sampai Juli 2025 PPN juga dikenakan kepada pembeli atas nilai pembelian. Tarif tersebut adalah tarif efektif terhadap nilai transaksi. Simulasi di bawah hanya menghitung masa sejak Mei 2022, saat pemungutan khusus mulai berlaku.</p>
       
-        <details class="istilah" data-istilah="pph-22,ppn,pemungut,pakd"><summary>Penjelasan istilah</summary></details>
       </section>
 
       <section id="minat">
@@ -82,7 +80,7 @@
         </div>
       </section>
 
-      <section id="penerimaan">
+      <section id="penerimaan" data-istilah-wajib="realisasi,tarif-efektif">
         <h2>Realisasi penerimaan</h2>
         <p>Penerimaan pajak kripto naik tajam pada 2024 dan 2025, seiring naiknya nilai transaksi dan berlakunya tarif baru. Grafik ini menampilkan penerimaan per tahun menurut siaran pers DJP, beserta masa berlakunya setiap ketentuan dan tarif efektifnya.</p>
         <div class="panel isi">
@@ -93,10 +91,9 @@
         <div class="gulir"><table class="data" id="tabel-efektif"></table></div>
         <p class="bantu">Tarif efektif bisa berbeda dari tarif resmi karena beberapa hal: jeda antara transaksi dan penyetoran, pajak yang dipungut platform luar negeri, dan cakupan data nilai transaksi yang tidak sama persis dengan data penerimaan.</p>
       
-        <details class="istilah" data-istilah="realisasi,tarif-efektif"><summary>Penjelasan istilah</summary></details>
       </section>
 
-      <section id="simulasi">
+      <section id="simulasi" data-istilah-wajib="potensi-pajak,tax-gap,skenario,tarif-efektif">
         <h2>Simulasi potensi pajak</h2>
         <p>Simulasi ini memperkirakan pajak atas transaksi penduduk di platform luar negeri dengan dua cara yang saling bebas. Cara on-chain memakai arus bolak-balik antara wallet exchange lokal dan exchange luar negeri, dikalikan perputaran yang dikalibrasi dengan nilai transaksi OJK. Cara pangsa platform memakai nilai transaksi OJK dan porsi minat pencarian exchange luar negeri. Bawaannya adalah triangulasi kedua cara itu; masing-masing juga bisa dipilih sendiri. Hasilnya <strong>indikasi</strong> besaran, bukan hitungan pajak terutang.</p>
         <p>Sebagai acuan, hasil simulasi setiap tahun disandingkan dengan realisasi penerimaan pajak kripto dari DJP. Keduanya mengukur hal yang berbeda: realisasi berasal dari transaksi di exchange dalam negeri, sedangkan simulasi menaksir pajak atas transaksi di platform luar negeri. Perbandingan ini untuk menakar luasnya ruang pengawasan, bukan untuk dijumlahkan.</p>
@@ -163,10 +160,9 @@ s     = porsi nilai transaksi berupa penjualan
 Triangulasi(t) = √( Potensi_bolak-balik(t) × Potensi_pangsa(t) )
 Potensi_pangsa(t) = nilai transaksi OJK(t) × p(t) / (1 − p(t)) × tarif(t),  p = porsi minat pencarian exchange luar negeri</div>
       
-        <details class="istilah" data-istilah="potensi-pajak,tax-gap,skenario,tarif-efektif"><summary>Penjelasan istilah</summary></details>
       </section>
 
-      <section id="kumulasi">
+      <section id="kumulasi" data-istilah-wajib="potensi-pajak,realisasi,tax-gap">
         <h2>Kumulasi sejak awal pemajakan</h2>
         <p>Pemungutan pajak khusus atas transaksi kripto dimulai Mei 2022. Bagian ini menjumlahkan realisasi penerimaan DJP sejak saat itu sampai data terakhir, lalu menyandingkannya dengan indikasi potensi dari simulasi di atas untuk periode yang sama. Angka potensi mengikuti pilihan dasar, skenario, dan perputaran yang dipilih di simulasi.</p>
         <div class="kisi-angka" id="angka-kumulasi"></div>
@@ -176,10 +172,9 @@ Potensi_pangsa(t) = nilai transaksi OJK(t) × p(t) / (1 − p(t)) × tarif(t),  
           <p class="bantu" id="ket-kumulasi"></p>
         </div>
       
-        <details class="istilah" data-istilah="potensi-pajak,realisasi,tax-gap"><summary>Penjelasan istilah</summary></details>
       </section>
 
-      <section id="gali">
+      <section id="gali" data-istilah-wajib="potensi-pajak,pengawasan,sp2dk">
         <h2>Potensi yang masih terbuka untuk digali</h2>
         <p>Indikasi potensi di atas bukan sekadar angka. Sebagian besar transaksi penduduk di platform luar negeri belum pernah dipungut pajaknya, dan undang-undang masih memberi waktu untuk mengujinya. DJP dapat menerbitkan surat ketetapan pajak dalam lima tahun setelah tahun pajak berakhir (Pasal 13 ayat (1) UU KUP), sedangkan penuntutan tindak pidana perpajakan daluwarsa setelah sepuluh tahun (Pasal 40 UU KUP). Artinya, tahun berjalan dan beberapa tahun lampau masih bisa ditindaklanjuti, dan sebagian di antaranya hampir habis waktunya.</p>
         <div class="panel isi">
@@ -199,7 +194,6 @@ Potensi_pangsa(t) = nilai transaksi OJK(t) × p(t) / (1 − p(t)) × tarif(t),  
           <p class="bantu">Angka di panel ini adalah indikasi untuk menentukan prioritas, bukan dasar ketetapan. Setiap tindak lanjut tetap memerlukan bukti per wajib pajak dan kesempatan bagi wajib pajak untuk memberi penjelasan.</p>
         </div>
       
-        <details class="istilah" data-istilah="potensi-pajak,pengawasan,sp2dk"><summary>Penjelasan istilah</summary></details>
       </section>
 
       <section id="selisih">
@@ -235,7 +229,7 @@ Potensi_pangsa(t) = nilai transaksi OJK(t) × p(t) / (1 − p(t)) × tarif(t),  
         </ul>
       </section>
 
-      <section id="deanonimisasi">
+      <section id="deanonimisasi" data-istilah-wajib="atribusi,clustering,on-ramp,explorer,hash">
         <h2>Deanonimisasi untuk keperluan hukum dan pajak</h2>
         <p>Alamat kripto tidak memuat nama, tetapi bukan berarti anonim. Kripto bersifat <strong>pseudonim</strong>: setiap transfer tercatat permanen dan terbuka, sehingga satu alamat yang berhasil dikaitkan dengan orang dapat membuka seluruh riwayatnya. Deanonimisasi adalah proses mengaitkan alamat dengan pemiliknya, dengan menggabungkan analisis on-chain dan data dari pihak yang mengenal identitas. Untuk kepentingan hukum dan pajak, setiap mata rantainya harus dapat dijelaskan, diberi tingkat keyakinan, dan diperoleh lewat jalur yang sah.</p>
         <figure class="peraga" id="peraga-deanonim" aria-label="Animasi studi kasus deanonimisasi"></figure>
@@ -247,10 +241,9 @@ Potensi_pangsa(t) = nilai transaksi OJK(t) × p(t) / (1 − p(t)) × tarif(t),  
           <div><span class="lencana-ikon" data-ikon="perisai"></span><p><strong>Kehati-hatian.</strong> Rantai penelusuran hanya sekuat mata rantai terlemahnya. Heuristik bisa keliru, misalnya pada CoinJoin atau wallet kustodian yang dipakai banyak orang. Karena itu setiap kaitan sebaiknya mencatat bukti transaksi, nama heuristik, dan tingkat keyakinannya, dan wajib pajak tetap diberi kesempatan menjelaskan sebelum ada kesimpulan.</p></div>
         </div>
       
-        <details class="istilah" data-istilah="atribusi,clustering,on-ramp,explorer,hash"><summary>Penjelasan istilah</summary></details>
       </section>
 
-      <section id="pemadanan">
+      <section id="pemadanan" data-istilah-wajib="carf,aeoi,pjak,ibk,ilap">
         <h2>Pemadanan data on-chain dan off-chain</h2>
         <p>Blockchain mencatat setiap transfer secara terbuka, tetapi tidak mencatat siapa pemilik alamatnya. Sebaliknya, exchange, bank, dan otoritas lain tahu identitas nasabah, tetapi hanya untuk transaksi yang lewat sistem mereka. Pemadanan data menyatukan kedua sisi ini, sehingga sebuah alamat bisa dikaitkan dengan wajib pajak, dan sebaliknya.</p>
         <div class="kisi-2 dua-sisi">
@@ -286,10 +279,9 @@ Potensi_pangsa(t) = nilai transaksi OJK(t) × p(t) / (1 − p(t)) × tarif(t),  
         <p>Dasar hukum untuk memperoleh data off-chain kini makin lengkap. Lewat <strong>PMK 108/2025</strong> yang berlaku sejak 1 Januari 2026, Indonesia mengadopsi Crypto-Asset Reporting Framework (CARF) dan mewajibkan penyedia jasa aset kripto melaporkan informasi pengguna kepada DJP. Pertukaran antarnegara direncanakan mulai 2027 untuk data tahun 2026. OJK juga mewajibkan exchange menjalankan <strong>travel rule</strong>, yaitu menyertakan identitas pengirim dan penerima pada setiap transfer kripto. Untuk transfer USD 1.000 ke atas, data yang wajib disertakan lebih lengkap, termasuk alamat dan dokumen identitas.</p>
         <div class="sorotan"><p>Situs ini hanya menyediakan sisi on-chain: label layanan, agregat arus, dan alat pemeriksa alamat. Pemadanan dengan data wajib pajak dilakukan di sistem internal DJP. Situs ini tidak memuat, dan tidak akan pernah memuat, data wajib pajak.</p></div>
       
-        <details class="istilah" data-istilah="carf,aeoi,pjak,ibk,ilap"><summary>Penjelasan istilah</summary></details>
       </section>
 
-      <section id="ramp">
+      <section id="ramp" data-istilah-wajib="on-ramp,exchange,self-custody">
         <h2>On-ramp dan off-ramp</h2>
         <p><strong>On-ramp</strong> adalah pintu masuk, tempat rupiah atau uang fiat lain ditukar menjadi kripto. <strong>Off-ramp</strong> adalah pintu keluarnya, tempat kripto ditukar kembali menjadi uang. Dua pintu ini penting bagi pengawasan pajak karena di sanalah kripto bersentuhan dengan sistem keuangan biasa yang mewajibkan identitas.</p>
         <figure class="peraga" id="peraga-ramp" aria-label="Peta interaktif on-ramp dan off-ramp"></figure>
@@ -307,10 +299,9 @@ Potensi_pangsa(t) = nilai transaksi OJK(t) × p(t) / (1 − p(t)) × tarif(t),  
         <p>Peta di atas memuat empat belas rute, dari jual beli biasa di exchange lokal sampai dana judi daring yang dibawa ke luar negeri. PPATK, misalnya, menyebut sekitar Rp28 triliun dana judi daring tahun 2024 keluar dalam bentuk kripto, dan pada triwulan I 2026 sebanyak 88,6% frekuensi setorannya memakai QRIS. Pilih rute untuk melihat jejak data dan perlakuan pajak di setiap langkahnya.</p>
         <p>Salah satu pola yang mungkin: dana masuk lewat exchange lokal, dipindahkan ke exchange luar negeri atau wallet pribadi, diperdagangkan di sana, lalu kembali lewat P2P atau exchange lokal. Dengan memetakan arus dari dan ke exchange lokal, situs ini membantu menaksir berapa banyak dana yang mengambil jalan memutar seperti itu.</p>
       
-        <details class="istilah" data-istilah="on-ramp,exchange,self-custody"><summary>Penjelasan istilah</summary></details>
       </section>
 
-      <section id="pengaburan">
+      <section id="pengaburan" data-istilah-wajib="mixer,bridge,defi,smart-contract">
         <h2>Mixer dan pengaburan jejak</h2>
         <p>Sebagian pengguna berusaha memutus jejak antara asal dan tujuan dana. Pengaburan seperti ini tidak selalu berarti pelanggaran, karena ada yang memakainya demi privasi. Namun bagi pengawas, ini tanda bahwa penelusuran perlu lebih hati-hati.</p>
         <figure class="peraga" id="peraga-kabur" aria-label="Peragaan teknik pengaburan jejak"></figure>
@@ -327,7 +318,6 @@ Potensi_pangsa(t) = nilai transaksi OJK(t) × p(t) / (1 − p(t)) × tarif(t),  
         </ul>
         <p>Situs ini membantu mengenali pola tersebut dalam tiga cara. Transfer yang melibatkan bridge, protokol DeFi, dan mixer dipisahkan ke dalam kategori protokol dan tidak dihitung sebagai arus lintas negara. Alamat yang terdapat dalam daftar sanksi OFAC dan darklist phishing dilaporkan tersendiri di bagian paparan risiko pada halaman <a href="analisis.html#risiko">Analisis</a>. Halaman <a href="jelajah.html">Cek Wallet</a> menampilkan counterparty sebuah alamat beserta labelnya, sehingga interaksi dengan mixer atau bridge dapat langsung terlihat.</p>
       
-        <details class="istilah" data-istilah="mixer,bridge,defi,smart-contract"><summary>Penjelasan istilah</summary></details>
       </section>
       <section id="peran">
         <h2>Peran situs ini</h2>

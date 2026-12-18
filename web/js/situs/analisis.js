@@ -1,7 +1,7 @@
 // Halaman Analisis: jaringan counterparty, negara tujuan, periode kebijakan,
 // kalender, komposisi aset, konsentrasi, dan paparan risiko — semuanya dihitung
 // di peramban dari data/arus.json (agregat bulanan, tanpa alamat individual).
-import { rupiah, dolar, sumbu, bilangan, persen, el, svg, ambilJson, buatTip, barisTip } from "./umum.js";
+import { rupiah, dolar, sumbu, bilangan, persen, persenPorsi, el, svg, ambilJson, buatTip, barisTip } from "./umum.js";
 import { pasang, ikon, pasangSegmen, pasangUngkap, saatTerlihat, hitungNaik, muat, salin } from "./antarmuka.js";
 import { namaBulan, grafikRezim, grafikPorsi } from "./tren.js";
 import { saring, jaringan, metrikJaringan, perYurisdiksi, perPeriode, kalender, kategoriAset, konsentrasiTahunan, paparanRisiko, jenisLawan } from "../inti/analisis.js";
@@ -871,7 +871,7 @@ async function mulai() {
   if (total && selesai / total < 0.9) {
     const p = $("peringatan-cakupan");
     p.hidden = false;
-    p.replaceChildren(el("p", {}, el("strong", {}, "Data belum lengkap. "), `Riwayat transaksi baru terkumpul lengkap untuk ${bilangan(selesai)} dari ${bilangan(total)} wallet exchange lokal yang diketahui (${persen(selesai / total, 0)}). Pola di halaman ini masih bisa berubah cukup jauh seiring bertambahnya data.`));
+    p.replaceChildren(el("p", {}, el("strong", {}, "Data belum lengkap. "), `Riwayat transaksi baru terkumpul lengkap untuk ${bilangan(selesai)} dari ${bilangan(total)} wallet exchange lokal yang diketahui (${persenPorsi(selesai / total, 0)}). Pola di halaman ini masih bisa berubah cukup jauh seiring bertambahnya data.`));
   }
   pasangSaring();
   gambarSemua();
