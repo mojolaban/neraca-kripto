@@ -129,7 +129,7 @@ const RUTE = [
     L("wallet-dex", "Swap di DEX", "ETH ditukar menjadi USDT tanpa KYC.", "Swap tercatat on-chain; jenis aset yang ditelusuri berubah.", "Tukar-menukar kripto menimbulkan keuntungan yang harus dilaporkan sendiri."),
     L("dex-wallet", "Kembali ke wallet", "USDT hasil swap masuk ke wallet.", "Transfer dari kontrak DEX.", "Tidak ada perubahan."),
     L("wallet-bridge", "Masuk bridge", "USDT dikunci di bridge di Ethereum.", "Setoran ke kontrak bridge terlihat.", "Bukan penjualan."),
-    L("bridge-ln", "Muncul di chain lain", "Versi setara diterbitkan di chain lain dan dikirim ke exchange luar negeri.", "Nilai dan waktu setoran–penarikan bridge bisa dicocokkan lintas chain.", "PPh final 1% bila dijual di platform luar negeri.")] },
+    L("bridge-ln", "Muncul di chain lain", "Versi setara diterbitkan di chain lain dan dikirim ke exchange luar negeri.", "Nilai dan waktu setoran dan penarikan bridge bisa dicocokkan lintas chain.", "PPh final 1% bila dijual di platform luar negeri.")] },
   { id: "lapisan", tingkat: 4, nama: "Lapisan lengkap", ringkas: "Gabungan hampir semua teknik dalam satu perjalanan. Pola seperti ini lazim pada pencucian uang.", langkah: [
     L("bank-lokal", "Masuk", "Rupiah masuk ke exchange lokal.", "KYC dan mutasi bank.", "Belum ada pajak."),
     L("lokal-wallet", "Ke wallet pertama", "Kripto ditarik ke wallet pribadi.", "Hash penarikan.", "Bukan penjualan."),
@@ -511,7 +511,7 @@ export function peragaPengaburan(figura) {
       const t = f(4.5);
       kiri.forEach((p, i) => { const u = Math.min(1, Math.max(0, t * 2.2 - i * 0.08)); if (u > 0 && u < 1) partikel(ctx, { x: p.x + (rek.x - rw / 2 - p.x) * u, y: p.y + (rek.y - p.y) * u }, WARNA.fiat, 1, 2.6); });
       kanan.forEach((p, i) => { const u = Math.min(1, Math.max(0, (t - 0.5) * 2.2 - i * 0.08)); if (u > 0 && u < 1) partikel(ctx, { x: brk.x + (p.x - brk.x) * u, y: brk.y + (p.y - brk.y) * u }, WARNA.kripto, 1, 2.6); });
-      lbl(sempit ? "Dipadankan lewat waktu dan nominal" : "Tidak ada satu transaksi pun yang menghubungkan kedua sisi. Pemadannya lewat waktu dan nominal.", W / 2, H - 14);
+      lbl(sempit ? "Dipadankan lewat waktu dan nominal" : "Tidak ada satu transaksi pun yang menghubungkan kedua sisi. Pemadanannya lewat waktu dan nominal.", W / 2, H - 14);
     } else if (id === "penerus") {
       const X = (d, m) => (sempit ? m * W : d * k), bw = X(180, 0.3);
       const lama = { x: X(170, 0.16), y: H * 0.45 }, token = { x: X(500, 0.5), y: H * 0.45 }, baru = { x: X(830, 0.84), y: H * 0.45 };

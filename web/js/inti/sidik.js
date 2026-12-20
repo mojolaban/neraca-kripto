@@ -1,4 +1,4 @@
-// Pencocokan wallet multi-bukti ("sidik jari" operasional exchange).
+// Pencocokan wallet multibukti ("sidik jari" operasional exchange).
 //
 // Satu heuristik saja mudah tertipu: alamat nasabah yang kebetulan hanya menyetor ke satu exchange
 // tampak seperti deposit address, dan deposit address yang belum pernah diisi gas tampak seperti

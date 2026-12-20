@@ -20,7 +20,7 @@
     "rendah": 0.8,
     "tengah": 0.9,
     "tinggi": 0.97,
-    "dasar": "Peluang bahwa wallet pribadi yang menyetor ke atau menarik dari exchange lokal dimiliki penduduk Indonesia, sebelum dikoreksi zona waktu. Exchange lokal wajib menjalankan KYC dengan identitas Indonesia, tetapi dananya bisa saja dikirim ke atau diterima dari pihak lain, misalnya pembeli P2P di luar negeri. Nilai tengah 90% adalah asumsi yang diuji silang dengan hasil sampling. Untuk tahun yang punya sampel, porsi wallet pribadi yang tergolong milik penduduk setelah inferensi zona waktu berkisar 78–91% (skenario tengah), jadi rentang 80–97% tetap dipakai.",
+    "dasar": "Peluang bahwa wallet pribadi yang menyetor ke atau menarik dari exchange lokal dimiliki penduduk Indonesia, sebelum dikoreksi zona waktu. Exchange lokal wajib menjalankan KYC dengan identitas Indonesia, tetapi dananya bisa saja dikirim ke atau diterima dari pihak lain, misalnya pembeli P2P di luar negeri. Nilai tengah 90% adalah asumsi yang diuji silang dengan hasil sampling. Untuk tahun yang punya sampel, porsi wallet pribadi yang tergolong milik penduduk setelah inferensi zona waktu berkisar 78% sampai 91% (skenario tengah), jadi rentang 80% sampai 97% tetap dipakai.",
     "rujukan": [
       {
         "judul": "Hasil sampling dan inferensi zona waktu (sampel/taksiran.json)",

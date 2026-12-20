@@ -116,7 +116,7 @@ export function susunAudit({ laporan = {}, langkah = {}, kuota = null, batas = {
   const T = Object.fromEntries(tahap.map((t) => [t.id, t]));
   if (["gagal", "dilewati"].includes(T.label.status)) tambah("sedang", "Registri label tidak diperbarui.", `Situs memakai registri jalan sebelumnya${labelRingkas?.dibuat ? ` (${labelRingkas.dibuat.slice(0, 10)})` : ""}. Wallet exchange yang baru muncul belum dikenali, sehingga transfernya dihitung sebagai counterparty tanpa label dan masuk ke porsi yang ditaksir lewat sampling.`, "Jalan berikutnya mengunduh ulang semua sumber label.");
   if (["gagal", "dilewati"].includes(T.harga.status)) tambah("sedang", "Harga dan kurs tidak diperbarui.", "Transfer setelah tanggal harga terakhir dinilai dengan harga terdekat yang tersedia. Nilai rupiah bulan berjalan bisa meleset bila harga bergerak tajam.", "Harga ditarik bertahap; hari yang terlewat diisi pada jalan berikutnya.");
-  if (["gagal", "sebagian"].includes(T.perluas.status)) tambah("rendah", "Perluasan label tidak tuntas.", "Wallet exchange lokal tambahan yang belum ditemukan membuat cakupan alamat sama dengan jalan sebelumnya. Angka yang terbit tidak berubah karena hal ini, tetapi estimasi tetap bertumpu pada wallet yang sudah dikenal.", "Kandidat yang belum diuji disimpan dan diuji pada jalan berikutnya.");
+  if (["gagal", "sebagian"].includes(T.perluas.status)) tambah("rendah", "Perluasan label tidak tuntas.", "Wallet exchange lokal tambahan yang belum ditemukan membuat cakupan alamat sama dengan jalan sebelumnya. Angka yang terbit tidak berubah karenanya, tetapi estimasi tetap bertumpu pada wallet yang sudah dikenal.", "Kandidat yang belum diuji disimpan dan diuji pada jalan berikutnya.");
   if (["gagal", "dilewati"].includes(T.tarik.status)) tambah("tinggi", "Riwayat wallet exchange lokal tidak ditarik.", "Tidak ada transfer baru yang dicatat. Estimasi bulan berjalan tertinggal sampai jalan berikutnya berhasil.", "Penarikan bersifat inkremental; jalan berikutnya melanjutkan dari blok terakhir yang tersimpan.");
   const tr = laporan.tarik?.hasil;
   if (tr?.alamat_sasaran) {
@@ -127,7 +127,7 @@ export function susunAudit({ laporan = {}, langkah = {}, kuota = null, batas = {
   const sp = laporan.sampel?.hasil;
   if (sp?.rantai_dilewati?.length) {
     const nama = sp.rantai_dilewati.map((r) => NAMA_RANTAI[r] || r).join(" dan ");
-    tambah("sedang", `Sampling counterparty untuk ${nama} dilewati.`, `Porsi counterparty tanpa label di ${nama} tetap memakai sampel dari jalan sebelumnya, sehingga standard error untuk chain itu tidak menyusut pada jalan ini. Rentang estimasi tidak bergeser karena hal ini, tetapi juga tidak menyempit.`, "Sampling dilanjutkan otomatis saat kuota penyedia pulih.");
+    tambah("sedang", `Sampling counterparty untuk ${nama} dilewati.`, `Porsi counterparty tanpa label di ${nama} tetap memakai sampel dari jalan sebelumnya, sehingga standard error untuk chain itu tidak menyusut pada jalan ini. Rentang estimasi tidak bergeser karenanya, tetapi juga tidak menyempit.`, "Sampling dilanjutkan otomatis saat kuota penyedia pulih.");
   }
   const gb = laporan.gerbang?.hasil;
   if (gb && gb.lolos === false) tambah("tinggi", "Gerbang mutu menahan hasil jalan ini.", `Angka di situs masih terbitan sebelumnya. Temuan: ${(gb.temuan || []).filter((x) => x.tingkat === "berat").slice(0, 2).map((x) => x.teks).join(" ")}`, "Penyebab dicari dari log jalan; issue pantau dibuka otomatis.");

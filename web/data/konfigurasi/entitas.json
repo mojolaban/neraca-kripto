@@ -246,7 +246,7 @@
           "id": "luno-id",
           "kustodi": "mungkin",
           "tercakup_p": true,
-          "dasar": "Porsi Luno tidak berasal dari data kunjungan, melainkan rentang asumsi 1–10% yang sejak awal disusun untuk grup yang pernah melayani Indonesia. Rentang itu sudah menampung nasabah Luno Indonesia."
+          "dasar": "Porsi Luno tidak berasal dari data kunjungan, melainkan rentang asumsi 1% sampai 10% yang sejak awal disusun untuk grup yang pernah melayani Indonesia. Rentang itu sudah menampung nasabah Luno Indonesia."
         }
       ]
     },
@@ -275,7 +275,7 @@
           "id": "btse-id",
           "kustodi": "mungkin",
           "tercakup_p": true,
-          "dasar": "Porsi BTSE berupa rentang asumsi 0,5–5% tanpa data kunjungan per negara; rentang itu dianggap sudah menampung nasabah BTSE Indonesia."
+          "dasar": "Porsi BTSE berupa rentang asumsi 0,5% sampai 5% tanpa data kunjungan per negara; rentang itu dianggap sudah menampung nasabah BTSE Indonesia."
         }
       ]
     },
@@ -1220,7 +1220,7 @@
           "id": "osl-id",
           "kustodi": "mungkin",
           "tercakup_p": true,
-          "dasar": "Porsi OSL berupa rentang asumsi tanpa data kunjungan per negara. Bila wallet OSL Indonesia tergabung dengan grup, ukurannya belum dapat diukur dari data terbuka; hal ini dicatat sebagai keterbatasan, bukan ditambahkan ke porsi."
+          "dasar": "Porsi OSL berupa rentang asumsi tanpa data kunjungan per negara. Bila wallet OSL Indonesia tergabung dengan grup, ukurannya belum dapat diukur dari data terbuka, jadi hanya dicatat sebagai keterbatasan dan tidak ditambahkan ke porsi."
         }
       ]
     },

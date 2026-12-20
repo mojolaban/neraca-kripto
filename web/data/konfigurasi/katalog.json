@@ -104,7 +104,7 @@
       "jalur": "konfigurasi/parameter.json",
       "kelompok": "konfigurasi",
       "judul": "Parameter model",
-      "ket": "Seluruh asumsi numerik model beserta nilai rendah, tengah, tinggi dan dasarnya.",
+      "ket": "Seluruh asumsi numerik model beserta nilai rendah, tengah, dan tinggi serta dasarnya.",
       "tampilan": "parameter"
     },
     {

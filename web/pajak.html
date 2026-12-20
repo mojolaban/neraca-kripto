@@ -48,7 +48,7 @@
       <section id="konteks" data-istilah-wajib="pemungut,pph-22,self-custody,carf">
         <h2>Mengapa arus lintas negara penting</h2>
         <p>Sejak Mei 2022, pajak kripto dipungut di tempat transaksi terjadi. Exchange lokal berizin memotong pajak setiap kali nasabahnya menjual kripto, lalu menyetorkannya ke kas negara. Cara ini berjalan baik selama transaksinya di dalam negeri. Begitu dana pindah ke exchange luar negeri, pemungutan bergantung pada mau tidaknya platform asing memungut pajak, atau pada kesadaran wajib pajak menyetor sendiri.</p>
-        <p>Karena itu, dana yang mengalir dari exchange lokal ke exchange luar negeri menjadi petunjuk awal adanya transaksi yang mungkin lolos dari pemungutan dalam negeri. Situs ini mengukur arus tersebut dari blockchain publik, sehingga besarnya bisa diperkirakan walaupun transaksi di luar negeri tidak bisa dilihat langsung.</p>
+        <p>Karena itu, dana yang mengalir dari exchange lokal ke exchange luar negeri menjadi petunjuk awal adanya transaksi yang mungkin lolos dari pemungutan dalam negeri. Situs ini mengukur arus itu dari blockchain publik, sehingga besarnya bisa diperkirakan walaupun transaksi di luar negeri tidak bisa dilihat langsung.</p>
         <div class="kisi-angka" id="angka-konteks">
           <div class="kartu-angka"><div class="nama" data-k="kumulatif-nama">Penerimaan pajak kripto</div><div class="nilai" data-k="kumulatif">–</div><div class="sub" data-k="kumulatif-sub"></div></div>
           <div class="kartu-angka"><div class="nama">Tarif PPh final sejak Agustus 2025</div><div class="nilai">0,21% <span class="pembanding-tarif">dan 1%</span></div><div class="sub">untuk platform dalam negeri dan luar negeri</div></div>
@@ -62,7 +62,7 @@
         <p>Aturan pajak kripto di Indonesia sudah beberapa kali berubah. Setiap perubahan menggeser besarnya pajak yang dipungut di dalam negeri, sekaligus selisih beban pajak antara bertransaksi di exchange lokal dan di platform luar negeri.</p>
         <ol class="rezim" id="daftar-rezim"></ol>
         <div class="gulir"><table class="data" id="tabel-tarif"></table></div>
-        <p class="bantu">Pada ketentuan umum, tarif PPh dikenakan atas keuntungan dan tarif PPN atas dasar pengenaan pajak, jadi angkanya tidak bisa dibandingkan langsung dengan tarif final sesudahnya. Sejak Mei 2022, PPh dikenakan kepada penjual atas nilai penjualan, dan sampai Juli 2025 PPN juga dikenakan kepada pembeli atas nilai pembelian. Tarif tersebut adalah tarif efektif terhadap nilai transaksi. Simulasi di bawah hanya menghitung masa sejak Mei 2022, saat pemungutan khusus mulai berlaku.</p>
+        <p class="bantu">Pada ketentuan umum, tarif PPh dikenakan atas keuntungan dan tarif PPN atas dasar pengenaan pajak, jadi angkanya tidak bisa dibandingkan langsung dengan tarif final sesudahnya. Sejak Mei 2022, PPh dikenakan kepada penjual atas nilai penjualan, dan sampai Juli 2025 PPN juga dikenakan kepada pembeli atas nilai pembelian. Kedua tarif itu adalah tarif efektif terhadap nilai transaksi. Simulasi di bawah hanya menghitung masa sejak Mei 2022, saat pemungutan khusus mulai berlaku.</p>
       
       </section>
 
@@ -145,7 +145,7 @@
           <div class="sorotan waspada" id="peringatan-simulasi" hidden></div>
           <div class="gulir"><table class="data" id="tabel-simulasi"></table></div>
         </div>
-        <p>Rumus yang digunakan untuk setiap tahun adalah sebagai berikut.</p>
+        <p>Rumus untuk setiap tahun:</p>
         <div class="rumus" tabindex="0">Potensi(t) = D(t) × k(t) × Σ_bulan [ s × PPh_luar(b) + (1 − s) × PPN_luar(b) ] / 12
 
 D(t)  = dasar arus pada tahun t
@@ -176,7 +176,7 @@ Potensi_pangsa(t) = nilai transaksi OJK(t) × p(t) / (1 − p(t)) × tarif(t),  
 
       <section id="gali" data-istilah-wajib="potensi-pajak,pengawasan,sp2dk">
         <h2>Potensi yang masih terbuka untuk digali</h2>
-        <p>Indikasi potensi di atas bukan sekadar angka. Sebagian besar transaksi penduduk di platform luar negeri belum pernah dipungut pajaknya, dan undang-undang masih memberi waktu untuk mengujinya. DJP dapat menerbitkan surat ketetapan pajak dalam lima tahun setelah tahun pajak berakhir (Pasal 13 ayat (1) UU KUP), sedangkan penuntutan tindak pidana perpajakan daluwarsa setelah sepuluh tahun (Pasal 40 UU KUP). Artinya, tahun berjalan dan beberapa tahun lampau masih bisa ditindaklanjuti, dan sebagian di antaranya hampir habis waktunya.</p>
+        <p>Sebagian besar transaksi penduduk di platform luar negeri belum pernah dipungut pajaknya, padahal undang-undang masih memberi waktu untuk mengujinya. DJP dapat menerbitkan surat ketetapan pajak dalam lima tahun setelah tahun pajak berakhir (Pasal 13 ayat (1) UU KUP), sedangkan penuntutan tindak pidana perpajakan daluwarsa setelah sepuluh tahun (Pasal 40 UU KUP). Artinya, tahun berjalan dan beberapa tahun lampau masih bisa ditindaklanjuti, dan sebagian di antaranya hampir habis waktunya.</p>
         <div class="panel isi">
           <div class="legenda"><span><i style="background:var(--masuk)"></i>Masih dapat ditetapkan</span><span><i style="background:var(--keluar)"></i>Kurang dari setahun lagi</span><span><i style="background:#C9D2DE"></i>Hanya jalur pidana (sampai 10 tahun)</span><span class="kanan" id="hari-ini-gali"></span></div>
           <div id="lini-gali" class="lini-gali"></div>
@@ -198,7 +198,7 @@ Potensi_pangsa(t) = nilai transaksi OJK(t) × p(t) / (1 − p(t)) × tarif(t),  
 
       <section id="selisih">
         <h2>Membaca potensi terhadap realisasi</h2>
-        <p>Realisasi DJP hanya berasal dari transaksi di exchange berizin dalam negeri. Indikasi potensi di atas adalah pajak atas transaksi penduduk di platform luar negeri, yang hampir seluruhnya belum terpungut karena belum ada platform luar negeri yang ditunjuk sebagai pemungut. Keduanya bukan dua ukuran untuk hal yang sama, melainkan dua bagian dari satu basis pajak: yang sudah dipungut dan yang belum. Karena itu, rasio potensi terhadap realisasi bisa mendekati atau melampaui 100% tanpa ada yang keliru.</p>
+        <p>Realisasi DJP hanya berasal dari transaksi di exchange berizin dalam negeri. Indikasi potensi di atas adalah pajak atas transaksi penduduk di platform luar negeri, yang hampir seluruhnya belum terpungut karena belum ada platform luar negeri yang ditunjuk sebagai pemungut. Jadi keduanya tidak mengukur hal yang sama. Keduanya bagian dari satu basis pajak, yaitu yang sudah dipungut dan yang belum, sehingga rasio potensi terhadap realisasi bisa mendekati atau melampaui 100% tanpa ada yang keliru.</p>
         <p>OJK sendiri menyebut transaksi investor domestik masih didominasi bursa dan pedagang aset kripto regional maupun global, dan menjadikannya salah satu alasan sebagian besar exchange berizin masih merugi pada 2025. Besarnya angka potensi bergantung pada empat keputusan metode berikut. Beda arus, saldo, dan nilai transaksi, yang menjadi dasar keempatnya, diuraikan di <a href="metodologi.html#arus-saldo">Metodologi</a>.</p>
         <ol class="alur">
           <li><b>Arus dihitung dua arah, sama dengan definisi perputaran.</b> Perputaran adalah nilai transaksi OJK dibagi arus on-chain dua arah (masuk dan keluar) di wallet exchange lokal. Supaya pembilang dan penyebutnya sejenis, perputaran itu dikalikan dengan arus dua arah ke dan dari exchange luar negeri, bukan arus keluar saja. <span id="pola-arus"></span></li>
@@ -303,7 +303,7 @@ Potensi_pangsa(t) = nilai transaksi OJK(t) × p(t) / (1 − p(t)) × tarif(t),  
 
       <section id="pengaburan" data-istilah-wajib="mixer,bridge,defi,smart-contract">
         <h2>Mixer dan pengaburan jejak</h2>
-        <p>Sebagian pengguna berusaha memutus jejak antara asal dan tujuan dana. Pengaburan seperti ini tidak selalu berarti pelanggaran, karena ada yang memakainya demi privasi. Namun bagi pengawas, ini tanda bahwa penelusuran perlu lebih hati-hati.</p>
+        <p>Sebagian pengguna berusaha memutus jejak antara asal dan tujuan dana. Pengaburan seperti ini tidak selalu berarti pelanggaran, karena ada yang memakainya demi privasi. Namun bagi pengawas, pengaburan menandakan penelusurannya perlu lebih hati-hati.</p>
         <figure class="peraga" id="peraga-kabur" aria-label="Peragaan teknik pengaburan jejak"></figure>
         <ul class="kisi-ikon dua teknik">
           <li><span class="lencana-ikon merah" data-ikon="acak"></span><div><p><strong>Mixer</strong> Layanan yang mengumpulkan dana dari banyak pengguna lalu mengeluarkannya kembali ke alamat baru, sehingga hubungan antara pengirim dan penerima sulit dilacak. Contoh yang paling dikenal adalah Tornado Cash di Ethereum. OFAC memasukkan Tornado Cash ke dalam daftar sanksi pada 8 Agustus 2022, kemudian mencabutnya pada 21 Maret 2025 setelah pengadilan banding AS memutuskan bahwa smart contract yang tidak dapat diubah tidak dapat dikenai sanksi sebagai properti.</p><p>Proses pidananya tetap berjalan: pada Agustus 2025 juri di New York menyatakan pendirinya, Roman Storm, bersalah atas persekongkolan menjalankan usaha pengiriman uang tanpa izin, tetapi tidak mencapai putusan bulat atas dakwaan persekongkolan pencucian uang dan pelanggaran sanksi. Sidang ulang untuk kedua dakwaan itu dijadwalkan mulai 26 April 2027, sementara permohonan pembebasan yang diajukan Storm belum diputus (<a href="https://www.theblock.co/news/regulation/2026-08-26-tornado-cash-roman-storm-retrial-april-2027-412761">The Block</a>, <a href="https://cointelegraph.com/news/roman-storm-retrial-delayed-april-2027">Cointelegraph</a>, Agustus 2026).</p></div></li>
@@ -316,7 +316,7 @@ Potensi_pangsa(t) = nilai transaksi OJK(t) × p(t) / (1 − p(t)) × tarif(t),  
           <li><span class="lencana-ikon merah" data-ikon="acak"></span><div><strong>Exchange penerus dan token pengganti</strong> Exchange yang disanksi digantikan exchange baru, dan saldo nasabah dipindah lewat token lain. Contohnya Garantex yang dilanjutkan Grinex dengan stablecoin rubel A7A5; keduanya kemudian ikut disanksi AS, Inggris, dan Uni Eropa.</div></li>
           <li><span class="lencana-ikon oranye" data-ikon="lapis"></span><div><strong>Peel chain dan wallet berlapis</strong> Memecah dana ke banyak alamat secara berantai dalam jumlah kecil. Pola ini memperpanjang penelusuran, tetapi bentuknya yang khas justru mudah dikenali.</div></li>
         </ul>
-        <p>Situs ini membantu mengenali pola tersebut dalam tiga cara. Transfer yang melibatkan bridge, protokol DeFi, dan mixer dipisahkan ke dalam kategori protokol dan tidak dihitung sebagai arus lintas negara. Alamat yang terdapat dalam daftar sanksi OFAC dan darklist phishing dilaporkan tersendiri di bagian paparan risiko pada halaman <a href="analisis.html#risiko">Analisis</a>. Halaman <a href="jelajah.html">Cek Wallet</a> menampilkan counterparty sebuah alamat beserta labelnya, sehingga interaksi dengan mixer atau bridge dapat langsung terlihat.</p>
+        <p>Situs ini membantu mengenali pola-pola itu dengan tiga cara. Transfer yang melibatkan bridge, protokol DeFi, dan mixer dipisahkan ke dalam kategori protokol dan tidak dihitung sebagai arus lintas negara. Alamat yang terdapat dalam daftar sanksi OFAC dan darklist phishing dilaporkan tersendiri di bagian paparan risiko pada halaman <a href="analisis.html#risiko">Analisis</a>. Halaman <a href="jelajah.html">Cek Wallet</a> menampilkan counterparty sebuah alamat beserta labelnya, sehingga interaksi dengan mixer atau bridge dapat langsung terlihat.</p>
       
       </section>
       <section id="peran">

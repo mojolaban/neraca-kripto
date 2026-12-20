@@ -20,7 +20,7 @@
    "id": "R3",
    "nama": "Indikasi deposit address dan wallet internal",
    "en": "deposit address and internal wallet indications",
-   "isi": "Hasil mesin multi-bukti dan penelusuran berantai untuk exchange lokal.",
+   "isi": "Hasil mesin multibukti dan penelusuran berantai untuk exchange lokal.",
    "tautan": "metodologi.html#pencocokan"
   },
   {
@@ -2629,7 +2629,7 @@
     },
     {
      "kode": "SE-9/PJ/2026",
-     "judul": "IBK dapat dimanfaatkan untuk penagihan dan penyitaan"
+     "judul": "IBK dapat dipakai untuk penagihan dan penyitaan"
     }
    ],
    "unit": {
@@ -4104,7 +4104,7 @@
      }
     },
     {
-     "l": "Evaluasi pasca-penerapan",
+     "l": "Evaluasi pascapenerapan",
      "d": "Dampak diukur setelah berlaku; hasilnya menjadi isu baru bila aturan perlu disesuaikan lagi.",
      "dok": [
       "Laporan evaluasi"
@@ -4174,7 +4174,7 @@
     "Pencabutan ketentuan lama",
     "Penegasan atau surat edaran",
     "Keputusan tetap tanpa perubahan, disertai edukasi",
-    "Laporan evaluasi pasca-penerapan"
+    "Laporan evaluasi pascapenerapan"
    ],
    "kop": "Kantor Pusat DJP"
   },
@@ -4292,7 +4292,7 @@
     },
     {
      "p": "R3",
-     "c": "Mesin pencocokan multi-bukti sebagai rujukan algoritme."
+     "c": "Mesin pencocokan multibukti sebagai rujukan algoritme."
     },
     {
      "p": "R1",

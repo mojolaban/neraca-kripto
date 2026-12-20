@@ -7,19 +7,20 @@ const fmtDes = (n, d) => n.toLocaleString("id-ID", { minimumFractionDigits: d, m
 export function rupiah(x) {
   if (x == null || !Number.isFinite(x)) return "–";
   const a = Math.abs(x);
-  if (a >= 1e12) return `Rp ${fmtDes(x / 1e12, a >= 1e14 ? 0 : 1)} T`;
-  if (a >= 1e9) return `Rp ${fmtDes(x / 1e9, a >= 1e11 ? 0 : 1)} M`;
-  if (a >= 1e6) return `Rp ${fmtDes(x / 1e6, 1)} jt`;
-  return `Rp ${fmtDes(x, 0)}`;
+  // EYD V: lambang Rp ditulis rapat dengan angka; satuan besar ditulis lengkap seperti pada dolar()
+  if (a >= 1e12) return `Rp${fmtDes(x / 1e12, a >= 1e14 ? 0 : 1)}\u00a0triliun`;
+  if (a >= 1e9) return `Rp${fmtDes(x / 1e9, a >= 1e11 ? 0 : 1)}\u00a0miliar`;
+  if (a >= 1e6) return `Rp${fmtDes(x / 1e6, 1)}\u00a0juta`;
+  return `Rp${fmtDes(x, 0)}`;
 }
 
 /** Dolar AS ringkas: US$12,3 miliar / US$450 juta */
 export function dolar(x) {
   if (x == null || !Number.isFinite(x)) return "–";
   const a = Math.abs(x);
-  if (a >= 1e9) return `US$${fmtDes(x / 1e9, a >= 1e11 ? 0 : 1)} miliar`;
-  if (a >= 1e6) return `US$${fmtDes(x / 1e6, a >= 1e8 ? 0 : 1)} juta`;
-  if (a >= 1e3) return `US$${fmtDes(x / 1e3, 1)} ribu`;
+  if (a >= 1e9) return `US$${fmtDes(x / 1e9, a >= 1e11 ? 0 : 1)}\u00a0miliar`;
+  if (a >= 1e6) return `US$${fmtDes(x / 1e6, a >= 1e8 ? 0 : 1)}\u00a0juta`;
+  if (a >= 1e3) return `US$${fmtDes(x / 1e3, 1)}\u00a0ribu`;
   return `US$${fmtDes(x, 0)}`;
 }
 

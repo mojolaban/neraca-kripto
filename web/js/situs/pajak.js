@@ -11,7 +11,7 @@ const BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt
 const tgl = (iso) => { const [y, m, d] = iso.split("-").map(Number); return `${d} ${BLN[m - 1]} ${y}`; };
 
 let K, N, OJK;
-const rupiahRinci = (x) => x >= 1e12 ? `Rp ${(x / 1e12).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} T` : `Rp ${(x / 1e9).toLocaleString("id-ID", { maximumFractionDigits: 1 })} M`;
+const rupiahRinci = (x) => x >= 1e12 ? `Rp${(x / 1e12).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} triliun` : `Rp${(x / 1e9).toLocaleString("id-ID", { maximumFractionDigits: 1 })} miliar`;
 const S = { dasar: "exchange", sk: "tengah", mode: "kalibrasi", k: 2 };
 let TREN = null;
 
@@ -179,7 +179,7 @@ function gambarPenerimaan() {
       el("td", { class: "ka" }, el("a", { href: o.url, rel: "noopener" }, rupiah(o.nilai))),
       el("td", { class: "ka" }, rupiah(x.nilai)),
       el("td", { class: "ka" }, persen(x.nilai / o.nilai, 3)),
-      el("td", { class: "redup" }, x.tahun === "2022" ? "Penerimaan hanya mencakup Mei–Desember, sedangkan nilai transaksi mencakup setahun penuh." : x.tahun === "2025" ? "Tarif lama berlaku Januari–Juli dan tarif baru berlaku Agustus–Desember." : o.sampai ? `Nilai transaksi dan penerimaan sama-sama sampai ${["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][+o.sampai.slice(5, 7) - 1]}.` : ""));
+      el("td", { class: "redup" }, x.tahun === "2022" ? "Penerimaan hanya mencakup Mei sampai Desember, sedangkan nilai transaksi mencakup setahun penuh." : x.tahun === "2025" ? "Tarif lama berlaku Januari sampai Juli dan tarif baru Agustus sampai Desember." : o.sampai ? `Nilai transaksi dan penerimaan sama-sama sampai ${["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][+o.sampai.slice(5, 7) - 1]}.` : ""));
   });
   $("tabel-efektif").replaceChildren(
     el("thead", {}, el("tr", {}, el("th", {}, "Tahun"), el("th", { class: "ka" }, "Nilai transaksi di exchange berizin"), el("th", { class: "ka" }, "Penerimaan pajak"), el("th", { class: "ka" }, "Tarif efektif"), el("th", {}, "Catatan"))),
@@ -453,7 +453,7 @@ function gambarKumulasi(H) {
   gambar();
   if (!gambarKumulasi.dipasang) { gambarKumulasi.dipasang = true; addEventListener("resize", () => { clearTimeout(gambarKumulasi.t); gambarKumulasi.t = setTimeout(() => gambarKumulasi.akhir && grafikKumulasi($("grafik-kumulasi"), gambarKumulasi.akhir), 180); }); }
   gambarKumulasi.akhir = data;
-  $("ket-kumulasi").textContent = `Realisasi bersumber dari ${K.penerimaan.sumber}. Angka 2022 hanya Mei–Desember. Untuk tahun berjalan, realisasi mencakup periode yang sudah dilaporkan, sedangkan potensi mencakup data on-chain sampai pembaruan terakhir.`;
+  $("ket-kumulasi").textContent = `Realisasi bersumber dari ${K.penerimaan.sumber}. Angka 2022 hanya mencakup Mei sampai Desember. Untuk tahun berjalan, realisasi mencakup periode yang sudah dilaporkan, sedangkan potensi mencakup data on-chain sampai pembaruan terakhir.`;
 }
 
 /**
@@ -563,7 +563,7 @@ function gambarSemesta(pembanding) {
   if (!v || !t?.bruto_teramati || !t23?.bruto_teramati) return;
   const bruto = (t23.bruto_teramati.usd + t.bruto_teramati.usd) / 2; // periode Juli 2023–Juni 2024
   const rasio = bruto / v.nilai;
-  $("konteks-semesta").replaceChildren(`Sebagai gambaran skala, Chainalysis memperkirakan nilai aset kripto yang diterima pengguna di Indonesia sekitar ${dolarRinci(v.nilai)} pada periode ${v.periode}. Arus on-chain bruto yang teramati situs ini di wallet exchange lokal pada periode yang kira-kira sama (separuh 2023 ditambah separuh 2024) baru sekitar ${dolarRinci(bruto)}, atau ${persenRasio(rasio)} dari angka tersebut. Cara mengukur keduanya berbeda, jadi perbandingan ini hanya gambaran kasar. ${rasio < 0.5 ? "Selisih sebesar ini menandakan sebagian besar aktivitas kripto pengguna Indonesia belum terlihat dari wallet exchange lokal yang sudah berlabel." : rasio < 1.5 ? "Besarnya sebanding. Wallet berlabel tampaknya sudah menangkap sebagian besar aktivitas, meski komposisinya belum tentu sama." : "Angka situs ini justru lebih besar, kemungkinan karena arus bruto ikut menghitung perpindahan internal antar-wallet exchange yang tidak masuk angka Chainalysis."} `, el("a", { href: c.url || v.url, rel: "noopener" }, "Sumber Chainalysis"), ".");
+  $("konteks-semesta").replaceChildren(`Sebagai gambaran skala, Chainalysis memperkirakan nilai aset kripto yang diterima pengguna di Indonesia sekitar ${dolarRinci(v.nilai)} pada periode ${v.periode}. Arus on-chain bruto yang teramati situs ini di wallet exchange lokal pada periode yang kira-kira sama (separuh 2023 ditambah separuh 2024) baru sekitar ${dolarRinci(bruto)}, atau ${persenRasio(rasio)} dari angka itu. Cara mengukur keduanya berbeda, jadi perbandingan ini hanya gambaran kasar. ${rasio < 0.5 ? "Selisih sebesar ini menandakan sebagian besar aktivitas kripto pengguna Indonesia belum terlihat dari wallet exchange lokal yang sudah berlabel." : rasio < 1.5 ? "Besarnya sebanding. Wallet berlabel tampaknya sudah menangkap sebagian besar aktivitas, meski komposisinya belum tentu sama." : "Angka situs ini justru lebih besar, kemungkinan karena arus bruto ikut menghitung perpindahan internal antar-wallet exchange yang tidak masuk angka Chainalysis."} `, el("a", { href: c.url || v.url, rel: "noopener" }, "Sumber Chainalysis"), ".");
 }
 const dolarRinci = (x) => x >= 1e9 ? `US$${(x / 1e9).toLocaleString("id-ID", { maximumFractionDigits: 1 })} miliar` : `US$${(x / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 1 })} juta`;
 
@@ -638,7 +638,7 @@ async function gambarMinat() {
   pasangSegmen($("seg-minat"), (b) => { rentang = b.dataset.r; gambar(); });
   saatTerlihat($("grafik-minat"), gambar);
   addEventListener("resize", () => { clearTimeout(gambarMinat.t); gambarMinat.t = setTimeout(gambar, 180); });
-  $("ket-minat").replaceChildren(`Cara membaca: Google Trends memberi indeks 0–100 untuk setiap kata kunci, dengan 100 sebagai puncak tertinggi di antara ketiganya dalam satu permintaan, sehingga ketiganya bisa dibandingkan dan dijumlahkan. Angka ini menggambarkan perhatian relatif, bukan jumlah orang. Sebelum 2021 volume pencarian terlalu kecil sehingga Google mencatatnya nol; pilih "Semua" untuk melihatnya. Sumber: ${T.sumber}, wilayah Indonesia. Tingkat keyakinan: ${T.keyakinan}.`);
+  $("ket-minat").replaceChildren(`Cara membaca: Google Trends memberi indeks 0 sampai 100 untuk setiap kata kunci, dengan 100 sebagai puncak tertinggi di antara ketiganya dalam satu permintaan, sehingga ketiganya bisa dibandingkan dan dijumlahkan. Angka ini menggambarkan perhatian relatif, bukan jumlah orang. Sebelum 2021 volume pencarian terlalu kecil sehingga Google mencatatnya nol; pilih "Semua" untuk melihatnya. Sumber: ${T.sumber}, wilayah Indonesia. Tingkat keyakinan: ${T.keyakinan}.`);
 }
 
 async function mulai() {

@@ -289,6 +289,8 @@ const paramM = () => K.parameter?.pangsa_volume_tercakup || null;
 const keUang = (idr, kurs) => (keadaan.mata === "idr" ? idr : kurs ? idr / kurs : null);
 const tampil = (x) => (x == null || !Number.isFinite(x) ? el("span", { class: "redup" }, "–") : uang(x));
 const rentangUang = (a, b) => `${uang(a)} – ${uang(b)}`;
+// dalam kalimat, rentang ditulis dengan "sampai"; tanda pisah hanya di sel tabel dan label
+const rentangKalimat = (a, b) => `${uang(a)} sampai ${uang(b)}`;
 
 /** Bruto on-chain teramati per tahun (IDR) dan faktor untuk memotong tahun berjalan sampai bulan tertentu. */
 function brutoTahun(th, sampai = null) {
@@ -324,9 +326,9 @@ function gambarTangga(r) {
   const langkah = [
     { nama: "Nilai transaksi di seluruh exchange berizin", ket: `Laporan OJK${r.catatan ? `, ${r.catatan}` : ""}. Sebagian besar terjadi di order book, bukan di blockchain.`, x: r.V, warna: "var(--banding)" },
     m && { nama: "Bagian yang terjadi di exchange dengan wallet berlabel", ket: `Indodax, Reku, dan Pluang, sekitar ${persen(m.tengah, 0)} dari volume nasional (asumsi, keyakinan rendah).`, x: r.V * m.tengah, warna: "#C79BC4" },
-    { nama: "Arus on-chain bruto di wallet exchange tersebut", ket: "Seluruh setoran dan penarikan yang tercatat di blockchain, dari dan ke pihak mana pun.", x: r.G, warna: "var(--tinta-2)" },
+    { nama: "Arus on-chain bruto di wallet exchange itu", ket: "Seluruh setoran dan penarikan yang tercatat di blockchain, dari dan ke pihak mana pun.", x: r.G, warna: "var(--tinta-2)" },
     { nama: "Estimasi arus lintas negara dari wallet yang teramati", ket: `Definisi ${keadaan.def === "A" ? "lokasi exchange" : "domisili pengguna"}, skenario tengah.`, x: r.X.tengah, warna: "var(--masuk)" },
-    r.pasar && { nama: "Estimasi arus lintas negara untuk seluruh pasar", ket: `Lintas negara teramati dibagi porsi pasar yang tercakup. Rentang ${rentangUang(keUang(r.pasar.rendah, k), keUang(r.pasar.tinggi, k))}.`, x: r.pasar.tengah, rendah: r.pasar.rendah, tinggi: r.pasar.tinggi, warna: "var(--keluar)", sorot: true },
+    r.pasar && { nama: "Estimasi arus lintas negara untuk seluruh pasar", ket: `Lintas negara teramati dibagi porsi pasar yang tercakup. Rentangnya ${rentangKalimat(keUang(r.pasar.rendah, k), keUang(r.pasar.tinggi, k))}.`, x: r.pasar.tengah, rendah: r.pasar.rendah, tinggi: r.pasar.tinggi, warna: "var(--keluar)", sorot: true },
   ].filter(Boolean);
   const maks = Math.log10(r.V), min = Math.log10(Math.max(1, Math.min(...langkah.map((l) => l.rendah || l.x))) / 3);
   const lebar = (x) => `${Math.max(1.5, ((Math.log10(Math.max(x, 1)) - min) / (maks - min)) * 100)}%`;
@@ -343,7 +345,7 @@ function gambarTangga(r) {
   s.replaceChildren(el("p", {},
     el("strong", {}, `Pada ${r.tahun}, `),
     `arus on-chain yang teramati setara ${persenKecil(r.G / (r.V * (m?.tengah || 1)))} dari nilai transaksi exchange yang tercakup. Selisih sebesar ini terutama karena beda konsep: jual beli di order book tidak tercatat di blockchain. `,
-    r.pasar ? `Setelah diskalakan ke seluruh pasar, arus lintas negara diperkirakan ${rentangUang(keUang(r.pasar.rendah, k), keUang(r.pasar.tinggi, k))}, atau ${persenKecil(r.pasar.rendah / r.V)}–${persenKecil(r.pasar.tinggi / r.V)} dari nilai transaksi nasional. Keyakinannya rendah karena angka ini bergantung pada asumsi porsi pasar.` : ""));
+    r.pasar ? `Setelah diskalakan ke seluruh pasar, arus lintas negara diperkirakan ${rentangKalimat(keUang(r.pasar.rendah, k), keUang(r.pasar.tinggi, k))}, atau ${persenKecil(r.pasar.rendah / r.V)} sampai ${persenKecil(r.pasar.tinggi / r.V)} dari nilai transaksi nasional. Keyakinannya rendah karena angka ini bergantung pada asumsi porsi pasar.` : ""));
 }
 const persenKecil = (x) => (x >= 0.1 ? persen(x, 0) : x >= 0.01 ? persen(x, 1) : persen(x, 2));
 
@@ -386,7 +388,7 @@ function gambarSebab(R) {
   const butir = [
     ["Beda konsep", `Nilai transaksi OJK menghitung setiap jual beli di order book, termasuk perdagangan berulang dengan dana yang sama. Hanya setoran dan penarikan yang tercatat di blockchain. ${r ? `Pada ${r.tahun}, arus on-chain teramati hanya ${persenKecil(r.G / (r.V * (r.m?.tengah || 1)))} dari nilai transaksi exchange yang tercakup.` : ""} Bagian ini bukan kekurangan data, melainkan sifat datanya.`],
     ["Cakupan exchange", `Baru ${berlabel.length} dari ${lokal.length || 28} exchange berizin yang wallet-nya memiliki label publik. Tokocrypto menyimpan aset di wallet Binance sejak 2023, sementara aset nasabah exchange lain semakin banyak dititipkan di kustodian (ICC dan Arganis, sebelumnya juga Tennet sampai izinnya dicabut pada Maret 2026) yang wallet-nya belum berlabel.`],
-    ["Cakupan chain", chain?.teks || "Situs ini belum menarik data BNB Chain, Solana, XRP Ledger, dan Dogecoin, padahal exchange lokal juga memakai chain tersebut."],
+    ["Cakupan chain", chain?.teks || "Situs ini belum menarik data Dogecoin, Sui, EOS, dan Linea, padahal exchange lokal juga memakai chain itu."],
     ["Kelengkapan riwayat", total ? `Riwayat transaksi sudah lengkap untuk ${bilangan(selesai)} dari ${bilangan(total)} wallet berlabel (${persenPorsi(selesai / total, 0)}). Sisanya ditarik bertahap setiap hari.` : "Riwayat transaksi masih ditarik bertahap setiap hari."],
     ["Saluran di luar exchange lokal", "Transaksi P2P, pembelian dengan kartu, dan jual beli langsung di exchange luar negeri tidak pernah lewat wallet exchange lokal, jadi tidak tertangkap metode ini. Saluran ini dihitung terpisah di halaman Pajak lewat pendekatan pangsa platform."],
   ];
@@ -408,7 +410,7 @@ function gambarSebab(R) {
   $("sebab-selisih").replaceChildren(...butir.map(([j, t], i) => el("li", { style: `--warna:${visual[i].warna};--i:${i}` },
       el("div", { class: "sebab-kepala" }, el("span", { class: "sebab-ikon" }, ikon(visual[i].ikon, 20)), el("span", { class: "sebab-no" }, `0${i + 1}`), el("span", { class: "sebab-jenis" }, visual[i].sifat)),
       el("b", {}, j), visual[i].v, el("p", {}, t))),
-    el("li", { class: "solusi" }, el("span", { class: "sebab-ikon" }, ikon("centang", 22)), el("div", {}, el("b", {}, "Yang dilakukan"), el("p", {}, "Estimasi sekarang diskalakan ke seluruh pasar berdasarkan porsi volume exchange yang tercakup, lengkap dengan rentang dan tingkat keyakinannya. Cara paling ampuh untuk menutup selisih ini adalah meminta daftar wallet dari OJK, exchange, dan kustodian, atau menambahkannya lewat formulir usulan label."))));
+    el("li", { class: "solusi" }, el("span", { class: "sebab-ikon" }, ikon("centang", 22)), el("div", {}, el("b", {}, "Yang dilakukan"), el("p", {}, "Estimasi sekarang diskalakan ke seluruh pasar berdasarkan porsi volume exchange yang tercakup, lengkap dengan rentang dan tingkat keyakinannya. Selisih ini paling cepat tertutup bila daftar wallet diminta dari OJK, exchange, dan kustodian, atau ditambahkan lewat formulir usulan label."))));
 }
 
 const KELOMPOK_BANDING = {
@@ -646,7 +648,7 @@ function gambarCakupanLokal() {
       b.jumlah || b.dep
         ? el("dl", { class: "ent-angka" },
           el("div", {}, el("dt", {}, "Wallet layanan"), el("dd", {}, bilangan(b.jumlah))),
-          el("div", {}, el("dt", { title: "Deposit address yang ditandai sumber publik ditambah hasil indikasi mesin pencocokan multi-bukti" }, "Deposit address"), el("dd", {}, bilangan(peranDep + b.dep))),
+          el("div", {}, el("dt", { title: "Deposit address yang ditandai sumber publik ditambah hasil indikasi mesin pencocokan multibukti" }, "Deposit address"), el("dd", {}, bilangan(peranDep + b.dep))),
           b.nilai ? el("div", {}, el("dt", {}, "Arus teramati"), el("dd", {}, uang(b.nilai))) : null)
         : null,
       rantai.length ? el("ul", { class: "ent-rantai", "aria-label": "Chain" }, ...rantai.slice(0, 5).map(([r, n]) => el("li", { title: `${bilangan(n)} wallet di ${RANTAI_PENDEK[r] || r}` }, RANTAI_PENDEK[r] || r, el("small", {}, bilangan(n))))) : null,

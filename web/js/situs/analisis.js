@@ -113,7 +113,7 @@ function gambarGlosarium(m) {
       arti: "Porsi exchange luar negeri yang mengirim dana ke sekaligus menerima dana dari exchange lokal.",
       baca: "Hubungan dua arah yang rutin biasanya tanda rebalancing likuiditas atau arbitrase antarplatform. Karena arus keluar ke exchange luar negeri umumnya masuk ke deposit address, angka ini cenderung rendah." },
     { nama: "Kepadatan", nilai: persen(m.kepadatan, 0), skala: m.kepadatan,
-      arti: "Jumlah hubungan yang benar-benar ada dibagi semua kemungkinan hubungan antara exchange lokal dan counterparty berlabel.",
+      arti: "Jumlah hubungan yang ada dibagi semua kemungkinan hubungan antara exchange lokal dan counterparty berlabel.",
       baca: "Kepadatan rendah berarti tiap exchange lokal hanya terhubung ke sebagian kecil counterparty." },
     { nama: "Melalui wallet tanpa label", nilai: persen(m.porsi_tak_berlabel, 0), skala: m.porsi_tak_berlabel, status: m.porsi_tak_berlabel > 0.8 ? ["kuning", "Perlu sampling"] : null,
       arti: "Porsi nilai yang lewat alamat tanpa label, kebanyakan wallet pengguna dan deposit address.",
@@ -520,7 +520,7 @@ function gambarAset() {
   const puncakStable = A.reduce((a, r) => (stable(r) > stable(a) ? r : a), A[0]);
   $("wawasan-aset").replaceChildren(el("strong", {}, `${akhir.tahun}: `), `${kat[kA].nama} mendominasi dengan ${persen(pA, 0)} nilai transfer. `,
     `Porsi stablecoin tertinggi terjadi pada ${puncakStable.tahun} (${persen(stable(puncakStable), 0)}). `,
-    A.length > 1 ? `Data mencakup ${awal.tahun}–${akhir.tahun}.` : "");
+    A.length > 1 ? `Data mencakup ${awal.tahun} sampai ${akhir.tahun}.` : "");
 }
 
 // ---------------------------------------------------------------------------
@@ -778,7 +778,7 @@ async function gambarTren(periode) {
   const rataRezim = rezim.map((z) => { const idx = bulan.map((b, i) => (b >= z.mulai && (!z.akhir || b <= z.akhir) ? i : -1)).filter((i) => i >= 0); return idx.length ? { ...z, p: rataPorsi(idx[0], idx.at(-1) + 1), nb: idx.length } : null; }).filter(Boolean);
   $("ringkas-rezim-tren").replaceChildren(...rataRezim.map((z, k) => el("div", { class: `kartu-rezim-tren r${k}` }, el("small", {}, z.nama), el("b", {}, persen(z.p, 0)), el("span", {}, `rata-rata porsi luar negeri, ${z.nb} bulan`))));
   $("langkah-tren").replaceChildren(
-    el("li", {}, el("b", {}, "Kumpulkan minat. "), `Google Trends memberi indeks 0–100 per nama exchange per bulan untuk wilayah Indonesia. Satu permintaan hanya memuat lima nama, jadi ${g.kueri.length} nama dibagi ke beberapa kelompok.`),
+    el("li", {}, el("b", {}, "Kumpulkan minat. "), `Google Trends memberi indeks 0 sampai 100 per nama exchange per bulan untuk wilayah Indonesia. Satu permintaan hanya memuat lima nama, jadi ${g.kueri.length} nama dibagi ke beberapa kelompok.`),
     el("li", {}, el("b", {}, "Samakan skala. "), `Setiap kelompok memuat ${g.jangkar || "nama jangkar"} sebagai patokan, lalu nilainya diskalakan ulang agar semua nama berada di satu skala.`),
     el("li", {}, el("b", {}, "Hitung porsi. "), "Setiap bulan, minat seluruh exchange luar negeri dibagi minat seluruh exchange. Sisanya adalah porsi exchange lokal."));
   const gambar = () => {

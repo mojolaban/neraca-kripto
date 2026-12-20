@@ -204,7 +204,7 @@
    "tahap": "registrasi",
    "kerumitan": 4,
    "judul": "Platform luar negeri dengan kehadiran ekonomi signifikan",
-   "situasi": "Platform luar negeri memperoleh pendapatan komisi besar dari pengguna Indonesia tanpa kantor di Indonesia. Pertanyaannya adalah apakah keberadaan ini cukup untuk menimbulkan BUT atau kewajiban pajak lain.",
+   "situasi": "Platform luar negeri memperoleh pendapatan komisi besar dari pengguna Indonesia tanpa kantor di Indonesia. Yang perlu diuji, apakah kehadiran seperti ini cukup untuk menimbulkan BUT atau kewajiban pajak lain.",
    "dasar": [
     "UU 2/2020 Pasal 6 ayat (6) sampai ayat (8): kehadiran ekonomi signifikan dan pajak transaksi elektronik",
     "UU PPh Pasal 2 ayat (5) tentang bentuk usaha tetap, bersama Pasal 5 P3B terkait"
@@ -337,7 +337,7 @@
     "PMK 50/2025 Pasal 10 dan Pasal 11: cakupan penghasilan yang dikenai PPh Pasal 22 final"
    ],
    "data": "Riwayat reward di exchange dan pembayaran on-chain dari kontrak staking atau protokol lending.",
-   "langkah": "Penegasan perlakuan pajak dan imbauan pelaporan untuk wajib pajak dengan reward signifikan.",
+   "langkah": "Penegasan perlakuan pajak dan imbauan pelaporan untuk wajib pajak dengan reward besar.",
    "situs": null
   },
   {
@@ -912,7 +912,7 @@
     "PMK 50/2025 Pasal 11 dan Pasal 12, bila token dijual melalui PPMSE"
    ],
    "data": "Arus token dari kontrak permainan ke wallet yang juga bertransaksi dengan exchange lokal.",
-   "langkah": "Edukasi dan pengujian pelaporan untuk wajib pajak dengan nilai penjualan signifikan.",
+   "langkah": "Edukasi dan pengujian pelaporan untuk wajib pajak dengan nilai penjualan besar.",
    "situs": null
   },
   {
@@ -938,7 +938,7 @@
    "tahap": "pengawasan",
    "kerumitan": 2,
    "judul": "Pemadanan Proof of Reserves dengan laporan keuangan exchange",
-   "situasi": "Exchange mempublikasikan cadangan aset on-chain. Nilai cadangan dapat dibandingkan dengan kewajiban kepada nasabah, pendapatan, dan pungutan yang disetor.",
+   "situasi": "Exchange memublikasikan cadangan aset on-chain. Nilai cadangan dapat dibandingkan dengan kewajiban kepada nasabah, pendapatan, dan pungutan yang disetor.",
    "dasar": [
     "UU KUP Pasal 35A",
     "POJK 27/2024 Pasal 91: penyimpanan aset konsumen di kustodian"
@@ -1198,7 +1198,7 @@
    "tahap": "data",
    "kerumitan": 2,
    "judul": "Saldo kustodian sebagai pembanding harta yang dilaporkan",
-   "situasi": "Kustodian aset kripto menyimpan aset pengguna pedagang, tetapi saldo agregatnya belum dimanfaatkan untuk menguji kewajaran harta dalam SPT.",
+   "situasi": "Kustodian aset kripto menyimpan aset pengguna pedagang, tetapi saldo agregatnya belum dipakai untuk menguji kewajaran harta dalam SPT.",
    "dasar": [
     "UU KUP Pasal 35A",
     "POJK 27/2024 jo. POJK 23/2025: peran kustodian dan lembaga kliring"
