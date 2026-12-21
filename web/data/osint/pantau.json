@@ -1,44 +1,36 @@
 {
- "dibuat": "2026-12-14T15:49:54.280Z",
+ "dibuat": "2026-12-21T07:23:09.465Z",
  "heuristik": "Pemeriksaan status HTTP tautan dan pencocokan judul tautan di halaman sumber",
  "keyakinan": "sedang",
  "tautan": {
-  "total": 128,
-  "rusak": [
-   {
-    "url": "https://metadata.services.blockscout.com",
-    "status": 404,
-    "asal": [
-     "metodologi.html"
-    ]
-   }
-  ],
-  "tak_terverifikasi": 29
+  "total": 132,
+  "rusak": [],
+  "tak_terverifikasi": 35
  },
  "sumber": {
   "djp-siaran-pers": {
    "status": 200,
-   "dicek": "2026-12-14T15:49:54.280Z",
-   "sidik": "3e6b9129fed8c903d2924f2bb4ee600e89ccc7a1e50c32ea298944fc05eb2e09"
+   "dicek": "2026-12-21T07:23:09.465Z",
+   "sidik": "405a173dd3baa620477df335d790a60317dd7023f9496789da4cdf4a4c2fb3c8"
   },
   "ojk-siaran-pers": {
    "status": 200,
-   "dicek": "2026-12-14T15:49:54.280Z",
-   "sidik": "89cfc729d121a678633f9264a11f11c85d367f711512100c3745ed519e48c7cd"
+   "dicek": "2026-12-21T07:23:09.465Z",
+   "sidik": "54d59c06dd9815b0253c5f4b9e4e5aa6d0bc306d75d2f03a3ed8105288815a75"
   },
   "ojk-whitelist": {
    "status": 200,
-   "dicek": "2026-12-14T15:49:54.280Z",
-   "sidik": "e5c0d0955bcd8f1ddc02d9a711474cfddc465e7cd4b7c6c4e75e99c0fcd9c630"
+   "dicek": "2026-12-21T07:23:09.465Z",
+   "sidik": "f46195bde5ec1853c167b764c96f4c9d4da2edf5d3d5815b7eace076bd93a403"
   },
   "jdih-kemenkeu": {
    "status": 200,
-   "dicek": "2026-12-14T15:49:54.280Z",
-   "sidik": "2e00c4abe1ba93230ed083f3725ded9e9de527fe05b4b3d36973edab5390b152"
+   "dicek": "2026-12-21T07:23:09.465Z",
+   "sidik": "27997caefbd55dcea4a810345018c3ed408d52286cddbf5591bd68e601cbaf5e"
   },
   "chainalysis-blog": {
    "status": 200,
-   "dicek": "2026-12-14T15:49:54.280Z",
+   "dicek": "2026-12-21T07:23:09.465Z",
    "dikenal": [
     "https://www.chainalysis.com/reports/the-2026-geography-of-cryptocurrency-report/",
     "https://www.chainalysis.com/blog/eastern-asia-crypto-adoption-2026/",
@@ -49,7 +41,7 @@
   },
   "oecd-carf": {
    "status": 403,
-   "dicek": "2026-12-14T15:49:54.280Z"
+   "dicek": "2026-12-21T07:23:09.465Z"
   }
  },
  "kesegaran": [
@@ -58,7 +50,7 @@
    "nama": "Estimasi arus on-chain",
    "cara": "otomatis",
    "status": "segar",
-   "tanggal": "2026-12-14T10:47:21.120Z",
+   "tanggal": "2026-12-21T03:52:31.846Z",
    "umur_hari": 0
   },
   {
@@ -66,7 +58,7 @@
    "nama": "Registri label wallet",
    "cara": "otomatis",
    "status": "segar",
-   "tanggal": "2026-12-14T08:42:54.862Z",
+   "tanggal": "2026-12-20T22:28:34.854Z",
    "umur_hari": 0
   },
   {
@@ -74,7 +66,7 @@
    "nama": "Harga aset dan kurs rupiah",
    "cara": "otomatis",
    "status": "segar",
-   "tanggal": "2026-12-14T08:42:59.592Z",
+   "tanggal": "2026-12-20T22:28:35.662Z",
    "umur_hari": 0
   },
   {
@@ -82,7 +74,7 @@
    "nama": "Pemantauan sumber dan tautan",
    "cara": "otomatis",
    "status": "segar",
-   "tanggal": "2026-12-07T09:56:33.394Z",
+   "tanggal": "2026-12-14T15:49:54.280Z",
    "umur_hari": 7
   },
   {
@@ -91,7 +83,7 @@
    "cara": "otomatis",
    "status": "segar",
    "tanggal": "2026-12-05T11:07:52.718Z",
-   "umur_hari": 9
+   "umur_hari": 16
   },
   {
    "id": "ojk",
@@ -99,7 +91,7 @@
    "cara": "manual",
    "status": "segar",
    "tanggal": "2026-10-31T12:00:00.000Z",
-   "umur_hari": 44
+   "umur_hari": 51
   },
   {
    "id": "penerimaan",
@@ -107,7 +99,7 @@
    "cara": "manual",
    "status": "segar",
    "tanggal": "2026-10-31T00:00:00.000Z",
-   "umur_hari": 45
+   "umur_hari": 51
   },
   {
    "id": "regulasi",
@@ -115,22 +107,22 @@
    "cara": "manual",
    "status": "segar",
    "tanggal": "2026-12-14T00:00:00.000Z",
-   "umur_hari": 1
+   "umur_hari": 7
   },
   {
    "id": "entitas",
    "nama": "Daftar exchange berizin OJK",
    "cara": "manual",
    "status": "segar",
-   "tanggal": "2026-12-11T00:00:00.000Z",
-   "umur_hari": 4
+   "tanggal": "2026-12-18T00:00:00.000Z",
+   "umur_hari": 3
   },
   {
    "id": "pinjaman",
    "nama": "Bunga Aave dan kasus pinjaman",
    "cara": "otomatis",
    "status": "segar",
-   "tanggal": "2026-12-14T09:07:32.653Z",
+   "tanggal": "2026-12-20T23:48:23.803Z",
    "umur_hari": 0
   }
  ]
