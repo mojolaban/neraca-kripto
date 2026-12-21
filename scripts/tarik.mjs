@@ -32,6 +32,15 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const kurs = baca(join(terbit, "harga", "kurs.json"), { seri: {} }).seri;
   migrasiCache(cache);
   const keadaan = baca(join(cache, "keadaan.json"), { alamat: {}, normalisasi: VERSI_NORMALISASI });
+  // Catatan pemeriksaan: berapa transfer yang sudah sempat ditarik dari alamat yang kini dikecualikan
+  // (deteksi.json poros.kecualikan). Transfer itu tetap ada di agregat sampai migrasi cache; angka ini
+  // dipakai untuk menilai perlu tidaknya migrasi.
+  const dikecualikan = new Set((baca(join(terbit, "konfigurasi", "deteksi.json"), {}).poros?.kecualikan || []).map((x) => String(x.alamat).toLowerCase()));
+  if (dikecualikan.size) {
+    const sisa = Object.values(keadaan.alamat || {}).filter((v) => dikecualikan.has(String(v.alamat || "").toLowerCase()))
+      .map((v) => `${v.rantai}:${String(v.alamat).slice(0, 8)}…=${Object.values(v.aliran || {}).reduce((s, x) => s + (x.n || 0), 0)}`);
+    if (sisa.length) log(`tarik: transfer yang sudah ditarik dari alamat dikecualikan: ${sisa.join(", ")}`);
+  }
   const ag = baca(join(cache, "agregat.json"), agregatBaru());
   const pihak = {};
   for (const r of Object.keys(aset.rantai)) pihak[r] = new Map(Object.entries(baca(join(cache, `pihak-${r}.json.gz`), {})));

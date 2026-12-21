@@ -23,6 +23,7 @@ import { ACUAN_BAWAAN, kalibrasi } from "../web/js/inti/zona.js";
 import { riwayatPihak } from "../web/js/inti/riwayat.js";
 
 const UMUR_TAFSIR_HARI = 180;
+export const TAK_DIKETAHUI = "tak-diketahui";
 
 /** Susun kerangka per (chain|tahun|arah) dari peta counterparty tahap A. */
 export function susunKerangka(pihakPerRantai) {
@@ -154,6 +155,9 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
     if (habis()) { berhenti = "waktu"; break; }
     const [rantai, alamat] = [u.id.slice(0, u.id.indexOf(":")), u.id.slice(u.id.indexOf(":") + 1)];
     if (lewatiRantai.has(rantai)) { stat.dilewati++; continue; }
+    // "tak-diketahui" adalah penanda transaksi UTXO tanpa counterparty yang bisa dibaca (mis. output
+    // nonstandar), bukan alamat. Tidak ada riwayat yang bisa ditarik; unit ini dibiarkan tanpa tafsiran.
+    if (alamat === TAK_DIKETAHUI) { stat.dilewati++; continue; }
     try {
       if (!riwayat.has(u.id)) {
         riwayat.clear(); // simpan paling banyak satu riwayat (kedua arah satu pihak biasanya berurutan)

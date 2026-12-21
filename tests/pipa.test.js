@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { jalankan as tarik } from "../scripts/tarik.mjs";
 import { jalankan as sampel } from "../scripts/sampel.mjs";
 import { jalankan as olah } from "../scripts/olah.mjs";
+import { tulis } from "../scripts/umum.mjs";
 
 const fx = (n) => JSON.parse(readFileSync(new URL(`./fixture/${n}.json`, import.meta.url)));
 const ES = fx("etherscan");
@@ -290,4 +291,16 @@ test("tarik chain lain: Stellar dan Litecoin bersamaan, inkremental tanpa ganda,
   rek = [...rek, { ...rek[0], paging_token: "p4", transaction_hash: "hx4" }];
   const r2 = await tarik({ ambil, env: {}, arg: { rantai: "stellar,litecoin", menit: 2, qps: 1000 }, cache, terbit });
   assert.equal(r2.ringkas.dicatat, 1, "hanya pembayaran baru");
+});
+
+test("sampel: penanda counterparty UTXO tak-diketahui tidak ditanyakan ke penyedia", async () => {
+  const { cache, terbit } = siapkanDirektori();
+  await tarik({ ambil: penyediaPalsu(), env, arg, cache, terbit });
+  // counterparty penanda di Litecoin (transaksi tanpa output yang bisa dibaca) ikut masuk kerangka sampel
+  tulis(join(cache, "pihak-litecoin.json.gz"), { "litecoin:tak-diketahui": { e: "indodax", t: { 2024: [5000, 0] } } });
+  const url = [];
+  const palsu = penyediaPalsu();
+  const s = await sampel({ ambil: async (u, o) => { url.push(String(u)); return palsu(u, o); }, env, arg: { ...arg, rantai: "ethereum,tron,litecoin", menit: 2 }, cache, terbit, kini: new Date("2024-04-01T00:00:00Z") });
+  assert.ok(!url.some((u) => u.includes("tak-diketahui")), "tidak ada panggilan untuk alamat tak-diketahui");
+  assert.equal(s.ringkas?.gagal ?? s.stat?.gagal ?? 0, 0);
 });

@@ -53,6 +53,66 @@
         "rantai": "tron",
         "alamat": "TGZHZ4fzKfvyKDt77d2KBRJEJARZBPdpuL",
         "alasan": "Dijadikan wallet penampung Indodax pada 16 Desember 2026 karena bukti yang ternyata berupa peristiwa Approval, bukan perpindahan dana. Riwayatnya berisi ribuan izin bernilai maksimum yang menggelembungkan arus TRON."
+      },
+      {
+        "rantai": "arbitrum",
+        "alamat": "0x91dc21e3ec06a80c436b143f928e599f0d51dc92",
+        "alasan": "Indikasi alamat tiruan (address poisoning) dari Indodax 3 (0x91dca37856240e5e1906222ec79278b16420dc92): empat karakter awal dan akhir sama, alamat berbeda. Dijadikan pemasok biaya gas Indodax karena mengirim koin kecil ke 3 deposit address, pola khas pengirim alamat tiruan. Dikecualikan pada 21 Desember 2026."
+      },
+      {
+        "rantai": "arbitrum",
+        "alamat": "0x91dca797406e3cedb930c3247e75a4735bd5dc92",
+        "alasan": "Indikasi alamat tiruan (address poisoning) dari Indodax 3 (0x91dca37856240e5e1906222ec79278b16420dc92): empat karakter awal dan akhir sama, alamat berbeda. Dijadikan pemasok biaya gas Indodax karena mengirim koin kecil ke 5 deposit address, pola khas pengirim alamat tiruan. Dikecualikan pada 21 Desember 2026."
+      },
+      {
+        "rantai": "base",
+        "alamat": "0x91dcddc6193c2def6352e543cb65d688bfc9dc92",
+        "alasan": "Indikasi alamat tiruan (address poisoning) dari Indodax 3 (0x91dca37856240e5e1906222ec79278b16420dc92): empat karakter awal dan akhir sama, alamat berbeda. Dijadikan pemasok biaya gas Indodax karena mengirim koin kecil ke 4 deposit address, pola khas pengirim alamat tiruan. Dikecualikan pada 21 Desember 2026."
+      },
+      {
+        "rantai": "ethereum",
+        "alamat": "0x2d0c1354ead7798d6a4db6aaff28e85f52f6232b",
+        "alasan": "Indikasi alamat tiruan (address poisoning) dari TRIV: Hot Wallet 1 (0x2d0c7266ac66690b42bd910535c52d4f48c8232b): empat karakter awal dan akhir sama, alamat berbeda. Dijadikan pemasok biaya gas Triv karena mengirim koin kecil ke 3 deposit address, pola khas pengirim alamat tiruan. Dikecualikan pada 21 Desember 2026."
+      },
+      {
+        "rantai": "ethereum",
+        "alamat": "0x2d0c3f4043653e5e5a7b5a08faed89cd42d6232b",
+        "alasan": "Indikasi alamat tiruan (address poisoning) dari TRIV: Hot Wallet 1 (0x2d0c7266ac66690b42bd910535c52d4f48c8232b): empat karakter awal dan akhir sama, alamat berbeda. Dijadikan pemasok biaya gas Triv karena mengirim koin kecil ke 3 deposit address, pola khas pengirim alamat tiruan. Dikecualikan pada 21 Desember 2026."
+      },
+      {
+        "rantai": "ethereum",
+        "alamat": "0x2d0c461c886f1051edba28d5d95ab534cc8b232b",
+        "alasan": "Indikasi alamat tiruan (address poisoning) dari TRIV: Hot Wallet 1 (0x2d0c7266ac66690b42bd910535c52d4f48c8232b): empat karakter awal dan akhir sama, alamat berbeda. Dijadikan pemasok biaya gas Triv karena mengirim koin kecil ke 8 deposit address, pola khas pengirim alamat tiruan. Dikecualikan pada 21 Desember 2026."
+      },
+      {
+        "rantai": "ethereum",
+        "alamat": "0x2d0c6e0a79bee0d89e5b50c9be45a872393e232b",
+        "alasan": "Indikasi alamat tiruan (address poisoning) dari TRIV: Hot Wallet 1 (0x2d0c7266ac66690b42bd910535c52d4f48c8232b): empat karakter awal dan akhir sama, alamat berbeda. Dijadikan pemasok biaya gas Triv karena mengirim koin kecil ke 3 deposit address, pola khas pengirim alamat tiruan. Dikecualikan pada 21 Desember 2026."
+      },
+      {
+        "rantai": "ethereum",
+        "alamat": "0x518369ff16a57d025a12afb455aca4c80128d521",
+        "alasan": "Indikasi alamat tiruan (address poisoning) dari Indodax 1 (0x51836a753e344257b361519e948ffcaf5fb8d521): empat karakter awal dan akhir sama, alamat berbeda. Dijadikan pemasok biaya gas Indodax karena mengirim koin kecil ke 4 deposit address, pola khas pengirim alamat tiruan. Dikecualikan pada 21 Desember 2026."
+      },
+      {
+        "rantai": "ethereum",
+        "alamat": "0x91dc67a4552f20f32d8d8f51498fe80764dddc92",
+        "alasan": "Indikasi alamat tiruan (address poisoning) dari Indodax 3 (0x91dca37856240e5e1906222ec79278b16420dc92): empat karakter awal dan akhir sama, alamat berbeda. Dijadikan pemasok biaya gas Indodax karena mengirim koin kecil ke 4 deposit address, pola khas pengirim alamat tiruan. Dikecualikan pada 21 Desember 2026."
+      },
+      {
+        "rantai": "ethereum",
+        "alamat": "0xcc009eab660e7cecf1ad43a0785969f5771637fd",
+        "alasan": "Indikasi alamat tiruan (address poisoning) dari Reku 1 (0xcc0061c5025e1173c6ab08d56af429e3ba3037fd): empat karakter awal dan akhir sama, alamat berbeda. Dijadikan pemasok biaya gas Reku karena mengirim koin kecil ke 5 deposit address, pola khas pengirim alamat tiruan. Dikecualikan pada 21 Desember 2026."
+      },
+      {
+        "rantai": "optimism",
+        "alamat": "0x91dc91834297e82bd59d3559a20b19943420dc92",
+        "alasan": "Indikasi alamat tiruan (address poisoning) dari Indodax 3 (0x91dca37856240e5e1906222ec79278b16420dc92): empat karakter awal dan akhir sama, alamat berbeda. Dijadikan pemasok biaya gas Indodax karena mengirim koin kecil ke 3 deposit address, pola khas pengirim alamat tiruan. Dikecualikan pada 21 Desember 2026."
+      },
+      {
+        "rantai": "optimism",
+        "alamat": "0x91dca797406e3cedb930c3247e75a4735bd5dc92",
+        "alasan": "Indikasi alamat tiruan (address poisoning) dari Indodax 3 (0x91dca37856240e5e1906222ec79278b16420dc92): empat karakter awal dan akhir sama, alamat berbeda. Dijadikan pemasok biaya gas Indodax karena mengirim koin kecil ke 7 deposit address, pola khas pengirim alamat tiruan. Dikecualikan pada 21 Desember 2026."
       }
     ],
     "catatan_kecualikan": "Alamat di daftar ini tidak pernah diterbitkan sebagai label poros, termasuk dari label turunan jalan sebelumnya."

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ekstrakFitur, bangunProfil, skorDeposit, nilaiSemua, jensenShannon, kunciJumlah, temukanPoros } from "../web/js/inti/sidik.js";
+import { ekstrakFitur, bangunProfil, skorDeposit, nilaiSemua, jensenShannon, kunciJumlah, temukanPoros, sidikTiruan, porosTiruan } from "../web/js/inti/sidik.js";
 
 const konf = JSON.parse(readFileSync(new URL("../web/data/konfigurasi/deteksi.json", import.meta.url)));
 // Semua alamat di bawah sintetis.
@@ -126,4 +126,32 @@ test("sidik: poros menemukan pengisi gas lalu kolektor tanpa label secara bertah
   // alamat yang melayani dua exchange tidak dijadikan poros
   const campur = { "ethereum:0x1": { entitas: "exa", pengisi: { [GF]: 1 }, bukti: [] }, "ethereum:0x2": { entitas: "exb", pengisi: { [GF]: 1 }, bukti: [] }, "ethereum:0x3": { entitas: "exa", pengisi: { [GF]: 1 }, bukti: [] }, "ethereum:0x4": { entitas: "exa", pengisi: { [GF]: 1 }, bukti: [] } };
   assert.equal(temukanPoros(campur, new Set(Object.keys(campur))).label.length, 0);
+});
+
+test("sidik: alamat tiruan (address poisoning) tidak dijadikan poros dan label poros lamanya dicabut", () => {
+  // Alamat sintetis: ASLI berlabel; TIRUAN berawalan dan berakhiran sama; LAIN tidak mirip.
+  const ASLI = "0x91dc000000000000000000000000000000aadc92";
+  const TIRUAN = "0x91dc111111111111111111111111111111bbdc92";
+  const LAIN = "0x5ae0222222222222222222222222222222cc0001";
+  assert.equal(sidikTiruan(ASLI), sidikTiruan(TIRUAN));
+  assert.notEqual(sidikTiruan(ASLI), sidikTiruan(LAIN));
+  assert.equal(sidikTiruan("TGZHZ4fzKfvyKDt77d2KBRJEJARZBPdpuL"), null);
+  const fitur = {};
+  for (let i = 0; i < 5; i++) fitur[`ethereum:0xdep${i}`] = { entitas: "exa", pengisi: { [ASLI]: 1, [TIRUAN]: 1, [LAIN]: 1 }, bukti: [`0xbukti${i}`] };
+  const yakin = new Set(Object.keys(fitur));
+  // tanpa daftar alamat berlabel: kedua alamat mirip dibuang karena tidak dapat dibedakan
+  const a = temukanPoros(fitur, yakin, { min_deposit: 3 });
+  assert.deepEqual(a.label.map((l) => l.alamat).sort(), [LAIN]);
+  assert.equal(a.tiruan.length, 2);
+  // dengan daftar berlabel: yang asli tetap boleh (perluas menyaringnya karena sudah berlabel), tiruannya dibuang
+  const b = temukanPoros(fitur, yakin, { min_deposit: 3 }, [ASLI]);
+  assert.deepEqual(b.label.map((l) => l.alamat).sort(), [ASLI, LAIN].sort());
+  assert.deepEqual(b.tiruan, [`ethereum:${TIRUAN}`]);
+  // label poros lama yang ternyata tiruan dicabut; label dari sumber lain tidak disentuh
+  const cabut = porosTiruan([
+    { rantai: "arbitrum", alamat: TIRUAN, sumber: "heuristik:poros-pengisi-gas" },
+    { rantai: "ethereum", alamat: LAIN, sumber: "heuristik:poros-pengisi-gas" },
+    { rantai: "ethereum", alamat: TIRUAN, sumber: "blockscout-metadata" },
+  ], [ASLI]);
+  assert.deepEqual([...cabut], [`arbitrum:${TIRUAN}`]);
 });

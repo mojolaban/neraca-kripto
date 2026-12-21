@@ -22,7 +22,7 @@ import { buatKlasifikasi } from "../web/js/inti/agregat.js";
 import { riwayatPihak } from "../web/js/inti/riwayat.js";
 import { klienRantaiLain } from "../web/js/inti/rantailain.js";
 import { inputBersama, labelDariKluster, ujiDompetInternal, pilihKandidat, pilihDeposit, ujiDeposit, dariTronscanTag } from "../web/js/inti/perluas.js";
-import { ekstrakFitur, nilaiSemua } from "../web/js/inti/sidik.js";
+import { ekstrakFitur, nilaiSemua, porosTiruan } from "../web/js/inti/sidik.js";
 import { buatPencocok, dariNansenPemegang, dariNansenLabel, RANTAI_NANSEN, META_BLOCKSCOUT, CHAIN_META, dariMetadataBlockscout, dariTronscanCari } from "../web/js/inti/label.js";
 
 export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cache = CACHE, terbit = TERBIT } = {}) {
@@ -276,7 +276,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   const KECUALI = new Set((deteksi?.poros?.kecualikan || []).map((x) => `${x.rantai}:${x.alamat}`));
   laporan.multi_bukti = deteksi ? { dinilai: 0, per_keyakinan: {}, naik: 0, baru: 0, turun: 0, evaluasi: {} } : "tanpa konfigurasi";
   if (deteksi && Object.keys(fiturDep).length) {
-    const { hasil, evaluasi, poros } = nilaiSemua(fiturDep, acuanDep, deteksi);
+    const { hasil, evaluasi, poros, tiruan } = nilaiSemua(fiturDep, acuanDep, deteksi, { kenal: semuaLabel.filter((l) => l.sumber !== DEP && !String(l.sumber || "").startsWith("heuristik:poros")).map((l) => l.alamat) });
     const M = laporan.multi_bukti;
     M.evaluasi = evaluasi;
     // Poros: pengisi gas dan kolektor tanpa label yang melayani banyak deposit address satu exchange.
@@ -292,7 +292,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
       keyakinan: l.keyakinan, heuristik: `penelusuran berantai: ${l.peran === "pengisi" ? "membayari biaya gas" : "menampung dana dari"} ${l.n} deposit address satu exchange`,
       n_deposit: l.n, bukti: l.bukti,
     });
-    M.poros = { ditemukan: (poros || []).length, diterbitkan: porosBaru.length, pengisi: porosBaru.filter((l) => l.peran === "pengisi").length, kolektor: porosBaru.filter((l) => l.peran === "kolektor").length };
+    M.poros = { ditemukan: (poros || []).length, tiruan_dibuang: (tiruan || []).length, diterbitkan: porosBaru.length, pengisi: porosBaru.filter((l) => l.peran === "pengisi").length, kolektor: porosBaru.filter((l) => l.peran === "kolektor").length };
     const urutK = { tinggi: 3, sedang: 2, rendah: 1 };
     const minimal = urutK[deteksi.terbit_minimal || "sedang"];
     const peta = new Map(labelDeposit.map((l) => [`${l.rantai}:${l.alamat}`, l]));
@@ -446,12 +446,15 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   }
   for (const x of Object.values(laporan.deposit_porsi_nilai)) { x.porsi = x.masuk_usd ? Number((x.dari_deposit_usd / x.masuk_usd).toFixed(4)) : 0; x.masuk_usd = Math.round(x.masuk_usd); x.dari_deposit_usd = Math.round(x.dari_deposit_usd); }
   laporan.deposit_keyakinan = { sedang: deposit.filter((l) => l.keyakinan === "sedang").length, rendah: deposit.filter((l) => l.keyakinan === "rendah").length };
-  const turunan = gabung(lamaTurunan, labelBtc, labelInternal, labelTronscan, labelPoros, labelMeta).filter((l) => !KECUALI.has(`${l.rantai}:${l.alamat}`)).filter((l) => (l.sumber?.startsWith("heuristik:") && l.sumber !== DEP) || l.sumber === "tronscan-tag" || l.sumber?.startsWith("blockscout-metadata"));
+  // Label poros yang ternyata alamat tiruan (address poisoning) dari wallet berlabel dicabut.
+  const TIRUAN = porosTiruan([...lamaTurunan, ...labelPoros], semuaLabel.filter((l) => l.sumber !== DEP && !String(l.sumber || "").startsWith("heuristik:poros")).map((l) => l.alamat));
+  if (TIRUAN.size) log(`perluas: ${TIRUAN.size} label poros dicabut karena alamat tiruan wallet berlabel`);
+  const turunan = gabung(lamaTurunan, labelBtc, labelInternal, labelTronscan, labelPoros, labelMeta).filter((l) => !KECUALI.has(`${l.rantai}:${l.alamat}`) && !TIRUAN.has(`${l.rantai}:${l.alamat}`)).filter((l) => (l.sumber?.startsWith("heuristik:") && l.sumber !== DEP) || l.sumber === "tronscan-tag" || l.sumber?.startsWith("blockscout-metadata"));
   laporan.jumlah = turunan.length;
   laporan.per_entitas = {};
-  for (const l of turunan) laporan.per_entitas[l.entitas] = (laporan.per_entitas[l.entitas] || 0) + 1;
+  for (const l of turunan) { const k = l.entitas || `protokol:${l.protokol}`; laporan.per_entitas[k] = (laporan.per_entitas[k] || 0) + 1; }
   tulis(join(terbit, "label", "turunan.json"), { ...laporan, label: turunan }, { rapi: false });
-  const semua = gabung(reg.label.filter((l) => l.sumber !== DEP), turunan);
+  const semua = gabung(reg.label.filter((l) => l.sumber !== DEP && !KECUALI.has(`${l.rantai}:${l.alamat}`) && !TIRUAN.has(`${l.rantai}:${l.alamat}`)), turunan);
   const perEntitas = {};
   for (const l of semua) {
     const k = l.entitas || `protokol:${l.protokol}`;

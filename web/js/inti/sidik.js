@@ -199,10 +199,14 @@ export function skorDeposit(fitur, profil, konf) {
  *  - kolektor (consolidation wallet): menerima sapuan dari minimal `min_deposit` deposit address.
  * Alamat yang juga melayani deposit address exchange lain dibuang, karena bisa jadi layanan pihak ketiga
  * yang dipakai bersama (misalnya penyedia kustodi atau gas station).
+ * Alamat tiruan (address poisoning) juga dibuang: pelaku membuat alamat vanity yang empat karakter
+ * heksadesimal awal dan akhirnya sama dengan wallet exchange, lalu mengirim koin kecil ke deposit address
+ * yang pernah berinteraksi dengan wallet itu. Pola kirimannya mirip pemasok biaya gas.
  * @param fitur  { kunci: fitur }
  * @param yakin  Set kunci deposit address dengan keyakinan minimal sedang
+ * @param kenal  daftar alamat yang sudah berlabel (pembanding untuk alamat tiruan)
  */
-export function temukanPoros(fitur, yakin, { min_deposit = 3, min_tinggi = 10 } = {}) {
+export function temukanPoros(fitur, yakin, { min_deposit = 3, min_tinggi = 10 } = {}, kenal = []) {
   const hitung = { pengisi: {}, kolektor: {} };
   for (const kunci of yakin) {
     const f = fitur[kunci];
@@ -217,11 +221,20 @@ export function temukanPoros(fitur, yakin, { min_deposit = 3, min_tinggi = 10 } 
       }
     }
   }
-  const label = [], perEntitas = {};
+  // Kelompokkan semua alamat EVM (kandidat dan yang sudah berlabel) menurut sidik tiruan. Kelompok yang
+  // berisi lebih dari satu alamat menandai alamat tiruan; anggota yang belum berlabel tidak dijadikan poros.
+  const berlabel = new Set((kenal || []).map((a) => String(a).toLowerCase()));
+  const kelompok = new Map();
+  const catat = (a) => { const s = sidikTiruan(a); if (s) (kelompok.get(s) || kelompok.set(s, new Set()).get(s)).add(String(a).toLowerCase()); };
+  berlabel.forEach(catat);
+  for (const peta of Object.values(hitung)) for (const k of Object.keys(peta)) catat(k.slice(k.indexOf(":") + 1));
+  const tiruan = (a) => { const s = sidikTiruan(a); return !!s && kelompok.get(s).size > 1 && !berlabel.has(String(a).toLowerCase()); };
+  const label = [], perEntitas = {}, dibuang = [];
   for (const [peran, peta] of Object.entries(hitung)) {
     for (const [k, x] of Object.entries(peta)) {
       const ent = Object.entries(x.entitas);
       if (ent.length !== 1 || ent[0][1] < min_deposit) continue;
+      if (tiruan(k.slice(k.indexOf(":") + 1))) { dibuang.push(k); continue; }
       const [entitas, n] = ent[0];
       const rantai = k.slice(0, k.indexOf(":")), alamat = k.slice(k.indexOf(":") + 1);
       label.push({ rantai, alamat, entitas, peran, n, keyakinan: n >= min_tinggi ? "tinggi" : "sedang", bukti: x.bukti });
@@ -229,7 +242,31 @@ export function temukanPoros(fitur, yakin, { min_deposit = 3, min_tinggi = 10 } 
       p.push(alamat);
     }
   }
-  return { label, perEntitas };
+  return { label, perEntitas, tiruan: dibuang };
+}
+
+/**
+ * Label poros yang ternyata alamat tiruan dari alamat berlabel (sidik sama, alamat berbeda).
+ * Dipakai untuk mencabut label poros lama yang diterbitkan sebelum pengaman alamat tiruan ada.
+ * @returns Set kunci `rantai:alamat` yang harus dicabut
+ */
+export function porosTiruan(label, kenal) {
+  const peta = new Map();
+  for (const a of kenal || []) { const s = sidikTiruan(a); if (s) (peta.get(s) || peta.set(s, new Set()).get(s)).add(String(a).toLowerCase()); }
+  const out = new Set();
+  for (const l of label || []) {
+    if (!String(l.sumber || "").startsWith("heuristik:poros")) continue;
+    const s = sidikTiruan(l.alamat);
+    const grup = s && peta.get(s);
+    if (grup && !grup.has(String(l.alamat).toLowerCase())) out.add(`${l.rantai}:${l.alamat}`);
+  }
+  return out;
+}
+
+/** Sidik alamat EVM untuk mengenali alamat tiruan: empat karakter heksadesimal awal dan akhir. */
+export function sidikTiruan(alamat) {
+  const a = String(alamat || "").toLowerCase();
+  return /^0x[0-9a-f]{40}$/.test(a) ? `${a.slice(2, 6)}…${a.slice(-4)}` : null;
 }
 
 /**
@@ -243,7 +280,7 @@ export function temukanPoros(fitur, yakin, { min_deposit = 3, min_tinggi = 10 } 
  * @param fitur  { [kunci]: fitur } dari cache
  * @param acuan  Set kunci yang menjadi acuan profil
  */
-export function nilaiSemua(fitur, acuan, konf) {
+export function nilaiSemua(fitur, acuan, konf, { kenal = [] } = {}) {
   const perEnt = {};
   for (const [kunci, f] of Object.entries(fitur)) if (acuan.has(kunci)) (perEnt[f.entitas] ||= []).push({ kunci, fitur: f });
   // Putaran bertahap (snowball): nilai, cari poros dari deposit address yang yakin, lalu nilai ulang
@@ -256,7 +293,7 @@ export function nilaiSemua(fitur, acuan, konf) {
     for (const [kunci, f] of Object.entries(fitur)) hasil[kunci] = skorDeposit(f, profil[f.entitas], konf);
     if (P.aktif === false) break;
     const yakin = new Set(Object.entries(hasil).filter(([, s]) => s.keyakinan === "sedang" || s.keyakinan === "tinggi").map(([k]) => k));
-    const baru = temukanPoros(fitur, yakin, P);
+    const baru = temukanPoros(fitur, yakin, P, kenal);
     if (baru.label.length <= poros.label.length) { poros = baru.label.length ? baru : poros; break; }
     poros = baru;
   }
@@ -279,5 +316,5 @@ export function nilaiSemua(fitur, acuan, konf) {
     }
     evaluasi[e] = { acuan: d.length, dikenali_loo: kenal, recall: Number((kenal / d.length).toFixed(3)), kontrol_negatif: nNeg, salah_pasang: lolos, fpr: nNeg ? Number((lolos / nNeg).toFixed(4)) : null, gas_khas: profil[e].gas_khas.length, kolektor: profil[e].kolektor.length };
   }
-  return { hasil, profil, evaluasi, poros: poros.label };
+  return { hasil, profil, evaluasi, poros: poros.label, tiruan: poros.tiruan || [] };
 }
