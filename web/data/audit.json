@@ -1,9 +1,9 @@
 {
  "versi": 1,
- "dibuat": "2026-12-27T18:53:06.403Z",
+ "dibuat": "2026-12-28T03:11:31.431Z",
  "jalan": {
-  "id": "52123882614",
-  "url": "https://github.com/mojolaban/neraca-kripto/actions/runs/52123882614",
+  "id": "52183883154",
+  "url": "https://github.com/mojolaban/neraca-kripto/actions/runs/52183883154",
   "pemicu": "schedule"
  },
  "status": "lengkap",
@@ -14,8 +14,8 @@
    "nama": "Registri label",
    "peran": "Mengumpulkan label alamat layanan dari sumber terbuka.",
    "status": "berhasil",
-   "durasi_detik": 375,
-   "ringkas": "55.502 alamat berlabel dari 72 sumber",
+   "durasi_detik": 387,
+   "ringkas": "55.532 alamat berlabel dari 72 sumber",
    "peringatan": []
   },
   {
@@ -23,8 +23,8 @@
    "nama": "Harga dan kurs",
    "peran": "Menambah harga harian aset dan kurs IDR/USD.",
    "status": "berhasil",
-   "durasi_detik": 9,
-   "ringkas": "17 titik harga dan kurs baru; kurs terakhir 2026-12-27",
+   "durasi_detik": 1,
+   "ringkas": "1 titik harga dan kurs baru; kurs terakhir 2026-12-27",
    "peringatan": []
   },
   {
@@ -32,10 +32,10 @@
    "nama": "Perluasan label",
    "peran": "Mencari wallet exchange lokal tambahan dengan heuristik on-chain.",
    "status": "berhasil",
-   "durasi_detik": 1418,
-   "ringkas": "1761 wallet hasil heuristik (+30 pada jalan ini)",
+   "durasi_detik": 1412,
+   "ringkas": "1792 wallet hasil heuristik (+31 pada jalan ini)",
    "peringatan": [
-    "perluas: 1761 label turunan {\"bitcoin\":{\"indodax\":15},\"internal\":{},\"deposit\":{},\"diuji_deposit\":0,\"galat\":2}"
+    "perluas: 1792 label turunan {\"bitcoin\":{\"indodax\":4},\"internal\":{},\"deposit\":{},\"diuji_deposit\":0,\"galat\":2}"
    ]
   },
   {
@@ -43,21 +43,19 @@
    "nama": "Riwayat wallet exchange lokal",
    "peran": "Menarik transfer baru setiap wallet exchange lokal yang dikenal.",
    "status": "berhasil",
-   "durasi_detik": 12620,
-   "ringkas": "25.558 transfer baru dari 2049 wallet; 2035 wallet riwayatnya sudah lengkap",
-   "peringatan": [
-    "bitcoin: Esplora tidak dapat dipakai untuk bc1qqnrk… (Semua penyedia Esplora gagal untuk panggilan ini (Penyedia menjawab 429).); beralih ke penyedia berikutnya"
-   ]
+   "durasi_detik": 12622,
+   "ringkas": "32.403 transfer baru dari 2053 wallet; 2039 wallet riwayatnya sudah lengkap",
+   "peringatan": []
   },
   {
    "id": "sampel",
    "nama": "Sampling counterparty",
    "peran": "Memeriksa sampel counterparty tanpa label untuk menaksir porsinya.",
    "status": "berhasil",
-   "durasi_detik": 880,
-   "ringkas": "506 counterparty baru diperiksa, 13.676 tersimpan",
+   "durasi_detik": 1125,
+   "ringkas": "645 counterparty baru diperiksa, 13.537 tersimpan",
    "peringatan": [
-    "sampel: {\"baru\":506,\"tersimpan\":13676,\"dilewati\":3,\"gagal\":0,\"berhenti\":null,\"rantai_dilewati\":[],\"strata\":188,\"panggilan\":{\"etherscan\":380,\"trongrid\":0,\"blockchain_info\":0,\"mempool\":22,\"blockstream\":21,\"blockcypher\":0,\"blockscout_ethereum\":0,\"blockscout_polygon\":0,\"blockscout_arbitrum\":0,\"blockscou"
+    "sampel: {\"baru\":645,\"tersimpan\":13537,\"dilewati\":3,\"gagal\":0,\"berhenti\":null,\"rantai_dilewati\":[],\"strata\":188,\"panggilan\":{\"etherscan\":734,\"trongrid\":0,\"blockchain_info\":0,\"mempool\":22,\"blockstream\":21,\"blockcypher\":0,\"blockscout_ethereum\":0,\"blockscout_polygon\":0,\"blockscout_arbitrum\":0,\"blockscou"
    ]
   },
   {
@@ -66,7 +64,7 @@
    "peran": "Menghitung estimasi dari seluruh transfer yang tercatat.",
    "status": "berhasil",
    "durasi_detik": 0,
-   "ringkas": "13.123.364 transfer dihitung (+24.065)",
+   "ringkas": "13.153.030 transfer dihitung (+29.666)",
    "peringatan": []
   },
   {
@@ -91,8 +89,8 @@
     "Arbitrum",
     "OP Mainnet"
    ],
-   "panggilan": 1771,
-   "berhasil": 1771,
+   "panggilan": 2212,
+   "berhasil": 2212,
    "gagal": 0,
    "ulang": 0,
    "status": {},
@@ -101,7 +99,7 @@
     "sampel",
     "tarik"
    ],
-   "kuota_hari_ini": 2311,
+   "kuota_hari_ini": 440,
    "batas_harian": 6000
   },
   {
@@ -112,8 +110,8 @@
     "Polygon",
     "Arbitrum"
    ],
-   "panggilan": 1181,
-   "berhasil": 1181,
+   "panggilan": 1775,
+   "berhasil": 1775,
    "gagal": 0,
    "ulang": 0,
    "status": {},
@@ -123,7 +121,7 @@
     "sampel",
     "tarik"
    ],
-   "kuota_hari_ini": 1957,
+   "kuota_hari_ini": 734,
    "batas_harian": 90000
   },
   {
@@ -146,7 +144,7 @@
     "sampel",
     "tarik"
    ],
-   "kuota_hari_ini": 764,
+   "kuota_hari_ini": 21,
    "batas_harian": null
   },
   {
@@ -155,19 +153,19 @@
    "rantai": [
     "XRP Ledger"
    ],
-   "panggilan": 381,
-   "berhasil": 381,
+   "panggilan": 470,
+   "berhasil": 470,
    "gagal": 0,
-   "ulang": 20,
+   "ulang": 30,
    "status": {
-    "429": 20
+    "429": 30
    },
    "diblokir": false,
    "tahap": [
     "sampel",
     "tarik"
    ],
-   "kuota_hari_ini": 540,
+   "kuota_hari_ini": 249,
    "batas_harian": 8000
   },
   {
@@ -176,14 +174,14 @@
    "rantai": [
     "Bitcoin"
    ],
-   "panggilan": 257,
-   "berhasil": 214,
-   "gagal": 11,
-   "ulang": 32,
+   "panggilan": 427,
+   "berhasil": 379,
+   "gagal": 10,
+   "ulang": 38,
    "status": {
-    "429": 9,
+    "429": 15,
     "jaringan": 23,
-    "akhir:jaringan": 11
+    "akhir:jaringan": 10
    },
    "diblokir": false,
    "tahap": [
@@ -191,7 +189,26 @@
     "sampel",
     "tarik"
    ],
-   "kuota_hari_ini": 272,
+   "kuota_hari_ini": 22,
+   "batas_harian": null
+  },
+  {
+   "id": "blockscout_optimism",
+   "nama": "Blockscout (OP Mainnet)",
+   "rantai": [
+    "OP Mainnet"
+   ],
+   "panggilan": 342,
+   "berhasil": 342,
+   "gagal": 0,
+   "ulang": 0,
+   "status": {},
+   "diblokir": false,
+   "tahap": [
+    "sampel",
+    "tarik"
+   ],
+   "kuota_hari_ini": 22,
    "batas_harian": null
   },
   {
@@ -201,8 +218,8 @@
     "Avalanche",
     "OP Mainnet"
    ],
-   "panggilan": 243,
-   "berhasil": 233,
+   "panggilan": 303,
+   "berhasil": 293,
    "gagal": 2,
    "ulang": 8,
    "status": {
@@ -211,29 +228,10 @@
    },
    "diblokir": false,
    "tahap": [
-    "sampel",
     "tarik"
    ],
-   "kuota_hari_ini": 262,
+   "kuota_hari_ini": null,
    "batas_harian": 9000
-  },
-  {
-   "id": "blockscout_optimism",
-   "nama": "Blockscout (OP Mainnet)",
-   "rantai": [
-    "OP Mainnet"
-   ],
-   "panggilan": 206,
-   "berhasil": 206,
-   "gagal": 0,
-   "ulang": 0,
-   "status": {},
-   "diblokir": false,
-   "tahap": [
-    "tarik"
-   ],
-   "kuota_hari_ini": 206,
-   "batas_harian": null
   },
   {
    "id": "litecoinspace",
@@ -241,8 +239,8 @@
    "rantai": [
     "Litecoin"
    ],
-   "panggilan": 185,
-   "berhasil": 184,
+   "panggilan": 242,
+   "berhasil": 241,
    "gagal": 0,
    "ulang": 1,
    "status": {
@@ -250,9 +248,10 @@
    },
    "diblokir": false,
    "tahap": [
+    "sampel",
     "tarik"
    ],
-   "kuota_hari_ini": 185,
+   "kuota_hari_ini": 20,
    "batas_harian": 2500
   },
   {
@@ -270,48 +269,8 @@
    "tahap": [
     "perluas"
    ],
-   "kuota_hari_ini": 184,
+   "kuota_hari_ini": null,
    "batas_harian": null
-  },
-  {
-   "id": "blockchain_info",
-   "nama": "Blockchain.com",
-   "rantai": [
-    "Bitcoin"
-   ],
-   "panggilan": 161,
-   "berhasil": 161,
-   "gagal": 0,
-   "ulang": 0,
-   "status": {},
-   "diblokir": false,
-   "tahap": [
-    "tarik"
-   ],
-   "kuota_hari_ini": 161,
-   "batas_harian": 280
-  },
-  {
-   "id": "horizon",
-   "nama": "Stellar Horizon (SDF)",
-   "rantai": [
-    "Stellar"
-   ],
-   "panggilan": 62,
-   "berhasil": 59,
-   "gagal": 1,
-   "ulang": 2,
-   "status": {
-    "503": 2,
-    "akhir:404": 1
-   },
-   "diblokir": false,
-   "tahap": [
-    "sampel",
-    "tarik"
-   ],
-   "kuota_hari_ini": 99,
-   "batas_harian": 8000
   },
   {
    "id": "blockscout_meta",
@@ -326,8 +285,29 @@
    "tahap": [
     "perluas"
    ],
-   "kuota_hari_ini": 60,
+   "kuota_hari_ini": null,
    "batas_harian": null
+  },
+  {
+   "id": "horizon",
+   "nama": "Stellar Horizon (SDF)",
+   "rantai": [
+    "Stellar"
+   ],
+   "panggilan": 11,
+   "berhasil": 10,
+   "gagal": 1,
+   "ulang": 0,
+   "status": {
+    "akhir:404": 1
+   },
+   "diblokir": false,
+   "tahap": [
+    "sampel",
+    "tarik"
+   ],
+   "kuota_hari_ini": 6,
+   "batas_harian": 8000
   },
   {
    "id": "algonode",
@@ -335,36 +315,18 @@
    "rantai": [
     "Algorand"
    ],
-   "panggilan": 21,
-   "berhasil": 20,
-   "gagal": 0,
-   "ulang": 1,
-   "status": {
-    "jaringan": 1
-   },
-   "diblokir": false,
-   "tahap": [
-    "sampel",
-    "tarik"
-   ],
-   "kuota_hari_ini": 21,
-   "batas_harian": 2000
-  },
-  {
-   "id": "defillama",
-   "nama": "DefiLlama (harga)",
-   "rantai": [],
-   "panggilan": 17,
-   "berhasil": 17,
+   "panggilan": 11,
+   "berhasil": 11,
    "gagal": 0,
    "ulang": 0,
    "status": {},
    "diblokir": false,
    "tahap": [
-    "harga"
+    "sampel",
+    "tarik"
    ],
-   "kuota_hari_ini": null,
-   "batas_harian": null
+   "kuota_hari_ini": 6,
+   "batas_harian": 2000
   },
   {
    "id": "koios",
@@ -383,31 +345,15 @@
    "tahap": [
     "tarik"
    ],
-   "kuota_hari_ini": 6,
+   "kuota_hari_ini": null,
    "batas_harian": 4500
   },
   {
-   "id": "nansen",
-   "nama": "Nansen (petunjuk label, tidak diterbitkan)",
+   "id": "defillama",
+   "nama": "DefiLlama (harga)",
    "rantai": [],
-   "panggilan": 3,
-   "berhasil": 3,
-   "gagal": 0,
-   "ulang": 0,
-   "status": {},
-   "diblokir": false,
-   "tahap": [
-    "perluas"
-   ],
-   "kuota_hari_ini": 3,
-   "batas_harian": null
-  },
-  {
-   "id": "frankfurter",
-   "nama": "Frankfurter, ECB (kurs)",
-   "rantai": [],
-   "panggilan": 1,
-   "berhasil": 1,
+   "panggilan": 2,
+   "berhasil": 2,
    "gagal": 0,
    "ulang": 0,
    "status": {},
@@ -417,12 +363,28 @@
    ],
    "kuota_hari_ini": null,
    "batas_harian": null
+  },
+  {
+   "id": "nansen",
+   "nama": "Nansen (petunjuk label, tidak diterbitkan)",
+   "rantai": [],
+   "panggilan": 1,
+   "berhasil": 1,
+   "gagal": 0,
+   "ulang": 0,
+   "status": {},
+   "diblokir": false,
+   "tahap": [
+    "perluas"
+   ],
+   "kuota_hari_ini": null,
+   "batas_harian": null
   }
  ],
  "implikasi": [
   {
    "tingkat": "rendah",
-   "apa": "14 dari 2049 wallet exchange lokal riwayatnya belum lengkap.",
+   "apa": "14 dari 2053 wallet exchange lokal riwayatnya belum lengkap.",
    "dampak": "Transfer lama dari wallet itu belum seluruhnya tercatat, terutama wallet bervolume besar. Estimasi kumulatif untuk exchange terkait masih cenderung lebih rendah dari keadaan sebenarnya.",
    "tindak": "Riwayat ditarik mundur sedikit demi sedikit setiap jalan sampai lengkap."
   },
@@ -434,7 +396,7 @@
   },
   {
    "tingkat": "rendah",
-   "apa": "Blockstream Esplora menolak permintaan berturut-turut; mempool.space dan Blockchain.com mengambil alih.",
+   "apa": "Blockstream Esplora menolak permintaan berturut-turut; mempool.space mengambil alih.",
    "dampak": "Data Bitcoin tetap bertambah lewat penyedia lain, hanya lebih lambat.",
    "tindak": "Penyedia yang menolak diistirahatkan lalu dicoba lagi pada jalan berikutnya."
   }
@@ -443,15 +405,15 @@
   {
    "berkas": "neraca.json",
    "isi": "Estimasi tahunan dan bulanan",
-   "terakhir": "2026-12-27T18:53:05.983Z",
+   "terakhir": "2026-12-28T03:11:31.087Z",
    "catatan": "Bulan terakhir dengan transfer: 2026-12",
    "umur_hari": 0
   },
   {
    "berkas": "label/ringkas.json",
    "isi": "Registri label",
-   "terakhir": "2026-12-27T14:44:18.965Z",
-   "catatan": "55.532 alamat",
+   "terakhir": "2026-12-27T22:58:49.132Z",
+   "catatan": "55.563 alamat",
    "umur_hari": 0.2
   },
   {
@@ -459,21 +421,21 @@
    "isi": "Harga BTC",
    "terakhir": "2026-12-27",
    "catatan": null,
-   "umur_hari": 0.8
+   "umur_hari": 1.1
   },
   {
    "berkas": "harga/harga.json",
    "isi": "Harga ETH",
    "terakhir": "2026-12-27",
    "catatan": null,
-   "umur_hari": 0.8
+   "umur_hari": 1.1
   },
   {
    "berkas": "harga/kurs.json",
    "isi": "Kurs IDR/USD",
    "terakhir": "2026-12-27",
    "catatan": null,
-   "umur_hari": 0.8
+   "umur_hari": 1.1
   }
  ],
  "sumber_label": [
@@ -489,7 +451,7 @@
   },
   {
    "id": "turunan",
-   "jumlah": 1761,
+   "jumlah": 1792,
    "status": "berhasil"
   },
   {
@@ -554,7 +516,7 @@
   },
   {
    "id": "cmc:binance",
-   "jumlah": 155,
+   "jumlah": 154,
    "status": "berhasil"
   },
   {
@@ -564,7 +526,7 @@
   },
   {
    "id": "cmc:bitkub",
-   "jumlah": 134,
+   "jumlah": 133,
    "status": "berhasil"
   },
   {
@@ -839,17 +801,17 @@
   }
  ],
  "cakupan": {
-  "transfer_dicatat": 13123364,
-  "transfer_tak_bernilai": 2475490,
-  "label_total": 55532,
+  "transfer_dicatat": 13153030,
+  "transfer_tak_bernilai": 2477486,
+  "label_total": 55563,
   "dompet": [
    {
     "id": "indodax",
     "nama": "Indodax",
-    "alamat": 1949,
-    "selesai": 1936,
+    "alamat": 1953,
+    "selesai": 1940,
     "galat": 4,
-    "transfer": 11733112
+    "transfer": 11765811
    },
    {
     "id": "triv",
@@ -857,7 +819,7 @@
     "alamat": 24,
     "selesai": 24,
     "galat": 0,
-    "transfer": 366219
+    "transfer": 368214
    },
    {
     "id": "tokocrypto",
@@ -881,7 +843,7 @@
     "alamat": 23,
     "selesai": 23,
     "galat": 0,
-    "transfer": 240508
+    "transfer": 240539
    },
    {
     "id": "pluang",
@@ -1172,6 +1134,14 @@
    "status": "lengkap",
    "transfer_baru": 25558,
    "gagal_panggilan": 17,
+   "catatan": 3
+  },
+  {
+   "tanggal": "2026-12-28T03:11:31.431Z",
+   "jalan": "52183883154",
+   "status": "lengkap",
+   "transfer_baru": 32403,
+   "gagal_panggilan": 16,
    "catatan": 3
   }
  ]
