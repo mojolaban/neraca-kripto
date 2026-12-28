@@ -490,7 +490,13 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
       }));
       habis = habisTotal;
     }
-    for (const s of urut) {
+    // EVM dan TRON/Solana dikerjakan bersamaan dalam dua antrean. Penyedianya terpisah (Etherscan, Blockscout,
+    // Alchemy, Routescan untuk EVM; TronGrid, Helius, Alchemy Solana untuk TRON dan Solana). Bila satu antrean,
+    // ribuan wallet EVM di depan menghabiskan seluruh tenggat dan wallet TRON serta Solana di ujung antrean
+    // tidak pernah tersentuh.
+    const antreanEvm = urut.filter((s) => EVM.includes(s.rantai));
+    const antreanLain = urut.filter((s) => s.rantai === "tron" || s.rantai === "solana");
+    const kerjakan = async (antrean) => { for (const s of antrean) {
       if (habis()) break;
       try {
         if (EVM.includes(s.rantai) && (es || aset.rantai[s.rantai].blockscout || (aset.rantai[s.rantai].sumber === "alchemy" && env.ALCHEMY_API_KEY) || aset.rantai[s.rantai].sumber === "routescan") && !habisPenyedia.has(evm.penyedia(s.rantai))) {
@@ -527,7 +533,8 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
       }
       if (keadaan.alamat[kunciAlamat(s.rantai, s.alamat)]?.galat) delete keadaan.alamat[kunciAlamat(s.rantai, s.alamat)].galat;
       simpan();
-    }
+    } };
+    await Promise.all([kerjakan(antreanEvm), kerjakan(antreanLain)]);
   } finally {
     simpan();
   }

@@ -304,3 +304,19 @@ test("sampel: penanda counterparty UTXO tak-diketahui tidak ditanyakan ke penyed
   assert.ok(!url.some((u) => u.includes("tak-diketahui")), "tidak ada panggilan untuk alamat tak-diketahui");
   assert.equal(s.ringkas?.gagal ?? s.stat?.gagal ?? 0, 0);
 });
+
+test("wallet TRON tetap ditarik walau antrean EVM menghabiskan seluruh tenggat", async () => {
+  const { cache, terbit } = siapkanDirektori();
+  const dasar = penyediaPalsu();
+  // Etherscan lambat: setiap panggilan memakan waktu lebih lama dari tenggat jalan
+  const ambil = async (url) => {
+    if (new URL(url).hostname === "api.etherscan.io") await new Promise((r) => setTimeout(r, 1500));
+    return dasar(url);
+  };
+  const r = await tarik({ ambil, env, arg: { ...arg, menit: 0.01 }, cache, terbit });
+  assert.ok(r.ringkas.panggilan_per_penyedia.trongrid > 0, "TronGrid dipanggil");
+  const tron = r.cakupan.filter((c) => c.rantai === "tron");
+  assert.ok(tron.length > 0 && tron.every((c) => c.selesai), "riwayat TRON lengkap");
+  const eth = r.cakupan.filter((c) => c.rantai === "ethereum");
+  assert.ok(eth.some((c) => !c.selesai), "antrean EVM memang belum selesai");
+});

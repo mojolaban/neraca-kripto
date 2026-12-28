@@ -126,7 +126,7 @@ export async function jalankan({ ambil = fetch, env = process.env, arg = {}, cac
   klien.solAl = alchemySolana({ kunci: env.ALCHEMY_API_KEY, ambil, pembatas: pb.alchemy_solana });
   klien.lain = klienRantaiLain({ aset, ambil, pembatas: (n) => (pb[n] ||= buatPembatas({ qps: Number(arg.qps || parameter.laju?.[`${n}_qps`] || 1), kuota: kh.jatah(n, Number(ang[n] ?? 0)), nama: n })) });
   const sudahLog = new Set();
-  klien.saatBeralih = (e, ke = "blockchain.info") => { if (!sudahLog.has(ke)) { sudahLog.add(ke); log(`sampel: bitcoin beralih ke ${ke} (${e.message})`); } };
+  klien.saatBeralih = (e, ke = "blockchain.info", rantai = "bitcoin") => { if (!sudahLog.has(ke)) { sudahLog.add(ke); log(`sampel: ${rantai} beralih ke ${ke} (${e.message})`); } };
 
   // 1. Rencana sampel per strata
   const kerangka = susunKerangka(pihak);

@@ -36,7 +36,7 @@ Ada dua definisi yang dilaporkan: **A** menurut lokasi exchange dan **B** menuru
 2. **Pages.** Di Settings → Pages → Build and deployment, pilih Source **GitHub Actions** (bukan *Deploy from a branch*). Alamat situs menjadi `https://<pemilik>.github.io/neraca-kripto/`. Bila Source masih *Deploy from a branch*, `index.html` di akar repo tetap mengalihkan ke `web/`, tetapi pembaruan data harian hanya terbit lewat GitHub Actions.
 3. **Jalankan** workflow *Perbarui data* dari tab Actions. Workflow ini juga terjadwal dua kali sehari, pukul 02.17 dan 14.17 WIB.
 
-Riwayat lengkap dikumpulkan bertahap. Setiap jalan melanjutkan dari titik terakhir dengan jatah panggilan di bawah kuota harian (`parameter.json` → `anggaran`). Keadaan antarjalan disimpan di cache Actions (`.cache/`, tidak diterbitkan). GitHub menghapus cache yang tidak dipakai selama 7 hari; bila cache hilang, `olah.mjs` tidak akan menimpa angka yang sudah terbit dengan hasil yang cakupannya lebih kecil.
+Riwayat lengkap dikumpulkan bertahap. Setiap jalan melanjutkan dari titik terakhir dengan jatah panggilan di bawah kuota harian (`parameter.json` → `anggaran`). Tahap tarik membagi waktunya per kelompok penyedia: Bitcoin lebih dulu, chain lain (Litecoin, Stellar, XRP Ledger, Algorand, Cardano) bersamaan, lalu wallet EVM bersamaan dengan wallet TRON dan Solana dalam dua antrean terpisah. Keadaan antarjalan disimpan di cache Actions (`.cache/`, tidak diterbitkan). GitHub menghapus cache yang tidak dipakai selama 7 hari; bila cache hilang, `olah.mjs` tidak akan menimpa angka yang sudah terbit dengan hasil yang cakupannya lebih kecil.
 
 ## Menjalankan di komputer sendiri
 

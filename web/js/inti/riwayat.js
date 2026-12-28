@@ -51,7 +51,7 @@ export async function riwayatPihak({ rantai, alamat, aset, klien, halaman, kabar
         // jatah Helius habis atau penyedia menolak: ulang dari awal lewat Alchemy agar tidak ganda
         if (!klien.solAl || !(e?.status === "kuota" || e?.status === "tak-terjangkau" || e?.dapatDiulang)) throw e;
         out.length = 0;
-        klien.saatBeralih?.(e, "Alchemy Solana");
+        klien.saatBeralih?.(e, "Alchemy Solana", "solana");
         await lewatAlchemy();
       }
     } else if (klien.solAl) await lewatAlchemy();
@@ -101,7 +101,7 @@ export async function riwayatPihak({ rantai, alamat, aset, klien, halaman, kabar
       try { await tangga[i][1](); break; } catch (e) {
         if (i === tangga.length - 1 || !bolehPindah(e)) throw e;
         out.length = 0;
-        klien.saatBeralih?.(e, tangga[i + 1][0]);
+        klien.saatBeralih?.(e, tangga[i + 1][0], rantai);
       }
     }
   } else if (aset?.rantai?.[rantai]) {
