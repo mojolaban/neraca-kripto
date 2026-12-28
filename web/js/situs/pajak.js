@@ -158,13 +158,20 @@ function grafikPenerimaan(wadah, data) {
   wadah.prepend(s);
 }
 
+const NAMA_BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+/** Bulan terakhir yang dicakup realisasi (dari catatan "Januari–X") dan nilai transaksi OJK (dari "sampai"); 12 bila setahun penuh. */
+const bulanRealisasi = (x) => { const m = /Januari–(\w+)/.exec(x?.catatan || ""); return m ? NAMA_BULAN.indexOf(m[1]) + 1 : 12; };
+const bulanOjk = (o) => (o?.sampai ? +o.sampai.slice(5, 7) : 12);
+/** Tarif efektif hanya dihitung bila realisasi dan nilai transaksi mencakup periode yang sama. */
+const sePeriode = (x, o) => Boolean(o) && x.tahun !== "2022" && bulanRealisasi(x) === bulanOjk(o);
+
 function gambarPenerimaan() {
   const P = K.penerimaan;
   const ojkTahun = new Map((OJK?.nilai || []).map((v) => [v.periode, v]));
   const data = P.per_tahun.map((x) => {
     const o = ojkTahun.get(x.tahun);
     // tarif efektif hanya bila periode penerimaan dan nilai transaksi sama
-    const setara = o && (x.tahun !== "2022");
+    const setara = sePeriode(x, o);
     return { label: x.tahun, nilai: x.nilai, catatan: x.catatan || null, ojk: o?.nilai, efektif: setara ? x.nilai / o.nilai : null };
   });
   const gambar = () => grafikPenerimaan($("grafik-penerimaan"), data);
@@ -178,8 +185,8 @@ function gambarPenerimaan() {
     return el("tr", {}, el("td", { class: "nama" }, x.tahun),
       el("td", { class: "ka" }, el("a", { href: o.url, rel: "noopener" }, rupiah(o.nilai))),
       el("td", { class: "ka" }, rupiah(x.nilai)),
-      el("td", { class: "ka" }, persen(x.nilai / o.nilai, 3)),
-      el("td", { class: "redup" }, x.tahun === "2022" ? "Penerimaan hanya mencakup Mei sampai Desember, sedangkan nilai transaksi mencakup setahun penuh." : x.tahun === "2025" ? "Tarif lama berlaku Januari sampai Juli dan tarif baru Agustus sampai Desember." : o.sampai ? `Nilai transaksi dan penerimaan sama-sama sampai ${["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][+o.sampai.slice(5, 7) - 1]}.` : ""));
+      el("td", { class: "ka" }, x.tahun === "2022" || sePeriode(x, o) ? persen(x.nilai / o.nilai, 3) : "–"),
+      el("td", { class: "redup" }, x.tahun !== "2022" && !sePeriode(x, o) ? `Penerimaan sampai ${NAMA_BULAN[bulanRealisasi(x) - 1]}, nilai transaksi sampai ${NAMA_BULAN[bulanOjk(o) - 1]}; tarif efektif dihitung setelah kedua periode sama.` : x.tahun === "2022" ? "Penerimaan hanya mencakup Mei sampai Desember, sedangkan nilai transaksi mencakup setahun penuh." : x.tahun === "2025" ? "Tarif lama berlaku Januari sampai Juli dan tarif baru Agustus sampai Desember." : o.sampai ? `Nilai transaksi dan penerimaan sama-sama sampai ${NAMA_BULAN[bulanOjk(o) - 1]}.` : ""));
   });
   $("tabel-efektif").replaceChildren(
     el("thead", {}, el("tr", {}, el("th", {}, "Tahun"), el("th", { class: "ka" }, "Nilai transaksi di exchange berizin"), el("th", { class: "ka" }, "Penerimaan pajak"), el("th", { class: "ka" }, "Tarif efektif"), el("th", {}, "Catatan"))),
@@ -227,9 +234,7 @@ function faktorSisi() {
   for (const th of tahun) {
     const o = nilai.get(th), real = K.penerimaan.per_tahun.find((x) => x.tahun === th), tarif = tarifDalamTahun(th);
     if (!o || !real || !tarif) continue;
-    const bulanOjk = o.sampai ? +o.sampai.slice(5, 7) : 12;
-    const bulanReal = /Januari–(\w+)/.exec(real.catatan || "") ? ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"].indexOf(/Januari–(\w+)/.exec(real.catatan)[1]) + 1 : 12;
-    if (bulanOjk !== bulanReal) continue; // periode tidak sama, tidak dipakai
+    if (bulanOjk(o) !== bulanRealisasi(real)) continue; // periode tidak sama, tidak dipakai
     hasil.push({ tahun: th, f: real.nilai / (o.nilai * tarif), efektif: real.nilai / o.nilai, tarif });
   }
   const urut = hasil.map((x) => x.f).sort((a, b) => a - b);
