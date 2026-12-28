@@ -1,36 +1,37 @@
 {
- "dibuat": "2026-12-21T07:23:09.465Z",
+ "dibuat": "2026-12-28T08:20:57.643Z",
  "heuristik": "Pemeriksaan status HTTP tautan dan pencocokan judul tautan di halaman sumber",
  "keyakinan": "sedang",
  "tautan": {
-  "total": 132,
+  "total": 133,
   "rusak": [],
-  "tak_terverifikasi": 35
+  "tak_terverifikasi": 34
  },
  "sumber": {
   "djp-siaran-pers": {
-   "status": 200,
-   "dicek": "2026-12-21T07:23:09.465Z",
-   "sidik": "405a173dd3baa620477df335d790a60317dd7023f9496789da4cdf4a4c2fb3c8"
+   "status": 0,
+   "dicek": "2026-12-28T08:20:57.643Z",
+   "sidik": "405a173dd3baa620477df335d790a60317dd7023f9496789da4cdf4a4c2fb3c8",
+   "galat": "fetch failed"
   },
   "ojk-siaran-pers": {
    "status": 200,
-   "dicek": "2026-12-21T07:23:09.465Z",
-   "sidik": "54d59c06dd9815b0253c5f4b9e4e5aa6d0bc306d75d2f03a3ed8105288815a75"
+   "dicek": "2026-12-28T08:20:57.643Z",
+   "sidik": "7f103706dfe60c4b80acd832233ea9fc02913af0286ed4366a5b3ec19e01b345"
   },
   "ojk-whitelist": {
    "status": 200,
-   "dicek": "2026-12-21T07:23:09.465Z",
-   "sidik": "f46195bde5ec1853c167b764c96f4c9d4da2edf5d3d5815b7eace076bd93a403"
+   "dicek": "2026-12-28T08:20:57.643Z",
+   "sidik": "ed63db7995c1c79c78b0584efacf84feba38b5ca1db5a7178d07bb1816729f78"
   },
   "jdih-kemenkeu": {
    "status": 200,
-   "dicek": "2026-12-21T07:23:09.465Z",
-   "sidik": "27997caefbd55dcea4a810345018c3ed408d52286cddbf5591bd68e601cbaf5e"
+   "dicek": "2026-12-28T08:20:57.643Z",
+   "sidik": "15e757b71bd740f8f10812a1a6adf99ec1f5527dcb63fab5d1fa53ed6684c626"
   },
   "chainalysis-blog": {
    "status": 200,
-   "dicek": "2026-12-21T07:23:09.465Z",
+   "dicek": "2026-12-28T08:20:57.643Z",
    "dikenal": [
     "https://www.chainalysis.com/reports/the-2026-geography-of-cryptocurrency-report/",
     "https://www.chainalysis.com/blog/eastern-asia-crypto-adoption-2026/",
@@ -41,7 +42,7 @@
   },
   "oecd-carf": {
    "status": 403,
-   "dicek": "2026-12-21T07:23:09.465Z"
+   "dicek": "2026-12-28T08:20:57.643Z"
   }
  },
  "kesegaran": [
@@ -50,7 +51,7 @@
    "nama": "Estimasi arus on-chain",
    "cara": "otomatis",
    "status": "segar",
-   "tanggal": "2026-12-21T03:52:31.846Z",
+   "tanggal": "2026-12-28T03:11:31.087Z",
    "umur_hari": 0
   },
   {
@@ -58,7 +59,7 @@
    "nama": "Registri label wallet",
    "cara": "otomatis",
    "status": "segar",
-   "tanggal": "2026-12-20T22:28:34.854Z",
+   "tanggal": "2026-12-27T22:58:49.132Z",
    "umur_hari": 0
   },
   {
@@ -66,7 +67,7 @@
    "nama": "Harga aset dan kurs rupiah",
    "cara": "otomatis",
    "status": "segar",
-   "tanggal": "2026-12-20T22:28:35.662Z",
+   "tanggal": "2026-12-27T22:58:50.662Z",
    "umur_hari": 0
   },
   {
@@ -74,7 +75,7 @@
    "nama": "Pemantauan sumber dan tautan",
    "cara": "otomatis",
    "status": "segar",
-   "tanggal": "2026-12-14T15:49:54.280Z",
+   "tanggal": "2026-12-21T07:23:09.465Z",
    "umur_hari": 7
   },
   {
@@ -83,7 +84,7 @@
    "cara": "otomatis",
    "status": "segar",
    "tanggal": "2026-12-05T11:07:52.718Z",
-   "umur_hari": 16
+   "umur_hari": 23
   },
   {
    "id": "ojk",
@@ -91,15 +92,15 @@
    "cara": "manual",
    "status": "segar",
    "tanggal": "2026-10-31T12:00:00.000Z",
-   "umur_hari": 51
+   "umur_hari": 58
   },
   {
    "id": "penerimaan",
    "nama": "Realisasi penerimaan pajak kripto",
    "cara": "manual",
    "status": "segar",
-   "tanggal": "2026-10-31T00:00:00.000Z",
-   "umur_hari": 51
+   "tanggal": "2026-11-30T00:00:00.000Z",
+   "umur_hari": 28
   },
   {
    "id": "regulasi",
@@ -107,7 +108,7 @@
    "cara": "manual",
    "status": "segar",
    "tanggal": "2026-12-14T00:00:00.000Z",
-   "umur_hari": 7
+   "umur_hari": 14
   },
   {
    "id": "entitas",
@@ -115,14 +116,14 @@
    "cara": "manual",
    "status": "segar",
    "tanggal": "2026-12-18T00:00:00.000Z",
-   "umur_hari": 3
+   "umur_hari": 10
   },
   {
    "id": "pinjaman",
    "nama": "Bunga Aave dan kasus pinjaman",
    "cara": "otomatis",
    "status": "segar",
-   "tanggal": "2026-12-20T23:48:23.803Z",
+   "tanggal": "2026-12-28T00:12:14.107Z",
    "umur_hari": 0
   }
  ]
