@@ -1,78 +1,78 @@
 {
  "versi": 1,
  "normalisasi": 3,
- "dibuat": "2026-12-30T06:09:14.424Z",
+ "dibuat": "2026-12-30T20:46:22.764Z",
  "status": "berisi",
  "satuan": "USD nominal pada tanggal transfer; IDR memakai kurs harian Frankfurter (ECB)",
  "kumulatif": {
   "A": {
    "masuk": {
-    "rendah": 9447903445.58609,
-    "tengah": 10829594745.262777,
-    "tinggi": 12337638859.204584
+    "rendah": 10198600796.050098,
+    "tengah": 11884207886.668758,
+    "tinggi": 13675546351.605944
    },
    "keluar": {
-    "rendah": 6512200854.809381,
-    "tengah": 7892541316.8742695,
-    "tinggi": 9413498393.262344
+    "rendah": 6673320769.281509,
+    "tengah": 8027760685.7824745,
+    "tinggi": 9532905469.04873
    },
    "bruto": {
-    "rendah": 15960104300.39547,
-    "tengah": 18722136062.137047,
-    "tinggi": 21751137252.466927
+    "rendah": 16871921565.331608,
+    "tengah": 19911968572.451233,
+    "tinggi": 23208451820.654675
    }
   },
   "B": {
    "masuk": {
-    "rendah": 8927656306.41016,
-    "tengah": 10613284598.716146,
-    "tinggi": 12239166985.847397
+    "rendah": 9623286081.53577,
+    "tengah": 11641763472.071093,
+    "tinggi": 13569549602.195173
    },
    "keluar": {
-    "rendah": 6152194140.74672,
-    "tengah": 7730445715.889914,
-    "tinggi": 9335362299.134472
+    "rendah": 6292271551.585016,
+    "tengah": 7863804899.904852,
+    "tinggi": 9457726754.315458
    },
    "bruto": {
-    "rendah": 15079850447.15688,
-    "tengah": 18343730314.60606,
-    "tinggi": 21574529284.98187
+    "rendah": 15915557633.120787,
+    "tengah": 19505568371.975945,
+    "tinggi": 23027276356.51063
    }
   }
  },
  "kumulatif_idr": {
   "A": {
    "masuk": {
-    "rendah": 148108829238770.2,
-    "tengah": 169504697906928.7,
-    "tinggi": 192929013829832.62
+    "rendah": 160834086250556.88,
+    "tengah": 187511388528406,
+    "tinggi": 215813671502415.06
    },
    "keluar": {
-    "rendah": 102219216215662.53,
-    "tengah": 123428290929480.67,
-    "tinggi": 146729396053930.47
+    "rendah": 104476354683644.64,
+    "tengah": 125369075035197.94,
+    "tinggi": 148503179295614.2
    },
    "bruto": {
-    "rendah": 250328045454432.72,
-    "tengah": 292932988836409.4,
-    "tinggi": 339658409883763.1
+    "rendah": 265310440934201.5,
+    "tengah": 312880463563603.94,
+    "tinggi": 364316850798029.25
    }
   },
   "B": {
    "masuk": {
-    "rendah": 139908265618730.66,
-    "tengah": 166084169767222.12,
-    "tinggi": 191386728645406.72
+    "rendah": 151712486871573.38,
+    "tengah": 183637790129727.28,
+    "tinggi": 214131247364459.47
    },
    "keluar": {
-    "rendah": 96537852198686.58,
-    "tengah": 120865869053486.27,
-    "tinggi": 145507551921386.97
+    "rendah": 98488986368244.88,
+    "tengah": 122780355847379.78,
+    "tinggi": 147324858510273.3
    },
    "bruto": {
-    "rendah": 236446117817417.25,
-    "tengah": 286950038820708.4,
-    "tinggi": 336894280566793.7
+    "rendah": 250201473239818.25,
+    "tengah": 306418145977107.06,
+    "tinggi": 361456105874732.75
    }
   }
  },
@@ -159,9 +159,9 @@
      "tinggi": 686670.4109636921
     },
     "keluar": {
-     "rendah": 176404.760832437,
-     "tengah": 335252.56741487,
-     "tinggi": 514402.03193182807
+     "rendah": 185836.14489726306,
+     "tengah": 343442.1936401355,
+     "tinggi": 520781.86432416254
     }
    },
    "B": {
@@ -171,15 +171,15 @@
      "tinggi": 681355.8057742316
     },
     "keluar": {
-     "rendah": 176010.74282324882,
-     "tengah": 334738.287727845,
-     "tinggi": 513767.24145871407
+     "rendah": 185391.7186548214,
+     "tengah": 342819.98617205536,
+     "tinggi": 519981.6265221917
     }
    },
    "domestik": {
-    "rendah": 2533790.9708148963,
-    "tengah": 2853380.581927051,
-    "tinggi": 3151001.094346651
+    "rendah": 2544352.5466880845,
+    "tengah": 2859256.3865772234,
+    "tinggi": 3152759.1637671785
    },
    "protokol": {
     "masuk": 0,
@@ -191,7 +191,7 @@
    },
    "tak_berlabel": {
     "masuk": 1916499.366839774,
-    "keluar": 1846071.0746947795
+    "keluar": 1858251.9566243063
    },
    "ke_exchange_asing": {
     "masuk": {
@@ -200,20 +200,20 @@
      "tinggi": 266219.4985512529
     },
     "keluar": {
-     "rendah": 19702.177937623685,
-     "tengah": 25736.81927436209,
-     "tinggi": 31771.460611100494
+     "rendah": 22222.58960029821,
+     "tengah": 31133.208327121403,
+     "tinggi": 40043.827053944595
     }
    },
    "bruto_teramati": {
-    "usd": 3763091.617568177,
-    "idr": 49668220483.06753
+    "usd": 3775272.4994977037,
+    "idr": 49828781821.18151
    },
-   "kurs_rata": 13198.78055883333,
+   "kurs_rata": 13198.72454976725,
    "sumber_rasio": [
     "sampel"
    ],
-   "n_sampel": 338,
+   "n_sampel": 349,
    "heuristik": [
     "L1 atribusi langsung wallet exchange lokal berizin",
     "L2 heuristik deposit address (Victor 2020) dan dekomposisi satu hop, sampling Horvitz–Thompson",
@@ -221,38 +221,38 @@
     "L4 inferensi zona waktu (Bayes)"
    ],
    "keyakinan": "sedang",
-   "bukti_sha256": "6b79d8d4e8384ac9eaa650d0903886843b096ba69aa9a2718b4cd53c060ad623"
+   "bukti_sha256": "1432febbcf498f1ef1f660625d26b05373abc6573d214c287dad9942ca5165dc"
   },
   {
    "tahun": "2017",
    "A": {
     "masuk": {
-     "rendah": 20244665.313522656,
-     "tengah": 39366557.33439301,
-     "tinggi": 61259400.39323664
+     "rendah": 20339212.28808803,
+     "tengah": 38687741.65498392,
+     "tinggi": 59824606.04547754
     },
     "keluar": {
-     "rendah": 15875022.723078547,
-     "tengah": 34994667.53267282,
-     "tinggi": 61738961.502329126
+     "rendah": 16263853.195950456,
+     "tengah": 35194803.439519204,
+     "tinggi": 61726628.04508216
     }
    },
    "B": {
     "masuk": {
-     "rendah": 19981286.543345224,
-     "tengah": 39109862.4300936,
-     "tinggi": 60990778.379187815
+     "rendah": 20070650.317890868,
+     "tengah": 38439065.76610385,
+     "tinggi": 59563079.229978845
     },
     "keluar": {
-     "rendah": 15514349.38226167,
-     "tengah": 34785493.077419,
-     "tinggi": 61583883.2522047
+     "rendah": 15891601.513398495,
+     "tengah": 34984197.18756864,
+     "tinggi": 61572506.94611045
     }
    },
    "domestik": {
-    "rendah": 358816151.5636663,
-    "tengah": 399585115.4927043,
-    "tinggi": 430995037.70326185
+    "rendah": 358890004.851876,
+    "tengah": 399553789.3928273,
+    "tinggi": 430864923.02774155
    },
    "protokol": {
     "masuk": 63925.384961688644,
@@ -263,30 +263,30 @@
     "keluar": 7218058.711523872
    },
    "tak_berlabel": {
-    "masuk": 222528413.78509763,
+    "masuk": 222640724.7707825,
     "keluar": 245819842.3078294
    },
    "ke_exchange_asing": {
     "masuk": {
-     "rendah": 11257516.385310328,
-     "tengah": 14619940.16098065,
-     "tinggi": 17982428.881378576
+     "rendah": 11401776.797212591,
+     "tengah": 14136945.011173677,
+     "tinggi": 16872178.169862367
     },
     "keluar": {
-     "rendah": 8800305.84539366,
-     "tengah": 12269496.689630382,
-     "tinggi": 16775181.068694409
+     "rendah": 9122557.802001424,
+     "tengah": 12355735.563590743,
+     "tinggi": 16625406.86000737
     }
    },
    "bruto_teramati": {
-    "usd": 479245616.594306,
-    "idr": 6485049537058.441
+    "usd": 479357927.57999086,
+    "idr": 6486544548228.577
    },
-   "kurs_rata": 13531.786859405343,
+   "kurs_rata": 13531.735212924297,
    "sumber_rasio": [
     "sampel"
    ],
-   "n_sampel": 493,
+   "n_sampel": 519,
    "heuristik": [
     "L1 atribusi langsung wallet exchange lokal berizin",
     "L2 heuristik deposit address (Victor 2020) dan dekomposisi satu hop, sampling Horvitz–Thompson",
@@ -294,38 +294,38 @@
     "L4 inferensi zona waktu (Bayes)"
    ],
    "keyakinan": "sedang",
-   "bukti_sha256": "7ac966e2f6aaf4b721d20913e72f6e9f4eb971a55b919043758c1da91133d762"
+   "bukti_sha256": "e9662baf600a9ea6912aee75a877b752941a4b34e160f0a7f4d6ccb081f9b7c6"
   },
   {
    "tahun": "2018",
    "A": {
     "masuk": {
-     "rendah": 85797369.96934742,
-     "tengah": 142684476.33682606,
-     "tinggi": 207271243.56234032
+     "rendah": 85990421.43766251,
+     "tengah": 142826893.08918875,
+     "tinggi": 207359366.80742472
     },
     "keluar": {
-     "rendah": 48354556.00386408,
-     "tengah": 89735425.472372,
-     "tinggi": 144610448.88654268
+     "rendah": 48399183.77789866,
+     "tengah": 89883339.36372818,
+     "tinggi": 144882692.25237545
     }
    },
    "B": {
     "masuk": {
-     "rendah": 84180332.80173884,
-     "tengah": 141366980.27576646,
-     "tinggi": 205892288.3803715
+     "rendah": 84369483.4289122,
+     "tengah": 141506404.1208644,
+     "tinggi": 205978332.2930129
     },
     "keluar": {
-     "rendah": 47234079.30482874,
-     "tengah": 88981326.33213407,
-     "tinggi": 143925189.82747585
+     "rendah": 47275817.40554927,
+     "tengah": 89129542.72454298,
+     "tinggi": 144199268.82789466
     }
    },
    "domestik": {
-    "rendah": 703567278.1435329,
-    "tengah": 794078490.421735,
-    "tinggi": 863395887.896239
+    "rendah": 704215624.5418625,
+    "tengah": 794786815.916443,
+    "tinggi": 864146807.9214959
    },
    "protokol": {
     "masuk": 38426.69039819886,
@@ -333,33 +333,33 @@
    },
    "berlabel_asing": {
     "masuk": 35726443.98927486,
-    "keluar": 22145646.876045372
+    "keluar": 22161861.196594853
    },
    "tak_berlabel": {
     "masuk": 483849834.72747445,
-    "keluar": 502550442.55335796
+    "keluar": 503540742.5128172
    },
    "ke_exchange_asing": {
     "masuk": {
-     "rendah": 60310976.51826099,
-     "tengah": 79333081.7891798,
-     "tinggi": 98355187.06009859
+     "rendah": 60505914.741721235,
+     "tengah": 79482438.65921734,
+     "tinggi": 98458962.57671344
     },
     "keluar": {
-     "rendah": 34844245.52717304,
-     "tengah": 44772718.61773677,
-     "tinggi": 54701191.70830051
+     "rendah": 34868407.96752896,
+     "tengah": 44852519.28233558,
+     "tinggi": 54836630.597142205
     }
    },
    "bruto_teramati": {
-    "usd": 1044344993.1636606,
-    "idr": 14488554287438.357
+    "usd": 1045351507.4436694,
+    "idr": 14502107970639.951
    },
-   "kurs_rata": 13873.341072424559,
+   "kurs_rata": 13872.94882857518,
    "sumber_rasio": [
     "sampel"
    ],
-   "n_sampel": 667,
+   "n_sampel": 695,
    "heuristik": [
     "L1 atribusi langsung wallet exchange lokal berizin",
     "L2 heuristik deposit address (Victor 2020) dan dekomposisi satu hop, sampling Horvitz–Thompson",
@@ -367,38 +367,38 @@
     "L4 inferensi zona waktu (Bayes)"
    ],
    "keyakinan": "sedang",
-   "bukti_sha256": "fe688c95da084ad4d834716f858b503d043650cc83042d5c16beb86591437d25"
+   "bukti_sha256": "3bb219598732e7ed4642496d3319acd8f981f336e5acbd5e391fa565c98c96c5"
   },
   {
    "tahun": "2019",
    "A": {
     "masuk": {
-     "rendah": 63906229.50509948,
-     "tengah": 88226057.7732033,
-     "tinggi": 117000209.91131978
+     "rendah": 63632609.25345183,
+     "tengah": 88054611.69976261,
+     "tinggi": 116939277.5296145
     },
     "keluar": {
-     "rendah": 26518181.099406376,
-     "tengah": 56162715.53235427,
-     "tinggi": 92701653.08440737
+     "rendah": 26553573.53969136,
+     "tengah": 55744853.4984162,
+     "tinggi": 91861247.5844054
     }
    },
    "B": {
     "masuk": {
-     "rendah": 62634674.710633524,
-     "tengah": 87118318.80251788,
-     "tinggi": 115911782.72484742
+     "rendah": 62366770.76310368,
+     "tengah": 86950776.84646791,
+     "tinggi": 115854367.44875829
     },
     "keluar": {
-     "rendah": 26019986.39490246,
-     "tengah": 55630207.19750062,
-     "tinggi": 92036046.00226851
+     "rendah": 26053122.688753445,
+     "tengah": 55219071.17839047,
+     "tinggi": 91211348.6783564
     }
    },
    "domestik": {
-    "rendah": 445654049.1900745,
-    "tengah": 494230367.3193052,
-    "tinggi": 531457958.4594182
+    "rendah": 446189881.8743562,
+    "tengah": 494819749.6197917,
+    "tinggi": 532061839.8544218
    },
    "protokol": {
     "masuk": 466.7108458613484,
@@ -409,30 +409,30 @@
     "keluar": 7375805.300651294
    },
    "tak_berlabel": {
-    "masuk": 350139675.563384,
+    "masuk": 350139707.899074,
     "keluar": 310602810.89399534
    },
    "ke_exchange_asing": {
     "masuk": {
-     "rendah": 52249898.82730146,
-     "tengah": 57828345.406599574,
-     "tinggi": 63406791.98589769
+     "rendah": 51978520.27137821,
+     "tengah": 57640495.52323915,
+     "tinggi": 63302470.7751001
     },
     "keluar": {
-     "rendah": 17418072.996255916,
-     "tengah": 28576397.977896564,
-     "tinggi": 39734722.959537216
+     "rendah": 17530880.317955635,
+     "tengah": 28240097.23650019,
+     "tinggi": 38949314.15504475
     }
    },
    "bruto_teramati": {
-    "usd": 679657161.7665094,
-    "idr": 9599555043206.373
+    "usd": 679657194.1021994,
+    "idr": 9599555493965.89
    },
-   "kurs_rata": 14124.113719711264,
+   "kurs_rata": 14124.11371095178,
    "sumber_rasio": [
     "sampel"
    ],
-   "n_sampel": 726,
+   "n_sampel": 745,
    "heuristik": [
     "L1 atribusi langsung wallet exchange lokal berizin",
     "L2 heuristik deposit address (Victor 2020) dan dekomposisi satu hop, sampling Horvitz–Thompson",
@@ -440,38 +440,38 @@
     "L4 inferensi zona waktu (Bayes)"
    ],
    "keyakinan": "sedang",
-   "bukti_sha256": "4acd843ac22bb085cca4cf9a13e3d2e45d3108b9e3357e795d96c9c47b3a6dbe"
+   "bukti_sha256": "966fa3d8e9fba5e14416c83f18c2be35d91ac771976e5a284b5ca03f2611debd"
   },
   {
    "tahun": "2020",
    "A": {
     "masuk": {
-     "rendah": 238211439.09549937,
-     "tengah": 319460439.50627595,
-     "tinggi": 402471326.0070773
+     "rendah": 238618488.73496076,
+     "tengah": 319016845.8892845,
+     "tinggi": 401210808.5128922
     },
     "keluar": {
-     "rendah": 98660763.46896607,
-     "tengah": 141489790.3358776,
-     "tinggi": 197332640.38084254
+     "rendah": 98832108.33589986,
+     "tengah": 141598920.47261906,
+     "tinggi": 197370831.89179918
     }
    },
    "B": {
     "masuk": {
-     "rendah": 232074267.37556097,
-     "tengah": 314289605.00811243,
-     "tinggi": 396732318.29776466
+     "rendah": 232453878.98948723,
+     "tengah": 313853905.95257753,
+     "tinggi": 395490415.99676085
     },
     "keluar": {
-     "rendah": 96112783.14257428,
-     "tengah": 139667477.95707148,
-     "tinggi": 195525811.17462322
+     "rendah": 96278866.16561791,
+     "tengah": 139774629.0714469,
+     "tinggi": 195563071.93061206
     }
    },
    "domestik": {
-    "rendah": 637961903.4343033,
-    "tengah": 701746842.5217044,
-    "tinggi": 750758711.390203
+    "rendah": 638447733.3815131,
+    "tengah": 702232014.6529341,
+    "tinggi": 751218230.2217859
    },
    "protokol": {
     "masuk": 0,
@@ -482,30 +482,30 @@
     "keluar": 19788400.192981504
    },
    "tak_berlabel": {
-    "masuk": 485332212.65299505,
-    "keluar": 602144961.385296
+    "masuk": 485409848.4427507,
+    "keluar": 602214396.0714457
    },
    "ke_exchange_asing": {
     "masuk": {
-     "rendah": 210540060.84062287,
-     "tengah": 271944014.91739434,
-     "tinggi": 333350608.0433416
+     "rendah": 210976391.93971136,
+     "tengah": 271556346.99709797,
+     "tinggi": 332138941.10366035
     },
     "keluar": {
-     "rendah": 85884516.784345,
-     "tengah": 99546721.11676298,
-     "tinggi": 113208925.449181
+     "rendah": 86049544.08878675,
+     "tengah": 99648542.75359122,
+     "tinggi": 113247541.41839571
     }
    },
    "bruto_teramati": {
-    "usd": 1165197333.5770926,
-    "idr": 16819804646362.766
+    "usd": 1165344404.052998,
+    "idr": 16822062847646.377
    },
-   "kurs_rata": 14435.155455365553,
+   "kurs_rata": 14435.271486386557,
    "sumber_rasio": [
     "sampel"
    ],
-   "n_sampel": 860,
+   "n_sampel": 901,
    "heuristik": [
     "L1 atribusi langsung wallet exchange lokal berizin",
     "L2 heuristik deposit address (Victor 2020) dan dekomposisi satu hop, sampling Horvitz–Thompson",
@@ -513,38 +513,38 @@
     "L4 inferensi zona waktu (Bayes)"
    ],
    "keyakinan": "sedang",
-   "bukti_sha256": "9bc97ed35b0dd0129fe05adbbec779d688214ca044608f657e2841a16279bc6e"
+   "bukti_sha256": "bad58c67e95158da522cd7bb9b1861b7c9d0a202b99d9fa0a0b718ea0ff6600f"
   },
   {
    "tahun": "2021",
    "A": {
     "masuk": {
-     "rendah": 2218655587.8239236,
-     "tengah": 2521009749.683042,
-     "tinggi": 2842597910.1055136
+     "rendah": 2198651070.430808,
+     "tengah": 2501683002.231914,
+     "tinggi": 2824231475.640752
     },
     "keluar": {
-     "rendah": 1197868928.8221498,
-     "tengah": 1758854994.8180647,
-     "tinggi": 2366452580.224933
+     "rendah": 1243231309.095319,
+     "tengah": 1735196161.5302744,
+     "tinggi": 2274948242.3692117
     }
    },
    "B": {
     "masuk": {
-     "rendah": 2099112300.6359415,
-     "tengah": 2480205068.513205,
-     "tinggi": 2823549613.6977925
+     "rendah": 2080473558.2098136,
+     "tengah": 2461267980.575516,
+     "tinggi": 2805305896.2821174
     },
     "keluar": {
-     "rendah": 1137428648.388142,
-     "tengah": 1729137775.951516,
-     "tinggi": 2347809379.4837174
+     "rendah": 1179882986.4713686,
+     "tengah": 1706008125.130881,
+     "tinggi": 2256896758.7547264
     }
    },
    "domestik": {
-    "rendah": 3521020050.7925763,
-    "tengah": 3844529087.559419,
-    "tinggi": 4102192606.351956
+    "rendah": 3559506030.144626,
+    "tengah": 3888240086.8269453,
+    "tinggi": 4149670373.49755
    },
    "protokol": {
     "masuk": 426921.7779094641,
@@ -555,30 +555,30 @@
     "keluar": 250339745.04881662
    },
    "tak_berlabel": {
-    "masuk": 3692640436.5594683,
-    "keluar": 3547663320.3843784
+    "masuk": 3693101841.8302455,
+    "keluar": 3547687183.2838616
    },
    "ke_exchange_asing": {
     "masuk": {
-     "rendah": 2084482186.215353,
-     "tengah": 2234451447.6860123,
-     "tinggi": 2384420709.1566715
+     "rendah": 2063773838.1124234,
+     "tengah": 2213777593.154979,
+     "tinggi": 2363781348.197535
     },
     "keluar": {
-     "rendah": 1149972433.8443491,
-     "tengah": 1605679881.436186,
-     "tinggi": 2061387329.028023
+     "rendah": 1193970300.9671426,
+     "tengah": 1577533043.4900427,
+     "tinggi": 1961095786.0129428
     }
    },
    "bruto_teramati": {
-    "usd": 8148303026.248872,
-    "idr": 116553093750549.1
+    "usd": 8148788294.419133,
+    "idr": 116560064927291.22
    },
-   "kurs_rata": 14303.9714373761,
+   "kurs_rata": 14303.975108436649,
    "sumber_rasio": [
     "sampel"
    ],
-   "n_sampel": 1137,
+   "n_sampel": 1193,
    "heuristik": [
     "L1 atribusi langsung wallet exchange lokal berizin",
     "L2 heuristik deposit address (Victor 2020) dan dekomposisi satu hop, sampling Horvitz–Thompson",
@@ -586,73 +586,73 @@
     "L4 inferensi zona waktu (Bayes)"
    ],
    "keyakinan": "sedang",
-   "bukti_sha256": "4bb97fbfc06627f10dd6bcb8445cbc3f113c6c8c9a1d989f84e0ce76a1120219"
+   "bukti_sha256": "19ed72c43a27ce81d91dc4c3db312a41c7b660901702448d2452f5d31075d90f"
   },
   {
    "tahun": "2022",
    "A": {
     "masuk": {
-     "rendah": 918772127.3684807,
-     "tengah": 1033140144.5565308,
-     "tinggi": 1146120046.5710263
+     "rendah": 1115307482.3709116,
+     "tengah": 1258906936.2443614,
+     "tinggi": 1414108371.2887685
     },
     "keluar": {
-     "rendah": 889050500.626509,
-     "tengah": 973676049.3963344,
-     "tinggi": 1067265020.9812406
+     "rendah": 1042166892.5371919,
+     "tengah": 1154373279.6003726,
+     "tinggi": 1283859998.729899
     }
    },
    "B": {
     "masuk": {
-     "rendah": 874594132.7770633,
-     "tengah": 1015793279.7431579,
-     "tinggi": 1135612967.9570215
+     "rendah": 1052755341.0820135,
+     "tengah": 1238490164.1698947,
+     "tinggi": 1405904773.2974362
     },
     "keluar": {
-     "rendah": 844807656.5909675,
-     "tengah": 956875593.7471228,
-     "tinggi": 1057684207.5096315
+     "rendah": 978832012.4040796,
+     "tengah": 1134755188.6811025,
+     "tinggi": 1276500397.106825
     }
    },
    "domestik": {
-    "rendah": 1020165868.3125775,
-    "tengah": 1127770643.3057044,
-    "tinggi": 1227800110.6573045
+    "rendah": 1668884066.5030568,
+    "tengah": 1822363564.2508633,
+    "tinggi": 1946960748.761367
    },
    "protokol": {
     "masuk": 7334.489723481352,
-    "keluar": 3903845.5882366276
+    "keluar": 3907548.396440504
    },
    "berlabel_asing": {
-    "masuk": 403152456.6381895,
-    "keluar": 167696395.47585896
+    "masuk": 406507903.98340434,
+    "keluar": 168466468.03075397
    },
    "tak_berlabel": {
-    "masuk": 1182789957.6540415,
-    "keluar": 1386134597.4757597
+    "masuk": 1731152879.225862,
+    "keluar": 1934377213.1346216
    },
    "ke_exchange_asing": {
     "masuk": {
-     "rendah": 858391255.7680506,
-     "tengah": 917973368.6637998,
-     "tinggi": 977555481.5595489
+     "rendah": 1017626541.3791753,
+     "tengah": 1095140429.0211272,
+     "tinggi": 1172654316.6630793
     },
     "keluar": {
-     "rendah": 855515683.7292416,
-     "tengah": 894897669.4397681,
-     "tinggi": 934279655.1502944
+     "rendah": 1005173306.1221089,
+     "tengah": 1058868074.906284,
+     "tinggi": 1112562843.6904593
     }
    },
    "bruto_teramati": {
-    "usd": 3141720464.847139,
-    "idr": 46022182195435.36
+    "usd": 4242451521.9779325,
+    "idr": 62294752530711.94
    },
-   "kurs_rata": 14648.719614103089,
+   "kurs_rata": 14683.66867788477,
    "sumber_rasio": [
     "sampel",
     "prior"
    ],
-   "n_sampel": 1267,
+   "n_sampel": 1322,
    "heuristik": [
     "L1 atribusi langsung wallet exchange lokal berizin",
     "L2 heuristik deposit address (Victor 2020) dan dekomposisi satu hop, sampling Horvitz–Thompson",
@@ -661,72 +661,72 @@
     "L4 inferensi zona waktu (Bayes)"
    ],
    "keyakinan": "sedang",
-   "bukti_sha256": "81fbbfcc787fe475a2d8bafa01e8fe5ded0326cad1877084f766b8cd09d0a603"
+   "bukti_sha256": "5c75ed6b01d0884bc4fa85649a7d1fbfc53fa8a1abe16716965d6200cf5a0e01"
   },
   {
    "tahun": "2023",
    "A": {
     "masuk": {
-     "rendah": 665977035.678145,
-     "tengah": 823145406.202333,
-     "tinggi": 990693620.88908
+     "rendah": 668315125.2913268,
+     "tengah": 825736290.4550245,
+     "tinggi": 993573125.6292164
     },
     "keluar": {
-     "rendah": 780337062.509134,
-     "tengah": 871520696.4239916,
-     "tinggi": 971840286.7665114
+     "rendah": 780214807.91179,
+     "tengah": 872855822.4600605,
+     "tinggi": 974671145.7728255
     }
    },
    "B": {
     "masuk": {
-     "rendah": 625244685.8725594,
-     "tengah": 804476580.9081873,
-     "tinggi": 983707085.3973148
+     "rendah": 627479546.7412746,
+     "tengah": 807022591.0659323,
+     "tinggi": 986571011.4050474
     },
     "keluar": {
-     "rendah": 730135180.1876377,
-     "tengah": 850857464.2015933,
-     "tinggi": 964742654.0301114
+     "rendah": 730111447.0918599,
+     "tengah": 852199235.1454948,
+     "tinggi": 967565531.5332624
     }
    },
    "domestik": {
-    "rendah": 875053762.0721917,
-    "tengah": 964153697.4016408,
-    "tinggi": 1034885517.8462143
+    "rendah": 876766371.8465472,
+    "tengah": 966169829.7391045,
+    "tinggi": 1037130994.5620189
    },
    "protokol": {
     "masuk": 670.5155837220154,
     "keluar": 1444552.0284999826
    },
    "berlabel_asing": {
-    "masuk": 354233038.98035944,
-    "keluar": 21846876.699279252
+    "masuk": 356136449.9126447,
+    "keluar": 24006289.593494635
    },
    "tak_berlabel": {
-    "masuk": 998035720.8946834,
-    "keluar": 1280454705.4110837
+    "masuk": 999030233.4851568,
+    "keluar": 1281451983.568488
    },
    "ke_exchange_asing": {
     "masuk": {
-     "rendah": 624316465.6394968,
-     "tengah": 745389884.3730818,
-     "tinggi": 867610988.8120123
+     "rendah": 626583109.0927756,
+     "tengah": 747892663.148206,
+     "tinggi": 870349902.9089818
     },
     "keluar": {
-     "rendah": 761712153.2845573,
-     "tengah": 818258918.5454445,
-     "tinggi": 874805683.8063316
+     "rendah": 761040174.2001605,
+     "tengah": 818831635.0337843,
+     "tinggi": 876623095.867408
     }
    },
    "bruto_teramati": {
-    "usd": 2662597159.49066,
-    "idr": 40434498765578.9
+    "usd": 2668651774.065039,
+    "idr": 40526338417057.62
    },
-   "kurs_rata": 15186.11203405392,
+   "kurs_rata": 15186.07216232099,
    "sumber_rasio": [
     "sampel"
    ],
-   "n_sampel": 2076,
+   "n_sampel": 2131,
    "heuristik": [
     "L1 atribusi langsung wallet exchange lokal berizin",
     "L2 heuristik deposit address (Victor 2020) dan dekomposisi satu hop, sampling Horvitz–Thompson",
@@ -734,38 +734,38 @@
     "L4 inferensi zona waktu (Bayes)"
    ],
    "keyakinan": "sedang",
-   "bukti_sha256": "c9fe4941667b07c45409240faa0ded5be06465dd55ce83db806e22251abb55af"
+   "bukti_sha256": "6ef25c85de829c2033739f2a065fdc354879c0ee99a8a0e8eba9bf36e9a44d1d"
   },
   {
    "tahun": "2024",
    "A": {
     "masuk": {
-     "rendah": 1385100358.3125186,
-     "tengah": 1536759186.3547351,
-     "tinggi": 1704237942.4607153
+     "rendah": 1389552925.990569,
+     "tengah": 1539110026.2306106,
+     "tinggi": 1704698388.5043423
     },
     "keluar": {
-     "rendah": 835585032.6614264,
-     "tengah": 918667604.2497144,
-     "tinggi": 1016511983.7621598
+     "rendah": 835613168.5789264,
+     "tengah": 918650644.1171122,
+     "tinggi": 1016450786.9765882
     }
    },
    "B": {
     "masuk": {
-     "rendah": 1303320017.1150632,
-     "tengah": 1502490326.4753048,
-     "tinggi": 1690949527.1890826
+     "rendah": 1307456748.4174087,
+     "tengah": 1504762844.846313,
+     "tinggi": 1691398616.3613029
     },
     "keluar": {
-     "rendah": 787227463.8727353,
-     "tengah": 897811894.0357289,
-     "tinggi": 1007423056.015073
+     "rendah": 787253834.6698197,
+     "tengah": 897795468.2399309,
+     "tinggi": 1007362417.6736672
     }
    },
    "domestik": {
-    "rendah": 1329128378.8820617,
-    "tengah": 1482155828.3717654,
-    "tinggi": 1604601541.8735497
+    "rendah": 1326909432.8397205,
+    "tengah": 1479798942.9819186,
+    "tinggi": 1601894523.769138
    },
    "protokol": {
     "masuk": 31628.04962922396,
@@ -781,14 +781,14 @@
    },
    "ke_exchange_asing": {
     "masuk": {
-     "rendah": 1335875518.0511138,
-     "tengah": 1405488033.1856515,
-     "tinggi": 1475100548.3201888
+     "rendah": 1340896494.5400598,
+     "tengah": 1408760241.0895028,
+     "tinggi": 1476623987.6389453
     },
     "keluar": {
-     "rendah": 816746278.5833113,
-     "tengah": 859429449.577495,
-     "tinggi": 902112620.5716786
+     "rendah": 816773039.940536,
+     "tengah": 859408288.3821017,
+     "tinggi": 902043536.8236674
     }
    },
    "bruto_teramati": {
@@ -799,7 +799,7 @@
    "sumber_rasio": [
     "sampel"
    ],
-   "n_sampel": 1923,
+   "n_sampel": 1957,
    "heuristik": [
     "L1 atribusi langsung wallet exchange lokal berizin",
     "L2 heuristik deposit address (Victor 2020) dan dekomposisi satu hop, sampling Horvitz–Thompson",
@@ -807,72 +807,72 @@
     "L4 inferensi zona waktu (Bayes)"
    ],
    "keyakinan": "sedang",
-   "bukti_sha256": "d69e467bd84bbfdda3cfe596cde5bd70d3ea364568c175268ae85e062f8808bb"
+   "bukti_sha256": "929f8e75652aaf1f6dbaeee4c386867c198b403060c139085d6865763e83f5d7"
   },
   {
    "tahun": "2025",
    "A": {
     "masuk": {
-     "rendah": 2460339972.1022587,
-     "tengah": 2740639281.5448265,
-     "tinggi": 3041865978.8275
+     "rendah": 2471503317.4809294,
+     "tengah": 2752922279.803946,
+     "tinggi": 3055188834.2882156
     },
     "keluar": {
-     "rendah": 1643933145.484619,
-     "tengah": 1784007610.8095467,
-     "tinggi": 1931681056.8954453
+     "rendah": 1651545557.9508123,
+     "tengah": 1799875669.4637086,
+     "tinggi": 1956008640.5546963
     }
    },
    "B": {
     "masuk": {
-     "rendah": 2317494066.389048,
-     "tengah": 2678106536.757138,
-     "tinggi": 3016073040.242655
+     "rendah": 2327982751.716278,
+     "tengah": 2690101931.313226,
+     "tinggi": 3029294648.025873
     },
     "keluar": {
-     "rendah": 1550544937.536828,
-     "tengah": 1743126194.2750382,
-     "tinggi": 1914187463.6607656
+     "rendah": 1557576499.44844,
+     "tengah": 1758530255.2148328,
+     "tinggi": 1938289826.3663142
     }
    },
    "domestik": {
-    "rendah": 1675360370.9097373,
-    "tengah": 1846102869.632567,
-    "tinggi": 1988318999.7543197
+    "rendah": 1672423412.943186,
+    "tengah": 1841289456.1795664,
+    "tinggi": 1981505047.6766016
    },
    "protokol": {
-    "masuk": 68066.68657376485,
+    "masuk": 68033.34172702848,
     "keluar": 54230.7117471581
    },
    "berlabel_asing": {
-    "masuk": 847123285.3391457,
-    "keluar": 514203137.2015781
+    "masuk": 849698381.9001048,
+    "keluar": 522037476.311096
    },
    "tak_berlabel": {
-    "masuk": 3369769336.6323686,
-    "keluar": 1712402293.991263
+    "masuk": 3379950850.010596,
+    "keluar": 1714792507.5583358
    },
    "ke_exchange_asing": {
     "masuk": {
-     "rendah": 2399496435.312334,
-     "tengah": 2582086570.5759826,
-     "tinggi": 2764676705.839631
+     "rendah": 2409974422.6319494,
+     "tengah": 2593800952.4834995,
+     "tinggi": 2777627482.3350496
     },
     "keluar": {
-     "rendah": 1617051824.3677688,
-     "tengah": 1712619333.749863,
-     "tinggi": 1808186843.1319573
+     "rendah": 1625956695.0493147,
+     "tengah": 1731663647.5366418,
+     "tinggi": 1837370600.023969
     }
    },
    "bruto_teramati": {
-    "usd": 6452563393.256001,
-    "idr": 106302636199712.45
+    "usd": 6475544555.8717785,
+    "idr": 106676468990897.56
    },
-   "kurs_rata": 16474.481492241724,
+   "kurs_rata": 16473.744882840376,
    "sumber_rasio": [
     "sampel"
    ],
-   "n_sampel": 1995,
+   "n_sampel": 2060,
    "heuristik": [
     "L1 atribusi langsung wallet exchange lokal berizin",
     "L2 heuristik deposit address (Victor 2020) dan dekomposisi satu hop, sampling Horvitz–Thompson",
@@ -880,72 +880,72 @@
     "L4 inferensi zona waktu (Bayes)"
    ],
    "keyakinan": "sedang",
-   "bukti_sha256": "882615f95f11ce42da1790bc20e6263a2ef93f41e24bfae9e86b6a2722ef5b8c"
+   "bukti_sha256": "e22215e0e595f664a4d9c7bfb40d8ff78e3618607c9141d8be4130b67395aa64"
   },
   {
    "tahun": "2026",
    "A": {
     "masuk": {
-     "rendah": 1390539240.0902631,
-     "tengah": 1584639576.274184,
-     "tinggi": 1823431465.3781068
+     "rendah": 1946330722.444359,
+     "tengah": 2416739389.6732545,
+     "tinggi": 2897722382.260573
     },
     "keluar": {
-     "rendah": 975840673.3639652,
-     "tengah": 1263095299.247836,
-     "tinggi": 1562847571.6917877
+     "rendah": 930313894.9277016,
+     "tengah": 1224042539.1549344,
+     "tinggi": 1530602685.9533124
     }
    },
    "B": {
     "masuk": {
-     "rendah": 1308665704.8780644,
-     "tengah": 1549809116.5580657,
-     "tinggi": 1809063183.0878792
+     "rendah": 1827522514.5584466,
+     "tengah": 2358848884.169598,
+     "tinggi": 2873504061.3614063
     },
     "keluar": {
-     "rendah": 916992461.9189261,
-     "tengah": 1233236340.3393683,
-     "tinggi": 1549929053.8829293
+     "rendah": 872929388.7233815,
+     "tengah": 1195065156.8567965,
+     "tinggi": 1518043857.8169549
     }
    },
    "domestik": {
-    "rendah": 1773474850.482,
-    "tengah": 1948932999.6214242,
-    "tinggi": 2075901551.6333816
+    "rendah": 1071026941.5011544,
+    "tengah": 1168809026.6952124,
+    "tinggi": 1243220165.026263
    },
    "protokol": {
-    "masuk": 1140.9811777388538,
+    "masuk": 399741.0036991261,
     "keluar": 44788.884496518425
    },
    "berlabel_asing": {
-    "masuk": 305407295.4564038,
-    "keluar": 239042999.24322045
+    "masuk": 307954052.42910624,
+    "keluar": 239056335.68560386
    },
    "tak_berlabel": {
-    "masuk": 2712484776.224962,
-    "keluar": 1530080121.889398
+    "masuk": 2717972031.5570455,
+    "keluar": 1535004252.98614
    },
    "ke_exchange_asing": {
     "masuk": {
-     "rendah": 1336964271.9665859,
-     "tengah": 1432897385.341399,
-     "tinggi": 1537231065.8213203
+     "rendah": 1921978858.6234224,
+     "tengah": 2346954072.7125974,
+     "tinggi": 2771964167.8683343
     },
     "keluar": {
-     "rendah": 962237723.1995565,
-     "tengah": 1220691019.880578,
-     "tinggi": 1479443351.8091073
+     "rendah": 916282041.1390425,
+     "tengah": 1181033000.1749446,
+     "tinggi": 1445783959.210847
     }
    },
    "bruto_teramati": {
-    "usd": 4797274638.893272,
-    "idr": 84584550186455.62
+    "usd": 4810461119.911587,
+    "idr": 84816464425157.86
    },
-   "kurs_rata": 17631.792330732438,
+   "kurs_rata": 17631.670293328705,
    "sumber_rasio": [
     "sampel"
    ],
-   "n_sampel": 1716,
+   "n_sampel": 1887,
    "heuristik": [
     "L1 atribusi langsung wallet exchange lokal berizin",
     "L2 heuristik deposit address (Victor 2020) dan dekomposisi satu hop, sampling Horvitz–Thompson",
@@ -953,7 +953,7 @@
     "L4 inferensi zona waktu (Bayes)"
    ],
    "keyakinan": "sedang",
-   "bukti_sha256": "8ae2da92afd92178790c1f126cd780c00bccb1d8a8259957bdc1c22ca1a9b050"
+   "bukti_sha256": "fe65edc9fcc44f5d5f1c18d080005af46581d21b1b52eb1a9a799be8b46167fc"
   }
  ],
  "bulanan": [
@@ -1099,7 +1099,7 @@
    "id": 0,
    "protokol": 0,
    "tak_masuk": 151911.98561412015,
-   "tak_keluar": 153436.5781000714
+   "tak_keluar": 165617.4600295983
   },
   {
    "bulan": "2016-05",
@@ -1242,7 +1242,7 @@
    "asing_keluar": 5864.553611530249,
    "id": 0,
    "protokol": 0,
-   "tak_masuk": 948266.0126765755,
+   "tak_masuk": 1060576.998361454,
    "tak_keluar": 4087892.789902349
   },
   {
@@ -1284,11 +1284,11 @@
   {
    "bulan": "2018-01",
    "asing_masuk": 15278360.928425118,
-   "asing_keluar": 6611315.4022848345,
+   "asing_keluar": 6627529.722834312,
    "id": 0,
    "protokol": 0,
    "tak_masuk": 157135684.35689345,
-   "tak_keluar": 172656272.2335432
+   "tak_keluar": 173646417.98289785
   },
   {
    "bulan": "2018-02",
@@ -1369,7 +1369,7 @@
    "id": 30742.679551124675,
    "protokol": 0,
    "tak_masuk": 18831879.44119795,
-   "tak_keluar": 19704977.461481735
+   "tak_keluar": 19705131.671586327
   },
   {
    "bulan": "2018-11",
@@ -1404,7 +1404,7 @@
    "asing_keluar": 647188.9933495,
    "id": 5689.817012716903,
    "protokol": 30.146910787866894,
-   "tak_masuk": 20919696.587562192,
+   "tak_masuk": 20919728.92325219,
    "tak_keluar": 21439278.38546928
   },
   {
@@ -1530,8 +1530,8 @@
    "asing_keluar": 495937.2755727512,
    "id": 6135.205967615565,
    "protokol": 0,
-   "tak_masuk": 22455172.99166135,
-   "tak_keluar": 28034934.727099888
+   "tak_masuk": 22527139.39227853,
+   "tak_keluar": 28096906.292768847
   },
   {
    "bulan": "2020-05",
@@ -1539,8 +1539,8 @@
    "asing_keluar": 603273.4257415261,
    "id": 8034.494726813785,
    "protokol": 0,
-   "tak_masuk": 26711895.08583132,
-   "tak_keluar": 34215476.57535108
+   "tak_masuk": 26717564.474969767,
+   "tak_keluar": 34222939.695831895
   },
   {
    "bulan": "2020-06",
@@ -1639,7 +1639,7 @@
    "id": 67549.83756891839,
    "protokol": 0,
    "tak_masuk": 391432566.84464306,
-   "tak_keluar": 396408564.3658564
+   "tak_keluar": 396432427.26533955
   },
   {
    "bulan": "2021-05",
@@ -1647,7 +1647,7 @@
    "asing_keluar": 27715709.50187677,
    "id": 85390.29619811935,
    "protokol": 0,
-   "tak_masuk": 542671324.3548963,
+   "tak_masuk": 543132729.6256734,
    "tak_keluar": 483579269.48979706
   },
   {
@@ -1724,30 +1724,30 @@
   },
   {
    "bulan": "2022-02",
-   "asing_masuk": 43993590.19231328,
+   "asing_masuk": 45394898.166093186,
    "asing_keluar": 11114306.228389457,
    "id": 66365.20553261158,
    "protokol": 0,
-   "tak_masuk": 200648257.6121883,
+   "tak_masuk": 200713272.28977144,
    "tak_keluar": 215956549.3771717
   },
   {
    "bulan": "2022-03",
-   "asing_masuk": 43888662.15731236,
+   "asing_masuk": 44417207.02739872,
    "asing_keluar": 13523722.128317107,
    "id": 86475.23329365652,
    "protokol": 15000,
-   "tak_masuk": 233787732.63278103,
+   "tak_masuk": 233803789.4222896,
    "tak_keluar": 260339529.5258749
   },
   {
    "bulan": "2022-04",
-   "asing_masuk": 36070193.92826829,
+   "asing_masuk": 36648198.79101699,
    "asing_keluar": 30289432.37965586,
    "id": 109701.94424629994,
    "protokol": 0,
-   "tak_masuk": 100732625.65563747,
-   "tak_keluar": 118063039.14957559
+   "tak_masuk": 174062630.66313848,
+   "tak_keluar": 189556323.8434409
   },
   {
    "bulan": "2022-05",
@@ -1755,8 +1755,8 @@
    "asing_keluar": 15455599.322873821,
    "id": 130011.75849104137,
    "protokol": 1453.5659056124402,
-   "tak_masuk": 67665773.50597939,
-   "tak_keluar": 78978409.03082421
+   "tak_masuk": 150882583.15809,
+   "tak_keluar": 160951062.85314155
   },
   {
    "bulan": "2022-06",
@@ -1764,8 +1764,8 @@
    "asing_keluar": 1820772.9947139726,
    "id": 222473.20933065744,
    "protokol": 4671.32702321234,
-   "tak_masuk": 47028789.5230407,
-   "tak_keluar": 55451545.416828044
+   "tak_masuk": 138052368.40755647,
+   "tak_keluar": 147161720.61254787
   },
   {
    "bulan": "2022-07",
@@ -1773,8 +1773,8 @@
    "asing_keluar": 2430925.426519026,
    "id": 206926.1284573471,
    "protokol": 0,
-   "tak_masuk": 37641969.5063108,
-   "tak_keluar": 59038004.12544945
+   "tak_masuk": 127538587.60907224,
+   "tak_keluar": 149864046.00131345
   },
   {
    "bulan": "2022-08",
@@ -1782,8 +1782,8 @@
    "asing_keluar": 2964028.8342653573,
    "id": 53366.16186070019,
    "protokol": 0,
-   "tak_masuk": 37041024.387186944,
-   "tak_keluar": 53408150.301646136
+   "tak_masuk": 125761875.79393992,
+   "tak_keluar": 141457547.37412897
   },
   {
    "bulan": "2022-09",
@@ -1791,8 +1791,8 @@
    "asing_keluar": 2325795.2974942755,
    "id": 377999.5094221948,
    "protokol": 0,
-   "tak_masuk": 32593513.274929106,
-   "tak_keluar": 60457500.09494384
+   "tak_masuk": 130040398.26189274,
+   "tak_keluar": 158405666.67169195
   },
   {
    "bulan": "2022-10",
@@ -1800,8 +1800,8 @@
    "asing_keluar": 14481970.235150488,
    "id": 96470.91918537051,
    "protokol": 0,
-   "tak_masuk": 27452501.67842169,
-   "tak_keluar": 54672291.93223346
+   "tak_masuk": 51787883.676825345,
+   "tak_keluar": 80417935.42568943
   },
   {
    "bulan": "2022-11",
@@ -1814,30 +1814,30 @@
   },
   {
    "bulan": "2022-12",
-   "asing_masuk": 24173698.547466297,
-   "asing_keluar": 9880400.57100669,
+   "asing_masuk": 25021288.186066154,
+   "asing_keluar": 10650473.125901658,
    "id": 68586.73319653346,
    "protokol": 7334.489723481352,
-   "tak_masuk": 61513621.36815803,
-   "tak_keluar": 84896018.5283134
+   "tak_masuk": 61825341.43387789,
+   "tak_keluar": 85393271.456722
   },
   {
    "bulan": "2023-01",
-   "asing_masuk": 33178178.083581306,
-   "asing_keluar": 2129601.9810312437,
+   "asing_masuk": 34769848.66726431,
+   "asing_keluar": 3947928.2976235854,
    "id": 136650.09509199602,
    "protokol": 3000,
-   "tak_masuk": 97459165.32248363,
-   "tak_keluar": 124151057.06488867
+   "tak_masuk": 98240965.25995138,
+   "tak_keluar": 124934544.32757981
   },
   {
    "bulan": "2023-02",
-   "asing_masuk": 34866754.359642,
-   "asing_keluar": 5199208.117656272,
+   "asing_masuk": 35178494.70824417,
+   "asing_keluar": 5540294.69527931,
    "id": 93431.33327741695,
    "protokol": 0,
-   "tak_masuk": 89857588.62826833,
-   "tak_keluar": 119861974.20918351
+   "tak_masuk": 90070301.28127421,
+   "tak_keluar": 120075765.1038965
   },
   {
    "bulan": "2023-03",
@@ -2040,10 +2040,10 @@
   {
    "bulan": "2025-01",
    "asing_masuk": 97964467.89694962,
-   "asing_keluar": 45877860.301526904,
+   "asing_keluar": 53279758.30152691,
    "id": 755640.3271662081,
    "protokol": 57556.6925001815,
-   "tak_masuk": 296218420.5274086,
+   "tak_masuk": 306117055.8464658,
    "tak_keluar": 143670949.49017397
   },
   {
@@ -2052,7 +2052,7 @@
    "asing_keluar": 46068881.41342797,
    "id": 270496.4586240519,
    "protokol": 1123.6488627424,
-   "tak_masuk": 301579956.9384262,
+   "tak_masuk": 301663942.66438544,
    "tak_keluar": 107522083.94613628
   },
   {
@@ -2093,34 +2093,34 @@
   },
   {
    "bulan": "2025-07",
-   "asing_masuk": 92292779.65979855,
+   "asing_masuk": 93769680.68829466,
    "asing_keluar": 40435366.61450202,
    "id": 866207.6339907473,
    "protokol": 0,
-   "tak_masuk": 258250766.3031183,
-   "tak_keluar": 178542834.82931408
+   "tak_masuk": 258364162.4581681,
+   "tak_keluar": 178542935.70821196
   },
   {
    "bulan": "2025-08",
-   "asing_masuk": 83003164.94932789,
+   "asing_masuk": 83613487.54711992,
    "asing_keluar": 45821831.26586162,
    "id": 785171.296363442,
    "protokol": 0,
-   "tak_masuk": 317071210.165562,
-   "tak_keluar": 181905324.9286417
+   "tak_masuk": 317149748.5067055,
+   "tak_keluar": 182420300.18439335
   },
   {
    "bulan": "2025-09",
-   "asing_masuk": 73961082.67146593,
-   "asing_keluar": 48189996.088285334,
+   "asing_masuk": 74115617.60960293,
+   "asing_keluar": 48622437.197803296,
    "id": 1878396.399825,
    "protokol": 9325.5754217549,
-   "tak_masuk": 236070537.86639553,
-   "tak_keluar": 138725830.48558074
+   "tak_masuk": 236070540.46537894,
+   "tak_keluar": 140600967.91800424
   },
   {
    "bulan": "2025-10",
-   "asing_masuk": 78525991.46984138,
+   "asing_masuk": 78755989.96984138,
    "asing_keluar": 57858738.76600655,
    "id": 1695281.2296747717,
    "protokol": 0,
@@ -2133,57 +2133,57 @@
    "asing_keluar": 48894398.648456015,
    "id": 812799.3436602657,
    "protokol": 0,
-   "tak_masuk": 283499143.48475647,
+   "tak_masuk": 283499143.4854092,
    "tak_keluar": 159138311.17392218
   },
   {
    "bulan": "2025-12",
-   "asing_masuk": 57633292.371899374,
+   "asing_masuk": 57736631.86843339,
    "asing_keluar": 64601234.773203455,
    "id": 373820.0254569561,
    "protokol": 0.29307065769861473,
-   "tak_masuk": 280170220.2320501,
+   "tak_masuk": 280177175.46943116,
    "tak_keluar": 163201960.7889688
   },
   {
    "bulan": "2026-01",
-   "asing_masuk": 42735503.107015654,
+   "asing_masuk": 42942162.30599423,
    "asing_keluar": 28660000.395675175,
    "id": 1646338.2629850537,
    "protokol": 7424.04869967,
-   "tak_masuk": 235698337.26057932,
+   "tak_masuk": 235698337.26299396,
    "tak_keluar": 137826757.16131672
   },
   {
    "bulan": "2026-02",
-   "asing_masuk": 36718108.16074624,
+   "asing_masuk": 37223336.34870603,
    "asing_keluar": 38491075.82163984,
    "id": 810388.7918914123,
    "protokol": 37040.884894006274,
-   "tak_masuk": 226380392.6086046,
-   "tak_keluar": 120129370.72275472
+   "tak_masuk": 227465845.23242563,
+   "tak_keluar": 121675073.1892537
   },
   {
    "bulan": "2026-03",
-   "asing_masuk": 26414172.94515246,
-   "asing_keluar": 32426752.827421475,
-   "id": 569837.8834064574,
+   "asing_masuk": 27560058.821738582,
+   "asing_keluar": 32440011.971432474,
+   "id": 784839.0578084574,
    "protokol": 0.16303788337565758,
-   "tak_masuk": 196260383.54807815,
-   "tak_keluar": 86439762.85340603
+   "tak_masuk": 196853967.8687471,
+   "tak_keluar": 88015968.31716606
   },
   {
    "bulan": "2026-04",
-   "asing_masuk": 20358246.0452675,
+   "asing_masuk": 20491696.99393457,
    "asing_keluar": 25235799.153539717,
    "id": 2232781.6528553055,
    "protokol": 0,
-   "tak_masuk": 185688466.61400294,
+   "tak_masuk": 185695255.1298407,
    "tak_keluar": 92150691.62247014
   },
   {
    "bulan": "2026-05",
-   "asing_masuk": 20150792.351352043,
+   "asing_masuk": 20320762.60355677,
    "asing_keluar": 11549329.581788741,
    "id": 1812246.167874875,
    "protokol": 0,
@@ -2192,7 +2192,7 @@
   },
   {
    "bulan": "2026-06",
-   "asing_masuk": 21202790.162725072,
+   "asing_masuk": 21484654.667016584,
    "asing_keluar": 32914101.5573491,
    "id": 582918.9453493308,
    "protokol": 0,
@@ -2201,7 +2201,7 @@
   },
   {
    "bulan": "2026-07",
-   "asing_masuk": 23361888.680807754,
+   "asing_masuk": 23445525.53643431,
    "asing_keluar": 11191112.708694207,
    "id": 311911.2725902889,
    "protokol": 0,
@@ -2246,21 +2246,21 @@
   },
   {
    "bulan": "2026-12",
-   "asing_masuk": 32080162.64561533,
-   "asing_keluar": 15437991.185903996,
+   "asing_masuk": 32100223.794003423,
+   "asing_keluar": 15438068.484276399,
    "id": 408763.43251606723,
    "protokol": 0,
-   "tak_masuk": 221521365.31640238,
-   "tak_keluar": 116494579.08495204
+   "tak_masuk": 225322795.1857429,
+   "tak_keluar": 118296802.25143504
   }
  ],
  "lawan_terbesar": [
   {
    "kunci": "asing:binance",
-   "masuk": 2894806032.1221223,
-   "keluar": 1207860092.0347893,
-   "masuk_idr": 45334895788043.04,
-   "keluar_idr": 19282246653567.754,
+   "masuk": 2903584128.9262624,
+   "keluar": 1216777341.772986,
+   "masuk_idr": 45475007048907.33,
+   "keluar_idr": 19425406875420.28,
    "jenis": "asing",
    "id": "binance",
    "nama": "Binance",
@@ -2268,10 +2268,10 @@
   },
   {
    "kunci": "asing:bithumb",
-   "masuk": 43108707.88092064,
-   "keluar": 27061564.589101233,
-   "masuk_idr": 615498974944.3335,
-   "keluar_idr": 389409505477.9661,
+   "masuk": 43111124.8451727,
+   "keluar": 27491204.710548926,
+   "masuk_idr": 615535610315.5067,
+   "keluar_idr": 395895420579.9887,
    "jenis": "asing",
    "id": "bithumb",
    "nama": "Bithumb",
@@ -2279,10 +2279,10 @@
   },
   {
    "kunci": "asing:okx",
-   "masuk": 59841214.18645462,
-   "keluar": 6653318.878752509,
-   "masuk_idr": 860973344295.3778,
-   "keluar_idr": 95522799178.49294,
+   "masuk": 59846174.859810546,
+   "keluar": 6655616.8710997915,
+   "masuk_idr": 861050615474.4294,
+   "keluar_idr": 95557974994.8861,
    "jenis": "asing",
    "id": "okx",
    "nama": "OKX",
@@ -2290,10 +2290,10 @@
   },
   {
    "kunci": "asing:upbit",
-   "masuk": 2591740.555835595,
-   "keluar": 47426994.876955055,
-   "masuk_idr": 37161927419.09012,
-   "keluar_idr": 684336198935.0642,
+   "masuk": 2596378.310594479,
+   "keluar": 48241178.56699412,
+   "masuk_idr": 37233440300.752304,
+   "keluar_idr": 696899293498.0073,
    "jenis": "asing",
    "id": "upbit",
    "nama": "Upbit (Korea)",
@@ -2301,10 +2301,10 @@
   },
   {
    "kunci": "asing:gate",
-   "masuk": 45589187.14480564,
-   "keluar": 1107874.379686084,
-   "masuk_idr": 758208751763.6841,
-   "keluar_idr": 16740242631.65821,
+   "masuk": 45592950.05682488,
+   "keluar": 1111850.2988312843,
+   "masuk_idr": 758266930444.1538,
+   "keluar_idr": 16801470529.742435,
    "jenis": "asing",
    "id": "gate",
    "nama": "Gate",
@@ -2312,10 +2312,10 @@
   },
   {
    "kunci": "asing:bitkub",
-   "masuk": 35134384.29829795,
-   "keluar": 11398381.804886682,
-   "masuk_idr": 514863075514.6853,
-   "keluar_idr": 170587785629.24252,
+   "masuk": 35209972.90246456,
+   "keluar": 11398481.937656201,
+   "masuk_idr": 515945204165.26373,
+   "keluar_idr": 170589309850.26016,
    "jenis": "asing",
    "id": "bitkub",
    "nama": "Bitkub",
@@ -2323,10 +2323,10 @@
   },
   {
    "kunci": "asing:bybit",
-   "masuk": 8403064.243271574,
-   "keluar": 27048743.97086894,
-   "masuk_idr": 136188779676.49348,
-   "keluar_idr": 447781175641.3643,
+   "masuk": 8404541.713267732,
+   "keluar": 27389865.642454207,
+   "masuk_idr": 136211781752.89532,
+   "keluar_idr": 453431210362.97534,
    "jenis": "asing",
    "id": "bybit",
    "nama": "Bybit",
@@ -2335,9 +2335,9 @@
   {
    "kunci": "id:reku",
    "masuk": 0,
-   "keluar": 34313740.51896225,
+   "keluar": 34528741.69336425,
    "masuk_idr": 0,
-   "keluar_idr": 561206392913.3475,
+   "keluar_idr": 564840667772.5621,
    "jenis": "id",
    "id": "reku",
    "nama": "Reku (Rekeningku)",
@@ -2345,10 +2345,10 @@
   },
   {
    "kunci": "asing:bitstamp",
-   "masuk": 28993916.982252296,
-   "keluar": 3525465.2583947578,
-   "masuk_idr": 425807003916.4319,
-   "keluar_idr": 49120199239.5409,
+   "masuk": 29620140.90328054,
+   "keluar": 3650174.3410251657,
+   "masuk_idr": 435227899464.86115,
+   "keluar_idr": 51020576295.31425,
    "jenis": "asing",
    "id": "bitstamp",
    "nama": "Bitstamp",
@@ -2356,43 +2356,43 @@
   },
   {
    "kunci": "asing:kraken",
-   "masuk": 24754773.523721576,
-   "keluar": 4471925.449326088,
-   "masuk_idr": 358551424176.8166,
-   "keluar_idr": 63329912891.506805,
+   "masuk": 25261699.55123261,
+   "keluar": 4528472.790757267,
+   "masuk_idr": 365959140934.63245,
+   "keluar_idr": 64186327484.97861,
    "jenis": "asing",
    "id": "kraken",
    "nama": "Kraken",
    "yurisdiksi": "US"
   },
   {
-   "kunci": "asing:bitget",
-   "masuk": 3326528.8345374577,
-   "keluar": 20126497.96427384,
-   "masuk_idr": 54422534890.66945,
-   "keluar_idr": 338615217018.8799,
-   "jenis": "asing",
-   "id": "bitget",
-   "nama": "Bitget",
-   "yurisdiksi": "SC"
-  },
-  {
    "kunci": "asing:coinbase",
-   "masuk": 22687516.392390605,
-   "keluar": 600214.3933949057,
-   "masuk_idr": 340581501068.2254,
-   "keluar_idr": 9267489521.756227,
+   "masuk": 22952002.301229917,
+   "keluar": 600217.9336709769,
+   "masuk_idr": 344380820404.32263,
+   "keluar_idr": 9267543411.838583,
    "jenis": "asing",
    "id": "coinbase",
    "nama": "Coinbase",
    "yurisdiksi": "US"
   },
   {
+   "kunci": "asing:bitget",
+   "masuk": 3326595.930202187,
+   "keluar": 20134827.58630944,
+   "masuk_idr": 54423566089.61454,
+   "keluar_idr": 338742031577.39404,
+   "jenis": "asing",
+   "id": "bitget",
+   "nama": "Bitget",
+   "yurisdiksi": "SC"
+  },
+  {
    "kunci": "asing:bitfinex",
-   "masuk": 11168983.299464663,
-   "keluar": 4276302.272450587,
-   "masuk_idr": 157209018152.28015,
-   "keluar_idr": 59287705517.74633,
+   "masuk": 11202801.167707816,
+   "keluar": 4282411.876795098,
+   "masuk_idr": 157733982698.2575,
+   "keluar_idr": 59380256260.65881,
    "jenis": "asing",
    "id": "bitfinex",
    "nama": "Bitfinex",
@@ -2400,10 +2400,10 @@
   },
   {
    "kunci": "asing:luno",
-   "masuk": 10109911.180051431,
-   "keluar": 261735.8621776925,
-   "masuk_idr": 150127117270.09918,
-   "keluar_idr": 3762763349.336312,
+   "masuk": 10135321.053682959,
+   "keluar": 294285.36211354175,
+   "masuk_idr": 150512075323.55896,
+   "keluar_idr": 4255165891.909943,
    "jenis": "asing",
    "id": "luno",
    "nama": "Luno",
@@ -2411,9 +2411,9 @@
   },
   {
    "kunci": "asing:htx",
-   "masuk": 9191297.975526562,
+   "masuk": 9199479.31139988,
    "keluar": 105184.20949433994,
-   "masuk_idr": 131694289922.0998,
+   "masuk_idr": 131821452459.12659,
    "keluar_idr": 1511525382.4167492,
    "jenis": "asing",
    "id": "htx",
@@ -2422,10 +2422,10 @@
   },
   {
    "kunci": "asing:kucoin",
-   "masuk": 3508506.8457643907,
-   "keluar": 1503246.5185058631,
-   "masuk_idr": 51011836574.8746,
-   "keluar_idr": 21572352173.58708,
+   "masuk": 3547797.3603363684,
+   "keluar": 1548644.156110089,
+   "masuk_idr": 51621566902.87631,
+   "keluar_idr": 22266727603.211063,
    "jenis": "asing",
    "id": "kucoin",
    "nama": "KuCoin",
@@ -2433,10 +2433,10 @@
   },
   {
    "kunci": "asing:cryptocom",
-   "masuk": 2766663.0144769223,
-   "keluar": 312719.3678781889,
-   "masuk_idr": 43088660485.100044,
-   "keluar_idr": 4491914558.112406,
+   "masuk": 2769186.7104167407,
+   "keluar": 317596.1663752441,
+   "masuk_idr": 43126802072.70362,
+   "keluar_idr": 4567098257.824292,
    "jenis": "asing",
    "id": "cryptocom",
    "nama": "Crypto.com",
@@ -2455,10 +2455,10 @@
   },
   {
    "kunci": "asing:mexc",
-   "masuk": 1764654.5692529245,
-   "keluar": 337698.0381688809,
-   "masuk_idr": 27530500067.07862,
-   "keluar_idr": 4818240643.241318,
+   "masuk": 1767498.9564214295,
+   "keluar": 342391.48741514684,
+   "masuk_idr": 27573963605.951714,
+   "keluar_idr": 4890492500.638519,
    "jenis": "asing",
    "id": "mexc",
    "nama": "MEXC",
@@ -2478,25 +2478,25 @@
  ],
  "per_rantai": {
   "bitcoin": {
-   "masuk": 4824496672.4817095,
-   "keluar": 4624541383.738251,
-   "masuk_idr": 72014069029950.34,
-   "keluar_idr": 68693994091280.73,
-   "n": 287482
+   "masuk": 4824617620.605574,
+   "keluar": 4624880381.477798,
+   "masuk_idr": 72016301973967.19,
+   "keluar_idr": 68700252667548.24,
+   "n": 287545
   },
   "arbitrum": {
-   "masuk": 86505485.92881249,
-   "keluar": 84432851.1161538,
-   "masuk_idr": 1435313988645.0173,
-   "keluar_idr": 1395107248385.962,
-   "n": 51478
+   "masuk": 86505528.191648,
+   "keluar": 84449449.34342508,
+   "masuk_idr": 1435314768901.4868,
+   "keluar_idr": 1395413684857.844,
+   "n": 51482
   },
   "ethereum": {
-   "masuk": 1855908033.0809827,
-   "keluar": 1075847810.2133539,
-   "masuk_idr": 28277184052290.39,
-   "keluar_idr": 16671931458889.281,
-   "n": 401233
+   "masuk": 1876196525.212874,
+   "keluar": 1090537523.886188,
+   "masuk_idr": 28603537050281.246,
+   "keluar_idr": 16910304973240.725,
+   "n": 411835
   },
   "polygon": {
    "masuk": 41948669.569242485,
@@ -2506,25 +2506,25 @@
    "n": 226751
   },
   "optimism": {
-   "masuk": 133573272.04025865,
+   "masuk": 133583353.2041568,
    "keluar": 97137339.57684994,
-   "masuk_idr": 2210206615010.1714,
+   "masuk_idr": 2210392733458.0586,
    "keluar_idr": 1603681244276.1462,
-   "n": 106677
+   "n": 106680
   },
   "base": {
-   "masuk": 57668413.12728017,
-   "keluar": 54258140.87298791,
-   "masuk_idr": 962332047239.5436,
-   "keluar_idr": 904600430914.535,
-   "n": 188275
+   "masuk": 57693611.26989894,
+   "keluar": 54429107.22963463,
+   "masuk_idr": 962797255348.5715,
+   "keluar_idr": 907756811790.9468,
+   "n": 188377
   },
   "tron": {
-   "masuk": 6793126422.743773,
-   "keluar": 3286308086.8475785,
-   "masuk_idr": 107208960129692.39,
-   "keluar_idr": 48530910266871.81,
-   "n": 2677624
+   "masuk": 7342871397.09534,
+   "keluar": 3834053449.5780315,
+   "masuk_idr": 115341912526965.47,
+   "keluar_idr": 56628590687262.266,
+   "n": 3021242
   },
   "litecoin": {
    "masuk": 24647571.181553833,
@@ -2534,18 +2534,18 @@
    "n": 35281
   },
   "algorand": {
-   "masuk": 27271963.289042108,
-   "keluar": 25868492.14656893,
-   "masuk_idr": 401902615038.87616,
-   "keluar_idr": 380709099869.711,
-   "n": 59834
+   "masuk": 27274965.568252683,
+   "keluar": 25874662.94665704,
+   "masuk_idr": 401958043117.6618,
+   "keluar_idr": 380823025180.9375,
+   "n": 59853
   },
   "stellar": {
-   "masuk": 5960643.358869775,
-   "keluar": 5912375.517089139,
-   "masuk_idr": 104935852424.44125,
-   "keluar_idr": 103786760441.85469,
-   "n": 64108
+   "masuk": 5961416.711137534,
+   "keluar": 5917621.46611948,
+   "masuk_idr": 104950130054.00862,
+   "keluar_idr": 103883611152.85287,
+   "n": 64184
   },
   "cardano": {
    "masuk": 125578886.42722926,
@@ -2555,61 +2555,61 @@
    "n": 1079
   },
   "xrpl": {
-   "masuk": 499078230.5320719,
-   "keluar": 424227312.31100047,
-   "masuk_idr": 7255552131692.682,
-   "keluar_idr": 6063754133379.442,
-   "n": 746989
+   "masuk": 503135463.7591506,
+   "keluar": 428651328.8459235,
+   "masuk_idr": 7317616050881.142,
+   "keluar_idr": 6131385383019.468,
+   "n": 771963
   },
   "avalanche": {
-   "masuk": 1462156.0830109508,
-   "keluar": 1272287.976231713,
-   "masuk_idr": 24549502586.744553,
-   "keluar_idr": 21253493726.692013,
-   "n": 6627
+   "masuk": 1477298.8426434684,
+   "keluar": 1293934.71170435,
+   "masuk_idr": 24829068215.080093,
+   "keluar_idr": 21653135756.987835,
+   "n": 6654
   },
   "solana": {
-   "masuk": 11416931.31989423,
-   "keluar": 3757985.593802577,
-   "masuk_idr": 207694047438.10416,
-   "keluar_idr": 69054306027.6346,
-   "n": 88282
+   "masuk": 11422563.662250197,
+   "keluar": 3873203.6843472067,
+   "masuk_idr": 207798026808.3326,
+   "keluar_idr": 71178565422.29935,
+   "n": 99329
   },
   "bsc": {
-   "masuk": 4133289073.7386985,
-   "keluar": 4105079991.3320093,
-   "masuk_idr": 67591948216542.84,
-   "keluar_idr": 67141347398980,
-   "n": 7467566
+   "masuk": 4135075852.66715,
+   "keluar": 4106204447.898264,
+   "masuk_idr": 67624935729119.92,
+   "keluar_idr": 67162107116106.19,
+   "n": 7468968
   }
  },
  "per_entitas_id": [
   {
    "id": "indodax",
    "nama": "Indodax",
-   "masuk": 18024526985.290825,
-   "keluar": 13334776646.11047,
-   "masuk_idr": 281109928005380.9,
-   "keluar_idr": 204293070674957.66,
-   "n": 10698005
+   "masuk": 18597065282.98569,
+   "keluar": 13899599418.257298,
+   "masuk_idr": 289608563607545.7,
+   "keluar_idr": 212665704926850.44,
+   "n": 11086985
   },
   {
    "id": "reku",
    "nama": "Reku (Rekeningku)",
-   "masuk": 530048780.3838892,
-   "keluar": 519569554.01562506,
-   "masuk_idr": 8452967392924.449,
-   "keluar_idr": 8251860672318.759,
-   "n": 218644
+   "masuk": 533489596.6696163,
+   "keluar": 523332639.7068144,
+   "masuk_idr": 8510802720952.673,
+   "keluar_idr": 8315007764642.477,
+   "n": 220228
   },
   {
    "id": "triv",
    "nama": "Triv",
-   "masuk": 55084709.800084054,
-   "keluar": 55126716.673288144,
-   "masuk_idr": 869997680800.4973,
-   "keluar_idr": 871854283308.969,
-   "n": 247332
+   "masuk": 55163894.87240468,
+   "keluar": 55199151.35943791,
+   "masuk_idr": 871221878966.864,
+   "keluar_idr": 872972275280.9297,
+   "n": 247707
   },
   {
    "id": "tokocrypto",
@@ -2623,11 +2623,11 @@
   {
    "id": "pluang",
    "nama": "Pluang",
-   "masuk": 200900.28716992703,
-   "keluar": 125387.89615850877,
-   "masuk_idr": 3234778712.7584634,
-   "keluar_idr": 2069489534.38458,
-   "n": 1244333
+   "masuk": 200900.29992019004,
+   "keluar": 125488.77505637598,
+   "masuk_idr": 3234778919.656981,
+   "keluar_idr": 2071125917.048075,
+   "n": 1245331
   },
   {
    "id": "coinx",
@@ -2651,23 +2651,23 @@
  "per_aset": [
   {
    "simbol": "USDT",
-   "usd": 19478572984.098637
+   "usd": 20600528943.09923
   },
   {
    "simbol": "BTC",
-   "usd": 9449038056.219982
+   "usd": 9449498002.083393
   },
   {
    "simbol": "ETH",
-   "usd": 1269723596.729492
+   "usd": 1274967855.4952986
   },
   {
    "simbol": "XRP",
-   "usd": 923305542.8430722
+   "usd": 931786792.605076
   },
   {
    "simbol": "BNB",
-   "usd": 380193891.1529287
+   "usd": 380253931.00688386
   },
   {
    "simbol": "ADA",
@@ -2675,27 +2675,27 @@
   },
   {
    "simbol": "USDC",
-   "usd": 174151128.4908246
+   "usd": 175528492.68093395
   },
   {
    "simbol": "MATIC",
-   "usd": 136411172.9409206
+   "usd": 137542723.90409562
   },
   {
    "simbol": "SHIB",
-   "usd": 94419070.75085059
+   "usd": 95542449.82206792
   },
   {
    "simbol": "TRX",
-   "usd": 86946179.0525282
+   "usd": 86949712.12359726
   },
   {
    "simbol": "PEPE",
-   "usd": 74656258.00012848
+   "usd": 78937673.3104963
   },
   {
    "simbol": "ALGO",
-   "usd": 53140455.43561106
+   "usd": 53149628.51490974
   },
   {
    "simbol": "LTC",
@@ -2707,21 +2707,21 @@
   },
   {
    "simbol": "LINK",
-   "usd": 32786256.394814633
+   "usd": 33097928.49609172
   }
  ],
  "cakupan": {
-  "transfer_dicatat": 14946047,
-  "transfer_tak_bernilai": 2536761,
-  "label_total": 55659,
-  "label_dibuat": "2026-12-30T00:43:51.188Z",
+  "transfer_dicatat": 15349095,
+  "transfer_tak_bernilai": 2547872,
+  "label_total": 55687,
+  "label_dibuat": "2026-12-30T15:21:37.662Z",
   "dompet_id": [
    {
     "id": "indodax",
     "nama": "Indodax",
-    "alamat": 1976,
-    "selesai": 1965,
-    "transfer": 13575902,
+    "alamat": 1988,
+    "selesai": 1977,
+    "transfer": 13980007,
     "galat": 4
    },
    {
@@ -2729,7 +2729,7 @@
     "nama": "Triv",
     "alamat": 24,
     "selesai": 24,
-    "transfer": 384626,
+    "transfer": 386638,
     "galat": 0
    },
    {
@@ -2753,7 +2753,7 @@
     "nama": "Reku (Rekeningku)",
     "alamat": 23,
     "selesai": 23,
-    "transfer": 284754,
+    "transfer": 286821,
     "galat": 0
    },
    {
@@ -2761,7 +2761,7 @@
     "nama": "Pluang",
     "alamat": 7,
     "selesai": 6,
-    "transfer": 1247542,
+    "transfer": 1248541,
     "galat": 1
    },
    {
@@ -2782,65 +2782,66 @@
    }
   ],
   "jalan_terakhir": {
-   "transfer": 449749,
-   "dicatat": 446091,
-   "internal": 3596,
-   "ganda": 62,
-   "panggilan": 7830,
+   "transfer": 406443,
+   "dicatat": 403048,
+   "internal": 3389,
+   "ganda": 6,
+   "panggilan": 7341,
    "panggilan_per_penyedia": {
-    "etherscan": 1174,
-    "trongrid": 2154,
-    "mempool": 211,
+    "etherscan": 963,
+    "trongrid": 1927,
+    "mempool": 230,
     "blockstream": 409,
     "blockcypher": 0,
-    "blockchain_info": 0,
+    "blockchain_info": 8,
     "blockscout_ethereum": 0,
     "blockscout_polygon": 0,
     "blockscout_arbitrum": 0,
     "blockscout_base": 0,
-    "blockscout_optimism": 442,
-    "routescan": 396,
-    "alchemy": 2410,
+    "blockscout_optimism": 411,
+    "routescan": 374,
+    "alchemy": 2257,
     "helius": 120,
     "alchemy_solana": 1500,
-    "litecoinspace": 189,
+    "litecoinspace": 129,
     "horizon": 5,
-    "xrpl": 192,
-    "algonode": 7,
-    "koios": 7
+    "xrpl": 261,
+    "algonode": 5,
+    "koios": 5
    },
-   "selesai": "2026-12-30T04:38:56.015Z"
+   "selesai": "2026-12-30T19:16:08.801Z"
   },
   "sampel": {
-   "baru": 970,
-   "tersimpan": 9844,
-   "dilewati": 43,
+   "baru": 1063,
+   "tersimpan": 11714,
+   "dilewati": 117,
    "gagal": 0,
    "berhenti": "waktu",
    "rantai_dilewati": [
-    "solana"
+    "solana",
+    "xrpl"
    ],
    "strata": 191,
    "panggilan": {
-    "etherscan": 1212,
-    "trongrid": 713,
+    "etherscan": 972,
+    "trongrid": 710,
     "blockchain_info": 0,
-    "mempool": 3,
-    "blockstream": 2,
+    "mempool": 15,
+    "blockstream": 14,
     "blockcypher": 0,
     "blockscout_ethereum": 0,
     "blockscout_polygon": 0,
     "blockscout_arbitrum": 0,
     "blockscout_base": 0,
-    "blockscout_optimism": 0,
-    "routescan": 2,
-    "alchemy": 284,
+    "blockscout_optimism": 2,
+    "routescan": 42,
+    "alchemy": 460,
     "helius": 30,
     "alchemy_solana": 300,
     "litecoinspace": 0,
-    "horizon": 0,
-    "xrpl": 154,
-    "algonode": 0,
+    "horizon": 14,
+    "xrpl": 300,
+    "algonode": 10,
     "koios": 0
    }
   }
@@ -3464,5 +3465,5 @@
    }
   ]
  },
- "bukti_sha256": "fc1d86b62e7ffaa3ec7a93556e1bedfd32e291b2e8179b8282a9b7d47a8ba251"
+ "bukti_sha256": "7660be314346309f40f1ba2d62e5b227aa9b1dcd0367f2d2dbd2b4a050e877bf"
 }

@@ -1,21 +1,21 @@
 kunci,nama,jenis,yurisdiksi,masuk_usd,keluar_usd
-"asing:binance","Binance","asing","GLOBAL",2894806032.12,1207860092.03
-"asing:bithumb","Bithumb","asing","KR",43108707.88,27061564.59
-"asing:okx","OKX","asing","SC",59841214.19,6653318.88
-"asing:upbit","Upbit (Korea)","asing","KR",2591740.56,47426994.88
-"asing:gate","Gate","asing","GLOBAL",45589187.14,1107874.38
-"asing:bitkub","Bitkub","asing","TH",35134384.30,11398381.80
-"asing:bybit","Bybit","asing","AE",8403064.24,27048743.97
-"id:reku","Reku (Rekeningku)","id","ID",0.00,34313740.52
-"asing:bitstamp","Bitstamp","asing","LU",28993916.98,3525465.26
-"asing:kraken","Kraken","asing","US",24754773.52,4471925.45
-"asing:bitget","Bitget","asing","SC",3326528.83,20126497.96
-"asing:coinbase","Coinbase","asing","US",22687516.39,600214.39
-"asing:bitfinex","Bitfinex","asing","VG",11168983.30,4276302.27
-"asing:luno","Luno","asing","GB",10109911.18,261735.86
-"asing:htx","HTX (Huobi)","asing","SC",9191297.98,105184.21
-"asing:kucoin","KuCoin","asing","SC",3508506.85,1503246.52
-"asing:cryptocom","Crypto.com","asing","SG",2766663.01,312719.37
+"asing:binance","Binance","asing","GLOBAL",2903584128.93,1216777341.77
+"asing:bithumb","Bithumb","asing","KR",43111124.85,27491204.71
+"asing:okx","OKX","asing","SC",59846174.86,6655616.87
+"asing:upbit","Upbit (Korea)","asing","KR",2596378.31,48241178.57
+"asing:gate","Gate","asing","GLOBAL",45592950.06,1111850.30
+"asing:bitkub","Bitkub","asing","TH",35209972.90,11398481.94
+"asing:bybit","Bybit","asing","AE",8404541.71,27389865.64
+"id:reku","Reku (Rekeningku)","id","ID",0.00,34528741.69
+"asing:bitstamp","Bitstamp","asing","LU",29620140.90,3650174.34
+"asing:kraken","Kraken","asing","US",25261699.55,4528472.79
+"asing:coinbase","Coinbase","asing","US",22952002.30,600217.93
+"asing:bitget","Bitget","asing","SC",3326595.93,20134827.59
+"asing:bitfinex","Bitfinex","asing","VG",11202801.17,4282411.88
+"asing:luno","Luno","asing","GB",10135321.05,294285.36
+"asing:htx","HTX (Huobi)","asing","SC",9199479.31,105184.21
+"asing:kucoin","KuCoin","asing","SC",3547797.36,1548644.16
+"asing:cryptocom","Crypto.com","asing","SG",2769186.71,317596.17
 "protokol:jembatan","jembatan","protokol","—",110894.37,2052828.50
-"asing:mexc","MEXC","asing","SC",1764654.57,337698.04
+"asing:mexc","MEXC","asing","SC",1767498.96,342391.49
 "protokol:phishing","phishing","protokol","—",0.00,2099582.82
