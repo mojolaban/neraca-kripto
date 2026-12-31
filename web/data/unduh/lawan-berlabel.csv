@@ -1,21 +1,21 @@
 kunci,nama,jenis,yurisdiksi,masuk_usd,keluar_usd
-"asing:binance","Binance","asing","GLOBAL",2903584128.93,1216777341.77
+"asing:binance","Binance","asing","GLOBAL",2905555698.55,1221572960.13
 "asing:bithumb","Bithumb","asing","KR",43111124.85,27491204.71
 "asing:okx","OKX","asing","SC",59846174.86,6655616.87
-"asing:upbit","Upbit (Korea)","asing","KR",2596378.31,48241178.57
-"asing:gate","Gate","asing","GLOBAL",45592950.06,1111850.30
-"asing:bitkub","Bitkub","asing","TH",35209972.90,11398481.94
-"asing:bybit","Bybit","asing","AE",8404541.71,27389865.64
-"id:reku","Reku (Rekeningku)","id","ID",0.00,34528741.69
-"asing:bitstamp","Bitstamp","asing","LU",29620140.90,3650174.34
-"asing:kraken","Kraken","asing","US",25261699.55,4528472.79
-"asing:coinbase","Coinbase","asing","US",22952002.30,600217.93
-"asing:bitget","Bitget","asing","SC",3326595.93,20134827.59
+"asing:upbit","Upbit (Korea)","asing","KR",2596378.31,48242883.59
+"asing:gate","Gate","asing","GLOBAL",45593419.75,1111876.63
+"asing:bitkub","Bitkub","asing","TH",35228393.90,11398481.94
+"asing:bybit","Bybit","asing","AE",8404551.57,29244610.37
+"id:reku","Reku (Rekeningku)","id","ID",0.00,34772742.10
+"asing:bitstamp","Bitstamp","asing","LU",29661412.30,3650174.34
+"asing:kraken","Kraken","asing","US",25401598.35,4528472.79
+"asing:coinbase","Coinbase","asing","US",23032928.41,600217.93
+"asing:bitget","Bitget","asing","SC",3326595.93,20135492.53
 "asing:bitfinex","Bitfinex","asing","VG",11202801.17,4282411.88
 "asing:luno","Luno","asing","GB",10135321.05,294285.36
 "asing:htx","HTX (Huobi)","asing","SC",9199479.31,105184.21
-"asing:kucoin","KuCoin","asing","SC",3547797.36,1548644.16
+"asing:kucoin","KuCoin","asing","SC",3552778.35,1548644.16
 "asing:cryptocom","Crypto.com","asing","SG",2769186.71,317596.17
 "protokol:jembatan","jembatan","protokol","—",110894.37,2052828.50
-"asing:mexc","MEXC","asing","SC",1767498.96,342391.49
+"asing:mexc","MEXC","asing","SC",1767947.20,342391.49
 "protokol:phishing","phishing","protokol","—",0.00,2099582.82
