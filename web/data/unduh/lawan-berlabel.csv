@@ -1,21 +1,21 @@
 kunci,nama,jenis,yurisdiksi,masuk_usd,keluar_usd
-"asing:binance","Binance","asing","GLOBAL",2905555698.55,1221572960.13
+"asing:binance","Binance","asing","GLOBAL",2908717467.46,1224614224.24
 "asing:bithumb","Bithumb","asing","KR",43111124.85,27491204.71
-"asing:okx","OKX","asing","SC",59846174.86,6655616.87
-"asing:upbit","Upbit (Korea)","asing","KR",2596378.31,48242883.59
-"asing:gate","Gate","asing","GLOBAL",45593419.75,1111876.63
-"asing:bitkub","Bitkub","asing","TH",35228393.90,11398481.94
-"asing:bybit","Bybit","asing","AE",8404551.57,29244610.37
-"id:reku","Reku (Rekeningku)","id","ID",0.00,34772742.10
-"asing:bitstamp","Bitstamp","asing","LU",29661412.30,3650174.34
-"asing:kraken","Kraken","asing","US",25401598.35,4528472.79
-"asing:coinbase","Coinbase","asing","US",23032928.41,600217.93
-"asing:bitget","Bitget","asing","SC",3326595.93,20135492.53
+"asing:okx","OKX","asing","SC",59846174.86,6657549.36
+"asing:upbit","Upbit (Korea)","asing","KR",2596378.31,48244702.78
+"asing:gate","Gate","asing","GLOBAL",45598494.97,1117072.31
+"asing:bitkub","Bitkub","asing","TH",35276273.90,11398481.94
+"asing:bybit","Bybit","asing","AE",8404551.57,29620867.34
+"id:reku","Reku (Rekeningku)","id","ID",0.00,36031233.35
+"asing:bitstamp","Bitstamp","asing","LU",29711215.73,3650174.34
+"asing:kraken","Kraken","asing","US",25453811.15,4528472.79
+"asing:coinbase","Coinbase","asing","US",23099595.88,600217.93
+"asing:bitget","Bitget","asing","SC",3326775.11,20135492.53
 "asing:bitfinex","Bitfinex","asing","VG",11202801.17,4282411.88
 "asing:luno","Luno","asing","GB",10135321.05,294285.36
 "asing:htx","HTX (Huobi)","asing","SC",9199479.31,105184.21
-"asing:kucoin","KuCoin","asing","SC",3552778.35,1548644.16
+"asing:kucoin","KuCoin","asing","SC",3553059.21,1548981.83
 "asing:cryptocom","Crypto.com","asing","SG",2769186.71,317596.17
 "protokol:jembatan","jembatan","protokol","—",110894.37,2052828.50
-"asing:mexc","MEXC","asing","SC",1767947.20,342391.49
+"asing:mexc","MEXC","asing","SC",1770087.08,342391.49
 "protokol:phishing","phishing","protokol","—",0.00,2099582.82
